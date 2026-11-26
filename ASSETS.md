@@ -1,0 +1,70 @@
+# ASSETS
+
+Every asset in `public/`, where it came from and under what terms. Updated whenever a file is added.
+
+## Audio
+
+**There are no audio files in the game yet.** Everything you hear in Phase 1 is computed at run time by
+`public/audiosynth.js` (my own code, part of this project, no third-party samples), so there is nothing to license.
+
+| Loop id | What it is | How it is made |
+|---|---|---|
+| `windLow`, `air`, `room` | wind rumble, calm-air hiss, indoor hush | filtered brown / pink noise |
+| `pink`, `white`, `brown` | raw noise for the swept wind layers and the one-shots | noise generators |
+| `leaves`, `grass` | foliage and grass in the wind | band-passed noise with a slow swell (no crackle) |
+| `fall`, `babble`, `lap` | waterfall, stream, lake / pool lapping | filtered noise, wobbling resonances |
+| `bubbles` | aquarium | short rising sine blips |
+| `crickets`, `frogs`, `birds`, `doves` | night insects, reed frogs, daytime songbirds, Cape turtle dove | enveloped sine tones |
+| footsteps, splashes | one-shots | enveloped noise bursts + sine sweeps (`public/ambience.js`) |
+
+### Dropping in real recordings (recommended for birds, doves, frogs, crickets)
+
+Synthesised wind and water are convincing; synthesised animals are only "fine". Real recordings will sound better.
+I could not download from sound libraries inside the build sandbox, so the slot is ready and empty:
+
+1. Put the file in `public/assets/audio/` (mono, 8-20 s, trimmed to loop cleanly; `.m4a` (AAC) plays everywhere, about 64 kbps is plenty).
+2. List it in `public/assets/audio/manifest.json` under the loop id it replaces:
+
+       { "version": 1, "beds": { "birds": { "src": "birds_morning.m4a", "gain": 0.8 }, "frogs": { "src": "reed_frogs.m4a" } } }
+
+3. Add a row to the table below. **Only use CC0 / public-domain recordings, or ones whose licence you have read** (CC-BY needs the credit line to be shown somewhere in the game).
+
+Good places to look (check the licence on each individual file): freesound.org (filter by "Creative Commons 0"),
+xeno-canto.org (bird calls by species and country; many are CC-BY-NC, which is fine for a private game but needs credit),
+the BBC Sound Effects archive (personal / educational use only: fine for friends, not for anything commercial).
+Search terms that match the world: "Cape turtle dove", "dark-capped bulbul", "painted reed frog", "African field cricket night", "Zambia dawn chorus".
+
+| File | Replaces | Source | Author | Licence |
+|---|---|---|---|---|
+| (none yet) | | | | |
+
+## Images (unchanged from the original project)
+
+| File | Use | Source / licence |
+|---|---|---|
+| `assets/ground_albedo.jpg`, `ground_normal.jpg`, `ground_rough.jpg` | terrain material | came with the original zip; origin not recorded there. **Please tell me where these came from** so the licence can be written down |
+| `assets/tuft1..3_c.jpg`, `tuft1..3_a.png` | grass tufts (colour + alpha) | same: from the original zip, origin not recorded |
+| `assets/clouds.png` | cloud layer | same |
+| `assets/stars.bin`, `stars.names.json`, `constellations.json`, `milkyway.jpg` | Phase 3 night sky: 5,044 stars (V <= 6.0, Hipparcos/Tycho via d3-celestial), star and constellation names and stick figures, Milky Way outline (Skymap project) rasterised to a map, plus two Magellanic Cloud blobs | made by `tools/buildsky.py` from the d3-celestial data files (https://github.com/ofrohn/d3-celestial, BSD-3-Clause; star data from ESA Hipparcos / Tycho-2, public). Keep this attribution. |
+| ~~`assets/night_equirect.jpg`~~ | removed in Phase 3 (replaced by the computed star field) | |
+
+Every other texture (bark, leaves, walls, signs, fur) is painted on a canvas by the game's own code at start-up.
+
+## 3D models (GLB upgrade, Phase 6 onward)
+
+Raw downloads live in `incoming/` (never deployed). Processed packs live in `public/assets/models/`. Format and rules: `ASSETS_GLB.md`, `GLB_PLAN.md` G-07 / G-08.
+
+| Pack / model | Author | Source URL | License | Downloaded | Used in | Changes made |
+|---|---|---|---|---|---|---|
+| Stylized Nature MegaKit (Standard), 68 models | Quaternius | https://quaternius.com/packs/stylizednaturemegakit.html (also itch.io) | CC0 (`incoming/trees_plants/Stylized_Nature_MegaKit_Standard_/License_Standard.txt`) | 2026-11-25 | `trees_v1.glb`, `ground_v1.glb` | Normal maps dropped, textures resized to <=1024, vertex colours clamped, models merged into packs. Raw glTF kept in `incoming/trees_plants/`; FBX / OBJ / Unity copies removed from this project zip (still in the original download) |
+| Ultimate Animated Animals (July 2021), 12 animals: Alpaca, Bull, Cow, Deer, Donkey, Fox, Horse, Horse_White, Husky, ShibaInu, Stag, Wolf | Quaternius | https://quaternius.com (Ultimate Animated Animals) | CC0 (`incoming/animals/quaternius_ultimate_animated_animals_2021/License.txt`) | 2026-11-26 | nothing yet (Phase 7) | Only change so far: each glTF (embedded base64) repacked into a plain GLB, no data touched (validator: 0 errors). FBX / OBJ / Blend / preview video removed from this zip, still in the original download |
+| Animated Fish Pack, 7 fish: Fish1, Fish2, Fish3, Dolphin, Manta ray, Shark, Whale | Quaternius | https://quaternius.com (Animated Fish Pack) | CC0 (`License.txt` in its folder) | 2026-11-26 | nothing yet (Phase 7) | Delivered as FBX / OBJ / Blend only. FBX converted to GLB with FBX2glTF (validator 0 errors). Blend / OBJ left out of this zip |
+| Easy Animated Enemy Pack (Jan 2019), 6 models: Frog, Rat, Snake, Snake_angry, Spider, Wasp | Quaternius | https://quaternius.com (Easy Animated Enemy Pack) | CC0 (`License.txt` in its folder) | 2026-11-26 | nothing yet (Phase 7) | FBX converted to GLB with FBX2glTF. **Wasp.glb failed validation** (42 errors: NaN values, duplicate joint indices), so only its raw `Wasp.fbx` is kept, in `needs_fix/`. Blend / OBJ left out |
+| Downtown City MegaKit (Standard), 153 glTF models | Quaternius | https://quaternius.com (Downtown City MegaKit) | CC0 (`License_Standard.txt` in the pack) | 2026-11-26 | nothing yet (Phase 8; delivered as a separate add-on zip, see `incoming/buildings_props/README.md`) | none |
+
+## Code
+
+| File | Source | Licence |
+|---|---|---|
+| `vendor/three.min.js` | three.js r128 | MIT |
+| Google Fonts loaded from the CDN (Bricolage Grotesque, DM Mono, Great Vibes, Caveat, Playfair Display) | fonts.google.com | SIL Open Font Licence |

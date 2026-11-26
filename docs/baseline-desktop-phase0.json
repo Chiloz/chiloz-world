@@ -1,0 +1,611 @@
+{
+ "profile": "desktop",
+ "label": "Laptop 1366x768",
+ "url": "http://127.0.0.1:44201/",
+ "when": "2026-11-14T17:29:20.423Z",
+ "stops": [
+  {
+   "stop": "villa garden",
+   "tier": "Medium",
+   "calls": 241,
+   "tris": 1808281,
+   "geo": 236,
+   "tex": 50,
+   "prg": 51,
+   "heapMB": 304.5,
+   "audioNodes": 58,
+   "npcBodies": 4,
+   "pos": [
+    7,
+    195
+   ],
+   "longTasks": 16,
+   "worstTaskMs": 4151
+  },
+  {
+   "stop": "villa inside",
+   "tier": "Medium",
+   "calls": 920,
+   "tris": 2605442,
+   "geo": 457,
+   "tex": 133,
+   "prg": 71,
+   "heapMB": 290.8,
+   "audioNodes": 58,
+   "npcBodies": 4,
+   "pos": [
+    6,
+    221
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 11395
+  },
+  {
+   "stop": "trunk road",
+   "tier": "Medium",
+   "calls": 637,
+   "tris": 2240006,
+   "geo": 472,
+   "tex": 133,
+   "prg": 71,
+   "heapMB": 291.3,
+   "audioNodes": 58,
+   "npcBodies": 5,
+   "pos": [
+    -10,
+    46
+   ],
+   "longTasks": 10,
+   "worstTaskMs": 5401
+  },
+  {
+   "stop": "park entrance",
+   "tier": "Low",
+   "calls": 809,
+   "tris": 2288896,
+   "geo": 632,
+   "tex": 174,
+   "prg": 80,
+   "heapMB": 295.4,
+   "audioNodes": 58,
+   "npcBodies": 13,
+   "pos": [
+    -183,
+    110
+   ],
+   "longTasks": 11,
+   "worstTaskMs": 7494
+  },
+  {
+   "stop": "lake shore",
+   "tier": "Low",
+   "calls": 477,
+   "tris": 1807482,
+   "geo": 689,
+   "tex": 178,
+   "prg": 80,
+   "heapMB": 296.4,
+   "audioNodes": 58,
+   "npcBodies": 19,
+   "pos": [
+    -140,
+    108
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 4457
+  },
+  {
+   "stop": "coffee shop",
+   "tier": "Low",
+   "calls": 759,
+   "tris": 2053961,
+   "geo": 775,
+   "tex": 183,
+   "prg": 80,
+   "heapMB": 294.5,
+   "audioNodes": 58,
+   "npcBodies": 29,
+   "pos": [
+    192,
+    1
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 3069
+  },
+  {
+   "stop": "mall entrance",
+   "tier": "Low",
+   "calls": 1297,
+   "tris": 2124223,
+   "geo": 1279,
+   "tex": 367,
+   "prg": 82,
+   "heapMB": 299.9,
+   "audioNodes": 58,
+   "npcBodies": 41,
+   "pos": [
+    113,
+    175
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 3776
+  },
+  {
+   "stop": "mall level 1",
+   "tier": "Low",
+   "calls": 743,
+   "tris": 1873250,
+   "geo": 1321,
+   "tex": 371,
+   "prg": 82,
+   "heapMB": 301,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    165,
+    175
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 3483
+  },
+  {
+   "stop": "cabin #0",
+   "tier": "Low",
+   "calls": 1357,
+   "tris": 2680923,
+   "geo": 1366,
+   "tex": 373,
+   "prg": 82,
+   "heapMB": 301.9,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -167,
+    -195
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 4844
+  },
+  {
+   "stop": "old house",
+   "tier": "Low",
+   "calls": 577,
+   "tris": 1770205,
+   "geo": 1372,
+   "tex": 374,
+   "prg": 82,
+   "heapMB": 302.3,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -17,
+    -24
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 4421
+  },
+  {
+   "stop": "meadow NE (far corner)",
+   "tier": "Low",
+   "calls": 956,
+   "tris": 2308145,
+   "geo": 1373,
+   "tex": 375,
+   "prg": 82,
+   "heapMB": 302.7,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    200,
+    -150
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 6300
+  },
+  {
+   "stop": "villa garden @dusk",
+   "tier": "Low",
+   "calls": 245,
+   "tris": 1520897,
+   "geo": 1373,
+   "tex": 375,
+   "prg": 82,
+   "heapMB": 302.9,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    7,
+    195
+   ],
+   "longTasks": 13,
+   "worstTaskMs": 5919
+  },
+  {
+   "stop": "park entrance @dusk",
+   "tier": "Low",
+   "calls": 1112,
+   "tris": 2449926,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 303.3,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -183,
+    110
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 5044
+  },
+  {
+   "stop": "mall entrance @dusk",
+   "tier": "Low",
+   "calls": 1539,
+   "tris": 2413763,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 303.7,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    113,
+    175
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 4782
+  },
+  {
+   "stop": "villa garden @night",
+   "tier": "Low",
+   "calls": 241,
+   "tris": 1520281,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 303.4,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    7,
+    195
+   ],
+   "longTasks": 13,
+   "worstTaskMs": 3840
+  },
+  {
+   "stop": "park entrance @night",
+   "tier": "Low",
+   "calls": 988,
+   "tris": 2312997,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 303.6,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -183,
+    110
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 5337
+  },
+  {
+   "stop": "mall entrance @night",
+   "tier": "Low",
+   "calls": 1484,
+   "tris": 2350191,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 304.1,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    113,
+    175
+   ],
+   "longTasks": 10,
+   "worstTaskMs": 5183
+  },
+  {
+   "stop": "park entrance [tier 0]",
+   "tier": "Low",
+   "calls": 796,
+   "tris": 2089661,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 304.4,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -183,
+    110
+   ],
+   "longTasks": 15,
+   "worstTaskMs": 4622
+  },
+  {
+   "stop": "park entrance [tier 1]",
+   "tier": "Medium",
+   "calls": 736,
+   "tris": 2306841,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 304.8,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -183,
+    110
+   ],
+   "longTasks": 12,
+   "worstTaskMs": 5635
+  },
+  {
+   "stop": "park entrance [tier 2]",
+   "tier": "High",
+   "calls": 736,
+   "tris": 2623705,
+   "geo": 1394,
+   "tex": 376,
+   "prg": 82,
+   "heapMB": 304.8,
+   "audioNodes": 58,
+   "npcBodies": 48,
+   "pos": [
+    -183,
+    110
+   ],
+   "longTasks": 14,
+   "worstTaskMs": 6857
+  }
+ ],
+ "errors": [],
+ "warnings": [],
+ "loadMs": 31606,
+ "loadLongTasks": [
+  1232,
+  93,
+  3874,
+  10207,
+  3722
+ ],
+ "loadWorstTaskMs": 10207,
+ "startTier": "Medium",
+ "firstClickLongTasks": [
+  3564,
+  3567,
+  136,
+  4255,
+  3528,
+  3264,
+  3846,
+  3902
+ ],
+ "audioAfterClick": {
+  "contexts": 2,
+  "nodes": 58
+ },
+ "inventory": {
+  "totalVisibleTris": 3010209,
+  "meshes": 2420,
+  "lights": 14,
+  "top": [
+   {
+    "name": "trees/* (hidden)",
+    "tris": 1254093,
+    "meshes": 628,
+    "shadowCasters": 584
+   },
+   {
+    "name": "Mesh",
+    "tris": 1013847,
+    "meshes": 37,
+    "shadowCasters": 31
+   },
+   {
+    "name": "trees/*",
+    "tris": 638702,
+    "meshes": 452,
+    "shadowCasters": 226
+   },
+   {
+    "name": "villa/*",
+    "tris": 370681,
+    "meshes": 147,
+    "shadowCasters": 52
+   },
+   {
+    "name": "npcs/*",
+    "tris": 221700,
+    "meshes": 195,
+    "shadowCasters": 0
+   },
+   {
+    "name": "parkNature/*",
+    "tris": 203703,
+    "meshes": 18,
+    "shadowCasters": 14
+   },
+   {
+    "name": "avatar/*",
+    "tris": 192360,
+    "meshes": 95,
+    "shadowCasters": 27
+   },
+   {
+    "name": "mall/*",
+    "tris": 110450,
+    "meshes": 139,
+    "shadowCasters": 54
+   },
+   {
+    "name": "level0/*",
+    "tris": 56998,
+    "meshes": 211,
+    "shadowCasters": 0
+   },
+   {
+    "name": "cabins/*",
+    "tris": 55608,
+    "meshes": 22,
+    "shadowCasters": 21
+   },
+   {
+    "name": "level2/*",
+    "tris": 40244,
+    "meshes": 169,
+    "shadowCasters": 0
+   },
+   {
+    "name": "coffeeshop/*",
+    "tris": 38760,
+    "meshes": 71,
+    "shadowCasters": 49
+   },
+   {
+    "name": "level1/*",
+    "tris": 36424,
+    "meshes": 165,
+    "shadowCasters": 0
+   },
+   {
+    "name": "park/*",
+    "tris": 10327,
+    "meshes": 33,
+    "shadowCasters": 9
+   },
+   {
+    "name": "fallingLeaves",
+    "tris": 7200,
+    "meshes": 1,
+    "shadowCasters": 0
+   },
+   {
+    "name": "lake",
+    "tris": 5600,
+    "meshes": 1,
+    "shadowCasters": 0
+   },
+   {
+    "name": "roads/*",
+    "tris": 4546,
+    "meshes": 18,
+    "shadowCasters": 6
+   },
+   {
+    "name": "bridges/*",
+    "tris": 2118,
+    "meshes": 3,
+    "shadowCasters": 3
+   },
+   {
+    "name": "villa/* (hidden)",
+    "tris": 616,
+    "meshes": 4,
+    "shadowCasters": 0
+   },
+   {
+    "name": "stream",
+    "tris": 568,
+    "meshes": 1,
+    "shadowCasters": 0
+   },
+   {
+    "name": "Points",
+    "tris": 373,
+    "meshes": 2,
+    "shadowCasters": 0
+   },
+   {
+    "name": "Mesh (hidden)",
+    "tris": 16,
+    "meshes": 8,
+    "shadowCasters": 0
+   }
+  ]
+ },
+ "final": {
+  "fps": 10,
+  "ms": 100,
+  "worst": 100,
+  "long": 12,
+  "calls": 700,
+  "tris": 2583833,
+  "maxCalls": 736,
+  "maxTris": 2623705,
+  "maxMs": 100,
+  "geo": 1394,
+  "tex": 376,
+  "prg": 82,
+  "heapMB": 305.6,
+  "audioCtx": 2,
+  "audioNodes": 58,
+  "tier": "High",
+  "dpr": 1,
+  "frames": 12
+ },
+ "fails": [
+  "villa garden: 1808281 triangles > 900000 (Medium)",
+  "villa inside: 920 draw calls > 500 (Medium)",
+  "villa inside: 2605442 triangles > 900000 (Medium)",
+  "trunk road: 637 draw calls > 500 (Medium)",
+  "trunk road: 2240006 triangles > 900000 (Medium)",
+  "park entrance: 809 draw calls > 350 (Low)",
+  "park entrance: 2288896 triangles > 450000 (Low)",
+  "park entrance: heap 295.4 MB > 260 MB",
+  "lake shore: 477 draw calls > 350 (Low)",
+  "lake shore: 1807482 triangles > 450000 (Low)",
+  "lake shore: heap 296.4 MB > 260 MB",
+  "coffee shop: 759 draw calls > 350 (Low)",
+  "coffee shop: 2053961 triangles > 450000 (Low)",
+  "coffee shop: heap 294.5 MB > 260 MB",
+  "mall entrance: 1297 draw calls > 350 (Low)",
+  "mall entrance: 2124223 triangles > 450000 (Low)",
+  "mall entrance: heap 299.9 MB > 260 MB",
+  "mall level 1: 743 draw calls > 350 (Low)",
+  "mall level 1: 1873250 triangles > 450000 (Low)",
+  "mall level 1: heap 301 MB > 260 MB",
+  "cabin #0: 1357 draw calls > 350 (Low)",
+  "cabin #0: 2680923 triangles > 450000 (Low)",
+  "cabin #0: heap 301.9 MB > 260 MB",
+  "old house: 577 draw calls > 350 (Low)",
+  "old house: 1770205 triangles > 450000 (Low)",
+  "old house: heap 302.3 MB > 260 MB",
+  "meadow NE (far corner): 956 draw calls > 350 (Low)",
+  "meadow NE (far corner): 2308145 triangles > 450000 (Low)",
+  "meadow NE (far corner): heap 302.7 MB > 260 MB",
+  "villa garden @dusk: 1520897 triangles > 450000 (Low)",
+  "villa garden @dusk: heap 302.9 MB > 260 MB",
+  "park entrance @dusk: 1112 draw calls > 350 (Low)",
+  "park entrance @dusk: 2449926 triangles > 450000 (Low)",
+  "park entrance @dusk: heap 303.3 MB > 260 MB",
+  "mall entrance @dusk: 1539 draw calls > 350 (Low)",
+  "mall entrance @dusk: 2413763 triangles > 450000 (Low)",
+  "mall entrance @dusk: heap 303.7 MB > 260 MB",
+  "villa garden @night: 1520281 triangles > 450000 (Low)",
+  "villa garden @night: heap 303.4 MB > 260 MB",
+  "park entrance @night: 988 draw calls > 350 (Low)",
+  "park entrance @night: 2312997 triangles > 450000 (Low)",
+  "park entrance @night: heap 303.6 MB > 260 MB",
+  "mall entrance @night: 1484 draw calls > 350 (Low)",
+  "mall entrance @night: 2350191 triangles > 450000 (Low)",
+  "mall entrance @night: heap 304.1 MB > 260 MB",
+  "park entrance [tier 0]: 796 draw calls > 350 (Low)",
+  "park entrance [tier 0]: 2089661 triangles > 450000 (Low)",
+  "park entrance [tier 0]: heap 304.4 MB > 260 MB",
+  "park entrance [tier 1]: 736 draw calls > 500 (Medium)",
+  "park entrance [tier 1]: 2306841 triangles > 900000 (Medium)",
+  "park entrance [tier 2]: 736 draw calls > 650 (High)",
+  "park entrance [tier 2]: 2623705 triangles > 1500000 (High)"
+ ],
+ "notes": [
+  "2 AudioContexts after the first click (target: exactly 1)",
+  "first click blocked the main thread for 4255 ms (audio start hitch; target < 100 ms)"
+ ]
+}

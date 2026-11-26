@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "Optional recordings. Map a loop id to a file in this folder to replace the synthesised loop. See ASSETS.md.",
+  "beds": {}
+}

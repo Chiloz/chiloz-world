@@ -1,0 +1,15 @@
+name = "chiloz-world-npc"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+FIREBASE_PROJECT = "chiloz-world"
+GEMINI_MODEL = "gemini-2.5-flash"   # or "gemini-2.5-flash-lite" if the free daily limit runs out
+REQUIRE_AUTH = "true"        # set to "false" ONLY for local testing without sign-in
+
+# Secret (never put it in this file):
+#   npx wrangler secret put GEMINI_API_KEY
+# Deploy:
+#   npx wrangler login && npx wrangler deploy
+# Check:
+#   curl https://chiloz-world-npc.<your-subdomain>.workers.dev/health

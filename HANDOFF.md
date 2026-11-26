@@ -1,0 +1,189 @@
+READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
+
+# HANDOFF (Phase 5)
+
+## What changed in Phase 5: AI residents you can talk to
+- **Walk up to any resident**: a "Talk to Kofi" button appears (E on a keyboard). They stop, turn to face you, wave, and a chat sheet opens with a mood icon, five quick replies and a text box. Their words type out with a soft voice blip, and also show as a speech bubble over their head.
+- **The answer comes from Gemini** (through your Cloudflare Worker) when it can, and from **built-in lines** (`npclines.js`) when it cannot. It never shows an error and never hangs: a busy / offline / rate-limited AI makes the voice "rest" for 15 s, then 30, 60, 120, 300 s, and the sheet says so in plain words. One AI request per 3.5 s per player. The opening "Hello" is always built in, so it costs no quota.
+- **They remember you**: the last 8 turns per resident, on your device and (signed in) in your `/npcMemory` in the database. The AI gets them as history. "Forget" in the sheet wipes it.
+- **They can act on what was said**: "walk with me" makes them walk with you for 90 s; "let's go to the coffee shop / mall / park" sends them there; "go home" sends them home.
+- Built-in lines understand about 25 kinds of message and use the resident's needs, the time and the weather.
+- **Fixed a Phase 4 bug**: "Just me, offline" (and the character picker previews) crashed with `createCharacter is not defined`, so solo play never finished starting. One missing import in `avatar.js`. If you tried solo mode on the Phase 4 zip and it hung, that was why.
+
+## Turn the residents' voices on (only you can do this: about 10 minutes)
+Until you do, residents talk with their built-in lines (the sheet says "Everyday chat (the AI voice is not switched on yet)").
+1. Get a Gemini key: Google AI Studio > Get API key. **Never paste it into a chat, a file or the zip.**
+2. `cd worker` then `npx wrangler login` and `npx wrangler deploy`. It prints an address like `https://chiloz-world-npc.YOUR-SUBDOMAIN.workers.dev`.
+3. `npx wrangler secret put GEMINI_API_KEY` and paste the key at the prompt.
+4. Check it: open `https://chiloz-world-npc.YOUR-SUBDOMAIN.workers.dev/health`. You want `"ok":true,"configured":true`.
+5. Put that address (no slash at the end) in `public/firebase-config.js` as `NPC_WORKER_URL`, then `firebase deploy --only hosting`.
+6. In the game: sign in (guest is fine), walk to a resident, press E, type something. The sheet's small line should say "Live replies".
+7. **Check your real Gemini limits** in Google AI Studio (rate limits for your project). The free tier is shared by every player and is small (reported around 250 requests a day for 2.5 Flash, less on some accounts). If it runs out the game keeps working on built-in lines; to stretch it, set `GEMINI_MODEL = "gemini-2.5-flash-lite"` in `worker/wrangler.toml` and `npx wrangler deploy` again.
+The Worker only answers requests from `chiloz-world.web.app`, `chiloz-world.firebaseapp.com` and a few localhost ports, and only for a valid Firebase sign-in of project `chiloz-world`. If you add a custom domain, add it to `ALLOWED_ORIGINS` in `worker/src/index.js`.
+
+## Tests (all run here)
+- `node tools/workertest.mjs`: **38 checks PASS** (real RS256 token verification with throw-away keys, origins, rate limits, 429 / 500 / blocked / empty / hanging Gemini, the secret never leaves the header).
+- `node tools/talktest.mjs`: **64 checks PASS** (set out in PROGRESS.md): the real game talking to the real Worker code with a fake Gemini; AI answer, cooldown, 429 rest, Worker offline, memory + Forget, follow, go_coffee, hostile text, walking away, zero console errors.
+- Re-run after Phase 5 and still PASS: `mptest` (35), `rulescheck --selftest`, `skyshare`, `townaudit`.
+- Rules were not changed; the Phase 4 table (101 cases) already covers `/npcMemory`.
+
+## Honest limits
+- **Never run against the real Gemini, the real Cloudflare network or real Firebase** (no network here). The Worker code is exercised through a fake Gemini; expect a small first-run fix, most likely a model name or a CORS origin.
+- What a player types, their display name and the resident's current mood / needs are sent to Google (Gemini) through the Worker. The Worker keeps nothing. Say so to your friends.
+- The AI is only as good as the model: it can occasionally ignore the "1-3 short sentences" rule (the Worker cuts replies at 240 characters).
+- Residents only talk about what the prompt tells them (the town's main places). They do not know what other residents said, and each player has their own memory of them.
+- Talking works only for residents with a body on screen (within the draw distance), not for ones asleep inside.
+- No speech synthesis: the "voice" is a blip. The Voices slider controls it.
+- Phase 6 (wildlife) is not started.
+
+# Earlier: Phase 4 summary (the steps below are still the ones to follow for Firebase)
+
+
+## What changed in Phase 4: accounts, multiplayer, characters, houses
+- **Welcome card** at start: Continue with Google, Play as a guest, or Just me (offline, exactly the old game). Then a **profile sheet**: name, one of **60 characters** (the Cast: 15 per species per sex) or, for the two owners, their main character, and a **home** (any of 56 town houses, 12 cabins, or the Villa for owners). Your 3D self previews the pick live behind the sheet.
+- **Other people**: presence ~10x a second, smoothed; 3D bodies for the nearest few (cap by quality tier 4/8/14), name tags, chat bubbles, dots on the minimap. Enter = chat (120 letters, plain text only), F = wave (cast bodies), H = walk to your home (Shift+H inside).
+- **One clock, one date, one sky for everyone** (server time). Time/weather controls lock online; the two owners get a "Shared clock" panel in Settings.
+- **Every town house can be entered** (the nearest one gets a furnished room, lit at night; others are the old solid boxes). Corner label shows "Name's home".
+- **The Villa is private**: gate collider + server rule. Only josaphatkychiloz@gmail.com (main penguin) and spikesam019@gmail.com (main bunny), signed in with Google and verified, can use it or the main characters.
+- `database.rules.json` + 101-case table; offline interpreter + real-emulator test.
+
+## Turn the online game on (only you can do this: about 10 minutes)
+Until you do, the game runs in **test mode**: no keys, so only tabs on the same device see each other (`?local=1` forces it; `?local=1&owner=penguin` tries owner features).
+1. Firebase console, project **chiloz-world** > Project settings > Your apps > add a **Web app**. Copy `apiKey` and `appId` into `public/firebase-config.js` (the rest is filled in).
+2. Build > Authentication > Sign-in method: enable **Google** and **Anonymous**. Settings > Authorized domains: add your hosting domain(s).
+3. Build > Realtime Database > Create database. If its URL differs from `https://chiloz-world-default-rtdb.firebaseio.com` (other region), fix `databaseURL` in the config.
+4. `firebase deploy --only database,hosting` (rules come from `database.rules.json`).
+5. Run the real rules test once: `cd tools && npm install && npm run test:rules` (needs Java; starts the emulator). Offline version: `npm run rules`.
+6. Open the site in two browsers, join as two guests, check they see each other.
+
+## Tests (all run here)
+`node tools/mptest.mjs` two-tab test: 35 checks PASS. `node tools/rulescheck.mjs --selftest` 101 cases PASS and it catches 5 deliberately broken rules. `node tools/skyshare.test.mjs`, `skycheck`, `audiocheck`, `townaudit` still PASS.
+
+## Honest limits
+- **Never run against real Firebase or the real emulator** (no network/Java here). The real SDK path is the same code as the test path, but expect a small first-run fix.
+- Rules assume a missing token field reads as null; the emulator test is where that gets proven.
+- Everyone receives everyone's presence (fine for dozens of players; cell sharding is the path to hundreds). Spark free plan limits: 100 simultaneous connections.
+- Wave animates cast bodies only; the two main characters have no wave pose yet.
+- Phase 5 (AI residents) is not started. `npcMemory` rules exist, the client does not use them yet.
+
+# Earlier: Phase 3 summary
+
+## What changed in Phase 3
+
+- **The sky is real.** `astro.js` works out where the sun, moon, five planets and 5,044 catalogue stars are over Lusaka (15.42 S, 28.28 E) for any date and hour. It is checked against astropy: `python3 tools/skyref.py && node tools/skycheck.mjs` -> **PASS** (worst error: sun 0.005 deg, moon 0.053, planets 0.027, stars 0.008; the tool first proves it would catch a 1 deg mistake). The Southern Cross, Canopus, Achernar, the Magellanic Clouds and the Milky Way stand where they do in the real sky.
+- **Time and calendar.** `clock.js`: day length is a setting (**5 / 12 / 24 (default) / 48 real minutes**), saved. The game starts on **today's real date in Lusaka** and rolls the date at midnight, so the real moon phase and season show. Settings -> "Date & season" can hold mid-rains, cool-dry or hot-dry (8 Oct, the look the game was tuned in). Clock times are now civil time (CAT, UTC+2), so sunrise and sunset match real Lusaka. `timeAtEpoch()` is ready for Phase 4's shared server clock (nothing networked yet).
+- **Moon**: real position and real phase (lit by the real sun direction, with earthshine), faintly visible by day, light strength follows the phase (a new moon is dark). Drawn ~3.8x its real size so the phase reads on a phone (`uMoonRad`).
+- **Stars** (`skyfx.js`): one draw call. Brightness from magnitude, colour from B-V, twinkle (more near the horizon), faded by twilight, moonlight and clouds, hidden by hills and trees. Planets (Mercury, Venus, Mars, Jupiter, Saturn) are separate points. **Milky Way + Magellanic Clouds** come from a baked map (`assets/milkyway.jpg`). Settings -> "Show constellations & star names" draws the stick figures and labels.
+- **Seasons**: the land is straw-coloured at the end of the dry season and greener in the rains (`greenness()`, one tint inside `macroTint`); the end of the dry season is hazy and dusty.
+- **Weather** (`skyweather.js`, `rain.js`): clear, fair, cloudy, overcast, rain, thunderstorm, following Lusaka's climate (rainy season Nov-Apr with afternoon storms; almost no cloud May-Sep). Clouds build in ~30 s; rain darkens the ground (wet) and dries over ~3 min; fog thickens; lightning flashes the clouds and thunder arrives after distance/343 s; storms ask the wind for a windy spell; street lamps and windows come on when a storm is dark enough. Birds go quiet in rain and frogs call.
+- **Sound**: two new synthesised loops (`rain`, `roof` = rain heard indoors) and `thunderVoice` (muffled indoors). `audiocheck.mjs` now includes a downpour with two thunderclaps: PASS.
+- **Quality tiers** got `starMag` (5.0 / 5.7 / 6.1 = ~1,600 / 3,900 / all stars) and `rain` (700 / 1,600 / 3,200 streaks).
+- New files: `astro.js`, `clock.js`, `skyfx.js`, `skyweather.js`, `rain.js`, `assets/stars.bin`, `assets/constellations.json`, `assets/stars.names.json`, `assets/milkyway.jpg`, `tools/skycheck.mjs`, `tools/skyref.py`, `tools/buildsky.py`. Edited: `environment.js`, `main.js`, `hud.js`, `index.html`, `styles.css`, `ambience.js`, `audiosynth.js`, `quality.js`, `config.js`, `tools/audiocheck.mjs`. Removed: `assets/night_equirect.jpg`.
+- Console: `meadow.sky.find('Canopus' | 'moon' | 'Venus')`, `.weather('storm', true)` (true = instantly), `.strike(900)`, `.date(2026, 12, 21)`, `.dayMinutes(12)`, `.guides(true)`, `.info()`.
+
+### Things to know / not done in Phase 3
+- Wind-driven rain only leans a little; there are no puddles or splash rings, and rain streaks are 1 px lines (thin on very high-DPI phones).
+- Tree leaves do not change with the season (only the ground and grass do).
+- Moon markings are procedural noise, not the real maria; the moon is not rotated by latitude.
+- `tools/harness.mjs` crashes in this sandbox with "waitForFunction timeout" on the untouched Phase 2 code too (so it is the sandbox, not Phase 3). Instead I swept rain, storm, constellation guides, indoors, mall, other dates and day lengths in headless Chromium: **0 console errors**; `skycheck`, `audiocheck`, `townaudit` all pass. Please run the harness on your own machine.
+- I could not run a real GPU here: the screenshots in this session came from a software renderer. Please check night sky, a storm and the settings panel on your phone (`?debug=1` shows frame time).
+- The headless character picker overlay appears first on a clean profile (pre-existing).
+
+---
+
+# Earlier: Phase 2 summary
+
+## What changed in Phase 2
+
+- **Bigger map**: 640 x 640 m. The old land is unchanged; the new ring has the town's west edge, the West End lane, the north woods, south fields and the football ground.
+- **The town** (west of the old house): flat pad, tarmac grid with pavements, junction squares and kerbs painted into one texture, civic square with fountain and clock tower, market, taxi rank, church, mosque, clinic, school, fire and fuel stations, shops, 16 houses in the blocks.
+- **Housing lanes**: dirt lanes with 40 more houses (Riverside, Northeast, East Bank, Villa Lane, West End). Houses sit on stone plinths so they stay level on the hills.
+- **Football ground** with a striped pitch, goals, stand and a water tower; four crop fields in the south.
+- **Street lights**: 81 lamps in town + 9 in the park. Dusk turns on the bulbs, halos and light pools; only the 2 / 4 / 6 nearest are real lights.
+- **Park upgrade**: playground, picnic shelters, flower beds, kiosk, more lamps.
+- **Residents** live in the new houses and have a new "town" errand; the minimap, the nav grid and the keep-clear rules for trees and grass know about all of it.
+- New files: `townplan.js`, `townbuild.js`, `streetlights.js`, `parkplay.js`, `tools/townaudit.mjs`. Edited: `config.js`, `layout.js`, `environment.js`, `navgrid.js`, `trees.js`, `npc.js`, `minimap.js`, `main.js`, `index.html`, `tools/harness.mjs`.
+- Measured (probe, Low tier, noon): town square 162 draw calls / 262k triangles; West End lane 83 / 196k; worst seen near the coffee shop 371 calls (that spot was already over before Phase 2). JS heap 263-280 MB.
+
+---
+
+# Earlier: Phase 1 summary
+
+## What changed in this phase
+
+**Smoothness**
+- New `public/quality.js`: Low / Medium / High as one table, plus an adaptive governor that steps quality down within 2 seconds of the frame rate dropping and back up after 20 seconds of headroom. Settings → Graphics: Auto / Low / Medium / High (your choice is the ceiling).
+- New `public/detail.js`: things too small to see at their distance are not drawn; far buildings are reduced to their walls and roof; 11 real lamps became a pool of 2 / 4 / 6.
+- `environment.js`: the ground is 64 chunks with three levels of detail instead of one 500,000-triangle sheet.
+- `trees.js`: three levels per tree; everything beyond the middle distance is one camera-facing picture (270 trees in one draw call).
+- Characters: your avatar is 18k triangles on a phone (was 192k); residents are capped per tier and lose their fur shells below High.
+- Loading is 16 short steps behind a progress bar instead of a ~10 s freeze.
+
+**Sound**
+- New `public/audio.js`, `audiosynth.js`, `ambience.js`; `windsound.js` and `watersound.js` are deleted.
+- All five of your suspects are fixed: no crackle layer, nothing synthesised on the main thread at the first tap (a Web Worker does it), one AudioContext, parameter updates 15 times a second instead of 1,440, and positional sources through PannerNodes.
+- Eight zones crossfade as you move (meadow, woods, shore, street, park, mall, indoors, villa). Every building is now "indoors", not just the old house.
+- New: birds and doves by day, crickets and frogs by night, the villa's aquarium and pool, quiet footsteps on grass / road / floor / wood.
+- Settings → Sound: master, nature, effects and voices sliders plus mute, remembered between visits. Audio pauses when the tab is hidden.
+
+**Phone layout**: 44 px touch targets, notch-safe edges, the settings panel becomes a bottom sheet in portrait, and a compact layout on short landscape screens.
+
+**Tools**: `tools/audiocheck.mjs` (new), `tools/probe.mjs` (new), `tools/harness.mjs` (updated for the governor).
+
+## Measured results (headless Chromium, software GPU: counts are real, frame rates are not)
+
+| Stop (Low tier) | Draw calls before → now | Triangles before → now |
+|---|---|---|
+| Villa garden | 241 → 129 | 1.81 M → 312k |
+| Villa inside | 920 → 327 | 2.61 M → 639k |
+| Park entrance | 809 → 271 | 2.29 M → 370k |
+| Mall entrance | 1297 → 438 | 2.12 M → 382k |
+| Cabin #0 | 1357 → 203 | 2.68 M → 303k |
+
+- Console errors in the full scripted walk (noon, dusk, night, all three tiers): **0**.
+- Audio: 1 context (was 2); 31-46 persistent nodes against a budget of 70 (was 58); the first tap blocks the main thread for about 35 ms (was 167 ms).
+- `node tools/audiocheck.mjs`: **PASS**. All 16 loops and a 40-second walk through the real mixer: no clipping (peak −5.2 dBFS), 0 clicks, 0 pops, no DC, all loop seams clean. The tool first proves its detectors catch a planted click, pop, bad seam and clipped tone.
+
+## Where Phase 1 fell short (the harness still prints FAIL)
+
+I did not loosen the budgets to get a green tick. Against PLAN.md §3:
+
+1. **Villa interior on Low: 639k triangles** (budget 450k). The aquarium is ~180k of it even after thinning. It is 4x lighter than before, but it is the heaviest place a phone can stand, and it is where you two wake up.
+2. **Draw calls where residents gather**: mall entrance 438-556 on Low (budget 350), park at night 375; Medium mall 642 and cabins 663 (budget 500); High mall 793, cabins 804 (budget 650). A resident is ~25 separate draw calls. The real fix is merging each resident into a few meshes: I recommend doing it at the start of Phase 6 (wildlife), which needs the same instancing work.
+3. **JS heap 250-275 MB** (Low budget 260, was ~300). Barely moved. Still a risk on 3-4 GB Android phones.
+4. **Load**: the mall (0.8 s), trees (0.5 s) and villa (0.45 s) are still single blocks on a desktop CPU, so on a slow phone each could be a 2-5 s pause in the progress bar. Only the terrain builds in true slices.
+5. **Not built**: freeing GPU memory of far buildings; a low-poly body for far residents.
+
+## Deploy (Hosting only, same as before)
+
+    npm install -g firebase-tools      # once
+    firebase login                     # once
+    firebase deploy --only hosting     # from the folder that contains firebase.json
+
+Live address: https://chiloz-world.web.app  Rules arrive in Phase 4, the Worker in Phase 5.
+
+## Things only you can do (please do 1 and 2 before Phase 2: they decide whether Phase 1 really worked)
+
+1. **Real phone test.** Open `https://chiloz-world.web.app/?debug=1` on your phone and your girlfriend's. Walk Villa (inside and garden) → park → mall. Send me, for each place: `fps`, `worst`, `calls`, `tris`, and the `tier ... level N/8` line. Watch whether the level settles or keeps changing. Nothing in this phase has been seen on a real GPU.
+2. **Listen.** Headphones first, then phone speaker. I cannot hear, and a passing click test does not mean it sounds good. Specifically: (a) is any crackle or harshness left in wind, especially in the woods; (b) do the birds, doves, frogs and crickets sound acceptable or fake (they are synthesised: ASSETS.md explains how to drop in real recordings); (c) are footsteps too loud or annoying; (d) does going indoors feel right; (e) is the overall level right at the default volume.
+3. **iPhone / Safari.** Untested. The sound relies on a module Web Worker (Safari 15+); there is a fallback, but it has never run on a real iPhone.
+4. Tell me where `ground_*.jpg`, `tuft*`, `clouds.png` and `night_equirect.jpg` came from, so ASSETS.md can record their licence.
+5. Later (Phase 4): enable Google + Anonymous sign-in and create the Realtime Database. Later (Phase 5): deploy the Worker and `npx wrangler secret put GEMINI_API_KEY`. Never paste the key into a chat or a file.
+
+## Extras I added
+
+- Footsteps on four surfaces, and a dove, frogs and crickets (the brief asked for clean ambience; these give the zones something to say).
+- `tools/audiocheck.mjs` writes a WAV and a spectrogram of every loop and of the test walk to `tools/reports/audio/`, so you can audition sounds without the game.
+- The Auto line in Settings shows the tier the governor is on right now.
+- `?q=0|1|2` and `?gov=0` in the address bar, `meadow.stats()` in the console (quality, terrain, trees, culling, lamps, audio, load steps).
+- Tree geometry is released from JavaScript memory once it is on the GPU.
+- The debug overlay shows the governor level and the audio manager's own node count.
+
+## Known limits right now
+
+- Everything under "Where Phase 1 fell short".
+- Far-tree cards are a flat photo: at the hand-over distance (75 m on Low) a tree can visibly change shape as you approach. Raise `treeMid` in `quality.js` if it bothers you.
+- Small props pop in as you approach buildings on Low (signs at ~30-50 m). That is the trade for the draw-call cut; `detail` in `quality.js` scales it.
+- Residents already built keep the detail level they were built with when the tier changes.
+- The `street` zone has no sound of its own yet (there is no town until Phase 2).
+- The quality choice starts at Auto for everyone (new storage key).

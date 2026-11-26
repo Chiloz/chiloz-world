@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "note": "Node names inside each pack GLB equal the model names below. After cloning a node ALWAYS reset position to 0,0,0 (nodes are spaced along X only so the pack opens nicely in a viewer). Pivot, scale and per-tree world height still have to be checked against the game's tree heights in Phase 6.",
+ "packs": {
+  "trees_v1.glb": {
+   "category": "trees",
+   "source": "Quaternius Stylized Nature MegaKit (Standard)",
+   "license": "CC0",
+   "bytes": 3196756,
+   "nodes": {
+    "CommonTree_1": 6265,
+    "CommonTree_3": 3505,
+    "CommonTree_5": 3182,
+    "Pine_1": 3947,
+    "Pine_3": 4964,
+    "TwistedTree_1": 9564,
+    "DeadTree_1": 6169,
+    "Bush_Common": 900
+   }
+  },
+  "ground_v1.glb": {
+   "category": "ground_cover",
+   "source": "Quaternius Stylized Nature MegaKit (Standard)",
+   "license": "CC0",
+   "nodes": {
+    "Rock_Medium_1": 342,
+    "Rock_Medium_2": 244,
+    "Rock_Medium_3": 522,
+    "Grass_Common_Short": 155,
+    "Grass_Common_Tall": 326,
+    "Fern_1": 288,
+    "Flower_3_Group": 755,
+    "Flower_4_Group": 1690,
+    "Clover_1": 379,
+    "Plant_1": 120
+   },
+   "bytes": 581812
+  }
+ },
+ "nodes_value_is": "triangle count"
+}

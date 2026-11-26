@@ -1,0 +1,22 @@
+{
+  "name": "chiloz-world-tools",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only tools for Chiloz World (test harness, land survey). Not deployed.",
+  "scripts": {
+    "test": "node harness.mjs",
+    "test:quick": "node harness.mjs --quick --profile=desktop",
+    "survey": "node survey.mjs",
+    "rules": "node rulescheck.mjs --selftest",
+    "test:rules": "firebase emulators:exec --only database --project demo-chiloz-world \"node rules.emulator.test.mjs\"",
+    "test:net": "node mptest.mjs",
+    "test:worker": "node workertest.mjs",
+    "test:talk": "node talktest.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "firebase": "^10.14.1",
+    "firebase-tools": "^13.0.0",
+    "@firebase/rules-unit-testing": "^3.0.4"
+  }
+}

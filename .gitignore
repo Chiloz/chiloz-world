@@ -1,0 +1,17 @@
+node_modules/
+tools/reports/
+.firebase/
+*.log
+.dev.vars
+.wrangler/
+
+# audiocheck renders (regenerate with: node tools/audiocheck.mjs)
+tools/reports/audio/*.wav
+
+node_modules/
+dist/
+build/
+.next/
+.env*
+*serviceAccount*.json
+*firebase-adminsdk*.json

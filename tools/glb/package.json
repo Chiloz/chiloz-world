@@ -1,0 +1,12 @@
+{
+  "name": "chiloz-glb-tools",
+  "private": true,
+  "type": "module",
+  "description": "Offline tools: pack source glTF models into optimized GLB packs, and audit GLBs against the budgets in GLB_PLAN.md. Not deployed.",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "sharp": "^0.33.0"
+  }
+}

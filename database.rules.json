@@ -1,0 +1,79 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "players": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'char', 'house', 'updatedAt'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+        "char": { ".validate": "newData.isString() && newData.val().matches(/^(main_penguin|main_bunny|(penguin|bunny)-[mf]-(0[1-9]|1[0-5]))$/) && (newData.val() !== 'main_penguin' || (auth.token.email_verified === true && auth.token.email === 'josaphatkychiloz@gmail.com')) && (newData.val() !== 'main_bunny' || (auth.token.email_verified === true && auth.token.email === 'spikesam019@gmail.com'))" },
+        "house": { ".validate": "newData.isString() && newData.val().matches(/^(main|home-[0-9]{1,2}|cabin-[0-9]{1,2})$/) && (newData.val() !== 'main' || (auth.token.email_verified === true && (auth.token.email === 'josaphatkychiloz@gmail.com' || auth.token.email === 'spikesam019@gmail.com')))" },
+        "lastX": { ".validate": "newData.isNumber() && newData.val() >= -320 && newData.val() <= 320" },
+        "lastZ": { ".validate": "newData.isNumber() && newData.val() >= -320 && newData.val() <= 320" },
+        "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['x', 'z', 'y', 'yaw', 'a', 't']) && (newData.child('x').val() < -240 || newData.child('x').val() > 300 || newData.child('z').val() < 1930 || newData.child('z').val() > 2270 || (auth.token.email_verified === true && (auth.token.email === 'josaphatkychiloz@gmail.com' || auth.token.email === 'spikesam019@gmail.com')))",
+        "x": { ".validate": "newData.isNumber() && newData.val() >= -3200 && newData.val() <= 3200" },
+        "z": { ".validate": "newData.isNumber() && newData.val() >= -3200 && newData.val() <= 3200" },
+        "y": { ".validate": "newData.isNumber() && newData.val() >= -100 && newData.val() <= 400" },
+        "yaw": { ".validate": "newData.isNumber() && newData.val() >= -330 && newData.val() <= 330" },
+        "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7" },
+        "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "chat": {
+      ".read": "auth != null",
+      "$zone": {
+        ".indexOn": ["t"],
+        ".validate": "$zone.matches(/^[a-z0-9]{1,12}$/)",
+        "$msg": {
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['uid', 'name', 'text', 't'])",
+          "uid": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 600000" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "world": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'josaphatkychiloz@gmail.com' || auth.token.email === 'spikesam019@gmail.com')",
+      ".validate": "newData.hasChildren(['dayMinutes', 'anchorMs', 'anchorHour', 'anchorDay'])",
+      "dayMinutes": { ".validate": "newData.isNumber() && (newData.val() === 5 || newData.val() === 12 || newData.val() === 24 || newData.val() === 48)" },
+      "anchorMs": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000" },
+      "anchorHour": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 24" },
+      "anchorDay": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 200000" },
+      "$other": { ".validate": false }
+    },
+
+    "npcMemory": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$npc": {
+          ".validate": "$npc.matches(/^[a-z0-9-]{1,32}$/) && newData.hasChildren(['turns', 't'])",
+          "turns": {
+            "$i": { ".validate": "$i.matches(/^[0-7]$/) && newData.isString() && newData.val().length <= 300" }
+          },
+          "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chiloz World</title>
+<meta name="description" content="Chiloz World: a cozy 3D small town to walk around with friends.">
+<meta name="theme-color" content="#12241a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Caveat:wght@500;700&family=Playfair+Display:wght@600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Main stage: WebGL canvas + HUD containers. All behaviour lives in the ES modules (see main.js). -->
+<div id="stage" tabindex="0" role="application" aria-label="Chiloz World: an interactive 3D world with a house, a park and a lake, a coffee shop, a three-storey mall and a five minute day. Drag to look around, W A S D to walk.">
+  <canvas id="gl"></canvas>
+  <canvas id="lens" aria-hidden="true"></canvas>
+
+  <div class="hud clock">
+    <div class="time" id="clock">16:30</div>
+    <div class="phase" id="phase">Golden hour</div>
+    <div class="meta"><span id="sunInfo">Sun +12&deg;</span><span id="dateInfo">15.4&deg;S</span></div>
+    <div class="meta sky2"><span id="wxInfo"></span><span id="moonInfo"></span></div>
+  </div>
+
+  <div id="where" class="hud" aria-live="polite"></div>
+  <p class="hint" id="hint">Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; hold Shift or tap Run (R) to run &middot; M for the big map &middot; K = Riverdale Mall &middot; gear = settings</p>
+  <div id="stick" hidden aria-label="On-screen joystick: push to walk, push all the way to run"><div class="knob"></div></div>
+  <div id="lockHint" aria-hidden="true">Click once on the scene, then just slide your finger on the trackpad to look around &middot; Esc gives the cursor back</div>
+  <div id="cross" aria-hidden="true"></div>
+
+  <!-- top-right: gear button (opens the settings panel) + minimap -->
+  <button id="gear" class="hud" type="button" aria-label="Settings and controls" aria-expanded="false" aria-controls="panel" title="Settings &amp; controls">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6l2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h3.8c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.200-.6 1.700-1l2.400 1c.2.1.5 0 .6-.2l1.900-3.300a.5.5 0 0 0-.1-.6zM12 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z"/></svg>
+  </button>
+  <div id="mapWrap" class="hud" title="Map (M)"><canvas id="minimap" aria-label="Map: click to enlarge"></canvas><span id="mapHint">click to close</span></div>
+  <button id="stickBtn" class="hud" type="button" aria-pressed="false" title="Show / hide the on-screen joystick on the left (J)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.2 3.5h-2.2v3h-2v-3H8.800L12 2zm0 20l-3.200-3.500H11v-3h2v3h2.200L12 22zM2 12l3.500-3.200V11h3v2h-3v2.200L2 12zm20 0l-3.500 3.200V13h-3v-2h3V8.800L22 12zm-10-3.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z"/></svg>
+    <span>Stick</span>
+  </button>
+  <button id="runBtn" class="hud" type="button" aria-pressed="false" title="Walk / Run (R). Shift also runs while held.">
+    <svg id="icoWalk" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.500 5.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.800 8.900 7 23h2.100l1.800-8 2.100 2v6h2v-7.500l-2.100-2 .6-3A7.300 7.300 0 0 0 19 14v-2c-1.900 0-3.500-1-4.300-2.400l-1-1.600c-.4-.6-1-1-1.700-1-.3 0-.5.100-.8.100L6 8.300V13h2V9.600l1.800-.7z"/></svg>
+    <svg id="icoRun" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M13.500 5.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM20 11.500V9.300c-1.600 0-2.900-.8-3.700-1.900l-1.300-1.600c-.4-.5-1-.8-1.700-.8-.4 0-.7.100-1 .2L7 8v5h2V9.600l1.800-.7-1.600 8.400-4.900-1L4 18l6.200 1.200.6-3.100 2.200 2.100V23h2v-6.500l-2.100-2 .6-3A7.700 7.700 0 0 0 20 11.500z"/></svg>
+    <span id="runLabel">Walk</span>
+  </button>
+
+  <div class="hud bar" id="panel" role="region" aria-label="Settings">
+    <button id="play" type="button" aria-label="Pause time">
+      <svg id="icoPause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
+    </button>
+    <button id="sound" type="button" aria-pressed="true" aria-label="Mute sound" title="Sound on / off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="soundIcon" d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
+    </button>
+    <div class="scrub">
+      <label for="tod">Time of day</label>
+      <input id="tod" type="range" min="0" max="24" step="0.01" value="16.5">
+      <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    </div>
+    <div class="tele" role="group" aria-label="Go to">
+      <button type="button" class="chip" id="goHouse" title="Go to YOUR house, the Expensive House (H) - Shift+H goes inside">My house</button>
+      <button type="button" class="chip" id="goPark" title="Go to the park and lake (P)">Park &amp; lake</button>
+      <button type="button" class="chip" id="goTown" title="Go to the town centre (T)">Town</button>
+      <button type="button" class="chip" id="goMall" title="Go to Riverdale Mall (K)">Mall</button>
+      <button type="button" class="chip" id="goCabin" title="Visit the log cabins in the woods (B) - press again for the next one">Cabins</button>
+      <button type="button" class="chip" id="goCoffee" title="Go to the coffee shop (C)">Coffee shop</button>
+    </div>
+    <label class="sel">Day length
+      <select id="dayLen">
+        <option value="5">5 min = 24 h (fast)</option>
+        <option value="12">12 min = 24 h</option>
+        <option value="24" selected>24 min = 24 h</option>
+        <option value="48">48 min = 24 h (slow)</option>
+      </select>
+    </label>
+    <label class="sel">Date &amp; season
+      <select id="calendar">
+        <option value="real" selected>Today's real date</option>
+        <option value="fixed:01-15">Mid rains (15 Jan)</option>
+        <option value="fixed:07-15">Cool dry (15 Jul)</option>
+        <option value="fixed:10-08">Hot dry (8 Oct)</option>
+      </select>
+    </label>
+    <label class="sel">Sky weather
+      <select id="skyWx">
+        <option value="auto" selected>Automatic (follows the season)</option>
+        <option value="clear">Clear</option>
+        <option value="cloudy">Cloudy</option>
+        <option value="rain">Rain</option>
+        <option value="storm">Thunderstorm</option>
+      </select>
+    </label>
+    <label class="sel row"><input type="checkbox" id="guides"> Show constellations &amp; star names</label>
+    <label class="sel">Time speed
+      <select id="speed">
+        <option value="0.5">0.5&times;</option>
+        <option value="1" selected>1&times;</option>
+        <option value="2">2&times;</option>
+        <option value="5">5&times;</option>
+      </select>
+    </label>
+    <label class="sel">Look (trackpad / mouse)
+      <select id="lookMode">
+        <option value="move" selected>Just move your finger (click once to start)</option>
+        <option value="drag">Click &amp; drag</option>
+      </select>
+    </label>
+    <label class="sel">Look speed
+      <input id="lookSens" type="range" min="0.3" max="2.5" step="0.05" value="1" aria-label="Look speed">
+    </label>
+    <label class="sel">On-screen joystick (left side)
+      <select id="stickMode">
+        <option value="0" selected>Off</option>
+        <option value="1">On</option>
+      </select>
+    </label>
+    <label class="sel">Residents (NPCs) shown nearby
+      <select id="npcMode">
+        <option value="0">Off</option>
+        <option value="8">Few</option>
+        <option value="16">Normal</option>
+        <option value="99" selected>Auto (as many as runs smoothly)</option>
+      </select>
+    </label>
+    <label class="sel">Graphics
+      <select id="quality">
+        <option value="-1" selected>Auto (adapts to this device)</option>
+        <option value="0">Low (phones)</option>
+        <option value="1">Medium</option>
+        <option value="2">High</option>
+      </select>
+    </label>
+    <fieldset class="snd" id="ownerClock" hidden>
+      <legend>Shared clock (owners)</legend>
+      <label>Day length <select aria-label="Real minutes per game day for everyone online"><option value="5">5 min</option><option value="12">12 min</option><option value="24" selected>24 min</option><option value="48">48 min</option></select></label>
+      <label>Set the hour to <input type="number" min="0" max="23.99" step="0.25" placeholder="now" aria-label="Hour of the day for everyone, 0 to 24"></label>
+      <button type="button" class="chip">Apply for everyone</button><span class="msg" role="status"></span>
+    </fieldset>
+    <fieldset class="snd" id="soundBox">
+      <legend>Sound</legend>
+      <label>Volume <input id="volMaster" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Master volume"></label>
+      <label>Nature <input id="volAmbience" type="range" min="0" max="1" step="0.01" value="1" aria-label="Ambience volume: wind, water, birds"></label>
+      <label>Effects <input id="volSfx" type="range" min="0" max="1" step="0.01" value="1" aria-label="Effects volume: footsteps, splashes"></label>
+      <label>Voices <input id="volVoice" type="range" min="0" max="1" step="0.01" value="1" aria-label="Voices volume"></label>
+    </fieldset>
+  </div>
+
+  <div id="loading" role="status" aria-live="polite">
+    <div class="ld">
+      <div class="ld-title">Chiloz World</div>
+      <div class="ld-track"><div class="ld-bar" id="loadBar"></div></div>
+      <div class="ld-label" id="loadLabel">Waking up&hellip;</div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js r128 as a global (CDN, with a local copy as fallback). Modules read it as `THREE`.
+     Modules need to be served over http(s):  python3 -m http.server  /  npx serve -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
