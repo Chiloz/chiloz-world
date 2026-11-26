@@ -74,47 +74,47 @@
    "models": [
     {
      "node": "Rock_Medium_1",
-     "height": 1.0,
+     "height": 0.65,
      "weight": 0.6
     },
     {
      "node": "Rock_Medium_2",
-     "height": 0.65,
+     "height": 0.42,
      "weight": 0.8
     },
     {
      "node": "Rock_Medium_3",
-     "height": 1.4,
+     "height": 0.91,
      "weight": 0.3
     },
     {
      "node": "Grass_Common_Tall",
-     "height": 1.0,
+     "height": 0.65,
      "weight": 3
     },
     {
      "node": "Fern_1",
-     "height": 0.85,
+     "height": 0.55,
      "weight": 1.5
     },
     {
      "node": "Flower_3_Group",
-     "height": 1.15,
+     "height": 0.75,
      "weight": 0.8
     },
     {
      "node": "Flower_4_Group",
-     "height": 1.15,
+     "height": 0.75,
      "weight": 0.5
     },
     {
      "node": "Clover_1",
-     "height": 0.65,
+     "height": 0.42,
      "weight": 1.2
     },
     {
      "node": "Plant_1",
-     "height": 0.75,
+     "height": 0.49,
      "weight": 1.5
     }
    ]

@@ -143,3 +143,5 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 **D-69 Simplified trees are made at load time** (every Nth leaf card, enlarged; smallest twigs dropped), so no second pack is needed.
 **D-70 Source vertex colours are ignored** (all zero in the ground pack, which would render black).
 **D-71 Only `assets/models/**/*.glb` is immutable;** manifest.json changes in place and must not be.
+
+**D-72 Grass trimmed to half height** (`GRASS_HEIGHT` in environment.js; owner request). GLB ground-cover heights reduced to 65% to match.

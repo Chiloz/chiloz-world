@@ -466,6 +466,7 @@ export function createEnvironment({ scene, renderer, lights }) {
      fixed budget of instances covers the whole 500 m field wherever you walk. Positions are
      world-stable (no popping), edges fade by shrinking, and nothing draws outside the terrain.
      Tufts also shrink to nothing on the house footprint + path (houseClear) and sway with the wind. */
+  const GRASS_HEIGHT = 0.5;           // trim: 1 = the original tall meadow
   const MAX_PER_TYPE = 30000;          // the High tier; quality.js decides how many are drawn
 
   function tuftGeometry(w, h) {
@@ -511,7 +512,7 @@ export function createEnvironment({ scene, renderer, lights }) {
           fade *= parkGrass(wp, sf_.x);                          // no grass in the lake / stream / on stone paths, a mown lawn in the park
           mat3 im = mat3(instanceMatrix);
           vec3 local = im * transformed * fade;
-          float th = length(im[1]);                              // tuft height scale
+          float th = length(im[1]) * ${GRASS_HEIGHT.toFixed(2)};   // tuft height scale (short grass sways less)
           float hk = uv.y*uv.y;
           local.xz += windBend(wp, ib.y, hk, th);
           vec3 world = vec3(wp.x, parkHeightS(padH(wp), wp, sf_) - 0.03, wp.y) + local;
@@ -556,7 +557,7 @@ export function createEnvironment({ scene, renderer, lights }) {
       t.map.encoding = THREE.sRGBEncoding;
       t.map.anisotropy = Math.min(4, maxAniso);
       const img = t.map.image;
-      const geo = tuftGeometry(t.h * img.width / img.height, t.h);
+      const geo = tuftGeometry(t.h * img.width / img.height, t.h * GRASS_HEIGHT);
       const mesh = new THREE.InstancedMesh(geo, grassMaterial(t.map, t.alpha), MAX_PER_TYPE);
       for (let i = 0; i < MAX_PER_TYPE; i++) {
         pos.set(rng(), rng(), rng());
