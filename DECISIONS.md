@@ -138,3 +138,8 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 **D-66 Animal stand-ins are proposals, not decisions:** Deer for impala / puku, Fox for jackal, Shiba for the village dog, Cow / Bull / Donkey as they are. Revisit when real African wildlife models are found. The animal bone limit (G-04 says 40, the pack has 38 to 51) is **open**, to be decided in Phase 7 after a real-phone test.
 **D-67 Phase 7 scope is "what we have" (owner, 2026-11-26).** Animals present in `incoming/` at the start of Phase 7 are the wildlife for the first release; more species are later updates. Fish and Frog packs added; they were FBX-only and were converted with FBX2glTF. Wasp conversion failed validation and is parked in `needs_fix/`.
 
+
+**D-68 GLB trees plug into the existing tree system.** models.js turns each model into the same geometry layout trees.js builds itself, so LOD, impostors, wind, shadows and colliders are unchanged. Trees are placed using the code-built sizes, so positions match with and without GLB. (Trees are shared geometry, not InstancedMesh, same as before.)
+**D-69 Simplified trees are made at load time** (every Nth leaf card, enlarged; smallest twigs dropped), so no second pack is needed.
+**D-70 Source vertex colours are ignored** (all zero in the ground pack, which would render black).
+**D-71 Only `assets/models/**/*.glb` is immutable;** manifest.json changes in place and must not be.

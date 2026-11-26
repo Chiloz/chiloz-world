@@ -68,3 +68,5 @@ Raw downloads live in `incoming/` (never deployed). Processed packs live in `pub
 |---|---|---|
 | `vendor/three.min.js` | three.js r128 | MIT |
 | Google Fonts loaded from the CDN (Bricolage Grotesque, DM Mono, Great Vibes, Caveat, Playfair Display) | fonts.google.com | SIL Open Font Licence |
+
+- `public/vendor/GLTFLoader.js`, `SkeletonUtils.js`: three.js r128 (npm `three@0.128.0`, examples/js), MIT licence.

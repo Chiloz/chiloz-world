@@ -35,6 +35,8 @@ import { buildHouse } from './house.js';
 import { createControls } from './controls.js';
 import { createHud } from './hud.js';
 import { createTrees } from './trees.js';
+import { loadModels, glbStatus } from './models.js';                      // Phase 6: GLB packs (?glb=1)
+import { createGroundCover } from './groundcover.js';
 import { createLeaves } from './leaves.js';
 import { createWeather } from './weather.js';
 import { createParkStructures } from './parkstruct.js';
@@ -148,6 +150,7 @@ function applyQuality(s, prev) {
   env.setGrass(s); env.setTerrainDetail(s.terrain);
   if (skyfx) skyfx.setQuality(s); if (rain) rain.setCount(s.rain);
   trees.setQuality(s); leaves.setQuality(s.tier);
+  if (window.__cover) window.__cover.setQuality(s);
   npcs.setQuality(s); npcs.setCap(Math.min(npcUser, s.npc));
   if (ch('chars')) { avatar.setDetail(s.chars); if (remote) remote.setDetail(s.chars); }
   if (remote) remote.setCap(s.remotes);
@@ -245,7 +248,13 @@ async function boot() {
   await step('Opening Riverdale Mall', 12, () => { mall = createMall({ scene, terrainH }); });                         // 3 floors, escalators, shops, car park
   await step('Raising the log cabins', 5, () => { cabins = createCabins({ scene, terrainH }); });                      // 12 cabins in the northern woods
   await step('Furnishing the Villa', 14, () => { const dev = detectDevice(renderer); villa = buildVilla({ scene, terrainH, lite: dev.touch || dev.software }); });                          // 2 floors, pool, aquarium + sea bunny
-  await step('Planting the trees', 14, () => { trees = createTrees({ scene, terrainH, colliders: house.colliders, coarse, extras: COFFEE_TREES.concat(cabinTreeExtras(coarse), town.treeSpots, northWoodExtras(coarse)) }); });   // trunks join the collision list (and keep out of the lake / stream / park props)
+  let glb = null, cover = null;
+  await step('Fetching the models', 3, async () => { glb = await loadModels(); });
+  await step('Planting the trees', 14, () => { trees = createTrees({ scene, terrainH, colliders: house.colliders, coarse, extras: COFFEE_TREES.concat(cabinTreeExtras(coarse), town.treeSpots, northWoodExtras(coarse)), glb });
+    if (glb && glb.cover.length) {
+      try { cover = createGroundCover({ scene, terrainH, blocked: trees.blocked, models: glb.cover }); window.__cover = cover; if (quality) cover.setQuality(quality.settings || quality.describe()); }
+      catch (e) { console.warn('[glb] ground cover failed', e); }
+    } });   // trunks join the collision list (and keep out of the lake / stream / park props)
   await step('Filling the lake', 5, () => {
     leaves = createLeaves({ scene, trees, terrainH, coarse });
     nature = createParkNature({ scene, terrainH, docks: park.docks, bridge: park.bridge });   // boulders, lily pads, reeds, shrubs, ducks
@@ -440,6 +449,7 @@ async function boot() {
     nature.update(elapsed);
     fx.update(dt, elapsed);
     trees.update(dt, elapsed, camera.position);
+    if (window.__cover) window.__cover.update(camera.position);
     leaves.update(dt, elapsed, camera.position);
     detail.update(dt, camera.position);
     ambience.update(dt, elapsed, controls.player);
@@ -482,7 +492,7 @@ async function boot() {
     waterDepth: (x, z) => water.depthAt(x, z),
     player: controls.player, avatar, npcs,
     perf: () => debug.snapshot(), perfReset: () => debug.reset(), debugOverlay: on => debug.setOverlay(on),
-    stats: () => ({ town: town.stats(), lamps: lamps.count, quality: quality.describe(), terrain: env.terrainStats(), trees: trees.stats(), detail: detail.stats(), audio: audio.state(), load: loadLog }),
+    stats: () => ({ town: town.stats(), lamps: lamps.count, quality: quality.describe(), terrain: env.terrainStats(), trees: trees.stats(), glb: glbStatus(), cover: window.__cover ? window.__cover.stats() : null, detail: detail.stats(), audio: audio.state(), load: loadLog }),
     clock: () => simT, quality: () => quality.tier,
     renderOnce: () => renderer.render(scene, camera),
     net, remote, homes, acct, talk,

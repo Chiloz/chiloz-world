@@ -1,5 +1,16 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+# HANDOFF (Phase 6, part 1: real trees and ground cover, 2026-11-26)
+
+**Off by default.** Open the game with `?glb=1` to see it; without it (or `?glb=0`) the code-built world is unchanged.
+
+- New `public/models.js` (GLB loader + fallback), `public/groundcover.js`, vendored r128 `GLTFLoader.js` / `SkeletonUtils.js`, `tools/glb/inspect.mjs`.
+- `manifest.json` > `game` chooses which species / ground models are used and their heights. oak, maple, birch, jacaranda (recoloured), scotspine, spruce are GLB; the others stay code-built.
+- Check on a phone: same spot, `?debug=1&glb=0` then `?debug=1&glb=1`; send fps, calls, tris, programs.
+- Not done: SILENT GOLDY statue (the Blender script is not in the repo), default-on switch, phone test.
+
+Headless, software GPU (counts only, not speed), house approach view, Low tier, glb=0 -> glb=1: draw calls 213 -> 216, triangles 325k -> 318k, programs 123 -> **136**, textures 103 -> 123, JS heap 264 -> **306-320 MB** (Low budget 260: over).
+
 # HANDOFF (Phase 5)
 
 ## What changed in Phase 5: AI residents you can talk to

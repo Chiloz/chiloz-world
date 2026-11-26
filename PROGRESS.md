@@ -5,7 +5,7 @@ Read PLAN.md (design + budgets) and DECISIONS.md (choices already made) before t
 
 ## Where we are
 
-**Phase 5 (AI residents) is finished. GLB upgrade: Phase 6 (real-asset pipeline + nature) is next and NOT started; read PHASE6_BRIEF.md.** (The old code-built "Phase 6 wildlife" is cancelled.) Raw packs were arranged in `incoming/` on 2026-11-26 (D-63 to D-66). (Phase 4 is done too: it needs your Firebase keys to go live, see HANDOFF.md.)
+**Phase 6 part 1 is in (behind `?glb=1`, see HANDOFF.md). Phase 5 (AI residents) is finished. GLB upgrade: Phase 6 (real-asset pipeline + nature) is started; read PHASE6_BRIEF.md.** (The old code-built "Phase 6 wildlife" is cancelled.) Raw packs were arranged in `incoming/` on 2026-11-26 (D-63 to D-66). (Phase 4 is done too: it needs your Firebase keys to go live, see HANDOFF.md.)
 The game runs with no console errors in probe walks of the town, the football ground, the West End lane and the night street, and is deployable to Firebase Hosting as-is (`firebase deploy --only hosting`).
 Phase 1 did NOT reach every budget (see "Still over budget" below); Phase 2 stays inside the Low-tier draw-call and triangle budgets but the JS heap is still ~265-280 MB against 260.
 
@@ -83,8 +83,11 @@ Phase 1 did NOT reach every budget (see "Still over budget" below); Phase 2 stay
 - [x] `tools/talktest.mjs` 64 checks (the real game + the real Worker code + a fake Gemini; offline lines; 429; memory; follow; hostile text)
 - [x] Fixed a Phase 4 bug: solo play threw `createCharacter is not defined` (D-62)
 - [ ] you: deploy the Worker, set the secret, paste the Worker address into `firebase-config.js` (HANDOFF.md)
-### Phase 6: wildlife ⬜
-### Phase 7: final QA + deploy ⬜
+### Phase 6: real-asset pipeline + nature (in progress)
+- [x] r128 loaders, `models.js`, fallback (tested with one and both packs removed), immutable cache header for `*.glb`
+- [x] 6 species from GLB with two detail levels (full / simplified triangles: 6265/1380, 3505/1500, 3182/1334, 6265/1380, 3947/1295, 4964/1148), jacaranda recolour, ground cover, all behind `?glb=1`
+- [x] townaudit, rulescheck selftest, glbaudit, mptest (35): pass; no console errors in headless runs
+- [ ] phone comparison; shader programs and heap are higher with GLB (HANDOFF.md); tortoise statue; GLB on by default
 
 ## Numbers (harness, desktop profile, noon unless said; "before" = Phase 0 baseline)
 

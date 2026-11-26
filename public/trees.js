@@ -261,7 +261,7 @@ function paintAtlas(desc, seed) {
 
 /* canvas -> texture with the RGB of transparent texels filled with the average leaf colour,
    so mip-mapped alpha edges don't turn into dark fringes. Rows are flipped to match v-up. */
-function leafTexture(canvas) {
+export function leafTexture(canvas) {
   const w = canvas.width, h = canvas.height, src = canvas.getContext('2d').getImageData(0, 0, w, h).data;
   let r = 0, g = 0, b = 0, n = 0;
   for (let i = 0; i < src.length; i += 4) if (src[i + 3] > 200) { r += src[i]; g += src[i + 1]; b += src[i + 2]; n++; }
@@ -839,7 +839,7 @@ function vnoise(x, z) {
   return lerp(lerp(hash2(ix, iz), hash2(ix + 1, iz), fx), lerp(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), fx), fz);
 }
 
-export function createTrees({ scene, terrainH, colliders = [], coarse = false, extras = [] }) {
+export function createTrees({ scene, terrainH, colliders = [], coarse = false, extras = [], glb = null }) {
   const group = new THREE.Group(); group.name = 'trees'; scene.add(group);
   const LODS = [{ dens: 1, size: 1, sk: 1 }, { dens: 0.3, size: 1.6, sk: 0.4, minSides: 3, noTwigs: true }];
   const lib = {}, barkMats = {}, foliageMats = {};
@@ -855,6 +855,28 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
     const f = S.kind === 'pine' ? buildPine : S.kind === 'tiered' ? buildTiered : S.kind === 'cypress' ? buildCypress : S.kind === 'palm' ? buildPalm : buildBroadleaf;
     return (lib[key] = f(S, rng, LODS[l]));
   }
+
+  /* ---- Phase 6: species replaced by GLB models (?glb=1). Placement below still uses the code-built sizes, so trees stand
+     in exactly the same spots with and without GLB; only the geometry and the two textures change. ---- */
+  const real = (glb && glb.trees) || {};
+  const toCanvas = (img, tint) => {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    if (tint) {                                                         // recolour, keeping the alpha shape (jacaranda)
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data, rgb = [1, 3, 5].map(i => parseInt(tint.slice(i, i + 2), 16));
+      for (let i = 0; i < p.length; i += 4) { p[i] = rgb[0]; p[i + 1] = rgb[1]; p[i + 2] = rgb[2]; }
+      g.putImageData(d, 0, 0);
+    }
+    return c;
+  };
+  Object.keys(real).forEach(id => {
+    if (!SP[id]) return;
+    const r = real[id], bark = new THREE.CanvasTexture(toCanvas(r.barkImage));
+    bark.encoding = THREE.sRGBEncoding; bark.wrapS = bark.wrapT = THREE.RepeatWrapping; bark.anisotropy = 4;
+    barkMats['glb:' + id] = patchTreeMaterial(new THREE.MeshLambertMaterial({ map: bark, vertexColors: true }), { sway: true });
+    foliageMats[id] = patchTreeMaterial(new THREE.MeshLambertMaterial({ map: leafTexture(toCanvas(r.leafImage, r.tint)), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.4 }), { sway: true, trans: SP[id].leaf.trans || 0.3 });
+  });
+  const barkOf = id => real[id] ? barkMats['glb:' + id] : barkMat(SP[id].bark);
+  const shown = (id, v, l) => real[id] ? real[id].lods[l] : variant(id, v, l);
 
   /* ---- choose where trees go ---- */
   const rng = mulberry32(20261009), placed = [], cell = 9, grid = new Map();
@@ -922,19 +944,24 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
     tryPlace(pick(x, z), x, z, false);
   }
 
+  /* the code-built geometry of replaced species was only needed for sizing: let it go (it would never reach the GPU,
+     so it would never be released from JavaScript memory) */
+  Object.keys(lib).forEach(k => { if (Object.keys(real).some(id => k.startsWith(id))) delete lib[k]; });
+  placed.forEach(t => { if (real[t.id]) t.info = { crown: t.info.crown }; });
+
   /* ---- scene objects: 2 LOD groups per tree sharing cached geometry ---- */
   const list = [];
   placed.forEach(t => {
     const S = SP[t.id], g = new THREE.Group();
     g.position.set(t.x, t.y, t.z); g.rotation.y = t.yaw; g.scale.setScalar(t.sc); g.updateMatrix(); g.matrixAutoUpdate = false;
     const lods = [0, 1].map(l => {
-      const info = variant(t.id, t.v, l), lg = new THREE.Group();
-      const tm = new THREE.Mesh(info.trunk, barkMat(S.bark)); tm.castShadow = l === 0; lg.add(tm);
+      const info = shown(t.id, t.v, l), lg = new THREE.Group();
+      const tm = new THREE.Mesh(info.trunk, barkOf(t.id)); tm.castShadow = l === 0; lg.add(tm);
       if (info.foliage) { const fm = new THREE.Mesh(info.foliage, foliageMat(t.id)); fm.castShadow = l === 0; lg.add(fm); }
       lg.visible = false; g.add(lg); return lg;
     });
     group.add(g);
-    const c = t.info.crown, ca = Math.cos(t.yaw), sa = Math.sin(t.yaw);
+    const c = (real[t.id] || t.info).crown, ca = Math.cos(t.yaw), sa = Math.sin(t.yaw);
     t.group = g; t.lods = lods; t.lod = -1; t.shadow1 = false;
     t.crown = { x: t.x + (c.x * ca + c.z * sa) * t.sc, y: t.y + c.y * t.sc, z: t.z + (-c.x * sa + c.z * ca) * t.sc, rx: c.rx * t.sc, ry: c.ry * t.sc, rz: c.rz * t.sc };
     t.fall = S.fall; t.hgt = (c.y + c.ry) * t.sc;
@@ -962,10 +989,10 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
     rt.scissorTest = false; rt.viewport.set(0, 0, rt.width, rt.height); renderer.setRenderTarget(rt); renderer.clear();
     rt.scissorTest = true;
     keys.forEach(([id, v], i) => {
-      const info = variant(id, v, 1), S = SP[id], bb = new THREE.Box3();
+      const info = shown(id, v, 1), bb = new THREE.Box3();
       [info.trunk, info.foliage].forEach(g => { if (g) { if (!g.boundingBox) g.computeBoundingBox(); bb.union(g.boundingBox); } });
       const r = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z) * 1.02, y0 = Math.min(0, bb.min.y), y1 = bb.max.y * 1.01;
-      const tm = new THREE.Mesh(info.trunk, flatMat('b' + S.bark, barkMat(S.bark).map, false)); bscene.add(tm);
+      const tm = new THREE.Mesh(info.trunk, flatMat('b' + barkOf(id).uuid, barkOf(id).map, false)); bscene.add(tm);
       const fm = info.foliage ? new THREE.Mesh(info.foliage, flatMat('f' + id, foliageMat(id).map, true)) : null; if (fm) bscene.add(fm);
       cam.left = -r; cam.right = r; cam.top = y1; cam.bottom = y0; cam.near = 0.1; cam.far = 4 * r + 20; cam.position.set(0, 0, 2 * r + 10); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       const x = (i % COLS) * tile, y = Math.floor(i / COLS) * tile;
@@ -1046,5 +1073,5 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
   /* how much tree cover is near (x,z): used by the wind audio for foliage rustle */
   function countNear(x, z, r) { let s = 0; for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < r) s += (1 - d / r) * Math.min(2.5, (t.crown.rx * t.crown.ry) / 30); } return s; }
 
-  return { group, list, update, setQuality, countNear, bakeImpostors, stats, species: SP, build: variant };
+  return { group, list, update, setQuality, countNear, bakeImpostors, stats, species: SP, build: variant, blocked };
 }

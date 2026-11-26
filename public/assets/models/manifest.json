@@ -37,5 +37,87 @@
    "bytes": 581812
   }
  },
- "nodes_value_is": "triangle count"
+ "nodes_value_is": "triangle count",
+ "game": {
+  "trees": {
+   "pack": "trees_v1.glb",
+   "species": {
+    "oak": {
+     "node": "CommonTree_1",
+     "height": 12
+    },
+    "maple": {
+     "node": "CommonTree_3",
+     "height": 12.5
+    },
+    "birch": {
+     "node": "CommonTree_5",
+     "height": 10
+    },
+    "jacaranda": {
+     "node": "CommonTree_1",
+     "height": 11,
+     "leafTint": "#8e5cc9"
+    },
+    "scotspine": {
+     "node": "Pine_1",
+     "height": 15
+    },
+    "spruce": {
+     "node": "Pine_3",
+     "height": 13.5
+    }
+   }
+  },
+  "ground": {
+   "pack": "ground_v1.glb",
+   "models": [
+    {
+     "node": "Rock_Medium_1",
+     "height": 1.0,
+     "weight": 0.6
+    },
+    {
+     "node": "Rock_Medium_2",
+     "height": 0.65,
+     "weight": 0.8
+    },
+    {
+     "node": "Rock_Medium_3",
+     "height": 1.4,
+     "weight": 0.3
+    },
+    {
+     "node": "Grass_Common_Tall",
+     "height": 1.0,
+     "weight": 3
+    },
+    {
+     "node": "Fern_1",
+     "height": 0.85,
+     "weight": 1.5
+    },
+    {
+     "node": "Flower_3_Group",
+     "height": 1.15,
+     "weight": 0.8
+    },
+    {
+     "node": "Flower_4_Group",
+     "height": 1.15,
+     "weight": 0.5
+    },
+    {
+     "node": "Clover_1",
+     "height": 0.65,
+     "weight": 1.2
+    },
+    {
+     "node": "Plant_1",
+     "height": 0.75,
+     "weight": 1.5
+    }
+   ]
+  }
+ }
 }
