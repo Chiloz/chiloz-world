@@ -33,10 +33,14 @@ export const TIERS = [
 ];
 export const TIER_NAMES = TIERS.map(t => t.name);
 const STEPS = 3, TOP = TIERS.length * STEPS - 1;              // levels 0 .. 8;  level = tier * 3 + (2 - substep)
+export const POTATO = -1;                                     // one more rung under Low, for small / old phones that still can't cope
+const POTATO_SET = { dpr: 0.55, shadow: 0, grass: 2000, grassPeriod: 40, grassQuads: 2, treeFull: 12, treeMid: 45, coverDist: 16, coverPerCell: 1,
+  terrain: 30, npc: 3, npcDist: 35, remotes: 3, detail: 0.4, sources: 6, rain: 250 };
 
 /* the settings for one ladder level (a fresh object each call) */
 export function levelSettings(level, touch) {
-  level = Math.max(0, Math.min(TOP, level | 0));
+  level = Math.max(POTATO, Math.min(TOP, level | 0));
+  if (level === POTATO) return Object.assign(levelSettings(0, touch), POTATO_SET, { level: POTATO, sub: 3, name: 'Potato' });
   const ti = Math.floor(level / STEPS), sub = STEPS - 1 - (level % STEPS), T = TIERS[ti], s = Object.assign({}, T);
   s.tier = ti; s.level = level; s.sub = sub;
   if (sub >= 1) { s.dpr = T.dpr * (ti === 0 ? 0.85 : 0.8); s.shadow = T.shadow / 2; }
@@ -84,11 +88,11 @@ export function createQuality({ renderer, apply, onChange = () => {} }) {
   let level = pick < 0 ? dev.start : Math.min(ceilingOf(), TOP);
   let cur = null;
   const fails = {};                                             // level -> { until (s), wait (s) }
-  let clock = 0, hold = 3, winT = 0, winN = 0, worst = 0, slow = 0, mid = 0, good = 0, lastFps = 0;
+  let clock = 0, hold = 3, stuck = 0, winT = 0, winN = 0, worst = 0, slow = 0, mid = 0, good = 0, lastFps = 0;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ pick, adaptive })); } catch (_) {} };
 
   function set(l, why) {
-    l = Math.max(0, Math.min(TOP, l)); const prev = cur;
+    l = Math.max(POTATO, Math.min(TOP, l)); const prev = cur;
     level = l; cur = levelSettings(l, dev.touch);
     apply(cur, prev); hold = 1.5; winT = winN = worst = 0; slow = mid = good = 0;
     onChange(cur, why || '');
@@ -98,7 +102,9 @@ export function createQuality({ renderer, apply, onChange = () => {} }) {
   function frame(dt) {
     clock += dt;
     if (!adaptive || document.hidden) return;
-    if (dt > 0.25) { hold = Math.max(hold, 1); return; }        // a pause / tab switch / loading hitch is not a measurement
+    /* one or two very long frames are a pause / tab switch / loading hitch; many in a row are a phone that really is that slow */
+    if (dt > 1.5) { hold = Math.max(hold, 1); stuck = 0; return; }
+    if (dt > 0.25) { if (++stuck < 4) return; } else stuck = 0;
     if (hold > 0) { hold -= dt; return; }
     winT += dt; winN++; if (dt > worst) worst = dt;
     if (winT < 2) return;
@@ -107,7 +113,7 @@ export function createQuality({ renderer, apply, onChange = () => {} }) {
     slow = fps < 27 ? slow + 1 : 0;                              // can't even hold 30: always step down
     mid = (!inLow && fps < 50) ? mid + 1 : 0;                    // Medium / High are only kept if they run near 60
     good = (fps >= 56 && w < 0.034) ? good + 1 : 0;
-    if ((slow >= 1 || mid >= 2) && level > 0) {
+    if ((slow >= 1 || mid >= 2) && level > POTATO) {
       const f = fails[level] || { wait: 30 }; f.wait = Math.min(600, f.wait * 2); f.until = clock + f.wait; fails[level] = f;
       set(level - 1, 'slow');
     } else if (good >= 10 && level < ceilingOf()) {              // 20 s of comfortable headroom

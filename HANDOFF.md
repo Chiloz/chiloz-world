@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-27: speed first
+Grass is half height (D-72), Potato level added and governor fixed (D-73, D-74). Waiting for the owner's phone reading (`?debug=1`, the `tier` line should say Potato). Animals and new models wait until the small phone is acceptable.
+
 # HANDOFF (Phase 6, part 1: real trees and ground cover, 2026-11-26)
 
 **Off by default.** Open the game with `?glb=1` to see it; without it (or `?glb=0`) the code-built world is unchanged.

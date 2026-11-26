@@ -145,3 +145,6 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 **D-71 Only `assets/models/**/*.glb` is immutable;** manifest.json changes in place and must not be.
 
 **D-72 Grass trimmed to half height** (`GRASS_HEIGHT` in environment.js; owner request). GLB ground-cover heights reduced to 65% to match.
+
+**D-73 Potato level (-1) below Low** for small / old phones, reached only by the governor. Main lever is pixel ratio 0.55 (largest cost in a headless toggle test at the park: -23% render time at 70% resolution; grass, trees and shadows each under 6%).
+**D-74 Governor counts long runs of slow frames.** Frames over 250 ms were all treated as hitches, so a 3 fps phone never stepped down. Now 4+ in a row count; over 1.5 s is still ignored. Test: `node tools/govtest.mjs`.

@@ -157,7 +157,7 @@ function applyQuality(s, prev) {
   detail.setScale(s.detail); if (ch('lights')) detail.setPoolSize(s.lights);
   mall.setLevelDist(70 + 60 * s.detail, s.tier < 2 ? 1 : 2); villa.setTankDist(s.tier === 0 ? 15 : s.tier === 1 ? 30 : 60);
   audio.setQuality(s);
-  if (hud) hud.setQualityUI(quality ? quality.pick : -1, s.name + (s.sub ? ' −' + s.sub : ''));
+  if (hud) hud.setQualityUI(quality ? quality.pick : -1, s.name + (s.sub && s.level >= 0 ? ' −' + s.sub : ''));
 }
 
 let skyHudT = 0;
@@ -295,7 +295,7 @@ async function boot() {
     else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
 
     quality = createQuality({ renderer, apply: applyQuality });
-    avatar = createAvatar({ scene, camera, stage, controls, hud, detail: quality.TIERS[Math.floor(quality.level / 3)].chars, deferSelect: true, onMore: () => { if (acct && acct.online) acct.openProfile(); } });   // Bunny / Penguin characters + Follow / Eye / Side camera
+    avatar = createAvatar({ scene, camera, stage, controls, hud, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars, deferSelect: true, onMore: () => { if (acct && acct.online) acct.openProfile(); } });   // Bunny / Penguin characters + Follow / Eye / Side camera
     /* the residents: 30 penguins + 30 rabbits from the Cast file (how many get a 3D body at once comes from the quality tier, capped by the setting; all 60 are always simulated) */
     const NPC_KEY = 'penguinsworld.npc.v1', npcSel = $('npcMode');
     try { const v = parseInt(localStorage.getItem(NPC_KEY), 10); if (!isNaN(v)) npcUser = v; } catch (_) {}
@@ -321,7 +321,7 @@ async function boot() {
   await step('Opening the front doors', 3, async () => {
     net = createNet({ sdk: await sdkP });
     homes = createHomes({ scene, homes: town.homes, cabinList: cabins.list, colliders: house.colliders, detail });
-    remote = createRemote({ scene, net, getPlayer: () => controls.player, detail: quality.TIERS[Math.floor(quality.level / 3)].chars });
+    remote = createRemote({ scene, net, getPlayer: () => controls.player, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars });
   });
   /* quick trips: the park is ~200 m from the house */
   /* YOUR house is the Expensive House (the Villa). H = its front garden, Shift+H = inside the hall. The big house in the middle of the map is still there to visit (G). */
