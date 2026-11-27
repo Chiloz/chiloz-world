@@ -37,6 +37,7 @@ import { createHud } from './hud.js';
 import { createTrees } from './trees.js';
 import { loadModels, glbStatus } from './models.js';                      // Phase 6: GLB packs (?glb=1)
 import { createGroundCover } from './groundcover.js';
+import { createWildlife } from './wildlife.js';                          // Phase 7: animals + statue
 import { createLeaves } from './leaves.js';
 import { createWeather } from './weather.js';
 import { createParkStructures } from './parkstruct.js';
@@ -151,6 +152,7 @@ function applyQuality(s, prev) {
   if (skyfx) skyfx.setQuality(s); if (rain) rain.setCount(s.rain);
   trees.setQuality(s); leaves.setQuality(s.tier);
   if (window.__cover) window.__cover.setQuality(s);
+  if (window.__life) window.__life.setQuality(s);
   npcs.setQuality(s); npcs.setCap(Math.min(npcUser, s.npc));
   if (ch('chars')) { avatar.setDetail(s.chars); if (remote) remote.setDetail(s.chars); }
   if (remote) remote.setCap(s.remotes);
@@ -450,6 +452,7 @@ async function boot() {
     fx.update(dt, elapsed);
     trees.update(dt, elapsed, camera.position);
     if (window.__cover) window.__cover.update(camera.position);
+    if (window.__life) window.__life.update(dt, camera.position, controls.player);
     leaves.update(dt, elapsed, camera.position);
     detail.update(dt, camera.position);
     ambience.update(dt, elapsed, controls.player);
@@ -498,7 +501,22 @@ async function boot() {
     net, remote, homes, acct, talk,
     debug: { villa, scene, camera, house, env, trees, leaves, park, nature, water, fx, controls, roads, coffee, mall, cabins, detail, renderer, town, lamps, parkPlay }
   };
-  window.penguin = window.chiloz = window.meadow;                  // same console API under the old and the new name
+  window.penguin = window.chiloz = window.meadow;
+  /* animals arrive after the world is playable, so they never slow the start */
+  if (new URLSearchParams(location.search).get('animals') !== '0') {
+    try {
+      const c0 = cabins.list[0].spawn, c1 = cabins.list[cabins.list.length - 1].spawn, old = house.spawn;
+      const at = (p, dx, dz, n) => Array.from({ length: n }, () => ({ x: p.x + dx, z: p.z + dz }));
+      window.__life = createWildlife({ scene, terrainH, blocked: trees.blocked, colliders: house.colliders, herds: {
+        cow: at(c0, 16, 14, 3).concat(at(old, 26, 22, 3)),
+        bull: at(c0, 22, 6, 1),
+        donkey: at(c1, 12, 14, 2).concat(at({ x: -85, z: 56 }, 0, 0, 2)),
+        dog: at(c0, -8, 10, 1).concat(at(c1, -10, 8, 1), at(old, -10, 14, 1), at({ x: -135, z: -30 }, 0, 0, 1), at(villa.spawn, 6, 14, 1))
+      } });
+      window.__life.setQuality(quality.settings);
+      window.meadow.animals = () => Object.assign(window.__life.stats(), { list: window.__life.list() });
+    } catch (e) { console.warn('[wildlife] off', e); }
+  }                  // same console API under the old and the new name
 }
 boot().catch(err => {
   console.error(err);

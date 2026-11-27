@@ -148,3 +148,6 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 
 **D-73 Potato level (-1) below Low** for small / old phones, reached only by the governor. Main lever is pixel ratio 0.55 (largest cost in a headless toggle test at the park: -23% render time at 70% resolution; grass, trees and shadows each under 6%).
 **D-74 Governor counts long runs of slow frames.** Frames over 250 ms were all treated as hitches, so a 3 fps phone never stepped down. Now 4+ in a row count; over 1.5 s is still ignored. Test: `node tools/govtest.mjs`.
+
+**D-75 Animals (Phase 7 part 1), on by default** (`?animals=0` off): cattle, bull, donkeys, dogs in `public/wildlife.js`, loaded after the world is playable. Packed by `tools/glb/packlife.mjs` (4 clips, one vertex-colour mesh each, 388-461 KB). Cap per tier: Potato 3, Low 5, Medium 10, High 16. Bones 42-50 exceed the plan's 40; accepted pending a phone reading.
+**D-76 SILENT GOLDY** stands in the civic square; 212k triangles simplified to 19k; gold is painted with Phong (no reflection map).

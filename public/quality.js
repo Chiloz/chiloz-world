@@ -27,15 +27,15 @@
    ========================================================================== */
 
 export const TIERS = [
-  { name: 'Low',    dpr: 1.0, shadow: 1024, shadowBox: 24, grass: 7000,  grassPeriod: 64,  grassQuads: 2, treeFull: 24, treeMid: 75, coverDist: 22, coverPerCell: 2,  terrain: 45, npc: 5,  remotes: 4,  npcDist: 55,  lights: 2, detail: 0.6, chars: 0, sources: 8,  starMag: 5.0, rain: 700 },
-  { name: 'Medium', dpr: 1.5, shadow: 2048, shadowBox: 30, grass: 16000, grassPeriod: 88,  grassQuads: 3, treeFull: 44, treeMid: 150, coverDist: 34, coverPerCell: 3, terrain: 70, npc: 10, remotes: 8,  npcDist: 80,  lights: 4, detail: 1.0, chars: 1, sources: 11, starMag: 5.7, rain: 1600 },
-  { name: 'High',   dpr: 2.0, shadow: 2048, shadowBox: 34, grass: 30000, grassPeriod: 116, grassQuads: 3, treeFull: 70, treeMid: 220, coverDist: 48, coverPerCell: 5, terrain: 95, npc: 18, remotes: 14, npcDist: 105, lights: 6, detail: 1.5, chars: 2, sources: 12, starMag: 6.1, rain: 3200 }
+  { name: 'Low',    dpr: 1.0, shadow: 1024, shadowBox: 24, grass: 7000,  grassPeriod: 64,  grassQuads: 2, treeFull: 24, treeMid: 75, coverDist: 22, coverPerCell: 2,  terrain: 45, npc: 5, animals: 5, animalDist: 50,  remotes: 4,  npcDist: 55,  lights: 2, detail: 0.6, chars: 0, sources: 8,  starMag: 5.0, rain: 700 },
+  { name: 'Medium', dpr: 1.5, shadow: 2048, shadowBox: 30, grass: 16000, grassPeriod: 88,  grassQuads: 3, treeFull: 44, treeMid: 150, coverDist: 34, coverPerCell: 3, terrain: 70, npc: 10, animals: 10, animalDist: 80, remotes: 8,  npcDist: 80,  lights: 4, detail: 1.0, chars: 1, sources: 11, starMag: 5.7, rain: 1600 },
+  { name: 'High',   dpr: 2.0, shadow: 2048, shadowBox: 34, grass: 30000, grassPeriod: 116, grassQuads: 3, treeFull: 70, treeMid: 220, coverDist: 48, coverPerCell: 5, terrain: 95, npc: 18, animals: 16, animalDist: 110, remotes: 14, npcDist: 105, lights: 6, detail: 1.5, chars: 2, sources: 12, starMag: 6.1, rain: 3200 }
 ];
 export const TIER_NAMES = TIERS.map(t => t.name);
 const STEPS = 3, TOP = TIERS.length * STEPS - 1;              // levels 0 .. 8;  level = tier * 3 + (2 - substep)
 export const POTATO = -1;                                     // one more rung under Low, for small / old phones that still can't cope
 const POTATO_SET = { dpr: 0.55, shadow: 0, grass: 2000, grassPeriod: 40, grassQuads: 2, treeFull: 12, treeMid: 45, coverDist: 16, coverPerCell: 1,
-  terrain: 30, npc: 3, npcDist: 35, remotes: 3, detail: 0.4, sources: 6, rain: 250 };
+  terrain: 30, npc: 3, animals: 3, animalDist: 35, npcDist: 35, remotes: 3, detail: 0.4, sources: 6, rain: 250 };
 
 /* the settings for one ladder level (a fresh object each call) */
 export function levelSettings(level, touch) {

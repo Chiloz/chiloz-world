@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-27: animals and statue (release must be ready before 25 December)
+Owner accepts the Potato level. Cattle, donkeys, dogs and the tortoise statue are in (D-75, D-76); no animal sounds, fish or frogs yet. Next: fish and frogs, then town street life (stalls, benches, signs), Christmas decorations, final testing from 20 December. The owner has a large city pack to push into `incoming/`.
+
 ## 2026-11-27: speed first
 Grass is half height (D-72), Potato level added and governor fixed (D-73, D-74). Waiting for the owner's phone reading (`?debug=1`, the `tier` line should say Potato). Animals and new models wait until the small phone is acceptable.
 
