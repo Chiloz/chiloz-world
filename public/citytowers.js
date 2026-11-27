@@ -1,0 +1,110 @@
+/* citytowers.js: the code-built part of NEW CITY: 5 skyscrapers, 2 big blocks, 5 normal shop buildings.
+   One window texture per style and everything of a style merged into one mesh, so 12 buildings cost about a dozen draw calls.
+   Coordinates are relative to CITY (city.js): row front lines face +Z (south). */
+import { mulberry32 } from './config.js';
+
+const CELL = 3.2;                                   // one window bay / storey, metres
+export const CITY_NAME = 'NEW CITY';               // placeholder until the owner picks the real name
+
+/* facade textures: 4 x 4 windows, plus a matching "which windows are lit" map for the night */
+function facade(wall, glass, frameW, frameH, seed) {
+  const make = night => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), rng = mulberry32(seed);
+    g.fillStyle = night ? '#000' : wall; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) {
+      const lit = rng() < 0.38;
+      g.fillStyle = night ? (lit ? '#ffd58a' : '#000') : glass; g.fillRect(i * 32 + frameW, k * 32 + frameH, 32 - frameW * 2, 32 - frameH * 2);
+      if (!night) { g.fillStyle = 'rgba(255,255,255,' + (0.08 + rng() * 0.2) + ')'; g.fillRect(i * 32 + frameW, k * 32 + frameH, 32 - frameW * 2, (32 - frameH * 2) * 0.4); }
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+  };
+  return new THREE.MeshLambertMaterial({ map: make(false), emissiveMap: make(true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 });
+}
+
+export function createTowers({ group, y }) {
+  const styles = {
+    blue: facade('#c9d6e2', '#2f6f9f', 2, 3, 1), teal: facade('#dfe8e4', '#1f8a86', 3, 5, 2), sand: facade('#d9b98a', '#3d4a5c', 9, 5, 3),
+    bronze: facade('#4a3426', '#b8833f', 2, 2, 4), dark: facade('#23272e', '#46627a', 1, 4, 5), white: facade('#eef0ee', '#33566e', 1, 8, 6),
+    brick: facade('#a4553d', '#2c3945', 8, 7, 7), cream: facade('#e8d9b0', '#3c5466', 8, 7, 8)
+  };
+  const buckets = new Map(), solids = [], plain = new Map(), up = new THREE.Vector3(0, 1, 0);
+  /* add a geometry: facade styles get window UVs in metres; '#rrggbb' keys are flat colour */
+  function put(key, geo, x, yy, z, rot = 0) {
+    geo = geo.index ? geo.toNonIndexed() : geo;
+    const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+    if (key[0] !== '#') for (let i = 0; i < pos.count; i++) {
+      const nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i);
+      if (Math.abs(ny) > 0.7) uv.setXY(i, 0.004, 0.004);
+      else uv.setXY(i, (Math.abs(nx) > Math.abs(nz) ? pos.getZ(i) * Math.sign(-nx) : pos.getX(i) * Math.sign(nz || 1)) / (CELL * 4), (yy + pos.getY(i)) / (CELL * 4));
+    }
+    geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, yy, z), new THREE.Quaternion().setFromAxisAngle(up, rot), new THREE.Vector3(1, 1, 1)));
+    (buckets.get(key) || buckets.set(key, []).get(key)).push(geo);
+  }
+  const box = (key, x, z, w, h, d, base = 0, rot = 0) => put(key, new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), x, base, z, rot);
+  const drum = (key, x, z, r0, r1, h, base = 0, sides = 20) => put(key, new THREE.CylinderGeometry(r1, r0, h, sides).translate(0, h / 2, 0), x, base, z);
+  const foot = (x, front, w, d) => solids.push({ x0: x - w / 2, x1: x + w / 2, z0: front - d, z1: front });
+
+  /* ---- 5 skyscrapers (back row) ---- */
+  const S = -26;
+  { const x = -48, z = S - 8;                                              // 1: blue glass with set-backs
+    box('blue', x, z, 15, 30, 15); box('blue', x, z, 12, 20, 12, 30); box('blue', x, z, 8, 14, 8, 50); box('#dfe6ee', x, z, 8.6, 0.8, 8.6, 64); drum('#9aa6b2', x, z, 0.35, 0.08, 12, 64.8, 6); foot(x, S, 15, 15); }
+  { const x = -24, z = S - 8;                                              // 2: round teal tower with a ringed crown
+    drum('teal', x, z, 8, 8, 58); drum('#eef2f0', x, z, 9, 9, 1.2, 20); drum('#eef2f0', x, z, 9, 9, 1.2, 40); drum('#eef2f0', x, z, 9.2, 9.2, 1.6, 58); drum('#1f8a86', x, z, 6, 0.4, 7, 59.6); foot(x, S, 14, 15); }
+  { const x = 0, z = S - 8.5;                                              // 3: stepped sandstone with a spire (the tallest)
+    let h = 0; [[17, 28], [13.5, 22], [10, 18], [6.5, 12]].forEach(([w, hh]) => { box('sand', x, z, w, hh, w, h); box('#f3e3bf', x, z, w + 0.6, 0.7, w + 0.6, h + hh); h += hh; });
+    drum('#d9a520', x, z, 2.2, 0.15, 14, h + 0.7, 8); foot(x, S, 17, 17); }
+  { const x = 24, z = S - 8;                                               // 4: twisting bronze tower
+    for (let i = 0; i < 18; i++) box('bronze', x, z, 12, 3.2, 12, i * 3.2, i * 0.085);
+    box('#d9a520', x, z, 12.4, 0.8, 12.4, 57.6, 17 * 0.085); foot(x, S, 14, 15); }
+  { const x = 48, z = S - 8;                                               // 5: twin slabs joined by a sky bridge
+    box('dark', x - 4.8, z, 6.5, 62, 13); box('dark', x + 4.8, z, 6.5, 52, 13); box('white', x, z, 4, 4, 6, 34); box('#5ec8e5', x - 4.8, z, 6.9, 0.9, 13.4, 62); box('#5ec8e5', x + 4.8, z, 6.9, 0.9, 13.4, 52); foot(x, S, 16.1, 14.5); }
+
+  /* ---- 2 code-built big blocks (the other 3 big ones are the city-pack buildings) ---- */
+  { const x = -48;                                                         // terraced block with roof gardens
+    [[18, 9.6, 15], [18, 6.4, 11], [18, 6.4, 7]].reduce((h, [w, hh, d]) => { box('white', x, -d / 2, w, hh, d, h); box('#5c9440', x, -d / 2, w - 1, 0.6, d - 1, h + hh); return h + hh; }, 0); foot(x, 0, 18, 15); }
+  { const x = 48;                                                          // office block with a roof frame
+    box('blue', x, -8, 18, 24, 15); box('#2b3440', x, -8, 19, 1, 16, 24); box('#2b3440', x - 8, -8, 0.8, 4, 15, 25); box('#2b3440', x + 8, -8, 0.8, 4, 15, 25); box('#2b3440', x, -8, 17, 0.8, 15, 29); foot(x, 0, 18, 15); }
+
+  /* ---- 5 normal buildings with shop fronts (front row) ---- */
+  const shops = [['CAFE', 'brick', '#d9483b', 3], ['BOOKS', 'cream', '#2f7d5b', 4], ['PHARMACY', 'white', '#2573c2', 3], ['MARKET', 'sand', '#e0922f', 2], ['TAILOR', 'brick', '#7a4a9e', 4]];
+  const signs = [];
+  shops.forEach(([name, style, accent, floors], i) => {
+    const x = -48 + i * 24, front = 27, w = 15, d = 11, h = floors * CELL;
+    box('#2c3945', x, front - d / 2, w - 0.4, 3.4, d - 0.4); box(style, x, front - d / 2, w, h, d, 3.4);
+    box('#e9e4da', x, front - d / 2, w + 0.5, 0.5, d + 0.5, 3.4 + h); box(accent, x, front + 0.55, w - 1, 0.25, 1.4, 2.9);
+    box('#cfd8dc', x - 4, front - d / 2, 2.4, 1.4, 2.4, 3.9 + h);
+    signs.push([name, accent, x, 3.9, front + 0.08, 7, 1.1]);
+    foot(x, front, w, d);
+  });
+
+  /* ---- streets and the city sign ---- */
+  [32, 7.5, -21].forEach(z => { box('#3a3d42', 0, z, 122, 0.16, 6.4); for (let x = -57; x <= 57; x += 8) box('#e8e4d0', x, z, 3.2, 0.18, 0.22); });
+  [-36, -12, 12, 36].forEach(x => box('#3a3d42', x, 0, 5, 0.15, 80));
+  box('#2b3440', -9, 37, 0.7, 6.2, 0.7); box('#2b3440', 9, 37, 0.7, 6.2, 0.7);
+  signs.push([CITY_NAME, '#12324a', 0, 6.4, 37, 19, 2.6]);
+  solids.push({ x0: -9.4, x1: -8.6, z0: 36.6, z1: 37.4 }, { x0: 8.6, x1: 9.4, z0: 36.6, z1: 37.4 });
+
+  /* merge each style into one mesh */
+  buckets.forEach((list, key) => {
+    const geo = new THREE.BufferGeometry();
+    ['position', 'normal', 'uv'].forEach(a => {
+      const size = a === 'uv' ? 2 : 3, out = new Float32Array(list.reduce((n, g) => n + g.attributes[a].count * size, 0));
+      let o = 0; list.forEach(g => { out.set(g.attributes[a].array, o); o += g.attributes[a].array.length; });
+      geo.setAttribute(a, new THREE.BufferAttribute(out, size));
+    });
+    list.forEach(g => g.dispose());
+    const mat = styles[key] || plain.get(key) || plain.set(key, new THREE.MeshLambertMaterial({ color: new THREE.Color(key).convertSRGBToLinear() })).get(key);
+    /* road paint and tarmac must win over the town paving underneath, which is itself depth-offset */
+    if (key === '#3a3d42' || key === '#e8e4d0') Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: key === '#3a3d42' ? -6 : -8, polygonOffsetUnits: key === '#3a3d42' ? -12 : -16 });
+    const mesh = new THREE.Mesh(geo, mat); mesh.position.y = y; mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'city:' + key; group.add(mesh);
+  });
+  signs.forEach(([text, colour, x, yy, z, w, h]) => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
+    g.fillStyle = colour; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold ' + Math.round(c.height * 0.68) + 'px system-ui, sans-serif'; g.fillText(text, c.width / 2, c.height / 2 + 2, c.width - 20);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+    m.position.set(x, y + yy, z); group.add(m);
+  });
+  return { solids, setNight: n => Object.values(styles).forEach(m => { m.emissiveIntensity = n * 0.95; }) };
+}

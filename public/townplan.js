@@ -109,7 +109,7 @@ const PLAZAS = [
   { x: -46, z: 17, hx: 8.5, hz: 10.5, tex: 'plaza' },           // fuel forecourt
   { x: -188, z: -122, hx: 17, hz: 8, tex: 'yard' },             // school yard
   { x: -85, z: -90.5, hx: 9, hz: 2.2, tex: 'plaza' },           // church forecourt strip
-  { x: -135, z: -141.5, hx: 31, hz: 14.5, tex: 'plaza' }       // city block (city.js)
+  { x: -135, z: -170, hx: 64, hz: 44, tex: 'plaza' }           // NEW CITY (city.js)
 ];
 
 /* the houses inside the town blocks: [cx, cz, rot] */

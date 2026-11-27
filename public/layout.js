@@ -67,7 +67,7 @@ export function inVillaPlot(x, z, margin = 0) { const L = VILLA.plot; return Mat
 export const TERRAIN_HOLES = [(() => { const t = POOL.wall; return { x0: VILLA.x - (POOL.x1 + t), x1: VILLA.x - (POOL.x0 - t), z0: VILLA.z - (POOL.z1 + t), z1: VILLA.z - (POOL.z0 - t) }; })()];
 
 /* ---------- Phase 2: the town pad and the football-ground pad (flat terrain, JS + GLSL twins) ---------- */
-export const TOWN_PAD = { x: -140, z: -42, hx: 98, hz: 104, blend: 22 };
+export const TOWN_PAD = { x: -140, z: -78, hx: 98, hz: 140, blend: 22 };   // stretched north for NEW CITY
 export const TOWN_Y = -0.55;                                         // mean of the hills under the town: the pad is flat at this height
 export const SPORT_PAD = { x: 45, z: -105, hx: 58, hz: 44, blend: 16 };
 export const SPORT_Y = 0.36;

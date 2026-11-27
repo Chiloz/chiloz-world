@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-27: NEW CITY (15 buildings)
+In north of town (D-78). Owner will walk the map and report. Waiting: the real city name, phone fps near the city. Next: fish, frogs, street life, Christmas; testing from 20 December.
+
 ## 2026-11-27 (morning): city block in
 Uptown block north of town (D-77). Next: fish and frogs, street life, Christmas decorations; testing from 20 December. Not yet done for the block: night window glow, doors that open, road crosswalks.
 

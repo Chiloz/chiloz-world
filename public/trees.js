@@ -884,6 +884,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
   const cosR = Math.cos(HOUSE.rot), sinR = Math.sin(HOUSE.rot);
   const toLocal = (x, z) => { const dx = x - HOUSE.x, dz = z - HOUSE.z; return { lx: dx * cosR - dz * sinR, lz: dx * sinR + dz * cosR }; };
   const blocked = (x, z) => {
+    if (Math.abs(x + 135) < 67 && Math.abs(z + 170) < 47) return true;           // NEW CITY plaza (townplan.js)
     const l = toLocal(x, z);
     if (Math.abs(l.lx) < HOUSE.padHalf + 6 && Math.abs(l.lz) < HOUSE.padHalf + 6) return true;               // house + yard
     if (Math.abs(l.lx - HOUSE.doorX) < 5 && l.lz > 0 && l.lz < 58) return true;                              // the approach, kept open
@@ -920,7 +921,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
   [['jacaranda', -15, 30], ['jacaranda', 17, 38], ['mango', 14, 24], ['acacia', -26, 52]].forEach(([id, lx, lz]) => {
     const w = houseToWorld(lx, lz); tryPlace(id, w.x, w.z, true);
   });
-  extras.forEach(([id, x, z]) => tryPlace(id, x, z, true));                       // forced extras (the coffee shop's own trees)
+  extras.forEach(([id, x, z]) => { if (Math.abs(x + 135) >= 67 || Math.abs(z + 170) >= 47) tryPlace(id, x, z, true); });   // forced extras (coffee shop trees etc.), never inside NEW CITY
   /* the park's framing trees (see the illustration): purple jacarandas, autumn maples and poplars, willows by the water */
   {
     const prng = mulberry32(5150), mix = ['jacaranda', 'jacaranda', 'maple', 'willow', 'poplar', 'mango', 'jacaranda', 'maple', 'birch', 'oak'];

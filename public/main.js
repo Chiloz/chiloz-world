@@ -175,6 +175,7 @@ function syncNight(force) {                          // lamps, windows and signs
     cabins.setNight(night);                               // porch lanterns + window glow
     town.setNight(night); lamps.setNight(night); parkPlay.setNight(night);   // Phase 2: lit windows + signs, every street lamp, the park's new lamps
     if (homes) homes.setNight(night);                     // the lit room inside the house you are standing in
+    if (window.__city) window.__city.setNight(night);
     villa.setNight(night);                                // pool, aquarium, LEDs, downlights and windows
     mall.setNight(night);                                 // the big RIVERDALE MALL sign, shop signs and car-park lamps light up
   }
