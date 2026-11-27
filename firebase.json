@@ -71,7 +71,7 @@
       }
     ],
     "predeploy": [
-      "node \"$PROJECT_DIR/tools/stamp.mjs\""
+      "node \"$PROJECT_DIR/tools/stamp.cjs\""
     ]
   },
   "emulators": {

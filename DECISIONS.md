@@ -166,4 +166,4 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 
 **D-83 Cave props are packed into one small vertex-colour binary** (`caves_v1`, about 1.7 MB, loaded only on first cave entry).
 
-**D-84 New deploys announce themselves** (`update.js`, `tools/stamp.mjs` as a Firebase predeploy step): the game compares `version.json` and shows a Reload button; html, js, css and json are served no-cache.
+**D-84 New deploys announce themselves** (`update.js`, `tools/stamp.cjs` as a Firebase predeploy step): the game compares `version.json` and shows a Reload button; html, js, css and json are served no-cache.

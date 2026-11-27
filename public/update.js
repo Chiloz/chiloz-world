@@ -1,4 +1,4 @@
-/* update.js — "there is a new version" without a hard refresh. tools/stamp.mjs writes version.json on every deploy; the
+/* update.js — "there is a new version" without a hard refresh. tools/stamp.cjs writes version.json on every deploy; the
    game remembers the one it started with and looks again when you come back to the tab / app and every few minutes.
    firebase.json serves html / js / css / json with no-cache, so a normal reload is enough to get the new files. */
 const read = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => (j && typeof j.v === 'string' ? j.v : null)).catch(() => null);
