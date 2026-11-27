@@ -72,3 +72,5 @@ Raw downloads live in `incoming/` (never deployed). Processed packs live in `pub
 - `public/vendor/GLTFLoader.js`, `SkeletonUtils.js`: three.js r128 (npm `three@0.128.0`, examples/js), MIT licence.
 
 - `public/assets/models/life/`: cow, bull, donkey, dog from Quaternius Ultimate Animated Animals (CC0, recoloured); `goldy.glb` from the owner's SILENT GOLDY Blender project (`incoming/statue/`).
+
+- `public/assets/models/city/`: Quaternius Downtown City MegaKit (CC0), repacked.

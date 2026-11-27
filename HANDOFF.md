@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-27 (morning): city block in
+Uptown block north of town (D-77). Next: fish and frogs, street life, Christmas decorations; testing from 20 December. Not yet done for the block: night window glow, doors that open, road crosswalks.
+
 ## 2026-11-27: animals and statue (release must be ready before 25 December)
 Owner accepts the Potato level. Cattle, donkeys, dogs and the tortoise statue are in (D-75, D-76); no animal sounds, fish or frogs yet. Next: fish and frogs, then town street life (stalls, benches, signs), Christmas decorations, final testing from 20 December. The owner has a large city pack to push into `incoming/`.
 

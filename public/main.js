@@ -37,6 +37,7 @@ import { createHud } from './hud.js';
 import { createTrees } from './trees.js';
 import { loadModels, glbStatus } from './models.js';                      // Phase 6: GLB packs (?glb=1)
 import { createGroundCover } from './groundcover.js';
+import { createCity } from './city.js';                                  // Phase 8: city block
 import { createWildlife } from './wildlife.js';                          // Phase 7: animals + statue
 import { createLeaves } from './leaves.js';
 import { createWeather } from './weather.js';
@@ -453,6 +454,7 @@ async function boot() {
     trees.update(dt, elapsed, camera.position);
     if (window.__cover) window.__cover.update(camera.position);
     if (window.__life) window.__life.update(dt, camera.position, controls.player);
+    if (window.__city) window.__city.update(camera.position);
     leaves.update(dt, elapsed, camera.position);
     detail.update(dt, camera.position);
     ambience.update(dt, elapsed, controls.player);
@@ -502,6 +504,10 @@ async function boot() {
     debug: { villa, scene, camera, house, env, trees, leaves, park, nature, water, fx, controls, roads, coffee, mall, cabins, detail, renderer, town, lamps, parkPlay }
   };
   window.penguin = window.chiloz = window.meadow;
+  if (new URLSearchParams(location.search).get('city') !== '0') {
+    try { window.__city = createCity({ scene, terrainH, colliders: house.colliders }); window.meadow.city = () => window.__city.stats(); }
+    catch (e) { console.warn('[city] off', e); }
+  }
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {

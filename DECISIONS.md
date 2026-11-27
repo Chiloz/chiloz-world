@@ -151,3 +151,5 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 
 **D-75 Animals (Phase 7 part 1), on by default** (`?animals=0` off): cattle, bull, donkeys, dogs in `public/wildlife.js`, loaded after the world is playable. Packed by `tools/glb/packlife.mjs` (4 clips, one vertex-colour mesh each, 388-461 KB). Cap per tier: Potato 3, Low 5, Medium 10, High 16. Bones 42-50 exceed the plan's 40; accepted pending a phone reading.
 **D-76 SILENT GOLDY** stands in the civic square; 212k triangles simplified to 19k; gold is painted with Phong (no reflection map).
+
+**D-77 City block from the Downtown City MegaKit** (owner decision 2026-11-27, overrides the "do not build with it" verdict in PHASE6_BRIEF section 6): three buildings, bollards and planters on a new plaza north of town (-135,-138). Nothing existing was removed. A Lusaka-look pack goes in a later map extension. `tools/glb/packcity.mjs`: 94k -> 51k triangles, 17 meshes, base colour only at 512 px, 3.4 MB. `?city=0` turns it off (the paved plaza stays).
