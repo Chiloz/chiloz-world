@@ -146,6 +146,7 @@ export function createControls({ stage, camera, terrainH, house, water = null, o
   /* walls, furniture, tree trunks, park props: axis-aligned boxes, tested per axis so you slide along them; very deep water is a soft wall */
   const blocked = (x, z) =>
     house.colliders.some(c => x > c.x0 - RADIUS && x < c.x1 + RADIUS && z > c.z0 - RADIUS && z < c.z1 + RADIUS) || wetDepth(x, z) > MAX_DEPTH
+    || (house.tooSteep ? house.tooSteep(player.x, player.z, x, z) : false)           // the mountain: use the trail
     || (house.blockedAt ? house.blockedAt(x, z, player.y - EYE) : false);          // multi-storey buildings: boxes with a height range
   const groundAt = (x, z, hint) => { const f = house.floorAt(x, z, hint !== undefined ? hint : player.y - EYE); return f !== null ? f : terrainH(x, z); };   // `hint` = where the feet are (the mall has three floors)
 

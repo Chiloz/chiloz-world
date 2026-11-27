@@ -16,6 +16,7 @@ import { clamp, smooth, mulberry32, HOUSE, VILLA } from './config.js';
 import { baseH, parkHeight, streamNearest, LC } from './parkfield.js';
 import { POOL } from './villaplan.js';
 import * as TP from './townplan.js';
+import { inWilds, wildNoTree, glslWildClear } from './wilds.js';
 
 /* ---------- the coffee shop site ---------- */
 /* Local frame of the shop (like the house): +Z = front (street side), +X = right seen from the front.
@@ -209,7 +210,7 @@ float roadClear(vec2 p){
   float mown = mix(0.5, 1.0, smoothstep(${f(ROAD.halfW + 2.0)}, ${f(ROAD.halfW + 8.0)}, d));   // a short verge, meadow beyond
   float site = min(min(min(sdb_(p, ${boxA}), sdb_(p, ${boxB})), sdb_(p, vec2(${f(MALL.land.x)}, ${f(MALL.land.z)}), vec2(${f(MALL.land.hx)}, ${f(MALL.land.hz)}))), min(sdb_(p, vec2(${f(VILLA.plot.x)}, ${f(VILLA.plot.z)}), vec2(${f(VILLA.plot.hx)}, ${f(VILLA.plot.hz)})), ${cabExpr}));
   float sitec = smoothstep(0.0, 1.2, site) * mix(0.4, 1.0, smoothstep(1.2, 9.0, site));
-  return bare * mown * sitec * townClear(p);
+  return bare * mown * sitec * townClear(p) * ${glslWildClear(f)};
 }`;
 }
 
@@ -230,13 +231,13 @@ export const CABINS = (() => {
   const rng = mulberry32(88421), list = [], B = CABIN_BAND, STEP_RUN = 0.3, STEP0 = 5.35;
   const far = [[HOUSE.x, HOUSE.z, 80], [COFFEE.x, COFFEE.z, 60], [MALL.x, MALL.z, 90], [LC.x, LC.z, 120]];
   const facings = [0, 0, 0, Math.PI / 2, -Math.PI / 2, Math.PI];
-  for (let k = 0; k < CABIN_COUNT; k++) {
+  const pickSite = (B, gap) => {
     let best = null, bs = -1e9;
     for (let a = 0; a < 400; a++) {
       const x = B.x0 + rng() * (B.x1 - B.x0), z = B.z0 + rng() * (B.z1 - B.z0);
       if (far.some(f => Math.hypot(x - f[0], z - f[1]) < f[2]) || streamNearest(x, z).d < 32 || roadNearestBase(x, z) < 20) continue;
       let md = 1e9; list.forEach(o => { md = Math.min(md, Math.hypot(o.x - x, o.z - z)); });
-      if (md < 38) continue;
+      if (md < gap) continue;
       const rot = facings[(rng() * facings.length) | 0], c = { x, z, rot };
       let gmin = 1e9, gmax = -1e9, gb = -1e9;
       for (let lx = -5; lx <= 5; lx += 2.5) for (let lz = -4; lz <= 6; lz += 2.5) {
@@ -246,9 +247,17 @@ export const CABINS = (() => {
       const score = Math.min(md, 130) + rng() * 14 - slope * 10;
       if (score > bs) { bs = score; best = { x, z, rot, gmin, gb }; }
     }
-    if (!best) continue;
-    const c = best;
-    c.id = list.length; c.Fy = Math.round((c.gb + 0.45) * 100) / 100;
+    return best;
+  };
+  for (let k = 0; k < CABIN_COUNT; k++) { const c = pickSite(B, 38); if (c) list.push(c); }
+  const WEST = { x0: -234, x1: -50, z0: -305, z1: -248 };
+  list.forEach((c, i) => {
+    if (!inWilds(c.x, c.z, 16)) return;
+    list[i] = { x: 1e6, z: 1e6, rot: 0 };                           // free its spot while looking for a new one
+    list[i] = pickSite(WEST, 34) || pickSite(WEST, 24);
+  });
+  list.forEach((c, id) => {
+    c.id = id; c.Fy = Math.round((c.gb + 0.45) * 100) / 100;
     /* sample the terrain properly over the footprint for the stone foundation depth */
     let gmin = 1e9; for (let lx = -4.6; lx <= 4.6; lx += 1.15) for (let lz = -3.6; lz <= 5.5; lz += 1.15) { const w = cabinToWorld(c, lx, lz); gmin = Math.min(gmin, gH(w.x, w.z)); }
     c.depth = Math.max(0.5, c.Fy - gmin + 0.4);
@@ -256,8 +265,7 @@ export const CABINS = (() => {
     for (let i = 0; i < 4; i++) { const w = cabinToWorld(c, 0, STEP0 + n * STEP_RUN + 0.2); R = Math.max(0.2, c.Fy - gH(w.x, w.z)); n = clamp(Math.ceil(R / 0.19), 2, 9); }
     c.steps = n; c.rise = R; c.stepRun = STEP_RUN; c.step0 = STEP0;
     c.tint = (rng() * 4) | 0; c.seed = (rng() * 1e6) | 0;
-    list.push(c);
-  }
+  });
   return list;
 })();
 /* is (x,z) inside a cabin's keep-clear box (footprint + porch + steps + the start of the path)? */
@@ -276,7 +284,7 @@ export function cabinTreeExtras(coarse) {
   CABINS.forEach(c => {
     for (let i = 0, n = 0; i < 60 && n < (coarse ? 5 : 8); i++) {
       const a = r() * Math.PI * 2, d = 13 + r() * 18, w = { x: c.x + Math.cos(a) * d, z: c.z + 2 + Math.sin(a) * d };
-      if (Math.abs(w.x) > 226 || w.z < -230) continue;
+      if (Math.abs(w.x) > 236 || w.z < -312 || wildNoTree(w.x, w.z)) continue;
       if (ok(w.x, w.z, 7)) { out.push([mix[(r() * mix.length) | 0], w.x, w.z]); n++; }
     }
   });

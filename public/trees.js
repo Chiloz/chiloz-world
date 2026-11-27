@@ -30,6 +30,7 @@ import { TAU, DEG, HALF, HOUSE, houseToWorld, clamp, smooth, mulberry32 } from '
 import { SKYU, GLSL_FOG, GLSL_SKY } from './environment.js';
 import { parkKeepClear, lakePoint, streamNearest } from './parkfield.js';
 import { roadKeepClear, roadNearest } from './layout.js';
+import { wildNoTree } from './wilds.js';
 
 const V3 = THREE.Vector3;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -888,6 +889,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
     const l = toLocal(x, z);
     if (Math.abs(l.lx) < HOUSE.padHalf + 6 && Math.abs(l.lz) < HOUSE.padHalf + 6) return true;               // house + yard
     if (Math.abs(l.lx - HOUSE.doorX) < 5 && l.lz > 0 && l.lz < 58) return true;                              // the approach, kept open
+    if (wildNoTree(x, z)) return true;                                                                        // haunted clearing, high rock, the trail
     if (parkKeepClear(x, z, 2)) return true;                                                                  // lake, stream, stone paths and park props
     if (roadKeepClear(x, z, 0)) return true;                                                                  // the roads and the coffee shop site
     return false;
@@ -904,6 +906,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
   }
   function tryPlace(id, x, z, force) {
     if (force ? roadNearest(x, z) < 3.3 : roadKeepClear(x, z, 0.5)) return false;                                 // never in the road
+    if (wildNoTree(x, z)) return false;
     const S = SP[id], sc = rr(rng, S.scale[0], S.scale[1]), v = rng() < 0.5 ? 0 : 1, info = variant(id, v, 0);
     const R = Math.max(info.crown.rx, info.crown.rz) * sc * 0.62;
     if (!force) {
@@ -913,7 +916,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
         for (const o of arr) if (Math.hypot(o.x - x, o.z - z) < (o.R + R) * 0.8) return false;
       }
     }
-    const t = { id, x, z, y: terrainH(x, z) - 0.12, sc, v, yaw: rng() * TAU, R, info };
+    const t = { id, x, z, y: Math.min(terrainH(x, z), terrainH(x + 0.4, z), terrainH(x - 0.4, z), terrainH(x, z + 0.4), terrainH(x, z - 0.4)) - 0.12, sc, v, yaw: rng() * TAU, R, info };
     placed.push(t); const k = cellKey(x, z); (grid.get(k) || grid.set(k, []).get(k)).push(t);
     return true;
   }

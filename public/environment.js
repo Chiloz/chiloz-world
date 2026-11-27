@@ -10,6 +10,8 @@ import { DEG, TAU, SIZE, HALF, TILE, HOUSE, houseBox, clamp, smooth, mulberry32 
 import * as AS from './astro.js';
 import { baseH, parkHeight, glslPark, glslLake, lakeQ, streamNearest, waterY, WL } from './parkfield.js';
 import { COFFEE_Y, coffeePadMask, MALL_Y, mallPadMask, VILLA_Y, villaPadMask, TOWN_Y, townPadMask, SPORT_Y, sportPadMask, TERRAIN_HOLES, glslLayoutDefs, glslLayout } from './layout.js';
+import { mountainRise, wildPaint } from './wilds.js';
+import { CAVE_UNIFORMS, GLSL_CAVE_PARS, GLSL_CAVE_CUT } from './caves.js';
 
 /* ---------- 1. terrain height (JS side; the GLSL copy in parkfield.js / below must match) ---------- */
 /* The hills ease into a flat pad under the house so the foundation sits level. */
@@ -29,7 +31,7 @@ function padH(x, z) {
 }
 /* final ground height: hills + the flat house pad, then the park (lake bowl, plateau, stream bed) carved into it.
    The GLSL twin lives in parkfield.js (glslPark) and must stay in step with this. */
-export function terrainH(x, z) { return parkHeight(padH(x, z), x, z); }
+export function terrainH(x, z) { return parkHeight(padH(x, z), x, z) + mountainRise(x, z); }   // mountain: no GLSL twin needed, no grass grows on it
 
 /* ---------- 2. shared GLSL + uniforms (sky, ground and grass all read the same palette) ---------- */
 export const SKYU = {
@@ -287,12 +289,13 @@ export function createEnvironment({ scene, renderer, lights }) {
     });
     mat.onBeforeCompile = (shader) => {
       Object.keys(SKYU).forEach(k => { shader.uniforms[k] = SKYU[k]; });
+      Object.assign(shader.uniforms, CAVE_UNIFORMS);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; attribute vec2 aShore; varying vec2 vShore;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vShore = aShore;');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; attribute vec2 aShore; varying vec2 vShore; attribute vec3 aWild; varying vec3 vWild; varying float vUp;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vShore = aShore; vWild = aWild; vUp = normal.y;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vWPos; uniform float uHalf; varying vec2 vShore; uniform float uTime; uniform vec3 uSunLight;
+          varying vec3 vWPos; varying vec3 vWild; varying float vUp; ${GLSL_CAVE_PARS} uniform float uHalf; varying vec2 vShore; uniform float uTime; uniform vec3 uSunLight;
           ${GLSL_NOISE}
           ${GLSL_SKY}
           ${glslLake()}
@@ -304,6 +307,7 @@ export function createEnvironment({ scene, renderer, lights }) {
             return pow(1.0 - min(c1, c2), 6.0);
           }`)
         .replace('#include <map_fragment>', `
+          ${GLSL_CAVE_CUT}
           ${TERRAIN_HOLES.map(h => `if (vWPos.x > ${h.x0.toFixed(3)} && vWPos.x < ${h.x1.toFixed(3)} && vWPos.z > ${h.z0.toFixed(3)} && vWPos.z < ${h.z1.toFixed(3)}) discard;`).join('\n          ')}
           #ifdef USE_MAP
             vec3 g1 = mapTexelToLinear(texture2D(map, vUv)).rgb;
@@ -322,10 +326,25 @@ export function createEnvironment({ scene, renderer, lights }) {
               sandCol_ = mix(sandCol_, vec3(0.085, 0.07, 0.05) * (0.8 + 0.5*peb_), wet_ * 0.85);
               diffuseColor.rgb = mix(diffuseColor.rgb, sandCol_, sand_);
             }
+            if (vWild.x + vWild.y + vWild.z > 0.001) {   /* mountain rock, the trail, and the dead ground of the hollow */
+              vec2 tp_ = vec2(vWPos.x + vWPos.y*0.8, vWPos.z - vWPos.y*0.9);
+              float n1_ = vnoise(tp_*0.21), n2_ = vnoise(vec2(vWPos.x + vWPos.z, vWPos.y*3.2)*0.55), n3_ = vnoise(tp_*1.7);
+              vec3 rock_ = mix(vec3(0.085, 0.060, 0.042), vec3(0.20, 0.165, 0.125), n2_*0.7 + n3_*0.3);
+              rock_ = mix(rock_, vec3(0.25, 0.23, 0.205) * (0.75 + 0.5*n3_), smoothstep(62.0, 98.0, vWPos.y + n1_*14.0));       // pale granite near the top
+              float bare_ = max(smoothstep(0.66, 0.46, vUp + (n1_ - 0.5)*0.34), smoothstep(34.0, 70.0, vWPos.y + (n1_ - 0.5)*44.0));
+              vec3 scrub_ = diffuseColor.rgb * mix(vec3(0.95, 0.88, 0.62), vec3(0.42, 0.55, 0.34), smoothstep(0.45, 0.75, vnoise(tp_*0.09) * 0.65 + n3_*0.35));   // bush patches
+              diffuseColor.rgb = mix(diffuseColor.rgb, mix(scrub_, rock_, bare_), vWild.x);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.21, 0.12, 0.055) * (0.7 + 0.6*n3_), vWild.y);
+              diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.030, 0.028, 0.024), vec3(0.085, 0.075, 0.055), n3_*0.6 + n1_*0.4), vWild.z);
+            }
           #endif`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
           roughnessFactor = clamp(0.62 + 0.38*roughnessFactor, 0.62, 1.0);   // the reference map is glossy; keep grass matte`)
+        .replace('#include <normal_fragment_maps>', `vec3 flatN_ = normal;
+          #include <normal_fragment_maps>
+          normal = normalize(mix(normal, flatN_, vWild.x));       // the grass bump map smears on cliffs`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+          reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.35, 1.08, 0.78), vWild.x);   // warm the shaded rock
           reflectedLight.directSpecular *= 0.35;
           {   /* dancing sunlight on the lake bed (fades out with depth and when the sun is down) */
             float lk_ = step(lakeQ(vWPos.xz), 1.15) * smoothstep(0.0, 0.12, WL_ - vWPos.y);
@@ -336,7 +355,7 @@ export function createEnvironment({ scene, renderer, lights }) {
         .replace('#include <fog_fragment>', `
           ${GLSL_FOG}
           float edge_ = max(abs(vWPos.x), abs(vWPos.z));
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogSky(normalize(vWPos - cameraPosition)), smoothstep(uHalf - 26.0, uHalf - 2.0, edge_));`);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogSky(normalize(vWPos - cameraPosition)), smoothstep(uHalf - 26.0, uHalf - 2.0, edge_) * (1.0 - vWild.x));`);
     };
     terrainMat = mat;
     terrainGroup = new THREE.Group(); terrainGroup.name = 'terrain'; scene.add(terrainGroup);
@@ -372,7 +391,7 @@ export function createEnvironment({ scene, renderer, lights }) {
       for (let i = 0; i < W; i++) H[j * W + i] = terrainH(c.x0 + (i - 1) * cs, z);
       if ((j & 7) === 7) yield;
     }
-    const nv = (n + 1) * (n + 1), ns = 8 * (n + 1), pos = new Float32Array((nv + ns) * 3), nor = new Float32Array((nv + ns) * 3), uv = new Float32Array((nv + ns) * 2), sh = new Float32Array((nv + ns) * 2);
+    const nv = (n + 1) * (n + 1), ns = 8 * (n + 1), pos = new Float32Array((nv + ns) * 3), nor = new Float32Array((nv + ns) * 3), uv = new Float32Array((nv + ns) * 2), sh = new Float32Array((nv + ns) * 2), wd = new Float32Array((nv + ns) * 3);
     const mx = (c.x0 + c.x1) / 2, mz = (c.z0 + c.z1) / 2, nearStream = streamNearest(mx, mz).d < T_CH * 0.72 + 10;
     let ymin = 1e9, ymax = -1e9;
     for (let j = 0; j <= n; j++) {
@@ -390,6 +409,7 @@ export function createEnvironment({ scene, renderer, lights }) {
         if (lakeQ(x, z) < 1.4) rel = h - WL;
         if (nearStream) { const sn = streamNearest(x, z); if (sn.d < 9) { const r = h - waterY(sn.L); if (r < rel) { rel = r; lim = 0.5; } } }
         sh[k * 2] = 1 - smooth(0.04, lim, rel); sh[k * 2 + 1] = 1 - smooth(-0.9, 0.0, rel);
+        const wp = wildPaint(x, z); wd[k * 3] = wp.rock; wd[k * 3 + 1] = wp.trail; wd[k * 3 + 2] = wp.dead;
       }
       if ((j & 7) === 7) yield;
     }
@@ -399,7 +419,8 @@ export function createEnvironment({ scene, renderer, lights }) {
       idx[q++] = a; idx[q++] = d; idx[q++] = b; idx[q++] = b; idx[q++] = d; idx[q++] = e;
     }
     /* skirts: each edge is repeated and dropped straight down */
-    const drop = lod === 0 ? 1.2 : 2.5; let v = nv;
+    const drop = ymax - ymin > 14 ? 9 : lod === 0 ? 1.2 : 2.5;          // steep chunks need longer skirts
+    let v = nv;
     const edge = (at, flip) => {
       const base = v;
       for (let s = 0; s <= n; s++) {
@@ -407,7 +428,7 @@ export function createEnvironment({ scene, renderer, lights }) {
         for (let t = 0; t < 2; t++, v++) {
           pos[v * 3] = pos[k * 3]; pos[v * 3 + 1] = pos[k * 3 + 1] - t * drop; pos[v * 3 + 2] = pos[k * 3 + 2];
           nor[v * 3] = nor[k * 3]; nor[v * 3 + 1] = nor[k * 3 + 1]; nor[v * 3 + 2] = nor[k * 3 + 2];
-          uv[v * 2] = uv[k * 2]; uv[v * 2 + 1] = uv[k * 2 + 1]; sh[v * 2] = sh[k * 2]; sh[v * 2 + 1] = sh[k * 2 + 1];
+          uv[v * 2] = uv[k * 2]; uv[v * 2 + 1] = uv[k * 2 + 1]; sh[v * 2] = sh[k * 2]; sh[v * 2 + 1] = sh[k * 2 + 1]; wd[v * 3] = wd[k * 3]; wd[v * 3 + 1] = wd[k * 3 + 1]; wd[v * 3 + 2] = wd[k * 3 + 2];
         }
       }
       for (let s = 0; s < n; s++) {
@@ -419,7 +440,7 @@ export function createEnvironment({ scene, renderer, lights }) {
     edge(s => s, false); edge(s => n * (n + 1) + s, true); edge(s => s * (n + 1), true); edge(s => s * (n + 1) + n, false);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aShore', new THREE.BufferAttribute(sh, 2));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aShore', new THREE.BufferAttribute(sh, 2)); g.setAttribute('aWild', new THREE.BufferAttribute(wd, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     const cy = (ymin + ymax) / 2 - drop / 2, ry = (ymax - ymin) / 2 + drop;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(mx, cy, mz), Math.hypot(T_CH * 0.7072, ry));

@@ -9,7 +9,8 @@ import { HOUSE, VILLA, villaBox, SIZE, HALF, TAU, clamp, smooth } from './config
 import { BODY, POOL, UF } from './villaplan.js';
 import { LC, RING_Q, STREAM_FINE, lakePoint, lakeQ, streamNearest } from './parkfield.js';
 import { plan as townPlan, STREET, LANE } from './townplan.js';
-import { ROADS, ROAD_NAMES, ROAD, COFFEE, coffeeBox, MALL, mallBox, CABINS, cabinBox, CABIN_BAND } from './layout.js';
+import { ROADS, ROAD_NAMES, ROAD, COFFEE, coffeeBox, MALL, mallBox, CABINS, cabinBox } from './layout.js';
+import { MOUNTAIN, HOLLOW, TRAIL, CAVE_SITES, wildPaint } from './wilds.js';
 
 const PPM = 2;                                            // static map pixels per metre
 
@@ -29,6 +30,9 @@ function paintStatic(terrainH, trees) {
     const warm = smooth(-1, 3, h) * 0.5; r += warm * 30; gr += warm * 6;
     const lq = lakeQ(x, z), sn = lq < 3 || x > -150 ? streamNearest(x, z).d : 99;
     const water = lq < 1.0 || sn < 2.4;
+    const wp = wildPaint(x, z);
+    if (wp.rock > 0) { const hi = smooth(10, 90, h); r += (132 + hi * 70 - r) * wp.rock; gr += (116 + hi * 66 - gr) * wp.rock; b += (94 + hi * 66 - b) * wp.rock; }
+    if (wp.dead > 0) { r += (44 - r) * wp.dead; gr += (46 - gr) * wp.dead; b += (46 - b) * wp.dead; }
     if (water) { r = 62; gr = 120; b = 176; }
     else if (lq < 1.12 || sn < 3.4) { r = 196; gr = 184; b = 140; }                  // sandy shore
     const k = water ? 1 : shade, o = (j * G + i) * 4;
@@ -41,6 +45,8 @@ function paintStatic(terrainH, trees) {
 
   /* 2. trees */
   if (trees && trees.list) trees.list.forEach(t => { const [x, y] = P(t.x, t.z), r = Math.max(2.2, Math.min(7, (t.R || 3) * PPM * 0.5)); g.fillStyle = 'rgba(32,82,40,0.75)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); });
+  line(TRAIL, 2.4 * PPM, '#d8a766');
+  CAVE_SITES.forEach(c => { const [x, y] = P(c.x + c.ix * 5, c.z + c.iz * 5); g.fillStyle = '#17120e'; g.beginPath(); g.arc(x, y, 3 * PPM, 0, TAU); g.fill(); });
   /* 3. stream + lake outline + stone ring path */
   line(STREAM_FINE, 5.5 * PPM, '#3f78b4');
   g.beginPath(); for (let i = 0; i <= 64; i++) { const p = lakePoint(i / 64 * TAU, 1.0), [x, y] = P(p.x, p.z); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); g.fillStyle = '#3f78b4'; g.fill();
@@ -91,8 +97,8 @@ export function createMinimap({ terrainH, trees, getPlayer, getYaw, getNpcs = nu
   let big = false, acc = 0, lastKey = '';
   const LABELS = [
     { t: 'House', x: HOUSE.x, z: HOUSE.z - 15 }, { t: 'YOUR HOUSE', sub: 'Expensive House', x: VILLA.x, z: VILLA.z - 24, home: true }, { t: 'Park & Lake', x: LC.x, z: LC.z - 52 },
-    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: 0, z: CABIN_BAND.z0 - 6 }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
-    { t: 'Town centre', x: -135, z: -150 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
+    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -140, z: -262 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Hollow', x: HOLLOW.x - 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
+    { t: 'New City', x: -135, z: -190 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
   ];
 
   function size() {

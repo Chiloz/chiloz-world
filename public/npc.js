@@ -16,6 +16,7 @@
 /* global THREE */
 import { Cast } from './cast.js';
 import { clamp, mulberry32, DAY_SECONDS } from './config.js';
+import { wildNoWalk } from './wilds.js';
 import { MALL, mallToWorld, COFFEE, coffeeToWorld, ROADS, ROAD_NAMES, ROAD, TERRAIN_HOLES, MALL_Y, VILLA_Y } from './layout.js';
 import { VILLA } from './config.js';
 import { LC, lakePoint, RING_Q, SPOTS } from './parkfield.js';
@@ -502,7 +503,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     clock.h = ctx.hours; clock.sph = ctx.sph; clock.t += dt;
     if (!ready) {
       if (!building) {
-        building = nav.build({ colliders: world.colliders, mallCols: mall.cols, mallY: MALL_Y + 0.12, villa: Object.assign({}, villa, { plot: VILLA.plot }), villaY: VILLA_Y, holes: TERRAIN_HOLES, water,
+        building = nav.build({ colliders: world.colliders, mallCols: mall.cols, mallY: MALL_Y + 0.12, villa: Object.assign({}, villa, { plot: VILLA.plot }), villaY: VILLA_Y, holes: TERRAIN_HOLES, noWalk: wildNoWalk, water,
           deckAt: world.deckAt, roads: ROAD_NAMES.map(n => ROADS[n]).concat(townLines()), roadHalfW: ROAD.halfW, seed: { x: -4, z: 58 } });
       }
       const t0 = performance.now(); let r;

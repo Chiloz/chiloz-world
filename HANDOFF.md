@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-27: the mountain, The Hollow, city loading (D-79 to D-81)
+Mountain (108 m, spiral trail, summit flag, 3 sealed cave mouths, see CAVES.md), haunted clearing in the north-east corner, New City now built during loading. Settings has "New City", "Mountain", "The Hollow" buttons (keys N, U, Y). Names are placeholders. Waiting: phone fps near the mountain and the hollow; the owner to confirm the buildings now show (not reproduced here). Test: `node tools/wildstest.mjs`.
+
 ## 2026-11-27: NEW CITY (15 buildings)
 In north of town (D-78). Owner will walk the map and report. Waiting: the real city name, phone fps near the city. Next: fish, frogs, street life, Christmas; testing from 20 December.
 

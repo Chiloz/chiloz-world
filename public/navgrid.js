@@ -23,7 +23,7 @@ export function createNavGrid() {
   const cx = i => ORG + i + 0.5;
 
   /* ---------------------------------------------------------------- build */
-  function* build({ colliders, mallCols, mallY, villa, villaY, holes, water, deckAt, roads, roadHalfW, seed }) {
+  function* build({ colliders, mallCols, mallY, villa, villaY, holes, noWalk, water, deckAt, roads, roadHalfW, seed }) {
     cost.fill(10);
     /* world edge */
     for (let k = 0; k < N; k++) for (let e = 0; e < 4; e++) for (const [i, j] of [[k, e], [k, N - 1 - e], [e, k], [N - 1 - e, k]]) cost[j * N + i] = 0;
@@ -45,6 +45,7 @@ export function createNavGrid() {
       }
     }
     (holes || []).forEach(h => markBox(h.x0, h.x1, h.z0, h.z1, 0.7));
+    if (noWalk) for (let j = 0; j < N / 2; j++) for (let i = 0; i < N; i++) if (cost[j * N + i] && noWalk(cx(i), cx(j))) cost[j * N + i] = 0;   // mountain + hollow (north half only)
     yield;
     /* 4. water: coarse 8 m blocks first (is there any water near?), then the fine test only there */
     const B = 8, NB = N / B;

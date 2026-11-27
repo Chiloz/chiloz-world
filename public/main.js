@@ -37,7 +37,7 @@ import { createHud } from './hud.js';
 import { createTrees } from './trees.js';
 import { loadModels, glbStatus } from './models.js';                      // Phase 6: GLB packs (?glb=1)
 import { createGroundCover } from './groundcover.js';
-import { createCity } from './city.js';                                  // Phase 8: city block
+import { createCity, CITY } from './city.js';                                  // Phase 8: city block
 import { createWildlife } from './wildlife.js';                          // Phase 7: animals + statue
 import { createLeaves } from './leaves.js';
 import { createWeather } from './weather.js';
@@ -56,6 +56,10 @@ import { createMinimap } from './minimap.js';
 import { createMall } from './mall.js';
 import { MALL_NAME } from './malldata.js';
 import { createCabins } from './cabins.js';
+import { createCaves } from './caves.js';                                // the wilderness: mountain, caves, haunted hollow
+import { createMountain } from './mountain.js';
+import { createHollow } from './hollow.js';
+import { tooSteep, wildNoWalk } from './wilds.js';
 import { cabinTreeExtras, northWoodExtras } from './layout.js';
 import { buildVilla } from './villa.js';
 import { createAvatar } from './avatar.js';
@@ -122,7 +126,7 @@ const audio = createAudio();                                               // ON
 
 /* ---------- state ---------- */
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
-let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay;
+let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow;
 let elapsed = 0, lastWhere = null, npcUser = 99;
 let net, remote, homes, acct, talk;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
@@ -176,6 +180,7 @@ function syncNight(force) {                          // lamps, windows and signs
     town.setNight(night); lamps.setNight(night); parkPlay.setNight(night);   // Phase 2: lit windows + signs, every street lamp, the park's new lamps
     if (homes) homes.setNight(night);                     // the lit room inside the house you are standing in
     if (window.__city) window.__city.setNight(night);
+    if (hollow) hollow.setNight(night);
     villa.setNight(night);                                // pool, aquarium, LEDs, downlights and windows
     mall.setNight(night);                                 // the big RIVERDALE MALL sign, shop signs and car-park lamps light up
   }
@@ -251,6 +256,16 @@ async function boot() {
   await step('Brewing at The Daily Cup', 5, () => { coffee = createCoffeeShop({ scene, terrainH }); });               // building, patio, car park
   await step('Opening Riverdale Mall', 12, () => { mall = createMall({ scene, terrainH }); });                         // 3 floors, escalators, shops, car park
   await step('Raising the log cabins', 5, () => { cabins = createCabins({ scene, terrainH }); });                      // 12 cabins in the northern woods
+  /* NEW CITY is built with everything else, BEFORE the world starts, so nothing that happens later can skip it */
+  if (new URLSearchParams(location.search).get('city') !== '0') await step('Raising New City', 4, () => {
+    try { window.__city = createCity({ scene, terrainH, colliders: house.colliders }); }
+    catch (e) { console.warn('[city] off', e); }
+  });
+  await step('Waking the mountain', 6, () => {
+    caves = createCaves({ colliders: house.colliders });
+    mountain = createMountain({ scene, terrainH, colliders: house.colliders, caves });
+    hollow = createHollow({ scene, terrainH, colliders: house.colliders, audio });
+  });
   await step('Furnishing the Villa', 14, () => { const dev = detectDevice(renderer); villa = buildVilla({ scene, terrainH, lite: dev.touch || dev.software }); });                          // 2 floors, pool, aquarium + sea bunny
   let glb = null, cover = null;
   await step('Fetching the models', 3, async () => { glb = await loadModels(); });
@@ -269,8 +284,10 @@ async function boot() {
   /* what the player walks on / into: the house + the park together */
   world = {
     colliders: house.colliders, spawn: villa.spawn, deckAt: (x, z) => park.deckAt(x, z) || roads.deckAt(x, z),
+    tooSteep: (x0, z0, x1, z1) => caves.floorAt(x1, z1) === null && tooSteep(terrainH, x0, z0, x1, z1),
     blockedAt: (x, z, fy) => mall.blockedAt(x, z, fy) || villa.blockedAt(x, z, fy), drift: (x, z, fy, dt) => mall.drift(x, z, fy, dt),
     floorAt: (x, z, fy) => {
+      const cv = caves.floorAt(x, z, fy); if (cv !== null) return cv;            // inside an opened cave, under the mountain
       const m = mall.floorAt(x, z, fy); if (m !== null) return m;                // the mall (several floors, escalators)
       const vi = villa.floorAt(x, z, fy); if (vi !== null) return vi;              // the villa (two floors, stair, deck)
       const f = park.floorAt(x, z); if (f !== null) return Math.max(f, terrainH(x, z));
@@ -296,7 +313,7 @@ async function boot() {
              onGuides: on => { clock.setGuides(on); skyfx.setGuides(on); },
              onWeather: m => skyWx.set(m, false) } });
     if (controls.coarse) hud.setHint('Drag anywhere to look &middot; use the stick (left) to walk &middot; gear = settings, sound and places');
-    else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
+    else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; N = New City &middot; U = the mountain &middot; Y = The Hollow &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
 
     quality = createQuality({ renderer, apply: applyQuality });
     avatar = createAvatar({ scene, camera, stage, controls, hud, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars, deferSelect: true, onMore: () => { if (acct && acct.online) acct.openProfile(); } });   // Bunny / Penguin characters + Follow / Eye / Side camera
@@ -349,6 +366,10 @@ async function boot() {
   function goVilla(inside) { if (homes.villaLocked) { if (acct) acct.addChatLine('·', 'The Villa is private. Its gate is shut to everyone but its owners.'); return; } const sp = inside ? villa.spawnInside : villa.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goTown() { const sp = town.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goCoffee() { controls.teleport(coffee.spawn.x, coffee.spawn.z); controls.setLook(coffee.spawn.yaw, coffee.spawn.pitch); }
+  function goCity() { controls.teleport(CITY.x, -110); controls.setLook(0, 0.3); }
+  function goMountain() { const sp = mountain.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
+  function goHollow() { const sp = hollow.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
+  [['goCity', goCity], ['goMountain', goMountain], ['goHollow', goHollow]].forEach(([id, go]) => document.getElementById(id).addEventListener('click', e => { e.stopPropagation(); go(); stage.focus({ preventScroll: true }); }));
   document.getElementById('goTown').addEventListener('click', e => { e.stopPropagation(); goTown(); stage.focus({ preventScroll: true }); });
   document.getElementById('goCabin').addEventListener('click', e => { e.stopPropagation(); goCabin(); stage.focus({ preventScroll: true }); });
   document.getElementById('goCoffee').addEventListener('click', e => { e.stopPropagation(); goCoffee(); stage.focus({ preventScroll: true }); });
@@ -357,7 +378,7 @@ async function boot() {
   document.getElementById('goPark').addEventListener('click', e => { e.stopPropagation(); goPark(); stage.focus({ preventScroll: true }); });
   window.addEventListener('keydown', e => {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
-    if (e.code === 'KeyP') goPark(); else if (e.code === 'KeyH') goHouse(e.shiftKey); else if (e.code === 'KeyG') goOldHouse(); else if (e.code === 'KeyC') goCoffee(); else if (e.code === 'KeyK') goMall(); else if (e.code === 'KeyB') goCabin(); else if (e.code === 'KeyV') goVilla(false); else if (e.code === 'KeyT') goTown(); else if (e.code === 'KeyF' && avatar.character && avatar.character !== 'camera') avatar.wave(2.6);
+    if (e.code === 'KeyP') goPark(); else if (e.code === 'KeyH') goHouse(e.shiftKey); else if (e.code === 'KeyG') goOldHouse(); else if (e.code === 'KeyC') goCoffee(); else if (e.code === 'KeyK') goMall(); else if (e.code === 'KeyB') goCabin(); else if (e.code === 'KeyV') goVilla(false); else if (e.code === 'KeyT') goTown(); else if (e.code === 'KeyN') goCity(); else if (e.code === 'KeyU') goMountain(); else if (e.code === 'KeyY') goHollow(); else if (e.code === 'KeyF' && avatar.character && avatar.character !== 'camera') avatar.wave(2.6);
   });
 
   debug = createDebug({ renderer, budgets: PERF_BUDGET, getTier: () => { const s = quality.settings || {}; return { name: s.name || '?', dpr: +renderer.getPixelRatio().toFixed(2), level: quality.level, auto: quality.adaptive }; }, getAudio: () => audio.state() });
@@ -456,6 +477,8 @@ async function boot() {
     if (window.__cover) window.__cover.update(camera.position);
     if (window.__life) window.__life.update(dt, camera.position, controls.player);
     if (window.__city) window.__city.update(camera.position);
+    mountain.update(elapsed);
+    hollow.update(dt, elapsed, camera.position);
     leaves.update(dt, elapsed, camera.position);
     detail.update(dt, camera.position);
     ambience.update(dt, elapsed, controls.player);
@@ -505,16 +528,14 @@ async function boot() {
     debug: { villa, scene, camera, house, env, trees, leaves, park, nature, water, fx, controls, roads, coffee, mall, cabins, detail, renderer, town, lamps, parkPlay }
   };
   window.penguin = window.chiloz = window.meadow;
-  if (new URLSearchParams(location.search).get('city') !== '0') {
-    try { window.__city = createCity({ scene, terrainH, colliders: house.colliders }); window.meadow.city = () => window.__city.stats(); }
-    catch (e) { console.warn('[city] off', e); }
-  }
+  if (window.__city) window.meadow.city = () => window.__city.stats();
+  window.meadow.caves = caves; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity();
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {
       const c0 = cabins.list[0].spawn, c1 = cabins.list[cabins.list.length - 1].spawn, old = house.spawn;
       const at = (p, dx, dz, n) => Array.from({ length: n }, () => ({ x: p.x + dx, z: p.z + dz }));
-      window.__life = createWildlife({ scene, terrainH, blocked: trees.blocked, colliders: house.colliders, herds: {
+      window.__life = createWildlife({ scene, terrainH, blocked: (x, z) => trees.blocked(x, z) || wildNoWalk(x, z), colliders: house.colliders, herds: {
         cow: at(c0, 16, 14, 3).concat(at(old, 26, 22, 3)),
         bull: at(c0, 22, 6, 1),
         donkey: at(c1, 12, 14, 2).concat(at({ x: -85, z: 56 }, 0, 0, 2)),

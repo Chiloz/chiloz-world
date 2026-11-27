@@ -155,3 +155,9 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 **D-77 City block from the Downtown City MegaKit** (owner decision 2026-11-27, overrides the "do not build with it" verdict in PHASE6_BRIEF section 6): three buildings, bollards and planters on a new plaza north of town (-135,-138). Nothing existing was removed. A Lusaka-look pack goes in a later map extension. `tools/glb/packcity.mjs`: 94k -> 51k triangles, 17 meshes, base colour only at 512 px, 3.4 MB. `?city=0` turns it off (the paved plaza stays).
 
 **D-78 NEW CITY, 15 buildings** (owner request; name is a placeholder, `CITY_NAME` in citytowers.js): 5 distinct skyscrapers, 5 big (3 city-pack + 2 code-built), 5 shop-front buildings. TOWN_PAD stretched north to z=-218; trees excluded from the city plaza; window glow at night. Code-built parts share one texture per style to stay light.
+
+**D-79 The mountain is part of the terrain height** (`wilds.js`, added in `terrainH`), no GLSL twin because no grass grows on it. Uphill movement steeper than about 44 degrees is blocked, so the trail is the way up. Owner allowed moving the woods' houses: the cabins that stood there moved behind New City, keeping ids 0-11 (saved homes still work).
+
+**D-80 Caves are prepared, not built** (`caves.js`, CAVES.md): register an interior, then open the site.
+
+**D-81 NEW CITY is created in a loading step**, before the first frame, instead of after boot finishes (owner reported missing buildings; not reproduced, so this removes one possible way of skipping it).
