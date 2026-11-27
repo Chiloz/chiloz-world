@@ -1,4 +1,5 @@
 /* city.js: NEW CITY, 15 buildings: 3 from the Downtown City MegaKit and 12 built in citytowers.js (Phase 8). Packed by tools/glb/packcity.mjs.
+   .glb files are cached immutable for a year: any change to the model needs a NEW file name (v3, v4...).
    Loads after the world is playable; if it fails there is just an empty paved square. ?city=0 turns it off. */
 export const CITY = { x: -135, z: -165 };           // front line of the middle row, facing south to town; the plaza is in townplan.js
 import { createTowers } from './citytowers.js';
@@ -20,7 +21,7 @@ export function createCity({ scene, terrainH, colliders }) {
     if (!THREE.GLTFLoader) await script('vendor/GLTFLoader.js');
     const [info, gltf] = await Promise.all([
       fetch(BASE + 'city.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('city.json ' + r.status); return r.json(); }),
-      new Promise((res, rej) => new THREE.GLTFLoader().load(BASE + 'city.glb', res, undefined, rej))
+      new Promise((res, rej) => new THREE.GLTFLoader().load(BASE + 'city_v2.glb', res, undefined, rej))
     ]);
     const y = terrainH(CITY.x, CITY.z) + 0.04;
     gltf.scene.traverse(o => {

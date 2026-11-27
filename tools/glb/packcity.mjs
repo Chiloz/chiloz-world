@@ -31,13 +31,12 @@ async function add(name, x, z, collide) {
   if (collide) solids.push({ name, x0: b.min[0] + dx, x1: b.max[0] + dx, z0: b.min[2] + dz, z1: dz + b.max[2], h: b.max[1] });
 }
 
-/* the three city-pack buildings: the middle of the "big" row, fronts on z = 0, facing +Z (south, towards town) */
-await add('Building_Small_1', -24, 0, true);
-await add('Building_Medium_2_001', 0, 0, true);
-await add('Building_Large_2', 24, 0, true);
+/* the three city-pack buildings, one per street row (x = centre, z = front face, facing +Z towards town); lots match citytowers.js */
+const LOTS = [['Building_Large_2', -49, 1], ['Building_Medium_2_001', 0, -29], ['Building_Small_1', 48, 26]];
+for (const [name, x, z] of LOTS) await add(name, x, z, true);
 for (let x = -58; x <= 58; x += 4.5) if (Math.abs(x) > 9) await add('Prop_Bollard', x, 37, false);
-for (const x of [-60, -36, -12, 12, 36, 60]) await add('Prop_Planter_Single', x, 12.5, false);
-for (const x of [-24, 0, 24]) await add('Sidewalk_Planter', x, 3.2, false);
+for (const x of [-60, 60]) await add('Prop_Planter_Single', x, 12.5, false);
+for (const [, x, z] of LOTS) await add('Sidewalk_Planter', x, z + 2.4, false);
 for (const x of [-20, 17]) await add('Prop_ManholeCover', x, 33, false);
 
 const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene(), mesh = doc.createMesh('city');
@@ -57,7 +56,7 @@ const count = () => mesh.listPrimitives().reduce((s, p) => s + p.getIndices().ge
 await MeshoptSimplifier.ready;
 await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.4, error: 0.004 }), prune());
 fs.mkdirSync(OUT, { recursive: true });
-await io.write(OUT + 'city.glb', doc);
+await io.write(OUT + 'city_v2.glb', doc);
 fs.writeFileSync(OUT + 'city.json', JSON.stringify({ solids }, null, 1));
-console.log('city.glb', Math.round(fs.statSync(OUT + 'city.glb').size / 1024), 'KB  tris', before, '->', count(), ' draw calls', mesh.listPrimitives().length);
+console.log('city_v2.glb', Math.round(fs.statSync(OUT + 'city_v2.glb').size / 1024), 'KB  tris', before, '->', count(), ' draw calls', mesh.listPrimitives().length);
 solids.forEach(s => console.log(s.name, s.x0.toFixed(1), s.x1.toFixed(1), s.z0.toFixed(1), s.z1.toFixed(1)));

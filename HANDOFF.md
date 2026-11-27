@@ -210,3 +210,10 @@ Live address: https://chiloz-world.web.app  Rules arrive in Phase 4, the Worker 
 - Residents already built keep the detail level they were built with when the tier changes.
 - The `street` zone has no sound of its own yet (there is no town until Phase 2).
 - The quality choice starts at Auto for everyone (new storage key).
+
+## NEW CITY: mixed layout (2026-11-27)
+- The 15 lots are jumbled: no two skyscrapers side by side, uneven setbacks, 5 skyscrapers / 5 big / 5 normal unchanged. Pack lots are in `tools/glb/packcity.mjs` (LOTS), the other 12 in `public/citytowers.js`: move them together.
+- Parked cars and blue-and-white minibuses added (existing colours, no extra draw calls, with colliders).
+- Model renamed to `city_v2.glb`. **Rule: .glb files are cached immutable for a year, so a changed model needs a new file name.**
+- Facades use the emissive slot as a warm daytime lift and as lit windows at night.
+- Tested headless: townaudit, mptest (35), govtest pass; footprints do not overlap each other or the streets. Not tested on a real phone.
