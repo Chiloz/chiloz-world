@@ -15,3 +15,4 @@ build/
 .env*
 *serviceAccount*.json
 *firebase-adminsdk*.json
+public/version.json

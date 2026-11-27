@@ -158,6 +158,12 @@ that is how 10 beds + up to 12 positional sources stay inside the 70-node budget
 
 **D-79 The mountain is part of the terrain height** (`wilds.js`, added in `terrainH`), no GLSL twin because no grass grows on it. Uphill movement steeper than about 44 degrees is blocked, so the trail is the way up. Owner allowed moving the woods' houses: the cabins that stood there moved behind New City, keeping ids 0-11 (saved homes still work).
 
-**D-80 Caves are prepared, not built** (`caves.js`, CAVES.md): register an interior, then open the site.
+**D-80 Caves are prepared, not built.** Superseded by D-82.
 
 **D-81 NEW CITY is created in a loading step**, before the first frame, instead of after boot finishes (owner reported missing buildings; not reproduced, so this removes one possible way of skipping it).
+
+**D-82 The caves are a separate underground scene** (`underworld.js`, CAVES.md), not holes in the terrain: the surface is not drawn while you are under, room size is not limited by the mountain, and x/z stay under the footprint with negative y, so minimap, multiplayer and database rules need no change.
+
+**D-83 Cave props are packed into one small vertex-colour binary** (`caves_v1`, about 1.7 MB, loaded only on first cave entry).
+
+**D-84 New deploys announce themselves** (`update.js`, `tools/stamp.mjs` as a Firebase predeploy step): the game compares `version.json` and shows a Reload button; html, js, css and json are served no-cache.

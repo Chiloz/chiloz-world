@@ -3,7 +3,8 @@
 /* global THREE */
 import { mulberry32, TAU } from './config.js';
 import { MOUNTAIN, TRAIL, CAVE_SITES, CAVE_DEPTH, caveToWorld, trailNearest, mountainRise, SUMMIT_Q } from './wilds.js';
-import { MOUTH } from './caves.js';
+import { CAVES } from './cavemaps.js';
+const MOUTH = { halfW: 1.7, height: 3.0 };
 
 function signTexture(title, sub) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
@@ -12,7 +13,7 @@ function signTexture(title, sub) {
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
 
-export function createMountain({ scene, terrainH, colliders, caves }) {
+export function createMountain({ scene, terrainH, colliders }) {
   const group = new THREE.Group(); group.name = 'mountain'; scene.add(group);
   const rng = mulberry32(190877);
   const rockMat = new THREE.MeshLambertMaterial({ color: 0x352c23, emissive: 0x0c0805 });
@@ -84,24 +85,25 @@ export function createMountain({ scene, terrainH, colliders, caves }) {
   const sx = top.x + MOUNTAIN.rx * SUMMIT_Q * 0.6;
   board('SUMMIT', 'You made it. Mwacita!', sx, terrainH(sx, top.z), top.z, -Math.PI / 2, 2);
 
-  /* ---- the cave mouths: a rock arch against the face, darkness behind, boulders sealing it ---- */
+  /* ---- the cave mouths: a rock arch around a black way in ---- */
+  const flames = [], breath = [];
+  const haze = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   CAVE_SITES.forEach(c => {
     const faceYaw = Math.atan2(-c.ix, -c.iz);                       // local +z points out of the mountain, toward the trail
     const at = (u, v, y) => { const w = caveToWorld(c, u, v); return { x: w.x, y: c.y + y, z: w.z }; };
     const stone = (u, v, y, s) => Object.assign(at(u, v, y), { rx: rng() * 3, ry: rng() * 6, rz: rng() * 3, sx: s, sy: s, sz: s });
     const arch = [];
-    for (let k = 0; k <= 4; k++) [-1, 1].forEach(side => arch.push(stone(side * (MOUTH.halfW + 0.55 + (k % 2) * 0.15), CAVE_DEPTH - 0.3, k * 0.78, 0.72)));
-    for (let k = -2; k <= 2; k++) arch.push(stone(k * 0.8, CAVE_DEPTH - 0.2, MOUTH.height + 0.55 + (2 - Math.abs(k)) * 0.2, 0.8));
+    for (let k = 0; k <= 4; k++) [-1, 1].forEach(side => arch.push(stone(side * (MOUTH.halfW + 0.55 + (k % 2) * 0.15), CAVE_DEPTH - 0.9, k * 0.78, 0.72)));
+    for (let k = -2; k <= 2; k++) arch.push(stone(k * 0.8, CAVE_DEPTH - 0.8, MOUTH.height + 0.55 + (2 - Math.abs(k)) * 0.2, 0.8));
     instanced(shapes[0], darkRock, arch);
-    const dark = new THREE.Mesh(new THREE.PlaneGeometry(MOUTH.halfW * 2, MOUTH.height), new THREE.MeshBasicMaterial({ color: 0x050403, side: THREE.DoubleSide }));
-    const d = at(0, CAVE_DEPTH - 0.15, MOUTH.height / 2); dark.position.set(d.x, d.y, d.z); dark.rotation.y = faceYaw;
-    const plug = new THREE.Group(); group.add(plug); plug.add(dark);
-    const rubble = [];
-    [[-1.1, 0.5, 0.85], [0.2, 0.6, 1.0], [1.2, 0.4, 0.75], [-0.4, 1.7, 0.8], [0.9, 1.6, 0.7], [0.1, 2.5, 0.6]].forEach(([u, y, s]) => rubble.push(stone(u, CAVE_DEPTH - 0.75, y, s)));
-    const rm = instanced(shapes[2], rockMat, rubble); plug.add(rm);
-    const a = caveToWorld(c, -3.4, CAVE_DEPTH - 1.5), b = caveToWorld(c, 3.4, CAVE_DEPTH + 0.5);
-    caves.seal(c.id, plug, [{ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) }]);
-    const s = at(3.0, 3.2, 0); board('CAVE ' + c.n, 'Sealed. For now…', s.x, s.y, s.z, faceYaw, 1.5);
+    /* the black throat you walk into (underworld.js takes over there), a dim glow of the cave's colour, two torches */
+    const dark = new THREE.Mesh(new THREE.PlaneGeometry(MOUTH.halfW * 2, MOUTH.height), new THREE.MeshBasicMaterial({ color: 0x020202, side: THREE.DoubleSide }));
+    const d = at(0, CAVE_DEPTH - 1.0, MOUTH.height / 2); dark.position.set(d.x, d.y, d.z); dark.rotation.y = faceYaw; group.add(dark);
+    const tint = [0x58e0ff, 0xffb040, 0xff3018][c.n - 1];
+    const glow = (u, v, y, color, size, opacity) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haze, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending })); const w = at(u, v, y); s.position.set(w.x, w.y, w.z); s.scale.set(size, size, 1); group.add(s); return s; };
+    breath.push(glow(0, CAVE_DEPTH - 1.15, 1.0, tint, 2.4, 0.45));
+    [-2.5, 2.5].forEach(u => { const w = at(u, CAVE_DEPTH - 1.2, 0.8); const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1.6, 6), wood); stick.position.set(w.x, w.y, w.z); group.add(stick); flames.push(glow(u, CAVE_DEPTH - 1.2, 1.75, 0xff8a30, 0.8, 0.95)); });
+    const sg = at(3.6, 2.6, 0); board('CAVE ' + c.n, CAVES[c.n - 1].name, sg.x, sg.y, sg.z, faceYaw, 2.2);
   });
 
   return {
@@ -111,6 +113,8 @@ export function createMountain({ scene, terrainH, colliders, caves }) {
       const a = flagGeo.attributes.position;
       for (let i = 0; i < a.count; i++) { const x = flagBase[i * 3]; a.setZ(i, Math.sin(x * 2.2 - t * 6) * 0.14 * x); }
       a.needsUpdate = true;
+      flames.forEach((f, i) => f.scale.setScalar(0.75 + 0.2 * Math.sin(t * 15 + i) * Math.sin(t * 6 + i * 2)));
+      breath.forEach((f, i) => { f.material.opacity = 0.3 + 0.25 * Math.sin(t * 1.1 + i * 2); });
     }
   };
 }

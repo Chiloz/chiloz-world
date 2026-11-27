@@ -11,7 +11,6 @@ import * as AS from './astro.js';
 import { baseH, parkHeight, glslPark, glslLake, lakeQ, streamNearest, waterY, WL } from './parkfield.js';
 import { COFFEE_Y, coffeePadMask, MALL_Y, mallPadMask, VILLA_Y, villaPadMask, TOWN_Y, townPadMask, SPORT_Y, sportPadMask, TERRAIN_HOLES, glslLayoutDefs, glslLayout } from './layout.js';
 import { mountainRise, wildPaint } from './wilds.js';
-import { CAVE_UNIFORMS, GLSL_CAVE_PARS, GLSL_CAVE_CUT } from './caves.js';
 
 /* ---------- 1. terrain height (JS side; the GLSL copy in parkfield.js / below must match) ---------- */
 /* The hills ease into a flat pad under the house so the foundation sits level. */
@@ -289,13 +288,12 @@ export function createEnvironment({ scene, renderer, lights }) {
     });
     mat.onBeforeCompile = (shader) => {
       Object.keys(SKYU).forEach(k => { shader.uniforms[k] = SKYU[k]; });
-      Object.assign(shader.uniforms, CAVE_UNIFORMS);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; attribute vec2 aShore; varying vec2 vShore; attribute vec3 aWild; varying vec3 vWild; varying float vUp;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vShore = aShore; vWild = aWild; vUp = normal.y;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vWPos; varying vec3 vWild; varying float vUp; ${GLSL_CAVE_PARS} uniform float uHalf; varying vec2 vShore; uniform float uTime; uniform vec3 uSunLight;
+          varying vec3 vWPos; varying vec3 vWild; varying float vUp; uniform float uHalf; varying vec2 vShore; uniform float uTime; uniform vec3 uSunLight;
           ${GLSL_NOISE}
           ${GLSL_SKY}
           ${glslLake()}
@@ -307,7 +305,6 @@ export function createEnvironment({ scene, renderer, lights }) {
             return pow(1.0 - min(c1, c2), 6.0);
           }`)
         .replace('#include <map_fragment>', `
-          ${GLSL_CAVE_CUT}
           ${TERRAIN_HOLES.map(h => `if (vWPos.x > ${h.x0.toFixed(3)} && vWPos.x < ${h.x1.toFixed(3)} && vWPos.z > ${h.z0.toFixed(3)} && vWPos.z < ${h.z1.toFixed(3)}) discard;`).join('\n          ')}
           #ifdef USE_MAP
             vec3 g1 = mapTexelToLinear(texture2D(map, vUv)).rgb;

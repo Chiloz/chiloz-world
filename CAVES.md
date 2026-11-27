@@ -1,15 +1,23 @@
-# Adding caves to the mountain
+# The caves under the mountain
 
-Three cave sites are ready (`CAVE_SITES` in `public/wilds.js`): a flat ledge beside the trail, a rock face, a boulder seal and a sign. They are sealed in the live game.
+Three caves, four rooms each. Walk into a mouth on the mountain, the screen fades, you are underground. A glowing arch (first room and deepest room) brings you back.
 
-Site frame: `u` = along the face, `v` = into the mountain (0 at the trail, face at `CAVE_DEPTH` = 7 m), ledge height `c.y`. Convert with `caveToWorld(c, u, v)` / `caveLocal(c, x, z)`.
-Mouth size: `MOUTH` in `public/caves.js` (3.4 m wide, 3 m high).
+| Cave | Rooms |
+|---|---|
+| 1 The Crystal Throat | Webbed Gate, Glowworm Gallery, Crystal Cathedral, Mirror Pool |
+| 2 The Buried City | Broken Gate, Hall of Columns, Library of Dust, Stag King's Hall |
+| 3 The Maw | Bone Throat, Forgotten Cells, Rotting Garden, Heart of the Mountain |
 
-To open one:
+## Files
+- `public/cavemaps.js`: floor plans (rectangles on a 2 m grid) and each room's colours, fog, line of text, sounds and `dress()` function (what stands in it).
+- `public/underworld.js`: builds the rock, props, lights, collisions, entry and exit. Darkness is set by `AMBIENT`, `TORCH`, `LAMPS`, `MIST` at the top.
+- `public/cavesounds.js`: synthesised sounds.
+- `public/assets/models/caves_v1.{json,bin}`: props from Quaternius' CC0 Modular Dungeon and Ultimate Modular Ruins packs, made with `python3 tools/packcaves.py <Dungeon/OBJ> <Ruins/OBJ>`. If the content changes, rename to `_v2` (these files are cached for a long time).
 
-1. Build the interior as a `THREE.Group` in world coordinates (walls, ceiling, floor). It must line the whole tunnel: the ground is only a surface, so without walls you see out through the back faces.
-2. `caves.register('cave-1', { group, floorAt(x, z, feetY), colliders })`. `floorAt` returns the floor height inside the cave, or `null` outside it (and when `feetY` is far above it, so someone walking over the top is not pulled down).
-3. `caves.open('cave-1')`. This removes the boulders and their collider, cuts the hole in the rock face (terrain shader) and shows the interior. Try it now from the console: `meadow.caves.open('cave-1')`.
-4. Change the sign text in `mountain.js`.
+## Add a room
+Add a rectangle and a corridor to the plan, add a room entry with a `dress()`, then run `node tools/wildstest.mjs` (it checks every room is connected).
 
-Notes: `floorAt` is asked before the terrain, so a tunnel can run under the mountain. The steep-slope block is skipped inside a cave floor. Wall colliders are 2D boxes, so keep tunnels from passing under the walkable trail, or give them height ranges the way the mall does (`blockedAt`). A new site needs one more entry in the `CAVE_SITES` array; the shader sizes itself from it.
+## Console
+`meadow.caves.enter(0..2)`, `meadow.caves.leave()`, `meadow.caves.info()`.
+
+The underworld is its own scene below the ground, so the mountain never has to grow to fit more cave.

@@ -1,6 +1,5 @@
 /* node tools/wildstest.mjs : the mountain trail can be walked to the top, the rock cannot be climbed, and the
    cabins stand clear of the mountain and the hollow. Pure data, no browser. */
-globalThis.THREE = { Vector4: class {}, Vector2: class {} };
 const W = await import('../public/wilds.js'), P = await import('../public/parkfield.js'), L = await import('../public/layout.js');
 const H = (x, z) => P.parkHeight(P.baseH(x, z), x, z) + W.mountainRise(x, z);
 let fail = 0; const check = (ok, name) => { console.log((ok ? '  ok   ' : '  FAIL ') + name); if (!ok) fail++; };
@@ -14,4 +13,12 @@ check(best < 25, 'walking straight at the peak stops low down (' + best.toFixed(
 check(L.CABINS.length === 12, 'all 12 cabins exist');
 check(L.CABINS.every(c => !W.inWilds(c.x, c.z, 10)), 'no cabin on the mountain or in the hollow');
 check(W.CAVE_SITES.length === 3 && W.CAVE_SITES.every(c => Math.abs(H(c.x + c.ix * 5, c.z + c.iz * 5) - H(c.x, c.z)) < 1.2), 'three cave ledges are flat to walk onto');
+const M = await import('../public/cavemaps.js');
+for (const c of M.CAVES) {                                              // every room can be reached from the way in
+  const cells = new Set();
+  [...c.rooms, ...c.corridors].forEach(({ rect: [i, j, w, d] }) => { for (let a = i; a < i + w; a++) for (let b = j; b < j + d; b++) cells.add(a + ',' + b); });
+  const e = c.rooms[0].rect, seen = new Set([(e[0] + 3) + ',' + (e[1] + 1)]), todo = [...seen];
+  while (todo.length) { const [a, b] = todo.pop().split(',').map(Number); for (const k of [(a + 1) + ',' + b, (a - 1) + ',' + b, a + ',' + (b + 1), a + ',' + (b - 1)]) if (cells.has(k) && !seen.has(k)) { seen.add(k); todo.push(k); } }
+  check(seen.size === cells.size && c.y >= -95, c.name + ': ' + c.rooms.length + ' rooms, all connected');
+}
 console.log(fail ? 'WILDSTEST: FAIL' : 'WILDSTEST: PASS'); process.exit(fail ? 1 : 0);

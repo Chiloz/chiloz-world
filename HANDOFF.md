@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-27: caves open, update button (D-82 to D-84)
+Three caves, 12 rooms (CAVES.md). New deploys show a "Reload" pill, no hard refresh needed. Checked headless (including a phone-sized screen), not yet on the owner's real phone: cave frame rate, darkness, sounds. Remember `firebase deploy` runs `tools/stamp.mjs` (needs Node).
+
 ## 2026-11-27: the mountain, The Hollow, city loading (D-79 to D-81)
 Mountain (108 m, spiral trail, summit flag, 3 sealed cave mouths, see CAVES.md), haunted clearing in the north-east corner, New City now built during loading. Settings has "New City", "Mountain", "The Hollow" buttons (keys N, U, Y). Names are placeholders. Waiting: phone fps near the mountain and the hollow; the owner to confirm the buildings now show (not reproduced here). Test: `node tools/wildstest.mjs`.
 

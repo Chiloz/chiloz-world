@@ -56,7 +56,8 @@ import { createMinimap } from './minimap.js';
 import { createMall } from './mall.js';
 import { MALL_NAME } from './malldata.js';
 import { createCabins } from './cabins.js';
-import { createCaves } from './caves.js';                                // the wilderness: mountain, caves, haunted hollow
+import { createUnderworld } from './underworld.js';
+import { watchForUpdates } from './update.js';                                // the wilderness: mountain, caves, haunted hollow
 import { createMountain } from './mountain.js';
 import { createHollow } from './hollow.js';
 import { tooSteep, wildNoWalk } from './wilds.js';
@@ -126,7 +127,7 @@ const audio = createAudio();                                               // ON
 
 /* ---------- state ---------- */
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
-let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow;
+let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow, under;
 let elapsed = 0, lastWhere = null, npcUser = 99;
 let net, remote, homes, acct, talk;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
@@ -262,8 +263,7 @@ async function boot() {
     catch (e) { console.warn('[city] off', e); }
   });
   await step('Waking the mountain', 6, () => {
-    caves = createCaves({ colliders: house.colliders });
-    mountain = createMountain({ scene, terrainH, colliders: house.colliders, caves });
+    mountain = createMountain({ scene, terrainH, colliders: house.colliders });
     hollow = createHollow({ scene, terrainH, colliders: house.colliders, audio });
   });
   await step('Furnishing the Villa', 14, () => { const dev = detectDevice(renderer); villa = buildVilla({ scene, terrainH, lite: dev.touch || dev.software }); });                          // 2 floors, pool, aquarium + sea bunny
@@ -284,10 +284,10 @@ async function boot() {
   /* what the player walks on / into: the house + the park together */
   world = {
     colliders: house.colliders, spawn: villa.spawn, deckAt: (x, z) => park.deckAt(x, z) || roads.deckAt(x, z),
-    tooSteep: (x0, z0, x1, z1) => caves.floorAt(x1, z1) === null && tooSteep(terrainH, x0, z0, x1, z1),
+    tooSteep: (x0, z0, x1, z1) => tooSteep(terrainH, x0, z0, x1, z1),
     blockedAt: (x, z, fy) => mall.blockedAt(x, z, fy) || villa.blockedAt(x, z, fy), drift: (x, z, fy, dt) => mall.drift(x, z, fy, dt),
     floorAt: (x, z, fy) => {
-      const cv = caves.floorAt(x, z, fy); if (cv !== null) return cv;            // inside an opened cave, under the mountain
+      if (under && under.active) return under.layer.floorAt(x, z);                // under the mountain
       const m = mall.floorAt(x, z, fy); if (m !== null) return m;                // the mall (several floors, escalators)
       const vi = villa.floorAt(x, z, fy); if (vi !== null) return vi;              // the villa (two floors, stair, deck)
       const f = park.floorAt(x, z); if (f !== null) return Math.max(f, terrainH(x, z));
@@ -343,6 +343,8 @@ async function boot() {
     net = createNet({ sdk: await sdkP });
     homes = createHomes({ scene, homes: town.homes, cabinList: cabins.list, colliders: house.colliders, detail });
     remote = createRemote({ scene, net, getPlayer: () => controls.player, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars });
+  under = createUnderworld({ surface: scene, camera, controls, audio, movers: [avatar.object, remote.group] });
+  world.layer = under.layer;
   });
   /* quick trips: the park is ~200 m from the house */
   /* YOUR house is the Expensive House (the Villa). H = its front garden, Shift+H = inside the hall. The big house in the middle of the map is still there to visit (G). */
@@ -390,7 +392,7 @@ async function boot() {
     onSolo: () => { stage.dataset.online = '0'; goOffline(); },
     onOnline: (prof, isNew) => goOnline(prof, isNew),
     onSignedOut: () => goOffline(),
-    onHome: prof => { net.savePosition(controls.player.x, controls.player.z, true); acct.addChatLine('·', 'Saved. Press H to walk home.'); },
+    onHome: prof => { const at = under.surfaceSpot() || controls.player; net.savePosition(at.x, at.z, true); acct.addChatLine('·', 'Saved. Press H to walk home.'); },
     onWorldEdit: ({ dayMinutes, hour }) => net.setWorld({ dayMinutes, anchorHour: hour, anchorDay: clock.day })
   });
   const refreshOwner = acct.ownerClockUi(ownerBox, () => ({ hour: clock.hour }));
@@ -414,7 +416,7 @@ async function boot() {
     if (!sp) goHouse(false); else { controls.teleport(sp.x, sp.z); }
     if (offChat) offChat();
     offChat = net.onChat(m => { const mine = net.user && m.uid === net.user.uid; acct.addChatLine(String(m.name || 'Friend'), m.text, mine); if (!mine) remote.say(m.uid, m.text); });
-    window.addEventListener('pagehide', () => { if (acct.online) net.savePosition(controls.player.x, controls.player.z, true); }, { once: true });
+    window.addEventListener('pagehide', () => { if (acct.online) { const at = under.surfaceSpot() || controls.player; net.savePosition(at.x, at.z, true); } }, { once: true });
   }
   function goOffline() {
     stage.dataset.online = '0'; if (offChat) { offChat(); offChat = null; }
@@ -452,14 +454,14 @@ async function boot() {
     talk.update(dt);
     if (acct.online && acct.ready) {
       const pl = controls.player;
-      if (homes.villaLocked && homes.insideVilla(pl.x, pl.z)) { const e = homes.evict(); controls.teleport(e.x, e.z); controls.setLook(e.yaw, 0); }
+      if (!under.active && homes.villaLocked && homes.insideVilla(pl.x, pl.z)) { const e = homes.evict(); controls.teleport(e.x, e.z); controls.setLook(e.yaw, 0); }
       pub.t += dt;
       const a = avatar.waving ? 3 : avatar.moving > 0.5 ? (pl.running ? 2 : 1) : 0;
       if ((pub.t > 0.1 && (Math.hypot(pl.x - pub.x, pl.z - pub.z) > 0.12 || Math.abs(avatar.heading - pub.yaw) > 0.06 || a !== pub.a)) || pub.t > 2) {
         pub.t = 0; pub.x = pl.x; pub.z = pl.z; pub.yaw = avatar.heading; pub.a = a;
         net.publish({ x: pl.x, z: pl.z, y: pl.y - EYE, yaw: avatar.heading, a });
       }
-      net.savePosition(pl.x, pl.z);
+      { const sp = under.surfaceSpot() || pl; net.savePosition(sp.x, sp.z); }
     }
     remote.update(dt, elapsed);
     minimap.update(dt);
@@ -481,11 +483,12 @@ async function boot() {
     hollow.update(dt, elapsed, camera.position);
     leaves.update(dt, elapsed, camera.position);
     detail.update(dt, camera.position);
-    ambience.update(dt, elapsed, controls.player);
+    under.update(dt, elapsed);                       // cave mouths on the surface; everything that moves below
+    if (!under.active) ambience.update(dt, elapsed, controls.player);
     /* the sun's shadow box travels with the player (snapped to a 3 m grid so shadows don't shimmer) */
     { const pl = controls.player, sd = SKYU.uSunDir.value, sx = Math.round(pl.x / 3) * 3, sz = Math.round(pl.z / 3) * 3, sy = pl.y - EYE;
       sun.target.position.set(sx, sy, sz); sun.position.set(sx + sd.x * 200, sy + sd.y * 200, sz + sd.z * 200); }
-    renderer.render(scene, camera);
+    renderer.render(under.active ? under.scene : scene, camera);
     debug.frame(dt);
     if (frames > 4) quality.frame(raw);              // the governor watches real frame times (not while the first frames compile)
     if (++frames === 2) { hud.ready(); window.__meadowReady = true; }
@@ -529,7 +532,7 @@ async function boot() {
   };
   window.penguin = window.chiloz = window.meadow;
   if (window.__city) window.meadow.city = () => window.__city.stats();
-  window.meadow.caves = caves; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity();
+  window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity();
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {
@@ -546,6 +549,7 @@ async function boot() {
     } catch (e) { console.warn('[wildlife] off', e); }
   }                  // same console API under the old and the new name
 }
+watchForUpdates();
 boot().catch(err => {
   console.error(err);
   if (loadLabel) loadLabel.textContent = 'Chiloz World could not start. Serve this folder over http (e.g. python3 -m http.server) and reload.';

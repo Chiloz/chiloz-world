@@ -142,9 +142,9 @@ export function createControls({ stage, camera, terrainH, house, water = null, o
   syncUi();
 
   /* ---- world queries ---- */
-  const wetDepth = (x, z) => (!water || (house.deckAt && house.deckAt(x, z))) ? 0 : water.depthAt(x, z);   // decks / the bridge keep your feet dry
+  const wetDepth = (x, z) => (!water || (house.layer && house.layer.active) || (house.deckAt && house.deckAt(x, z))) ? 0 : water.depthAt(x, z);   // decks / the bridge keep your feet dry
   /* walls, furniture, tree trunks, park props: axis-aligned boxes, tested per axis so you slide along them; very deep water is a soft wall */
-  const blocked = (x, z) =>
+  const blocked = (x, z) => (house.layer && house.layer.active) ? house.layer.blocked(x, z) :      // under the mountain only the cave counts
     house.colliders.some(c => x > c.x0 - RADIUS && x < c.x1 + RADIUS && z > c.z0 - RADIUS && z < c.z1 + RADIUS) || wetDepth(x, z) > MAX_DEPTH
     || (house.tooSteep ? house.tooSteep(player.x, player.z, x, z) : false)           // the mountain: use the trail
     || (house.blockedAt ? house.blockedAt(x, z, player.y - EYE) : false);          // multi-storey buildings: boxes with a height range
