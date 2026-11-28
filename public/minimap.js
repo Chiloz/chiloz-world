@@ -5,7 +5,7 @@
    frame only the crop around you is drawn, plus your arrow and the labels.
    createMinimap({ terrainH, trees, getPlayer, getYaw }) -> { update(dt), toggle(big), setBig }
    ========================================================================== */
-import { HOUSE, VILLA, villaBox, SIZE, HALF, TAU, clamp, smooth } from './config.js';
+import { HOUSE, VILLA, villaBox, SIZE, HALF, TAU, clamp, smooth, HOTEL, HOTEL_B, HOTEL_POOL } from './config.js';
 import { BODY, POOL, UF } from './villaplan.js';
 import { LC, RING_Q, STREAM_FINE, lakePoint, lakeQ, streamNearest, seaD, BEACH_W } from './parkfield.js';
 import { plan as townPlan, STREET, LANE } from './townplan.js';
@@ -86,6 +86,8 @@ function paintStatic(terrainH, trees) {
     const gate = { x: VILLA.x + 14, z: VILLA.z - 19 }; { const [x, y] = P(gate.x, gate.z); g.fillStyle = '#e2b24a'; g.fillRect(x - 3 * PPM, y - 1 * PPM, 6 * PPM, 2 * PPM); }   // gate in the front (north) wall
     void UF; void BODY;
   }
+  { const rect = (r, fill, stroke) => { const [x, y] = P(r.x0, r.z0); g.fillStyle = fill; g.fillRect(x, y, (r.x1 - r.x0) * PPM, (r.z1 - r.z0) * PPM); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.strokeRect(x, y, (r.x1 - r.x0) * PPM, (r.z1 - r.z0) * PPM); } };
+    rect(HOTEL, '#9db585', '#f3efe4'); rect(HOTEL_B, '#e8e0cd', '#8a6d2f'); rect(HOTEL_POOL, '#4aa8dc', '#e8f6ff'); }
   { /* Riverdale Mall: fenced plot, car park, building */
     const L = MALL.land, rect = (bx, fill, stroke) => { const [x, y] = P(bx.x, bx.z); g.fillStyle = fill; g.fillRect(x - bx.hx * PPM, y - bx.hz * PPM, bx.hx * 2 * PPM, bx.hz * 2 * PPM); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.strokeRect(x - bx.hx * PPM, y - bx.hz * PPM, bx.hx * 2 * PPM, bx.hz * 2 * PPM); } };
     rect({ x: L.x, z: L.z, hx: L.hx, hz: L.hz }, '#7fa468', 'rgba(40,40,44,0.7)'); rect(mallBox(2, 50, 69, 17), '#4a4d52'); rect(mallBox(0, 0, MALL.hw, MALL.hd), '#d8c7a8', '#f3efe4'); rect(mallBox(0, 0, 14, 12), '#8fc3e6'); }
@@ -99,7 +101,7 @@ export function createMinimap({ terrainH, trees, getPlayer, getYaw, getNpcs = nu
   const LABELS = [
     { t: 'House', x: HOUSE.x, z: HOUSE.z - 15 }, { t: 'YOUR HOUSE', sub: 'Expensive House', x: VILLA.x, z: VILLA.z - 24, home: true }, { t: 'Park & Lake', x: LC.x, z: LC.z - 52 },
     { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -105, z: -285 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Hollow', x: HOLLOW.x + 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
-    { t: 'KOPALA City', x: -135, z: -190 }, { t: 'Samfya Beach', x: 252, z: -105 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
+    { t: 'KOPALA City', x: -135, z: -190 }, { t: 'JOKACHI Grand', x: 208, z: -150 }, { t: 'Samfya Beach', x: 252, z: -105 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
   ];
 
   function size() {

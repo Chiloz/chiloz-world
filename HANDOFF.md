@@ -1,5 +1,12 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-28 (later): JOKACHI Grand Samfya hotel
+- `public/hotel.js`: ground floor + 3, switchback stairs, working lift (stand at the doors to call; buttons or E/Q inside), furnished rooms and suites, pool, gardens, tennis, boardwalk. Key I / Hotel button teleports to the gate.
+- Footprint constants are in `config.js` (HOTEL, HOTEL_B, HOTEL_POOL). The hotel flattens its plot in `parkfield.js` (JS and GLSL twin) and the North-East lane is no longer drawn (still generated, so house numbers do not change).
+- Furniture: `python3 tools/packfurniture.py` turns `incoming/Furniture Pack - Oct 2017/` into `public/assets/models/furniture.json`.
+- Checked headless: flood-fill walk reaches every room on all 4 floors by the stairs; lift called, ridden and exited 0→3, 3→1, 2→0. NOT tested on a real phone. About 224k triangles when everything is shown; floors away from you are hidden.
+- Beds, chairs and baths are scenery (no sit or sleep actions). Doorways are open, no swinging doors.
+
 ## 2026-11-28: Samfya Beach, KOPALA, billboards, recordings
 East coast with sea (`parkfield.js` seaX / seaShape, `water.js`, `beach.js`); river now starts at the sea and its animation really runs toward the lake (it ran backwards before). The Hollow moved north-west, entrance faces east. North-East lane houses removed (lane and lamps kept for what comes next); other house and cabin numbers unchanged. City renamed KOPALA. 16 billboards (`billboardplan.js`; check with `node tools/boardcheck.mjs`). Four recordings in `public/assets/audio`, originals in `incoming/audio`. Waiting: owner's ears on the sound mix, phone fps, licences for the recordings (ASSETS.md). Cabin sites are now a fixed list in `layout.js`.
 

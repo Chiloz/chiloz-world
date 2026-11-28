@@ -12,7 +12,7 @@
                                                      |-- park branch  (south-west, crosses the stream on a bridge, meets the lake's stone ring path)
                                                      '-- coffee branch (east, crosses the stream on a bridge, ends in the coffee shop car park)
    ========================================================================== */
-import { clamp, smooth, mulberry32, HOUSE, VILLA } from './config.js';
+import { clamp, smooth, mulberry32, HOUSE, VILLA, HOTEL_POOL } from './config.js';
 import { baseH, parkHeight, streamNearest, LC } from './parkfield.js';
 import { POOL } from './villaplan.js';
 import * as TP from './townplan.js';
@@ -65,7 +65,7 @@ export function villaPadMask(x, z) {
 }
 export function inVillaPlot(x, z, margin = 0) { const L = VILLA.plot; return Math.abs(x - L.x) < L.hx + margin && Math.abs(z - L.z) < L.hz + margin; }
 /* world rectangles where the terrain is cut away (the pool basin, see villaplan.js) */
-export const TERRAIN_HOLES = [(() => { const t = POOL.wall; return { x0: VILLA.x - (POOL.x1 + t), x1: VILLA.x - (POOL.x0 - t), z0: VILLA.z - (POOL.z1 + t), z1: VILLA.z - (POOL.z0 - t) }; })()];
+export const TERRAIN_HOLES = [Object.assign({}, HOTEL_POOL), (() => { const t = POOL.wall; return { x0: VILLA.x - (POOL.x1 + t), x1: VILLA.x - (POOL.x0 - t), z0: VILLA.z - (POOL.z1 + t), z1: VILLA.z - (POOL.z0 - t) }; })()];
 
 /* ---------- Phase 2: the town pad and the football-ground pad (flat terrain, JS + GLSL twins) ---------- */
 export const TOWN_PAD = { x: -140, z: -78, hx: 98, hz: 140, blend: 22 };   // stretched north for NEW CITY
@@ -85,6 +85,7 @@ const CTRL = {
   trunk: [[-21, -24.5], [-27, -23], [-31, -16], [-31, -4], [-27, 12], [-19, 30], [-10, 46], [FORK.x, FORK.z]],
   park: [[FORK.x, FORK.z], [-14, 80], [-30, 100], [-46, 118], [-60, 136], [-71, 147], [-77, 150]],
   coffee: [[FORK.x, FORK.z], [22, 53], [54, 44], [88, 37], [124, 36], [148, 30], [164, 19], [181, 8]],
+  hotel: [[148, 30], [150, 14], [161, -8], [168, -26], [171, -40], [178, -51], [183, -62]],
   mall: [[141, 32], [146, 55], [144, 80], [134, 100], [118, 108], [104, 118], [98, 135], [98, 160], [98, 200], [98, 232]],
   villa: [[-60, 136], [-46, 156], [-28, 172], [-6, 181], [12, 184], [22, 188], [23, 191]]     // from the park road (south of the stream) to the villa gate
 };

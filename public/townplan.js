@@ -191,7 +191,7 @@ export function plan() {
   });
   streets.nodes.forEach(n => { if (n.x === -110 || n.x === -60) lamps.push({ x: n.x + hw + 1.2, z: n.z + hw + 1.2, h: 6.8, k: 'street' }); });
   LINKS.forEach(l => { const m = l[Math.floor(l.length / 2)]; lamps.push({ x: m[0], z: m[1] + hw + 1, h: 6.2, k: 'street' }); });
-  LANES.forEach(Ln => { if (!Ln.max) return; const [a, b] = Ln.pts, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len; for (let s = 10; s < len; s += 48) lamps.push({ x: a[0] + ux * s - uz * 3.2, z: a[1] + uz * s + ux * 3.2, h: 5.4, k: 'lane' }); });
+  LANES.forEach(Ln => { if (!Ln.max || Ln.id === 'northeast') return; const [a, b] = Ln.pts, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len; for (let s = 10; s < len; s += 48) lamps.push({ x: a[0] + ux * s - uz * 3.2, z: a[1] + uz * s + ux * 3.2, h: 5.4, k: 'lane' }); });
   PLAZAS.filter(p => p.tex !== 'yard').forEach(p => { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => lamps.push({ x: p.x + sx * (p.hx - 1.5), z: p.z + sz * (p.hz - 1.5), h: 5, k: 'plaza' })); });
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => lamps.push({ x: sports.pitch.x + sx * (sports.pitch.hw + 4), z: sports.pitch.z + sz * (sports.pitch.hd + 4), h: 14, k: 'flood' }));
   lamps.push({ x: -37, z: 26, h: 5.2, k: 'plaza' });
@@ -231,7 +231,7 @@ export function plan() {
   [[-188, -122], [-175, -118], [-200, -118]].forEach(p => pl(p[0], p[1], 'school'));
   [[45, -66], [20, -66], [70, -66], [-5, -105], [45, -148]].forEach(p => pl(p[0], p[1], 'pitch'));
 
-  P = { streets, links: LINKS, lanes: LANES.map(l => ({ id: l.id, pts: l.pts.map(p => p.slice()), join: !l.max })), town, houses, plazas: PLAZAS, sports, fields, lamps, treeSpots, homes, places, hApprox };
+  P = { streets, links: LINKS, lanes: LANES.filter(l => l.id !== 'northeast').map(l => ({ id: l.id, pts: l.pts.map(p => p.slice()), join: !l.max })), town, houses, plazas: PLAZAS, sports, fields, lamps, treeSpots, homes, places, hApprox };
   return P;
 }
 

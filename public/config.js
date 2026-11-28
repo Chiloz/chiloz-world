@@ -44,3 +44,10 @@ export function houseBox(lcx, lcz, lhx, lhz) {
   const c = houseToWorld(lcx, lcz), swap = Math.abs(Math.sin(HOUSE.rot)) > 0.5;
   return { x: c.x, z: c.z, hx: swap ? lhz : lhx, hz: swap ? lhx : lhz };
 }
+
+/* JOKACHI Grand hotel (hotel.js): flat plot between the river and Samfya Beach, where the North-East lane was. World metres.
+   HOTEL_B = the building (4 floors; west = front, east = lake view), HOTEL_POOL = the cut in the terrain for the pool. */
+export const HOTEL = { x0: 176, x1: 246, z0: -164, z1: -46, y: 0.6, blend: 7, name: 'JOKACHI GRAND SAMFYA' };
+export const HOTEL_B = { x0: 194, x1: 218, z0: -140, z1: -80 };
+export const HOTEL_POOL = { x0: 228, x1: 240, z0: -126, z1: -96 };
+export const inHotel = (x, z, m = 0) => x > HOTEL.x0 - m && x < HOTEL.x1 + m && z > HOTEL.z0 - m && z < HOTEL.z1 + m;

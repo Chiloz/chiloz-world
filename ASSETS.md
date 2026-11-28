@@ -79,3 +79,9 @@ Raw downloads live in `incoming/` (never deployed). Processed packs live in `pub
 - `public/assets/models/life/`: cow, bull, donkey, dog from Quaternius Ultimate Animated Animals (CC0, recoloured); `goldy.glb` from the owner's SILENT GOLDY Blender project (`incoming/statue/`).
 
 - `public/assets/models/city/`: Quaternius Downtown City MegaKit (CC0), repacked.
+
+## Hotel furniture
+
+| File | Source | Licence |
+|---|---|---|
+| `public/assets/models/furniture.json` | Project owner's upload, `incoming/Furniture Pack - Oct 2017/` (packed by `tools/packfurniture.py`, recoloured in `public/hotel.js`) | **Not stated in the upload.** It looks like a Quaternius pack (those are CC0), but check the download page before relying on that. |

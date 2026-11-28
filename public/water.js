@@ -13,7 +13,8 @@
 /* global THREE */
 import { SKYU, GLSL_SKY, GLSL_FOG } from './environment.js';
 import { LC, LAKE, WL, lakeQ, lakePoint, lakeBedY, streamNearest, waterY, STREAM, STREAM_FINE, STREAM_PTS, glslLake, SEA_Y, seaX, seaD } from './parkfield.js';
-import { clamp, smooth } from './config.js';
+import { clamp, smooth, HOTEL, HOTEL_POOL as HP } from './config.js';
+const inHotelPool = (x, z) => x > HP.x0 && x < HP.x1 && z > HP.z0 && z < HP.z1;
 
 const RIP_N = 12;
 const COMMON = `
@@ -276,11 +277,13 @@ export function createWater({ scene, terrainH }) {
 
   /* ---- gameplay queries ---- */
   function surfaceY(x, z) {
+    if (inHotelPool(x, z)) return HOTEL.y - 0.06;
     if (lakeQ(x, z) < 1.2) return WL;
     if (seaD(x, z) > -3) return SEA_Y;
     const s = streamNearest(x, z); return waterY(s.L);
   }
   function depthAt(x, z) {
+    if (inHotelPool(x, z)) return Math.max(0, HOTEL.y - 0.06 - (HOTEL.y - 1.15 * Math.min(1, (x - HP.x0) / 4)));
     const q = lakeQ(x, z);
     if (q < 1.2) { const d = WL - terrainH(x, z); if (d > 0) return d; }
     if (seaD(x, z) > -3) { const d = SEA_Y - terrainH(x, z); if (d > 0) return d; }

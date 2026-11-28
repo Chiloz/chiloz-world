@@ -10,7 +10,8 @@
      a stream that enters from the north-east corner of the map, runs across the meadow and
      arrives at the lake over a small waterfall (a steep chute) on its east shore.
    ========================================================================== */
-import { smooth, clamp } from './config.js';
+import { smooth, clamp, HOTEL } from './config.js';
+const hotelDist = (x, z) => Math.hypot(Math.max(HOTEL.x0 - x, 0, x - HOTEL.x1), Math.max(HOTEL.z0 - z, 0, z - HOTEL.z1));
 
 /* ---------- base hills (moved here from environment.js so every module can share it) ---------- */
 export function baseH(x, z) {
@@ -145,6 +146,8 @@ export function parkHeight(h, x, z) {
     const cut = h + (tgt - h) * (1 - smooth(3.0, STREAM.infl, s.d));
     h = cut + (Math.min(h, cut) - cut) * smooth(-24, -12, seaD(x, z));      // at the mouth the river may only dig, never build banks into the sea
   }
+  const hd = hotelDist(x, z);
+  if (hd < HOTEL.blend) h += (HOTEL.y - h) * (1 - smooth(0, HOTEL.blend, hd));      // the hotel stands on level ground
   return h;
 }
 
@@ -231,11 +234,15 @@ float parkHeightS(float h, vec2 p, vec2 s){
     float cut_ = h + (tgt - h) * (1.0 - smoothstep(3.0, ${f(STREAM.infl)}, s.x));
     h = mix(cut_, min(h, cut_), smoothstep(-24.0, -12.0, sd_));
   }
+  vec2 hq_ = max(abs(p - vec2(${f((HOTEL.x0 + HOTEL.x1) / 2)}, ${f((HOTEL.z0 + HOTEL.z1) / 2)})) - vec2(${f((HOTEL.x1 - HOTEL.x0) / 2)}, ${f((HOTEL.z1 - HOTEL.z0) / 2)}), 0.0);
+  h += (${f(HOTEL.y)} - h) * (1.0 - smoothstep(0.0, ${f(HOTEL.blend)}, length(hq_)));
   return h;
 }
 /* grass scale for the park: 0 in the lake / stream / on paths and plazas, a short mown lawn elsewhere inside the plateau */
 float parkGrass(vec2 p, float sd){
   float g = smoothstep(2.4, 4.0, sd) * (1.0 - smoothstep(-${f(BEACH_W + 3)}, -${f(BEACH_W - 3)}, seaD_(p)));
+  vec2 hg_ = abs(p - vec2(${f((HOTEL.x0 + HOTEL.x1) / 2)}, ${f((HOTEL.z0 + HOTEL.z1) / 2)})) - vec2(${f((HOTEL.x1 - HOTEL.x0) / 2)}, ${f((HOTEL.z1 - HOTEL.z0) / 2)});
+  g *= smoothstep(0.0, 1.2, max(hg_.x, hg_.y));
   float r = length(p - LC_);
   if (r > PARK_R_ + PARK_B_) return g;
   float q = lakeQ(p);

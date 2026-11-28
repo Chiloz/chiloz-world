@@ -108,7 +108,7 @@ export function stepVoice(ctx, dest, bufs, t0, surface, power = 1) {
   else { V.noise(bufs.pink, 0, 0.045, 'bandpass', 2000 * j, 1100, 1.0, 0.04 * p, 0.003); V.tone(0, 135 * j, 70, 0.055, 0.055 * p); }
 }
 
-export function createAmbience({ audio, wind, camera, trees = null, getElev = () => 30, getRain = () => 0, mall = null, villa = null, coffee = null, eye = 1.7 }) {
+export function createAmbience({ audio, wind, camera, trees = null, getElev = () => 30, getRain = () => 0, mall = null, villa = null, coffee = null, hotel = null, eye = 1.7 }) {
   /* ---------- beds ---------- */
   audio.bed('windLow', { buf: 'windLow' });
   audio.bed('air', { buf: 'air' });
@@ -151,6 +151,7 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
     if (mall && mall.where(p.x, p.z, fy)) return 'mall';
     if (villa && villa.where(p.x, p.z, fy)) return 'villa';
     if (Math.abs(p.x - HB.x) < HB.hx - 0.3 && Math.abs(p.z - HB.z) < HB.hz - 0.3) return 'house';
+    if (hotel && hotel.where(p.x, p.z, fy)) return 'hotel';
     if (coffee && coffee.inside && coffee.inside(p.x, p.z)) return 'coffee';
     if (inCabin(p.x, p.z, -0.4)) return 'cabin';
     return null;
