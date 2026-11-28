@@ -7,7 +7,7 @@
    ========================================================================== */
 import { HOUSE, VILLA, villaBox, SIZE, HALF, TAU, clamp, smooth } from './config.js';
 import { BODY, POOL, UF } from './villaplan.js';
-import { LC, RING_Q, STREAM_FINE, lakePoint, lakeQ, streamNearest } from './parkfield.js';
+import { LC, RING_Q, STREAM_FINE, lakePoint, lakeQ, streamNearest, seaD, BEACH_W } from './parkfield.js';
 import { plan as townPlan, STREET, LANE } from './townplan.js';
 import { ROADS, ROAD_NAMES, ROAD, COFFEE, coffeeBox, MALL, mallBox, CABINS, cabinBox } from './layout.js';
 import { MOUNTAIN, HOLLOW, TRAIL, CAVE_SITES, wildPaint } from './wilds.js';
@@ -29,11 +29,12 @@ function paintStatic(terrainH, trees) {
     let r = 96, gr = 138, b = 66;
     const warm = smooth(-1, 3, h) * 0.5; r += warm * 30; gr += warm * 6;
     const lq = lakeQ(x, z), sn = lq < 3 || x > -150 ? streamNearest(x, z).d : 99;
-    const water = lq < 1.0 || sn < 2.4;
+    const sea = seaD(x, z), water = lq < 1.0 || sn < 2.4 || sea > 0;
     const wp = wildPaint(x, z);
     if (wp.rock > 0) { const hi = smooth(10, 90, h); r += (132 + hi * 70 - r) * wp.rock; gr += (116 + hi * 66 - gr) * wp.rock; b += (94 + hi * 66 - b) * wp.rock; }
     if (wp.dead > 0) { r += (44 - r) * wp.dead; gr += (46 - gr) * wp.dead; b += (46 - b) * wp.dead; }
     if (water) { r = 62; gr = 120; b = 176; }
+    else if (sea > -BEACH_W) { r = 224; gr = 203; b = 146; }
     else if (lq < 1.12 || sn < 3.4) { r = 196; gr = 184; b = 140; }                  // sandy shore
     const k = water ? 1 : shade, o = (j * G + i) * 4;
     img.data[o] = clamp(r * k, 0, 255); img.data[o + 1] = clamp(gr * k, 0, 255); img.data[o + 2] = clamp(b * k, 0, 255); img.data[o + 3] = 255;
@@ -97,8 +98,8 @@ export function createMinimap({ terrainH, trees, getPlayer, getYaw, getNpcs = nu
   let big = false, acc = 0, lastKey = '';
   const LABELS = [
     { t: 'House', x: HOUSE.x, z: HOUSE.z - 15 }, { t: 'YOUR HOUSE', sub: 'Expensive House', x: VILLA.x, z: VILLA.z - 24, home: true }, { t: 'Park & Lake', x: LC.x, z: LC.z - 52 },
-    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -140, z: -262 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Hollow', x: HOLLOW.x - 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
-    { t: 'New City', x: -135, z: -190 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
+    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -105, z: -285 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Hollow', x: HOLLOW.x + 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
+    { t: 'KOPALA City', x: -135, z: -190 }, { t: 'Samfya Beach', x: 252, z: -105 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
   ];
 
   function size() {

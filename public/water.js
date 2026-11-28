@@ -12,7 +12,7 @@
    ========================================================================== */
 /* global THREE */
 import { SKYU, GLSL_SKY, GLSL_FOG } from './environment.js';
-import { LC, LAKE, WL, lakeQ, lakePoint, lakeBedY, streamNearest, waterY, STREAM, STREAM_FINE, STREAM_PTS, glslLake } from './parkfield.js';
+import { LC, LAKE, WL, lakeQ, lakePoint, lakeBedY, streamNearest, waterY, STREAM, STREAM_FINE, STREAM_PTS, glslLake, SEA_Y, seaX, seaD } from './parkfield.js';
 import { clamp, smooth } from './config.js';
 
 const RIP_N = 12;
@@ -138,13 +138,14 @@ void main(){
   const float T = 1.7;
   float p0 = fract(t / T), p1 = fract(t / T + 0.5);
   float w0 = 1.0 - abs(2.0*p0 - 1.0), w1 = 1.0 - abs(2.0*p1 - 1.0);
-  float a0 = vUv.y - spd*p0*T, a1 = vUv.y - spd*p1*T + 7.3;
+  /* arc length L grows from the lake to the sea, so ADD time: the pattern then travels toward smaller L = sea -> lake */
+  float a0 = vUv.y + spd*p0*T, a1 = vUv.y + spd*p1*T + 7.3;
   float e = 0.08;
   float g00 = hS(a0, c), g01 = hS(a1, c);
   float ha = (w0*(hS(a0 + e, c) - g00) + w1*(hS(a1 + e, c) - g01)) / e;
   float hc = (w0*(hS(a0, c + e) - g00) + w1*(hS(a1, c + e) - g01)) / e;
   float k = (0.10 + 0.07*fo) / (1.0 + 0.02*dist);
-  vec2 gw = (ha * f + hc * perp) * k;
+  vec2 gw = (-ha * f + hc * perp) * k;                    // f points downstream = toward smaller L
   vec2 rp = ripples(vWPos.xz);
   vec3 N = normalize(vec3(-gw.x - rp.x, 1.0, -gw.y - rp.y));
 
@@ -164,6 +165,40 @@ void main(){
   foam += bank * 0.55 + fo * smoothstep(0.55, 0.9, 0.5 + (fs - 0.5)*1.5) * 0.4;
   vec3 col = shade(N, body, alpha, foam, V);
   gl_FragColor = vec4(col, clamp(alpha + foam*0.6, 0.0, 1.0) * (1.0 - smoothstep(0.88, 1.0, abs(u))));
+  ${GLSL_FOG}
+}`;
+
+/* ---------------- Samfya: swell rolling in to the shore ---------------- */
+const SEA_VS = `
+attribute float aShore; varying vec3 vWPos; varying float vShore;
+void main(){ vWPos = position; vShore = aShore; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
+const SEA_FS = `
+${COMMON}
+varying float vShore;
+float hSea(vec2 p, float t){
+  float h = sin(p.x*0.42 + t*1.5 + vnoise(p*0.07)*4.0) * 0.35;      // swell moving west, onto the beach
+  h += vnoise(p*0.35 + vec2(t*0.20, t*0.05));
+  h += vnoise(p*1.10 + vec2(t*0.35, -t*0.15)) * 0.4;
+  h += vnoise(p*3.10 + vec2(-t*0.25, -t*0.30)) * 0.15;
+  return h;
+}
+void main(){
+  vec3 wv = vWPos - cameraPosition; float dist = length(wv); vec3 V = wv / dist;
+  vec2 p = vWPos.xz, e = vec2(0.09, 0.0);
+  float h0 = hSea(p, uTime);
+  float chop = (0.13 + 0.09*uWindS) / (1.0 + 0.012*dist);
+  vec2 gr = vec2(hSea(p + e.xy, uTime) - h0, hSea(p + e.yx, uTime) - h0) / e.x;
+  vec2 rp = ripples(p);
+  vec3 N = normalize(vec3(-gr.x*chop - rp.x, 1.0, -gr.y*chop - rp.y));
+  float d = max(vShore, 0.0);
+  vec3 body = mix(vec3(0.10, 0.42, 0.40), vec3(0.008, 0.10, 0.22), smoothstep(2.0, 38.0, d)) * (0.06 + 1.45*uAmb) + uSunLight*0.012;
+  float alpha = mix(0.35, 0.98, smoothstep(0.0, 14.0, d)) * smoothstep(-1.4, 0.2, vShore);
+  float n = vnoise(p*0.8 + vec2(uTime*0.3, 0.0));
+  float roll = smoothstep(0.78, 1.0, sin(d*0.85 + uTime*1.6 + n*3.0)) * (1.0 - smoothstep(3.0, 13.0, d));
+  float edge = 1.0 - smoothstep(0.2, 1.8, abs(vShore - 0.3 - 0.7*sin(uTime*0.9 + p.y*0.11)));
+  float foam = (roll*0.75 + edge*0.8) * (0.45 + 0.55*vnoise(p*2.6 - uTime*0.4));
+  vec3 col = shade(N, body, alpha, foam, V);
+  gl_FragColor = vec4(col, clamp(alpha + foam*0.6, 0.0, 1.0) * smoothstep(-1.6, -0.2, vShore));
   ${GLSL_FOG}
 }`;
 
@@ -201,7 +236,7 @@ export function createWater({ scene, terrainH }) {
     const y = L => (L <= 0 ? WL + 0.06 : waterY(L));
     const first = F[0], second = F[1], tx = second.x - first.x, tz = second.z - first.z, tl = Math.hypot(tx, tz);
     const ext = [{ x: first.x - tx / tl * 4, z: first.z - tz / tl * 4, L: -4 }, { x: first.x - tx / tl * 2, z: first.z - tz / tl * 2, L: -2 }];
-    const S = ext.concat(F);
+    const S = ext.concat(F).filter(p => seaD(p.x, p.z) < 2.5);   // the ribbon ends where the sea takes over
     for (let i = 0; i < S.length; i++) {
       const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
       let dx = a.x - b.x, dz = a.z - b.z; const dl = Math.hypot(dx, dz); dx /= dl; dz /= dl;   // flow direction: toward the lake
@@ -226,14 +261,29 @@ export function createWater({ scene, terrainH }) {
     stream.frustumCulled = false; stream.renderOrder = 4; stream.name = 'stream'; scene.add(stream);
   }
 
+  /* the sea: strips that follow the shoreline and run out to the horizon, past the map edge */
+  {
+    const OFF = [-1.6, 0, 3, 7, 13, 24, 45, 90, 220, 700], pos = [], sh = [], idx = [], zs = [];
+    for (let z = -700; z < -330; z += 37) zs.push(z);
+    for (let z = -330; z <= 60; z += 3) zs.push(z);
+    zs.forEach(z => OFF.forEach(o => { pos.push(seaX(z) + o, SEA_Y, z); sh.push(o); }));
+    const W = OFF.length;
+    for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aShore', new THREE.Float32BufferAttribute(sh, 1)); g.setIndex(idx);
+    const sea = new THREE.Mesh(g, mk(SEA_VS, SEA_FS)); sea.frustumCulled = false; sea.renderOrder = 3; sea.name = 'sea'; scene.add(sea);
+  }
+
   /* ---- gameplay queries ---- */
   function surfaceY(x, z) {
     if (lakeQ(x, z) < 1.2) return WL;
+    if (seaD(x, z) > -3) return SEA_Y;
     const s = streamNearest(x, z); return waterY(s.L);
   }
   function depthAt(x, z) {
     const q = lakeQ(x, z);
     if (q < 1.2) { const d = WL - terrainH(x, z); if (d > 0) return d; }
+    if (seaD(x, z) > -3) { const d = SEA_Y - terrainH(x, z); if (d > 0) return d; }
     const s = streamNearest(x, z);
     if (s.d < STREAM.halfW * 1.7 + 0.4) { const d = waterY(s.L) - terrainH(x, z); if (d > 0) return d; }
     return 0;

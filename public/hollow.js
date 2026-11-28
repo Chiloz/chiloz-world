@@ -1,4 +1,4 @@
-/* hollow.js — THE HOLLOW: the creepy place in the far north-east woods. Dead trees, a graveyard behind a broken
+/* hollow.js — THE HOLLOW: the creepy place in the far north-west woods. Dead trees, a graveyard behind a broken
    fence, a collapsed shack with one lit window, an old well, a stone circle, low drifting mist, wisps, eyes that blink
    in the dark and vanish when you get close, and now and then a noise. Everything is code-built (no downloads). */
 /* global THREE */
@@ -42,7 +42,7 @@ export function createHollow({ scene, terrainH, colliders, audio }) {
   const deadTree = (x, z, s) => { limb(new THREE.Vector3(x, H(x, z) - 0.2, z), new THREE.Vector3((rng() - 0.5) * 0.35, 1, (rng() - 0.5) * 0.35).normalize(), 3.4 * s, 0.34 * s, 3); block(x, z, 0.3 * s, 0.3 * s); };
   for (let i = 0, n = 0; i < 300 && n < 34; i++) {
     const a = rng() * TAU, d = 14 + rng() * (HOLLOW.r - 12), x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d;
-    if ((x < X - 8 && Math.abs(z - Z) < 6) || z < -300) continue;      // leave the way in open (from the west)
+    if ((x > X + 8 && Math.abs(z - Z) < 6) || z < -300) continue;      // leave the way in open (from the east, the town side)
     deadTree(x, z, 0.8 + rng() * 0.9); n++;
   }
 
@@ -89,12 +89,12 @@ export function createHollow({ scene, terrainH, colliders, audio }) {
   const glowMat = new THREE.MeshBasicMaterial({ map: softDot('rgba(120,255,160,0.9)', 'rgba(120,255,160,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.3 });
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), glowMat); glow.rotation.x = -Math.PI / 2; glow.position.set(X, H(X, Z) + 0.12, Z); group.add(glow);
 
-  /* ---- way in: a leaning sign and two big dead trees as a gateway on the west edge ---- */
-  const wx = X - HOLLOW.r + 3, wz = Z, signY = H(wx, wz);
+  /* ---- way in: a leaning sign and two big dead trees as a gateway on the east edge ---- */
+  const wx = X + HOLLOW.r - 3, wz = Z, signY = H(wx, wz);
   const tex = canvasTex(256, 128, g => { g.fillStyle = '#2d241d'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#141009'; g.lineWidth = 8; g.strokeRect(4, 4, 248, 120); g.fillStyle = '#d7d0bd'; g.textAlign = 'center'; g.font = 'bold 34px Georgia, serif'; g.fillText(HOLLOW.name, 128, 56, 236); g.fillStyle = '#c0392b'; g.font = 'italic 26px Georgia, serif'; g.fillText('turn back', 128, 98); });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); sign.position.set(wx, signY + 1.7, wz + 3.2); sign.rotation.set(0, -Math.PI / 2, 0.13); group.add(sign);
-  put(plank, new THREE.BoxGeometry(0.14, 2.0, 0.14), wx + 0.08, signY + 0.9, wz + 3.2, 0, 0, 0.1);
-  [-3, 3].forEach(dz => deadTree(wx + 1, wz + dz * 1.8, 1.25));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); sign.position.set(wx, signY + 1.7, wz + 3.2); sign.rotation.set(0, Math.PI / 2, 0.13); group.add(sign);
+  put(plank, new THREE.BoxGeometry(0.14, 2.0, 0.14), wx - 0.08, signY + 0.9, wz + 3.2, 0, 0, 0.1);
+  [-3, 3].forEach(dz => deadTree(wx - 1, wz + dz * 1.8, 1.25));
 
   buckets.forEach((list, mat) => {
     let n = 0; list.forEach(g => { n += g.attributes.position.count; });
@@ -145,7 +145,7 @@ export function createHollow({ scene, terrainH, colliders, audio }) {
 
   return {
     group,
-    spawn: { x: X - HOLLOW.r - 7, z: Z, yaw: -Math.PI / 2, pitch: 0.02 },
+    spawn: { x: X + HOLLOW.r + 7, z: Z, yaw: Math.PI / 2, pitch: 0.02 },
     setNight(n) { night = n; },
     amount: () => inside,
     update(dt, t, cam) {

@@ -166,6 +166,9 @@ export function plan() {
       if (fits(h)) { houses.push(h); n++; }
     }
   });
+  /* the North-East lane plots are cleared (something new goes there later). Filtered AFTER siting so every other house keeps
+     its spot, and each house keeps its number (spec id) because players claim houses by number. */
+  for (let i = houses.length - 1; i >= 0; i--) if (houses[i].lane === 'northeast') houses.splice(i, 1);
   const shops = town.filter(b => b.kind === 'shop' && b.x < -250);
   void shops;
 
@@ -214,7 +217,7 @@ export function plan() {
   /* ---- homes for the residents (same shape as a cabin: id, x, z, rot, spawn) ---- */
   const homes = houses.map((h, i) => {
     const co = Math.round(Math.cos(h.rot)), si = Math.round(Math.sin(h.rot));
-    return { id: 12 + i, x: h.x, z: h.z, rot: h.rot, house: h, spawn: { x: h.x + 5.8 * si, z: h.z + 5.8 * co, yaw: h.rot } };
+    return { id: 12 + i, num: h.id, x: h.x, z: h.z, rot: h.rot, house: h, spawn: { x: h.x + 5.8 * si, z: h.z + 5.8 * co, yaw: h.rot } };
   });
 
   /* ---- places residents like to visit in town (the nav grid snaps each to the nearest walkable cell) ---- */

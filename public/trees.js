@@ -26,6 +26,8 @@
      drawLeaf / leafPath   (shared with leaves.js for the falling-leaf atlas)
    ========================================================================== */
 /* global THREE */
+import { seaD } from './parkfield.js';
+import { nearBillboard } from './billboardplan.js';
 import { TAU, DEG, HALF, HOUSE, houseToWorld, clamp, smooth, mulberry32 } from './config.js';
 import { SKYU, GLSL_FOG, GLSL_SKY } from './environment.js';
 import { parkKeepClear, lakePoint, streamNearest } from './parkfield.js';
@@ -889,6 +891,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
     const l = toLocal(x, z);
     if (Math.abs(l.lx) < HOUSE.padHalf + 6 && Math.abs(l.lz) < HOUSE.padHalf + 6) return true;               // house + yard
     if (Math.abs(l.lx - HOUSE.doorX) < 5 && l.lz > 0 && l.lz < 58) return true;                              // the approach, kept open
+    if (seaD(x, z) > -28 || nearBillboard(x, z, 5)) return true;                                             // Samfya sand + water, billboards
     if (wildNoTree(x, z)) return true;                                                                        // haunted clearing, high rock, the trail
     if (parkKeepClear(x, z, 2)) return true;                                                                  // lake, stream, stone paths and park props
     if (roadKeepClear(x, z, 0)) return true;                                                                  // the roads and the coffee shop site
@@ -906,7 +909,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
   }
   function tryPlace(id, x, z, force) {
     if (force ? roadNearest(x, z) < 3.3 : roadKeepClear(x, z, 0.5)) return false;                                 // never in the road
-    if (wildNoTree(x, z)) return false;
+    if (wildNoTree(x, z) || seaD(x, z) > -28 || nearBillboard(x, z, 4)) return false;
     const S = SP[id], sc = rr(rng, S.scale[0], S.scale[1]), v = rng() < 0.5 ? 0 : 1, info = variant(id, v, 0);
     const R = Math.max(info.crown.rx, info.crown.rz) * sc * 0.62;
     if (!force) {

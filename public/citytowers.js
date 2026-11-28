@@ -6,7 +6,7 @@
 import { mulberry32 } from './config.js';
 
 const CELL = 3.2;                                   // one window bay / storey, metres
-export const CITY_NAME = 'NEW CITY';               // placeholder until the owner picks the real name
+export const CITY_NAME = 'KOPALA';
 
 const DAY_LIFT = new THREE.Color(0.26, 0.2, 0.13);  // warm self-light so shaded walls keep their colour under the blue sky
 /* facade textures: 4 x 4 windows, plus a matching "which windows are lit" map for the night */

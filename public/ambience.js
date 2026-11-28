@@ -18,7 +18,7 @@
    ========================================================================== */
 /* global THREE */
 import { houseBox, villaToWorld, clamp, smooth, mulberry32 } from './config.js';
-import { LC, lakeQ, lakePoint, streamNearest, streamPointAt, WL, PARK_R } from './parkfield.js';
+import { LC, lakeQ, lakePoint, streamNearest, streamPointAt, WL, PARK_R, seaX, seaD, SEA_Y } from './parkfield.js';
 import { roadNearest, ROAD, inCabin } from './layout.js';
 import { POOL, AQ, F as VILLA_F } from './villaplan.js';
 
@@ -121,6 +121,8 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
   audio.bed('doves', { buf: 'doves' });
   audio.bed('room', { buf: 'room', indoor: true });
   audio.bed('rain', { buf: 'rain' });
+  audio.bed('city', { buf: 'city' });                                // recording only (assets/audio/manifest.json): wind between the buildings
+  audio.emitter('surf', { buf: 'lap', gain: 0.75, ref: 8, max: 95, size: 18, rate: 0.82 });   // waves on Samfya Beach
   audio.bed('roof', { buf: 'roof', indoor: true });
 
   /* ---------- positional sources ---------- */
@@ -162,7 +164,7 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
     /* zone targets */
     const q = lakeQ(p.x, p.z), dLake = Math.hypot(p.x - LC.x, p.z - LC.z);
     const inMall = kindIn === 'mall' ? 1 : 0, inVilla = kindIn === 'villa' ? 1 : 0, inOther = kindIn && !inMall && !inVilla ? 1 : 0, out = 1 - (inMall || inVilla || inOther);
-    const shore = 1 - smooth(1.05, 1.7, q), street = (1 - smooth(4, 14, roadNearest(p.x, p.z))) * 0.7, park = (1 - smooth(PARK_R * 0.8, PARK_R + 25, dLake)) * (1 - shore);
+    const shore = Math.max(1 - smooth(1.05, 1.7, q), smooth(-45, -10, seaD(p.x, p.z))), street = (1 - smooth(4, 14, roadNearest(p.x, p.z))) * 0.7, park = (1 - smooth(PARK_R * 0.8, PARK_R + 25, dLake)) * (1 - shore);
     let a = { shore, woods: prox * (1 - 0.5 * shore), park: park * (1 - 0.5 * prox), street: street * (1 - shore) * (1 - 0.6 * prox) };
     let sum = a.shore + a.woods + a.park + a.street; if (sum > 1) { a.shore /= sum; a.woods /= sum; a.park /= sum; a.street /= sum; sum = 1; }
     tgt.meadow = out * (1 - sum); tgt.woods = out * a.woods; tgt.shore = out * a.shore; tgt.street = out * a.street; tgt.park = out * a.park;
@@ -191,6 +193,11 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
     audio.bedGain('room', 0.05 * lvl('room'), 0.3);
     audio.bedGain('rain', 0.24 * Math.pow(rain, 1.15) * lvl('rain'), 0.7);
     audio.bedGain('roof', 0.11 * Math.pow(rain, 1.1) * lvl('roof'), 0.7);
+
+    const dTown = Math.hypot(Math.max(-215 - p.x, 0, p.x + 60), Math.max(-215 - p.z, 0, p.z - 50));
+    audio.bedGain('city', (0.05 + 0.07 * Math.min(e, 1.6)) * (1 - smooth(5, 55, dTown)) * (1 - indoor), 0.8);
+    const sz = clamp(p.z, -318, 20);
+    audio.place('surf', seaX(sz) + 2, SEA_Y + 0.4, sz); audio.setLevel('surf', (0.65 + 0.35 * Math.min(1, s)) * (1 - 0.8 * indoor));
 
     /* the gusts arrive from upwind: lean that way */
     camera.getWorldDirection(fwd); const fl = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / fl, fz = fwd.z / fl;

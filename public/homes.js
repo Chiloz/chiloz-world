@@ -27,7 +27,7 @@ export const cabinId = i => 'cabin-' + i;
 
 export function createHomes({ scene, homes = [], cabinList = [], colliders, detail = null, floorMargin = 0 }) {
   const group = new THREE.Group(); group.name = 'homeInterior'; group.visible = false; scene.add(group);
-  const list = homes.map((hm, i) => ({ id: homeId(i), kind: 'home', n: i, x: hm.x, z: hm.z, rot: hm.rot, h: hm.house, spawn: hm.spawn, label: 'Town house ' + (i + 1) }))
+  const list = homes.map((hm, i) => ({ id: homeId(hm.num === undefined ? i : hm.num), kind: 'home', n: i, x: hm.x, z: hm.z, rot: hm.rot, h: hm.house, spawn: hm.spawn, label: 'Town house ' + ((hm.num === undefined ? i : hm.num) + 1) }))
     .concat(cabinList.map((c, i) => ({ id: cabinId(i), kind: 'cabin', n: i, x: c.x, z: c.z, rot: c.rot, h: null, spawn: c.spawn, label: 'Log cabin ' + (i + 1) })));
   const byId = new Map(list.map(e => [e.id, e]));
   let claims = new Map(), act = null, nightAmt = 0, scan = 0;

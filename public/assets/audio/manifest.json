@@ -1,5 +1,26 @@
 {
-  "version": 1,
-  "note": "Optional recordings. Map a loop id to a file in this folder to replace the synthesised loop. See ASSETS.md.",
-  "beds": {}
+ "version": 2,
+ "note": "Recordings replace the synthesised loop with the same id. Originals are kept in incoming/audio (not deployed).",
+ "beds": {
+  "babble": {
+   "src": "river.mp3",
+   "gain": 2.14
+  },
+  "lap": {
+   "src": "river.mp3",
+   "gain": 1.95
+  },
+  "birds": {
+   "src": "nature.mp3",
+   "gain": 0.76
+  },
+  "leaves": {
+   "src": "forest.mp3",
+   "gain": 2.02
+  },
+  "city": {
+   "src": "citywind.mp3",
+   "gain": 1.58
+  }
+ }
 }

@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-28: Samfya Beach, KOPALA, billboards, recordings
+East coast with sea (`parkfield.js` seaX / seaShape, `water.js`, `beach.js`); river now starts at the sea and its animation really runs toward the lake (it ran backwards before). The Hollow moved north-west, entrance faces east. North-East lane houses removed (lane and lamps kept for what comes next); other house and cabin numbers unchanged. City renamed KOPALA. 16 billboards (`billboardplan.js`; check with `node tools/boardcheck.mjs`). Four recordings in `public/assets/audio`, originals in `incoming/audio`. Waiting: owner's ears on the sound mix, phone fps, licences for the recordings (ASSETS.md). Cabin sites are now a fixed list in `layout.js`.
+
 ## 2026-11-27: caves open, update button (D-82 to D-84)
 Three caves, 12 rooms (CAVES.md). New deploys show a "Reload" pill, no hard refresh needed. Checked headless (including a phone-sized screen), not yet on the owner's real phone: cave frame rate, darkness, sounds. Remember `firebase deploy` runs `tools/stamp.cjs` (needs Node).
 

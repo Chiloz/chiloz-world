@@ -227,34 +227,27 @@ function cs(r) { return [Math.round(Math.cos(r)), Math.round(Math.sin(r))]; }
 export function cabinToWorld(c, lx, lz, out = {}) { const [co, si] = cs(c.rot); out.x = c.x + lx * co + lz * si; out.z = c.z - lx * si + lz * co; return out; }
 /* world AABB {x,z,hx,hz} of a local box (centre + half sizes) */
 export function cabinBox(c, lcx, lcz, lhx, lhz) { const w = cabinToWorld(c, lcx, lcz), sw = Math.abs(Math.sin(c.rot)) > 0.5; return { x: w.x, z: w.z, hx: sw ? lhz : lhx, hz: sw ? lhx : lhz }; }
+/* fixed sites [x, z, rot, tint, seed]: players claim cabins by number, so a change elsewhere on the map must never move them */
+const CABIN_SITES = [
+  [-158.53, -194.51, -Math.PI / 2, 3, 445956],
+  [-232.17, -303.89, 0, 0, 935346],
+  [-64.65, -301.26, 0, 0, 546545],
+  [-149.22, -285.97, 0, 2, 431987],
+  [-92.54, -215.39, 0, 2, 430170],
+  [-209.72, -184.97, 0, 3, 548207],
+  [-195.75, -253.76, 0, 0, 577831],
+  [-93.30, -263.90, 0, 1, 712394],
+  [206.49, -176.98, Math.PI / 2, 0, 343620],
+  [-189.42, -302.40, 0, 2, 70416],
+  [-116.81, -177.45, 0, 2, 328981],
+  [-62.36, -188.31, Math.PI / 2, 3, 280025]
+];
 export const CABINS = (() => {
-  const rng = mulberry32(88421), list = [], B = CABIN_BAND, STEP_RUN = 0.3, STEP0 = 5.35;
-  const far = [[HOUSE.x, HOUSE.z, 80], [COFFEE.x, COFFEE.z, 60], [MALL.x, MALL.z, 90], [LC.x, LC.z, 120]];
-  const facings = [0, 0, 0, Math.PI / 2, -Math.PI / 2, Math.PI];
-  const pickSite = (B, gap) => {
-    let best = null, bs = -1e9;
-    for (let a = 0; a < 400; a++) {
-      const x = B.x0 + rng() * (B.x1 - B.x0), z = B.z0 + rng() * (B.z1 - B.z0);
-      if (far.some(f => Math.hypot(x - f[0], z - f[1]) < f[2]) || streamNearest(x, z).d < 32 || roadNearestBase(x, z) < 20) continue;
-      let md = 1e9; list.forEach(o => { md = Math.min(md, Math.hypot(o.x - x, o.z - z)); });
-      if (md < gap) continue;
-      const rot = facings[(rng() * facings.length) | 0], c = { x, z, rot };
-      let gmin = 1e9, gmax = -1e9, gb = -1e9;
-      for (let lx = -5; lx <= 5; lx += 2.5) for (let lz = -4; lz <= 6; lz += 2.5) {
-        const w = cabinToWorld(c, lx, lz), h = gH(w.x, w.z); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); if (lz <= 5.4 && Math.abs(lx) <= 4.4) gb = Math.max(gb, h);
-      }
-      const slope = gmax - gmin; if (slope > 1.1) continue;
-      const score = Math.min(md, 130) + rng() * 14 - slope * 10;
-      if (score > bs) { bs = score; best = { x, z, rot, gmin, gb }; }
-    }
-    return best;
-  };
-  for (let k = 0; k < CABIN_COUNT; k++) { const c = pickSite(B, 38); if (c) list.push(c); }
-  const WEST = { x0: -234, x1: -50, z0: -305, z1: -248 };
-  list.forEach((c, i) => {
-    if (!inWilds(c.x, c.z, 16)) return;
-    list[i] = { x: 1e6, z: 1e6, rot: 0 };                           // free its spot while looking for a new one
-    list[i] = pickSite(WEST, 34) || pickSite(WEST, 24);
+  const STEP_RUN = 0.3, STEP0 = 5.35;
+  const list = CABIN_SITES.map(([x, z, rot, tint, seed]) => {
+    const c = { x, z, rot, tint, seed }; let gb = -1e9;
+    for (let lx = -4.4; lx <= 4.4; lx += 2.2) for (let lz = -4; lz <= 5.4; lz += 1.8) { const w = cabinToWorld(c, lx, lz); gb = Math.max(gb, gH(w.x, w.z)); }
+    c.gb = gb; return c;
   });
   list.forEach((c, id) => {
     c.id = id; c.Fy = Math.round((c.gb + 0.45) * 100) / 100;
@@ -264,7 +257,6 @@ export const CABINS = (() => {
     let n = 3, R = 0.6;
     for (let i = 0; i < 4; i++) { const w = cabinToWorld(c, 0, STEP0 + n * STEP_RUN + 0.2); R = Math.max(0.2, c.Fy - gH(w.x, w.z)); n = clamp(Math.ceil(R / 0.19), 2, 9); }
     c.steps = n; c.rise = R; c.stepRun = STEP_RUN; c.step0 = STEP0;
-    c.tint = (rng() * 4) | 0; c.seed = (rng() * 1e6) | 0;
   });
   return list;
 })();

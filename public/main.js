@@ -60,6 +60,8 @@ import { createUnderworld } from './underworld.js';
 import { watchForUpdates } from './update.js';                                // the wilderness: mountain, caves, haunted hollow
 import { createMountain } from './mountain.js';
 import { createHollow } from './hollow.js';
+import { createBeach } from './beach.js';
+import { createBillboards } from './billboards.js';
 import { tooSteep, wildNoWalk } from './wilds.js';
 import { cabinTreeExtras, northWoodExtras } from './layout.js';
 import { buildVilla } from './villa.js';
@@ -127,7 +129,7 @@ const audio = createAudio();                                               // ON
 
 /* ---------- state ---------- */
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
-let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow, under;
+let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow, under, beach, boards;
 let elapsed = 0, lastWhere = null, npcUser = 99;
 let net, remote, homes, acct, talk;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
@@ -182,6 +184,8 @@ function syncNight(force) {                          // lamps, windows and signs
     if (homes) homes.setNight(night);                     // the lit room inside the house you are standing in
     if (window.__city) window.__city.setNight(night);
     if (hollow) hollow.setNight(night);
+    if (beach) beach.setNight(night);
+    if (boards) boards.setNight(night);
     villa.setNight(night);                                // pool, aquarium, LEDs, downlights and windows
     mall.setNight(night);                                 // the big RIVERDALE MALL sign, shop signs and car-park lamps light up
   }
@@ -258,13 +262,15 @@ async function boot() {
   await step('Opening Riverdale Mall', 12, () => { mall = createMall({ scene, terrainH }); });                         // 3 floors, escalators, shops, car park
   await step('Raising the log cabins', 5, () => { cabins = createCabins({ scene, terrainH }); });                      // 12 cabins in the northern woods
   /* NEW CITY is built with everything else, BEFORE the world starts, so nothing that happens later can skip it */
-  if (new URLSearchParams(location.search).get('city') !== '0') await step('Raising New City', 4, () => {
+  if (new URLSearchParams(location.search).get('city') !== '0') await step('Raising KOPALA', 4, () => {
     try { window.__city = createCity({ scene, terrainH, colliders: house.colliders }); }
     catch (e) { console.warn('[city] off', e); }
   });
   await step('Waking the mountain', 6, () => {
     mountain = createMountain({ scene, terrainH, colliders: house.colliders });
     hollow = createHollow({ scene, terrainH, colliders: house.colliders, audio });
+    beach = createBeach({ scene, terrainH, colliders: house.colliders });
+    boards = createBillboards({ scene, terrainH, colliders: house.colliders });
   });
   await step('Furnishing the Villa', 14, () => { const dev = detectDevice(renderer); villa = buildVilla({ scene, terrainH, lite: dev.touch || dev.software }); });                          // 2 floors, pool, aquarium + sea bunny
   let glb = null, cover = null;
@@ -313,7 +319,7 @@ async function boot() {
              onGuides: on => { clock.setGuides(on); skyfx.setGuides(on); },
              onWeather: m => skyWx.set(m, false) } });
     if (controls.coarse) hud.setHint('Drag anywhere to look &middot; use the stick (left) to walk &middot; gear = settings, sound and places');
-    else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; N = New City &middot; U = the mountain &middot; Y = The Hollow &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
+    else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; N = KOPALA City &middot; O = Samfya Beach &middot; U = the mountain &middot; Y = The Hollow &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
 
     quality = createQuality({ renderer, apply: applyQuality });
     avatar = createAvatar({ scene, camera, stage, controls, hud, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars, deferSelect: true, onMore: () => { if (acct && acct.online) acct.openProfile(); } });   // Bunny / Penguin characters + Follow / Eye / Side camera
@@ -371,7 +377,8 @@ async function boot() {
   function goCity() { controls.teleport(CITY.x, -110); controls.setLook(0, 0.3); }
   function goMountain() { const sp = mountain.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goHollow() { const sp = hollow.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
-  [['goCity', goCity], ['goMountain', goMountain], ['goHollow', goHollow]].forEach(([id, go]) => document.getElementById(id).addEventListener('click', e => { e.stopPropagation(); go(); stage.focus({ preventScroll: true }); }));
+  function goBeach() { controls.teleport(beach.spawn.x, beach.spawn.z); controls.setLook(beach.spawn.yaw, beach.spawn.pitch); }
+  [['goBeach', goBeach], ['goCity', goCity], ['goMountain', goMountain], ['goHollow', goHollow]].forEach(([id, go]) => document.getElementById(id).addEventListener('click', e => { e.stopPropagation(); go(); stage.focus({ preventScroll: true }); }));
   document.getElementById('goTown').addEventListener('click', e => { e.stopPropagation(); goTown(); stage.focus({ preventScroll: true }); });
   document.getElementById('goCabin').addEventListener('click', e => { e.stopPropagation(); goCabin(); stage.focus({ preventScroll: true }); });
   document.getElementById('goCoffee').addEventListener('click', e => { e.stopPropagation(); goCoffee(); stage.focus({ preventScroll: true }); });
@@ -380,7 +387,7 @@ async function boot() {
   document.getElementById('goPark').addEventListener('click', e => { e.stopPropagation(); goPark(); stage.focus({ preventScroll: true }); });
   window.addEventListener('keydown', e => {
     if (/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) return;
-    if (e.code === 'KeyP') goPark(); else if (e.code === 'KeyH') goHouse(e.shiftKey); else if (e.code === 'KeyG') goOldHouse(); else if (e.code === 'KeyC') goCoffee(); else if (e.code === 'KeyK') goMall(); else if (e.code === 'KeyB') goCabin(); else if (e.code === 'KeyV') goVilla(false); else if (e.code === 'KeyT') goTown(); else if (e.code === 'KeyN') goCity(); else if (e.code === 'KeyU') goMountain(); else if (e.code === 'KeyY') goHollow(); else if (e.code === 'KeyF' && avatar.character && avatar.character !== 'camera') avatar.wave(2.6);
+    if (e.code === 'KeyP') goPark(); else if (e.code === 'KeyH') goHouse(e.shiftKey); else if (e.code === 'KeyG') goOldHouse(); else if (e.code === 'KeyC') goCoffee(); else if (e.code === 'KeyK') goMall(); else if (e.code === 'KeyB') goCabin(); else if (e.code === 'KeyV') goVilla(false); else if (e.code === 'KeyT') goTown(); else if (e.code === 'KeyN') goCity(); else if (e.code === 'KeyO') goBeach(); else if (e.code === 'KeyU') goMountain(); else if (e.code === 'KeyY') goHollow(); else if (e.code === 'KeyF' && avatar.character && avatar.character !== 'camera') avatar.wave(2.6);
   });
 
   debug = createDebug({ renderer, budgets: PERF_BUDGET, getTier: () => { const s = quality.settings || {}; return { name: s.name || '?', dpr: +renderer.getPixelRatio().toFixed(2), level: quality.level, auto: quality.adaptive }; }, getAudio: () => audio.state() });
@@ -481,6 +488,8 @@ async function boot() {
     if (window.__city) window.__city.update(camera.position);
     mountain.update(elapsed);
     hollow.update(dt, elapsed, camera.position);
+    beach.update(camera.position);
+    boards.update(camera.position);
     leaves.update(dt, elapsed, camera.position);
     detail.update(dt, camera.position);
     under.update(dt, elapsed);                       // cave mouths on the surface; everything that moves below
@@ -532,7 +541,7 @@ async function boot() {
   };
   window.penguin = window.chiloz = window.meadow;
   if (window.__city) window.meadow.city = () => window.__city.stats();
-  window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity();
+  window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach();
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {

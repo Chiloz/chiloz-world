@@ -1,12 +1,12 @@
-/* wilds.js — the shape of the north-east wilderness, as plain data + math (no THREE):
+/* wilds.js — the shape of the northern wilderness, as plain data + math (no THREE):
      * MOUNTAIN : a ~108 m peak in the northern woods, with a spiral trail to the summit
      * CAVES    : three sites cut into the mountain beside the trail, sealed until caves.open(id)
-     * HOLLOW   : the haunted clearing in the far north-east corner
+     * HOLLOW   : the haunted clearing in the far north-west corner
    Used by the terrain, trees, cabins, collisions, minimap and the residents' nav grid. Imports only config.js. */
 import { clamp, smooth } from './config.js';
 
 export const MOUNTAIN = { name: 'THE MOUNTAIN', x: 66, z: -236, rx: 100, rz: 82, h: 125 };   // names are placeholders until the owner picks them
-export const HOLLOW = { name: 'THE HOLLOW', x: 255, z: -258, r: 38 };
+export const HOLLOW = { name: 'THE HOLLOW', x: -255, z: -258, r: 38 };
 export const SUMMIT_Q = 0.11;                 // inside this the top is flat
 
 const TAU = Math.PI * 2;
@@ -99,6 +99,7 @@ export const inWilds = (x, z, margin = 0) => qOf(x, z) < 1 + margin / MOUNTAIN.r
 /* no ordinary green trees: the haunted clearing, the high slopes, the trail and the cave ledges */
 export function wildNoTree(x, z) {
   if (inHollow(x, z, 1)) return true;
+  if (x > HOLLOW.x && x < HOLLOW.x + HOLLOW.r + 16 && Math.abs(z - HOLLOW.z) < 9) return true;   // keep the way in (and its sign) in view
   if (!inBox(x, z)) return false;
   if (mountainRise(x, z) > 26 || trailNearest(x, z).d < 4.5) return true;
   return CAVE_SITES.some(c => Math.hypot(x - c.x, z - c.z) < 12);

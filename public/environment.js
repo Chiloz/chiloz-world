@@ -8,7 +8,7 @@
 /* global THREE */
 import { DEG, TAU, SIZE, HALF, TILE, HOUSE, houseBox, clamp, smooth, mulberry32 } from './config.js';
 import * as AS from './astro.js';
-import { baseH, parkHeight, glslPark, glslLake, lakeQ, streamNearest, waterY, WL } from './parkfield.js';
+import { baseH, parkHeight, glslPark, glslLake, lakeQ, streamNearest, waterY, WL, seaD, BEACH_W } from './parkfield.js';
 import { COFFEE_Y, coffeePadMask, MALL_Y, mallPadMask, VILLA_Y, villaPadMask, TOWN_Y, townPadMask, SPORT_Y, sportPadMask, TERRAIN_HOLES, glslLayoutDefs, glslLayout } from './layout.js';
 import { mountainRise, wildPaint } from './wilds.js';
 
@@ -406,6 +406,8 @@ export function createEnvironment({ scene, renderer, lights }) {
         if (lakeQ(x, z) < 1.4) rel = h - WL;
         if (nearStream) { const sn = streamNearest(x, z); if (sn.d < 9) { const r = h - waterY(sn.L); if (r < rel) { rel = r; lim = 0.5; } } }
         sh[k * 2] = 1 - smooth(0.04, lim, rel); sh[k * 2 + 1] = 1 - smooth(-0.9, 0.0, rel);
+        const sea = seaD(x, z);
+        if (sea > -BEACH_W - 8) { sh[k * 2] = Math.max(sh[k * 2], smooth(-BEACH_W - 3, -BEACH_W + 5, sea)); sh[k * 2 + 1] = Math.max(sh[k * 2 + 1], smooth(-3, 1.5, sea)); }
         const wp = wildPaint(x, z); wd[k * 3] = wp.rock; wd[k * 3 + 1] = wp.trail; wd[k * 3 + 2] = wp.dead;
       }
       if ((j & 7) === 7) yield;

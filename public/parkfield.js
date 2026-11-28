@@ -40,7 +40,7 @@ export function lakePoint(th, q) {
 /* ---------- the stream centre line: Catmull-Rom through hand-placed points, re-sampled every 12 m ---------- */
 const e0 = lakePoint(-0.32, 1.0);
 const CTRL = [[e0.x, e0.z], [-70, 124], [-35, 118], [5, 116], [45, 108], [88, 92], [118, 60], [126, 20], [122, -25],
-  [136, -70], [150, -115], [158, -160], [180, -200], [212, -238]];
+  [136, -70], [150, -115], [158, -160], [180, -200], [212, -238], [236, -252], [258, -260], [284, -262]];
 function catmull(P, step) {
   const out = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -120,17 +120,30 @@ export function waterY(L) {
 }
 export const lakeBedY = q => PARK_Y + (BED_Y - PARK_Y) * (1 - smooth(0.7, 1.25, q));
 
+/* ---------- Samfya Beach: the big water along the east edge. The river leaves it and runs down to the lake. ---------- */
+export const SEA_Y = WATER_KNOTS[WATER_KNOTS.length - 1][1];       // same level as the river where they meet
+export const seaX = z => 276 + 7 * Math.sin(z * 0.028) + 3 * Math.sin(z * 0.071 + 1) + 70 * smooth(-15, 55, z);   // shoreline; curves off the map south of the coffee shop
+export const seaD = (x, z) => x - seaX(z);                          // metres into the water (negative = on land)
+export const BEACH_W = 22;                                          // sand width
+function seaShape(h, x, z) {
+  const d = seaD(x, z); if (d < -45) return h;
+  const t = d < 0 ? SEA_Y + 0.12 - d * 0.028 : SEA_Y + 0.12 - Math.min(1.35, d * 0.09);
+  return h + (t - h) * smooth(-45, -BEACH_W, d);
+}
+
 /* ---------- final terrain height: house-pad terrain `h` goes in, park-shaped terrain comes out ---------- */
 export function parkHeight(h, x, z) {
   const dx = x - LC.x, dz = z - LC.z;
   if (Math.abs(dx) < PARK_R + PARK_BLEND) h = hPlateau(h, x, z, PARK_Y);
   const q = lakeQ(x, z);
   if (q < 1.25) h += (BED_Y - h) * (1 - smooth(0.7, 1.25, q));
+  h = seaShape(h, x, z);
   const s = streamNearest(x, z);
   if (s.d < STREAM.infl) {
     const yw = waterY(s.L);
     const tgt = yw + (-STREAM.bed + (STREAM.bank + STREAM.bed) * smooth(0, 3.2, s.d)) + 0.12 * Math.max(s.d - 3.2, 0);
-    h += (tgt - h) * (1 - smooth(3.0, STREAM.infl, s.d));
+    const cut = h + (tgt - h) * (1 - smooth(3.0, STREAM.infl, s.d));
+    h = cut + (Math.min(h, cut) - cut) * smooth(-24, -12, seaD(x, z));      // at the mouth the river may only dig, never build banks into the sea
   }
   return h;
 }
@@ -202,20 +215,27 @@ ${segCode}  return vec2(bd, bL);
 float waterY(float L){
 ${wy}  return y;
 }
+float seaD_(vec2 p){ return p.x - (276.0 + 7.0*sin(p.y*0.028) + 3.0*sin(p.y*0.071 + 1.0) + 70.0*smoothstep(-15.0, 55.0, p.y)); }
 float parkHeightS(float h, vec2 p, vec2 s){
   float r = length(p - LC_);
   h += (PARK_Y_ - h) * (1.0 - smoothstep(PARK_R_, PARK_R_ + PARK_B_, r));
   float q = lakeQ(p);
   if (q < 1.25) h += (BED_Y_ - h) * (1.0 - smoothstep(0.7, 1.25, q));
+  float sd_ = seaD_(p);
+  if (sd_ > -45.0) {
+    float st_ = sd_ < 0.0 ? ${f(SEA_Y + 0.12)} - sd_*0.028 : ${f(SEA_Y + 0.12)} - min(1.35, sd_*0.09);
+    h += (st_ - h) * smoothstep(-45.0, -${f(BEACH_W)}, sd_);
+  }
   if (s.x < ${f(STREAM.infl)}) {
     float tgt = waterY(s.y) + (-${f(STREAM.bed)} + ${f(STREAM.bank + STREAM.bed)} * smoothstep(0.0, 3.2, s.x)) + 0.12*max(s.x - 3.2, 0.0);
-    h += (tgt - h) * (1.0 - smoothstep(3.0, ${f(STREAM.infl)}, s.x));
+    float cut_ = h + (tgt - h) * (1.0 - smoothstep(3.0, ${f(STREAM.infl)}, s.x));
+    h = mix(cut_, min(h, cut_), smoothstep(-24.0, -12.0, sd_));
   }
   return h;
 }
 /* grass scale for the park: 0 in the lake / stream / on paths and plazas, a short mown lawn elsewhere inside the plateau */
 float parkGrass(vec2 p, float sd){
-  float g = smoothstep(2.4, 4.0, sd);
+  float g = smoothstep(2.4, 4.0, sd) * (1.0 - smoothstep(-${f(BEACH_W + 3)}, -${f(BEACH_W - 3)}, seaD_(p)));
   float r = length(p - LC_);
   if (r > PARK_R_ + PARK_B_) return g;
   float q = lakeQ(p);

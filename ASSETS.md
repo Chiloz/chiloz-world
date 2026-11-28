@@ -4,8 +4,8 @@ Every asset in `public/`, where it came from and under what terms. Updated whene
 
 ## Audio
 
-**There are no audio files in the game yet.** Everything you hear in Phase 1 is computed at run time by
-`public/audiosynth.js` (my own code, part of this project, no third-party samples), so there is nothing to license.
+**Four recordings are used (table below); every other sound is computed at run time by
+`public/audiosynth.js` (project code, no third-party samples).**
 
 | Loop id | What it is | How it is made |
 |---|---|---|
@@ -36,7 +36,12 @@ Search terms that match the world: "Cape turtle dove", "dark-capped bulbul", "pa
 
 | File | Replaces | Source | Author | Licence |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| `river.mp3` | stream, lake and beach waves | freesound.org (title tag: "Ambiance at River Waal NL") | klankbeeld | **check on the sound's page** (credit given here) |
+| `citywind.mp3` | wind in KOPALA and town | freesound.org #329833 | klankbeeld | **check on the sound's page** (credit given here) |
+| `nature.mp3` | daytime birds / nature | supplied by the owner | not recorded | **to be confirmed** |
+| `forest.mp3` | wind in the leaves | supplied by the owner | not recorded | **to be confirmed** |
+
+Untouched originals: `incoming/audio/`.
 
 ## Images (unchanged from the original project)
 
