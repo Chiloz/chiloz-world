@@ -62,6 +62,8 @@ import { createMountain } from './mountain.js';
 import { createHollow } from './hollow.js';
 import { createBeach } from './beach.js';
 import { createHotel } from './hotel.js';
+import { createActions } from './actions.js';
+import { coffeeToWorld } from './layout.js';
 import { createBillboards } from './billboards.js';
 import { tooSteep, wildNoWalk } from './wilds.js';
 import { cabinTreeExtras, northWoodExtras } from './layout.js';
@@ -130,7 +132,7 @@ const audio = createAudio();                                               // ON
 
 /* ---------- state ---------- */
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
-let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow, under, beach, boards, hotel;
+let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
 let net, remote, homes, acct, talk;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
@@ -324,7 +326,7 @@ async function boot() {
              onGuides: on => { clock.setGuides(on); skyfx.setGuides(on); },
              onWeather: m => skyWx.set(m, false) } });
     if (controls.coarse) hud.setHint('Drag anywhere to look &middot; use the stick (left) to walk &middot; gear = settings, sound and places');
-    else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; N = KOPALA City &middot; O = Samfya Beach &middot; I = the hotel &middot; U = the mountain &middot; Y = The Hollow &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
+    else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; N = KOPALA City &middot; O = Samfya Beach &middot; I = the hotel &middot; Z = use what is next to you &middot; L = actions &middot; Space = jump &middot; U = the mountain &middot; Y = The Hollow &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
 
     quality = createQuality({ renderer, apply: applyQuality });
     avatar = createAvatar({ scene, camera, stage, controls, hud, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars, deferSelect: true, onMore: () => { if (acct && acct.online) acct.openProfile(); } });   // Bunny / Penguin characters + Follow / Eye / Side camera
@@ -409,6 +411,17 @@ async function boot() {
     onWorldEdit: ({ dayMinutes, hour }) => net.setWorld({ dayMinutes, anchorHour: hour, anchorDay: clock.day })
   });
   const refreshOwner = acct.ownerClockUi(ownerBox, () => ({ hour: clock.hour }));
+  /* ---------------- things to do (actions.js) ---------------- */
+  const cafe = coffeeToWorld(0, 9);
+  actions = createActions({
+    stage, controls, avatar, water, hotel, net, remote, acct, audio,
+    coffeeAt: [{ x: cafe.x, z: cafe.z, y: terrainH(cafe.x, cafe.z), r: 4.5, kind: 'coffee', label: 'Order a coffee' }],
+    onSplash: ev => window.__onWater(ev), isShared: () => shared.on, setClock: h => { clock.hour = h; setTime(h, true); },
+    renderPhoto: () => { renderer.render(under.active ? under.scene : scene, camera); return renderer.domElement.toDataURL('image/png'); },
+    openChat: () => acct.openChat()
+  });
+  setInterval(() => { if (document.hidden && acct.online) net.heartbeat(); }, 10000);
+
   /* ---------------- Phase 5: talk to a resident ---------------- */
   talk = createTalk({
     net, npcs, host: stage, audio, workerUrl: NPC_WORKER_URL,
@@ -461,6 +474,7 @@ async function boot() {
       skyfx.frame(dt, camera.position);
       if ((skyHudT -= dt) <= 0) { skyHudT = 0.5; hud.setSky(skyInfo()); } }
     controls.update(dt);
+    actions.update(dt); avatar.setPose(actions.pose());
     avatar.update(dt, elapsed);                      // places the character, then moves the camera for Follow / Eye / Side
     npcs.update(dt, { hours: simT, sph: clock.daySeconds / 24 / Math.max(0.1, hud.speed), paused: hud.paused, player: controls.player });
     homes.update(dt, controls.player);
@@ -469,10 +483,11 @@ async function boot() {
       const pl = controls.player;
       if (!under.active && homes.villaLocked && homes.insideVilla(pl.x, pl.z)) { const e = homes.evict(); controls.teleport(e.x, e.z); controls.setLook(e.yaw, 0); }
       pub.t += dt;
-      const a = avatar.waving ? 3 : avatar.moving > 0.5 ? (pl.running ? 2 : 1) : 0;
-      if ((pub.t > 0.1 && (Math.hypot(pl.x - pub.x, pl.z - pub.z) > 0.12 || Math.abs(avatar.heading - pub.yaw) > 0.06 || a !== pub.a)) || pub.t > 2) {
-        pub.t = 0; pub.x = pl.x; pub.z = pl.z; pub.yaw = avatar.heading; pub.a = a;
-        net.publish({ x: pl.x, z: pl.z, y: pl.y - EYE, yaw: avatar.heading, a });
+      const ps = actions.pose(), at = ps && ps.anchor ? ps.anchor : null;
+      const a = ps ? ps.code : avatar.waving ? 3 : avatar.moving > 0.5 ? (pl.running ? 2 : 1) : 0, mx = at ? at.x : pl.x, mz = at ? at.z : pl.z;
+      if ((pub.t > 0.1 && (Math.hypot(mx - pub.x, mz - pub.z) > 0.12 || Math.abs(avatar.heading - pub.yaw) > 0.06 || a !== pub.a)) || pub.t > 2) {
+        pub.t = 0; pub.x = mx; pub.z = mz; pub.yaw = avatar.heading; pub.a = a;
+        net.publish({ x: mx, z: mz, y: at ? at.y : pl.y - EYE, yaw: avatar.heading, a });
       }
       { const sp = under.surfaceSpot() || pl; net.savePosition(sp.x, sp.z); }
     }
@@ -548,7 +563,7 @@ async function boot() {
   };
   window.penguin = window.chiloz = window.meadow;
   if (window.__city) window.meadow.city = () => window.__city.stats();
-  window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach(); window.meadow.hotel = () => goHotel(); window.meadow.hotelApi = hotel;
+  window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach(); window.meadow.hotel = () => goHotel(); window.meadow.hotelApi = hotel; window.meadow.actions = actions;
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {

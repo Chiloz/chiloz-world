@@ -41,7 +41,7 @@ export function createBody(id, { detail = 1 } = {}) {
   id = localId(id);
   if (id === 'penguin' || id === 'bunny') {
     const c = createCharacter(id, { detail });
-    return { group: c.group, id, kind: id, eyeY: c.eyeY, height: c.height, update: (t, dt, mv) => c.update(t, dt, { speed: mv.speed, run: mv.run }), wave: false, dispose: c.group };
+    return { group: c.group, id, kind: id, parts: c.parts, eyeY: c.eyeY, height: c.height, update: (t, dt, mv) => c.update(t, dt, { speed: mv.speed, run: mv.run }), wave: false, dispose: c.group };
   }
   const spec = castSpec(id); if (!spec) return createBody('penguin', { detail });
   Cast.setDetail(detail);
@@ -66,12 +66,12 @@ export function createBody(id, { detail = 1 } = {}) {
     } else { u.body.rotation.z = Math.sin(w * 0.5) * 0.14 * m; u.body.position.y = Math.abs(Math.sin(w * 0.5)) * 0.035 * m; u.body.rotation.x = 0.06 * m + (sp > 3.6 ? 0.12 : 0); }
     if (mv.wave) { u.arms[1].rotation.z = 2.25 + Math.sin((t + u.ph) * 9) * 0.3; u.arms[1].rotation.x = 0; }
   }
-  return { group: holder, id, kind: spec.species, eyeY: height * (bunny ? 0.6 : 0.84), height, update, wave: true, dispose: holder };
+  return { group: holder, id, parts: u, kind: spec.species, eyeY: height * (bunny ? 0.6 : 0.84), height, update, wave: true, dispose: holder };
 }
 
 /* free the GPU memory of a body that is being thrown away (geometries are shared by Cast; only materials + textures are per body) */
 export function disposeBody(b) {
   if (!b || !b.group) return;
-  b.group.traverse(o => { if (o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map && m.map.dispose) m.map.dispose(); if (m.dispose) m.dispose(); }); });
+  b.group.traverse(o => { if (o.isMesh && o.material && !o.material.userData.shared) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map && m.map.dispose) m.map.dispose(); if (m.dispose) m.dispose(); }); });
   if (b.group.parent) b.group.parent.remove(b.group);
 }

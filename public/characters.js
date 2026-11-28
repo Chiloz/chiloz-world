@@ -132,5 +132,5 @@ export function createCharacter(kind, { shells, detail = 2 } = {}) {
     }
   }
   root.traverse(o => { if (o.isMesh && parts.indexOf(o) >= 0) o.castShadow = true; });
-  return { group: root, kind, eyeY, height, update, castMeshes: parts };
+  return { group: root, kind, eyeY, height, update, castMeshes: parts, parts: u };
 }

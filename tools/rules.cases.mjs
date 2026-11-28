@@ -89,7 +89,8 @@ t('presence: x beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres
 t('presence: z beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ z: -3300 }), 'deny');
 t('presence: sky-high y refused', 'guest', 'set', `/presence/${UID}`, pres({ y: 900 }), 'deny');
 t('presence: yaw out of range refused', 'guest', 'set', `/presence/${UID}`, pres({ yaw: 400 }), 'deny');
-t('presence: animation code 9 refused', 'guest', 'set', `/presence/${UID}`, pres({ a: 9 }), 'deny');
+t('presence: action code 29 allowed', 'guest', 'set', `/presence/${UID}`, pres({ a: 29 }), 'allow');
+t('presence: animation code 32 refused', 'guest', 'set', `/presence/${UID}`, pres({ a: 32 }), 'deny');
 t('presence: a string position refused', 'guest', 'set', `/presence/${UID}`, pres({ x: '12' }), 'deny');
 t('presence: a missing field refused', 'guest', 'set', `/presence/${UID}`, (() => { const p = pres(); delete p.yaw; return p; })(), 'deny');
 t('presence: an extra field refused', 'guest', 'set', `/presence/${UID}`, pres({ name: 'x' }), 'deny');

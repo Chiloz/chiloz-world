@@ -13,6 +13,7 @@
 /* global THREE */
 import { EYE, clamp } from './config.js';
 import { createBody, disposeBody, isCastId, describe as describeChar } from './bodies.js';
+import { applyPose, POSE } from './pose.js';
 import { createCharacter } from './characters.js';                  // Phase 5 fix: the character-picker previews used this without importing it ("Just me, offline" threw ReferenceError)
 
 const KEY = 'penguinsworld.avatar.v1';
@@ -24,6 +25,7 @@ const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d 
 /* opts: deferSelect  = do not open the "who are you" dialog on first run (accounts.js decides: online play picks the character with the profile)
          onMore      = called when the player asks for the 60 town characters (accounts.js opens the picker) */
 export function createAvatar({ scene, camera, stage, controls, hud, detail: detail0 = 1, deferSelect = false, onMore = null }) {
+  let posed = null;                                                  // { code, anchor } from actions.js, or null
   const $ = id => document.getElementById(id);
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
   const save = () => { if (!rules.persist) return; try { localStorage.setItem(KEY, JSON.stringify({ char: S.char, cam: S.cam, dist: S.dist })); } catch (_) {} };
@@ -132,24 +134,31 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
 
   /* ---------------- per-frame ---------------- */
   function update(dt, t) {
-    if (!cur) { world.visible = false; controls.viewOffset = 0; return; }
+    if (!cur) { world.visible = false; controls.viewOffset = 0;
+      if (posed && posed.anchor) { const a = posed.anchor; camera.position.set(a.x, a.y + (posed.code === POSE.lie ? 0.55 : 0.95), a.z); }
+      return; }
     const p = controls.player, ground = controls.groundAtPlayer();
     const dx = p.x - px, dz = p.z - pz; px = p.x; pz = p.z;
     const sp = Math.hypot(dx, dz) / Math.max(dt, 1e-4);
     moving += ((sp > 0.25 ? 1 : 0) - moving) * Math.min(1, dt * 10);
     if (S.cam === 'eye') heading = controls.yaw + Math.PI;                                       // looks where you look
     else if (sp > 0.35) heading += angDiff(heading, Math.atan2(dx, dz)) * Math.min(1, dt * 11);  // turns to face the way it walks
-    world.position.set(p.x, ground - 0.1 * p.wade, p.z); world.rotation.y = heading;
+    const at = posed && posed.anchor;
+    if (at) heading = at.yaw;
+    const bx = at ? at.x : p.x, bz = at ? at.z : p.z, by = at ? at.y : ground - 0.1 * p.wade;
+    world.position.set(bx, by, bz); world.rotation.y = heading;
     if (waving > 0) waving -= dt;
-    cur.update(t, dt, { speed: Math.min(p.speed, 9), run: p.running ? 1 : 0, wave: waving > 0 && sp < 0.5 ? 1 : 0 });
+    cur.update(t, dt, { speed: posed ? 0 : Math.min(p.speed, 9), run: p.running && !posed ? 1 : 0, wave: 0 });
+    applyPose(cur, posed ? posed.code : waving > 0 && sp < 0.5 ? POSE.wave : 0, t);
     world.visible = S.cam !== 'eye';
     controls.viewOffset = S.cam === 'side' ? Math.PI / 2 : 0;                                    // Side camera looks 90 deg across you: stick up = into the screen, right = screen right
 
     if (S.cam === 'eye') {                                                                      // first person, from the character's own eyes
+      if (at) { camera.position.set(at.x, at.y + (posed.code === POSE.lie ? 0.55 : posed.code === POSE.swim ? 0.3 : cur.eyeY * SC - 0.25), at.z); return; }
       camera.position.y = Math.max(ground + 0.5, camera.position.y - (EYE - cur.eyeY * SC)); return;
     }
     const pitch = controls.pitch, yaw = controls.yaw;
-    pivot.set(p.x, ground + cur.height * SC * 0.72 - 0.1 * p.wade, p.z);
+    pivot.set(bx, at ? at.y + (posed.code === POSE.swim ? 0.7 : 1.1) : ground + cur.height * SC * 0.72 - 0.1 * p.wade, bz);
     if (S.cam === 'follow') {
       camera.rotation.y = yaw; camera.rotation.x = clamp(pitch, -1.2, 1.0) * 0.9 - 0.12; camera.rotation.z = 0;
       pivot.y += 0.12;
@@ -158,7 +167,7 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
     }
     camera.updateMatrixWorld(); camera.getWorldDirection(dir);
     let d = S.dist * (S.cam === 'side' ? 1.1 : 1);
-    for (let s = 0.9; s <= d; s += 0.25) { v3.copy(pivot).addScaledVector(dir, -s); if (controls.blockedXZ(v3.x, v3.z)) { d = Math.max(1.4, s - 0.4); break; } }
+    for (let s = at ? 1.9 : 0.9; s <= d; s += 0.25) { v3.copy(pivot).addScaledVector(dir, -s); if (controls.blockedXZ(v3.x, v3.z)) { d = Math.max(1.4, s - 0.4); break; } }
     camera.position.copy(pivot).addScaledVector(dir, -d);
     const gy = controls.groundAt(camera.position.x, camera.position.z, ground) + 0.3; if (camera.position.y < gy) camera.position.y = gy;
   }
@@ -166,5 +175,5 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
   /* first run: ask who you are; otherwise restore the last choice */
   if (S.char) setCharacter(S.char); else { syncUi(); if (!deferSelect) openSelect(); }
   syncUi();
-  return { update, setCharacter, setCam, setDetail, setRules, openSelect, closeSelect, wave: (sec = 2.6) => { waving = sec; }, get waving() { return waving > 0; }, get character() { return S.char; }, get cam() { return S.cam; }, get state() { return S; }, get object() { return world; }, get heading() { return heading; }, get moving() { return moving; } };
+  return { update, setPose: v => { posed = v; }, get body() { return cur; }, setCharacter, setCam, setDetail, setRules, openSelect, closeSelect, wave: (sec = 2.6) => { waving = sec; }, get waving() { return waving > 0; }, get character() { return S.char; }, get cam() { return S.cam; }, get state() { return S; }, get object() { return world; }, get heading() { return heading; }, get moving() { return moving; } };
 }

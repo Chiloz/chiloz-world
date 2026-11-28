@@ -10,8 +10,9 @@
    ========================================================================== */
 /* global THREE */
 import { createBody, disposeBody, isValidWire } from './bodies.js';
+import { applyPose } from './pose.js';
 
-const BODY_R = 140, STALE_MS = 40000, BUBBLE_S = 7, SC = 1.3;
+const BODY_R = 140, STALE_MS = 90000, BUBBLE_S = 7, SC = 1.3;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
@@ -99,8 +100,9 @@ export function createRemote({ scene, net, getPlayer, detail = 1 }) {
       r.speed += (Math.hypot(r.x - px, r.z - pz) / Math.max(dt, 1e-4) - r.speed) * Math.min(1, dt * 8);
       if (!r.body) continue;
       const h = r.holder; h.position.set(r.x, r.y, r.z); h.rotation.y = r.yaw;
-      const run = r.a === 2 ? 1 : 0, sp = r.a === 0 || r.a === 3 ? Math.min(r.speed, 0.2) : clamp(Math.max(r.speed, r.a === 2 ? 5.5 : 2.4) * (r.speed < 0.05 ? 0 : 1), 0, 9);
-      r.body.update(elapsed, dt, { speed: sp, run, wave: r.a === 3 ? 1 : 0 });
+      const run = r.a === 2 ? 1 : 0, sp = r.a === 0 || r.a >= 3 ? 0 : clamp(Math.max(r.speed, r.a === 2 ? 5.5 : 2.4) * (r.speed < 0.05 ? 0 : 1), 0, 9);
+      r.body.update(elapsed, dt, { speed: sp, run, wave: 0 });
+      applyPose(r.body, r.a, elapsed);
       if (r.bubble) { r.bubbleT -= dt; if (r.bubbleT <= 0) { disposeSprite(r.bubble); r.bubble = null; } }
       const d = r.dist || 0; if (r.tag) { r.tag.visible = d < 45; r.tag.material.opacity = clamp(1.3 - d / 45, 0, 1); }
     }
@@ -119,7 +121,7 @@ export function createRemote({ scene, net, getPlayer, detail = 1 }) {
     setDetail(d) { if (d === det) return; det = d; for (const r of P.values()) freeBody(r); },
     clear() { for (const u of [...P.keys()]) drop(u); },
     /* minimap + tests: everyone who is not stale */
-    list() { const now = performance.now(), out = []; for (const r of P.values()) if (now - r.seen <= STALE_MS) { const p = profileOf(r.uid); out.push({ uid: r.uid, x: r.x, z: r.z, name: p ? p.name : '', species: p && /bunny/.test(p.char) ? 'bunny' : 'penguin' }); } return out; },
+    list() { const now = performance.now(), out = []; for (const r of P.values()) if (now - r.seen <= STALE_MS) { const p = profileOf(r.uid); out.push({ uid: r.uid, x: r.x, y: r.y, z: r.z, a: r.a, name: p ? p.name : '', species: p && /bunny/.test(p.char) ? 'bunny' : 'penguin' }); } return out; },
     stats() { let bodies = 0; for (const r of P.values()) if (r.body) bodies++; return { known: P.size, bodies, cap }; },
     get group() { return root; },
     dispose() { if (offPresence) offPresence(); this.clear(); scene.remove(root); }

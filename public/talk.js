@@ -172,7 +172,7 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
     sheet.hidden = false; btn.hidden = true; setStatus(); input.disabled = false; sendB.disabled = false; input.value = '';
     T.turns = await memLoad(T.id); if (T.agent !== a) return false;
     T.first = T.turns.length === 0;
-    const o = openingLine({ npc: T.info, player: { name: getProfileName() }, world: getWorld(), first: T.first });
+    const o = T.info.job ? { say: T.info.hello, mood: 'happy' } : openingLine({ npc: T.info, player: { name: getProfileName() }, world: getWorld(), first: T.first });
     addLine('them', o.say); setMood(o.mood); npcs.speak(a, o.say, o.mood);
     if (!matchMedia('(pointer: coarse)').matches) input.focus();
     return true;

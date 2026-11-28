@@ -148,7 +148,46 @@ try {
   ok(await M(A, () => window.meadow.sky.info().speed.includes('12 min')), 'day length 12 min reached the guest');
   ok(await M(B, () => window.meadow.remote.list().some(r => r.name === 'Penny')), 'B sees the owner among the players');
 
-  console.log('6  leaving');
+  console.log('6  actions, friends, rooms, hotel staff');
+  await M(A, () => window.meadow.hotelApi.ready);
+  await M(A, () => window.meadow.teleport(204, -110, 0.75)); await M(B, () => window.meadow.teleport(205.5, -110, 0.75));
+  await A.waitForFunction(() => window.meadow.remote.list().some(r => r.name === 'Bo' && Math.abs(r.x - 205.5) < 0.5), null, { timeout: 120000 }).catch(() => {});
+  await A.waitForFunction(() => [...document.querySelectorAll('.act-friend button')].some(b => /High five Bo/.test(b.textContent)), null, { timeout: 120000 }).catch(() => {});
+  ok(await M(A, () => [...document.querySelectorAll('.act-friend button')].some(b => /High five Bo/.test(b.textContent))), 'standing next to a friend offers a high five');
+  for (const [name, code] of [['dance', 7], ['sit down', 16], ['push-ups', 18]]) {
+    await M(A, c => window.meadow.actions.perform(c), code);
+    await B.waitForFunction(c => window.meadow.remote.list().some(r => r.name === 'Aya' && r.a === c), code, { timeout: 90000 }).catch(() => {});
+    ok(await M(B, c => window.meadow.remote.list().some(r => r.name === 'Aya' && r.a === c), code), 'B sees Aya ' + name);
+  }
+  /* sit on a real chair: only the body moves, the walker stays */
+  const seat = await M(A, () => { const s = window.meadow.hotelApi.spots.find(s => s.kind === 'dine'); window.meadow.teleport(s.x + 0.9, s.z + 0.9, s.y); return { x: s.seat.x, y: s.seat.y, z: s.seat.z, n: window.meadow.hotelApi.spots.length, p: [s.x + 0.9, s.z + 0.9] }; });
+  ok(seat.n > 100, 'the hotel offers things to use (' + seat.n + ' spots)');
+  await sleep(900); await M(A, () => window.meadow.actions.perform(4, { anchor: window.meadow.hotelApi.spots.find(s => s.kind === 'dine').seat }));
+  await B.waitForFunction(s => window.meadow.remote.list().some(r => r.name === 'Aya' && r.a === 4 && Math.hypot(r.x - s.x, r.z - s.z) < 0.4), seat, { timeout: 90000 }).catch(() => {});
+  ok(await M(B, s => window.meadow.remote.list().some(r => r.name === 'Aya' && r.a === 4 && Math.hypot(r.x - s.x, r.z - s.z) < 0.4), seat), 'B sees Aya sitting on that chair');
+  ok(await M(A, s => Math.hypot(window.meadow.player.x - s.p[0], window.meadow.player.z - s.p[1]) < 0.4, seat), 'the walker did not move into the furniture');
+  await walk(A, 12, 'KeyS');
+  ok(await M(A, () => window.meadow.actions.current === 0), 'walking gets you up');
+  /* swimming in the hotel pool */
+  await M(A, () => window.meadow.teleport(236, -110, 0));
+  await A.waitForFunction(() => window.meadow.actions.swimming, null, { timeout: 60000 }).catch(() => {});
+  ok(await M(A, () => window.meadow.actions.swimming), 'deep water makes you swim');
+  /* go to friend */
+  await M(A, () => { window.meadow.teleport(0, 0); window.meadow.actions.openPanel(); });
+  await M(A, () => [...document.querySelectorAll('.act-row button')].find(b => b.textContent === 'Go to').click());
+  const gap = await M(A, () => { const f = window.meadow.remote.list().find(r => r.name === 'Bo'), p = window.meadow.player; return Math.hypot(f.x - p.x, f.z - p.z); });
+  ok(gap < 2.5, '"Go to" brings you to your friend (' + gap.toFixed(1) + ' m)');
+  /* a booked room is visible to the friend */
+  await M(A, () => window.meadow.actions.book(window.meadow.hotelApi.rooms.find(r => r.id === 'r101')));
+  await B.waitForFunction(() => { const v = window.meadow.actions.rooms().r101; return v && v.name === 'Aya'; }, null, { timeout: 90000 }).catch(() => {});
+  ok(await M(B, () => (window.meadow.actions.rooms().r101 || {}).name === 'Aya'), 'B sees that room 101 is Aya\'s');
+  await M(A, () => window.meadow.actions.checkOut());
+  await B.waitForFunction(() => !window.meadow.actions.rooms().r101, null, { timeout: 90000 }).catch(() => {});
+  ok(await M(B, () => !window.meadow.actions.rooms().r101), 'check-out frees the room');
+  await A.waitForFunction(() => window.meadow.npcs.ready, null, { timeout: 600000 });
+  ok(await M(A, () => window.meadow.npcs.stats().job === 13), '13 residents are on shift at the hotel', JSON.stringify(await M(A, () => window.meadow.npcs.stats())));
+
+  console.log('7  leaving');
   await M(B, () => window.meadow.acct.signOut());
   await A.waitForFunction(() => !window.meadow.remote.list().some(r => r.name === 'Bo'), null, { timeout: 90000 }).catch(() => {});
   ok(await M(A, () => !window.meadow.remote.list().some(r => r.name === 'Bo')), 'when B signs out B disappears from A');

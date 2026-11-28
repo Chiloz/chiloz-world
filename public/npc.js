@@ -18,6 +18,7 @@ import { Cast } from './cast.js';
 import { clamp, mulberry32, DAY_SECONDS } from './config.js';
 import { wildNoWalk } from './wilds.js';
 import { HOTEL_B } from './config.js';
+import { hotelShifts } from './hoteljobs.js';
 import { MALL, mallToWorld, COFFEE, coffeeToWorld, ROADS, ROAD_NAMES, ROAD, TERRAIN_HOLES, MALL_Y, VILLA_Y } from './layout.js';
 import { VILLA } from './config.js';
 import { LC, lakePoint, RING_Q, SPOTS } from './parkfield.js';
@@ -38,8 +39,8 @@ function townLines() {
   P.lanes.forEach(l => { const pts = []; for (let i = 0; i < l.pts.length - 1; i++) pts.push(...samp(l.pts[i], l.pts[i + 1])); out.push(pts); });
   return out;
 }
-const ST = { THINK: 0, WAIT: 1, WALK: 2, IDLE: 3, INSIDE: 4, CHAT: 5, TALK: 6, FOLLOW: 7 };      // TALK = a player is talking to them (Phase 5), FOLLOW = walking with a player
-const STATE_NAMES = ['think', 'wait', 'walk', 'idle', 'inside', 'chat', 'talk', 'follow'];
+const ST = { THINK: 0, WAIT: 1, WALK: 2, IDLE: 3, INSIDE: 4, CHAT: 5, TALK: 6, FOLLOW: 7, JOB: 8 };      // TALK = a player is talking to them (Phase 5), FOLLOW = walking with a player
+const STATE_NAMES = ['think', 'wait', 'walk', 'idle', 'inside', 'chat', 'talk', 'follow', 'job'];
 const KIND = {
   mall:   { icon: '\u{1F6CD}\uFE0F', walk: 'Heading to Riverdale Mall', at: 'Shopping at the mall', stay: 60 },
   coffee: { icon: '\u2615',          walk: 'Off to The Daily Cup',      at: 'Having a coffee',      stay: 30 },
@@ -322,6 +323,20 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
         if (a.path) follow(a, dt, pl);
         break;
       }
+      case ST.JOB: {                                                                                // on shift: stand at the post, or walk the round
+        const J = a.job, pl = ctx.player, near = Math.hypot(pl.x - a.x, pl.z - a.z) < 3.5 && Math.abs(pl.y - 1.7 - a.y) < 1.5;
+        let want = J.face;
+        if (J.pts.length > 1 && !near) {
+          if (J.wait > 0) { J.wait -= dt; a.spd *= Math.max(0, 1 - dt * 8); }
+          else {
+            const p = J.pts[J.i], dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz);
+            if (d < 0.15) { J.i = (J.i + 1) % J.pts.length; J.wait = range(0.4, 3.5); }
+            else { a.spd = 1.15; const step = Math.min(d, a.spd * dt); a.x += dx / d * step; a.z += dz / d * step; want = Math.atan2(dx, dz); }
+          }
+        } else { a.spd *= Math.max(0, 1 - dt * 8); if (near) want = Math.atan2(pl.x - a.x, pl.z - a.z); }
+        a.hd += angDiff(a.hd, want) * Math.min(1, dt * 6);
+        break;
+      }
       case ST.INSIDE: {
         const I = a.inside; I.t += dt;
         if (I.sleep) { if (!awakeNow(a, h)) I.sawNight = true; if ((I.sawNight && awakeNow(a, h)) || I.t > 160) leaveInside(a); }
@@ -333,7 +348,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     /* bedtime catches a resident far from home: cut the errand short and head back */
     if ((a.bedCheck -= dt) <= 0) {
       a.bedCheck = 1.5;
-      if (a.kind !== 'sleep' && a.state !== ST.INSIDE && a.state !== ST.WAIT && a.state !== ST.TALK && (!awakeNow(a, h) || secondsUntilBed(a, h) + 2.5 * clock.sph < tripSec(a.x, a.z, homeSpawn(a).x, homeSpawn(a).z) + 4)) { a.chat = null; startKind(a, 'sleep'); }
+      if (!a.job && a.kind !== 'sleep' && a.state !== ST.INSIDE && a.state !== ST.WAIT && a.state !== ST.TALK && (!awakeNow(a, h) || secondsUntilBed(a, h) + 2.5 * clock.sph < tripSec(a.x, a.z, homeSpawn(a).x, homeSpawn(a).z) + 4)) { a.chat = null; startKind(a, 'sleep'); }
     }
   }
   function leaveInside(a) { a.inside = null; a.state = ST.IDLE; a.timer = 0.05; showMeshSoon(a); nextStep(a); }
@@ -382,6 +397,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     const cam = camera.position, cand = [];
     for (const a of agents) {
       if (!enabled || a.state === ST.INSIDE) { hideMesh(a); continue; }
+      if (a.job && a.job.indoor && (Math.hypot(a.x - cam.x, a.z - cam.z) > 45 || Math.abs(a.y + 1.5 - cam.y) > 5.5)) { hideMesh(a); continue; }
       const dx = a.x - cam.x, dz = a.z - cam.z, d2 = dx * dx + dz * dz;
       if (d2 < VIS_R2) cand.push([d2, a]); else hideMesh(a);
     }
@@ -438,7 +454,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     const W = stage.clientWidth, H = stage.clientHeight, cam = camera.position, cand = [];
     if (enabled) for (const a of agents) {
       if (!a.mesh || !a.mesh.visible) continue;
-      const dx = a.x - cam.x, dz = a.z - cam.z, d2 = dx * dx + dz * dz; if (d2 < 19 * 19) cand.push([d2, a]);
+      const dx = a.x - cam.x, dz = a.z - cam.z, d2 = dx * dx + dz * dz; if (d2 < 19 * 19 && !(a.job && Math.abs(a.y + 1.5 - cam.y) > 3)) cand.push([d2, a]);
     }
     cand.sort((p, q) => p[0] - q[0]);
     let used = 0;
@@ -470,6 +486,12 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
       const w = { mall: open(h, 9, 20) ? 1.2 : 0, coffee: 1.0, park: 1.4, friend: 0.6, home: 0.5, wander: 0.8, town: places.town.length ? 1.6 : 0 }; let tot = 0; Object.values(w).forEach(v => { tot += v; });
       let r = rnd() * tot, kind = 'wander'; for (const k of Object.keys(w)) { r -= w[k]; if (r <= 0) { kind = k; break; } }
       startKind(a, kind, true);
+    });
+    hotelShifts().forEach(s => {
+      const a = agents[s.who]; if (!a) return;
+      a.job = { title: s.title, hello: s.hello, pts: s.pts, face: s.face, indoor: s.indoor, i: 0, wait: 1 };
+      a.x = s.pts[0].x; a.z = s.pts[0].z; a.y = s.y; a.hd = s.face; a.state = ST.JOB; a.script = null; a.kind = null; a.inside = null; a.chat = null; a.spd = 0;
+      a.doing = s.title + ' at the JOKACHI Grand'; a.icon = '\u{1F6CE}\uFE0F';
     });
     ready = true;
   }
@@ -522,7 +544,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     for (const a of agents) {
       if (a.state === ST.INSIDE || !a.mesh || !a.mesh.visible) continue;
       const dx = pl.x - a.x, dz = pl.z - a.z, d2 = dx * dx + dz * dz;
-      if (d2 < 30 && a.greetCool <= 0 && a.state !== ST.CHAT && a.state !== ST.TALK && a.state !== ST.FOLLOW) { a.wave = 2.4; a.greetCool = 45 + rnd() * 30; a.say = { text: pick(['\u{1F44B} Hi there!', '\u{1F44B} Hello!', '\u{1F44B} Nice day!', '\u{1F44B} Hey you!']), t: 3 }; }
+      if (d2 < 30 && Math.abs(pl.y - 1.7 - a.y) < 2 && a.greetCool <= 0 && a.state !== ST.CHAT && a.state !== ST.TALK && a.state !== ST.FOLLOW) { a.wave = 2.4; a.greetCool = 45 + rnd() * 30; a.say = { text: a.job ? '\u{1F44B} Welcome to the JOKACHI Grand!' : pick(['\u{1F44B} Hi there!', '\u{1F44B} Hello!', '\u{1F44B} Nice day!', '\u{1F44B} Hey you!']), t: 3 }; }
       /* body */
       a.y += (groundY(a) - a.y) * Math.min(1, dt * 10);
       a.mesh.position.set(a.x, a.y, a.z); a.mesh.rotation.y = a.hd;
@@ -536,6 +558,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
   function resume(a) {                                                                             // go back to whatever they were doing before the player stopped them
     const prev = a.prev, st = a.script && a.script[a.si];
     a.doing = a.prevDoing || a.doing; a.speak = 0;
+    if (prev === ST.JOB) { a.state = ST.JOB; return; }
     if (prev === ST.FOLLOW) { a.state = ST.FOLLOW; return; }
     if (prev === ST.WALK && a.path) { a.state = ST.WALK; return; }
     if (prev === ST.WAIT && st && st.t === 'go') { a.state = ST.WAIT; pathQ.push(a); return; }
@@ -552,6 +575,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
   function endTalk(a) { if (a && a.state === ST.TALK) resume(a); }
   function startFollow(a, secs) {
     if (!a || a.state === ST.INSIDE) return false;
+    if (a.job) { a.say = { text: 'I am on shift, sorry!', t: 3 }; return false; }
     a.chat = null; a.script = null; a.kind = 'follow'; a.state = ST.FOLLOW; a.timer = secs; a.path = null; a.fwait = false; a.repath = 0;
     a.doing = 'Walking with you'; a.icon = '\u{1F6B6}'; return true;
   }
@@ -573,7 +597,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     reach: (x, z, r = 3) => nav.nearestFree(x, z, r, true),                 // debug/audit: nearest cell the residents can actually walk to (reachable from the main road), or null
     find: name => byName[name] || agents.find(a => a.name.toLowerCase() === String(name).toLowerCase()),
     /* console: meadow.npcs.send('Kofi', 'mall') makes someone go somewhere right now; meadow.npcs.where() prints everyone */
-    send(name, kind) { const a = this.find(name); if (!a || !KIND[kind]) return null; a.chat = null; if (kind === 'friend') a.friendId = a.friends[0]; startKind(a, kind); return a.doing; },
+    send(name, kind) { const a = this.find(name); if (!a || a.job || !KIND[kind]) return null; a.chat = null; if (kind === 'friend') a.friendId = a.friends[0]; startKind(a, kind); return a.doing; },
     where() { return agents.map(a => `${a.name} (${a.species}) ${a.icon} ${a.doing} @${a.x | 0},${a.z | 0} ${STATE_NAMES[a.state]}`); },
     /* ---- Phase 5 ---- */
     /* the resident you are looking at / standing next to, or null: visible, outside, within maxD metres, not behind you */
@@ -581,7 +605,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
       const fx = -Math.sin(yaw), fz = -Math.cos(yaw); let best = null, bs = 1e9;
       for (const a of agents) {
         if (!a.mesh || !a.mesh.visible || a.state === ST.INSIDE) continue;
-        const dx = a.x - px, dz = a.z - pz, d = Math.hypot(dx, dz); if (d > maxD) continue;
+        const dx = a.x - px, dz = a.z - pz, d = Math.hypot(dx, dz); if (d > maxD || Math.abs(a.y - (controls.player.y - 1.7)) > 2) continue;
         const dot = d > 0.01 ? (dx * fx + dz * fz) / d : 1; if (dot < -0.15 && d > 1.6) continue;
         const s = d * (1.6 - 0.6 * dot); if (s < bs) { bs = s; best = a; }
       }
@@ -594,12 +618,13 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
       if (!a || !action || action === 'none') return false;
       if (action === 'wave') { a.wave = 2.4; return true; }
       if (action === 'follow_player') return startFollow(a, 90);
+      if (GO[action] && a.job) { a.say = { text: 'After my shift!', t: 3 }; return false; }
       if (GO[action]) { if (a.state === ST.TALK) a.prev = ST.THINK; a.say = { text: pick(['On my way!', 'Good idea!', 'Right, off I go!']), t: 3 }; if (a.state === ST.TALK) { endTalk(a); } a.chat = null; startKind(a, GO[action]); return true; }
       return false;
     },
     speak(a, text, mood) { if (!a) return; if (text) { a.say = { text: String(text).slice(0, 80), t: 5 }; a.speak = Math.min(8, 1.5 + String(text).length * 0.055); } else if (text === '' && mood === null) { a.say = null; a.speak = 0; } if (mood) a.mood = mood; },
-    info: a => a ? { id: a.id, name: a.name, species: a.species, sex: a.sex, traits: a.traits, needs: a.needs, doing: a.doing, kind: a.kind, friends: a.friends.map(i => agents[i].name), x: a.x, z: a.z, mood: a.mood, state: STATE_NAMES[a.state] } : null,
-    counts, stats() { const c = [0, 0, 0, 0, 0, 0, 0, 0]; agents.forEach(a => c[a.state]++); return { think: c[0], wait: c[1], walk: c[2], idle: c[3], inside: c[4], chat: c[5], talk: c[6], follow: c[7], built: agents.filter(a => a.mesh).length, shown: agents.filter(a => a.mesh && a.mesh.visible).length }; },
+    info: a => a ? { job: a.job ? a.job.title : null, hello: a.job ? a.job.hello : null, id: a.id, name: a.name, species: a.species, sex: a.sex, traits: a.traits, needs: a.needs, doing: a.doing, kind: a.kind, friends: a.friends.map(i => agents[i].name), x: a.x, z: a.z, mood: a.mood, state: STATE_NAMES[a.state] } : null,
+    counts, stats() { const c = [0, 0, 0, 0, 0, 0, 0, 0, 0]; agents.forEach(a => c[a.state]++); return { think: c[0], wait: c[1], walk: c[2], idle: c[3], inside: c[4], chat: c[5], talk: c[6], follow: c[7], job: c[8], built: agents.filter(a => a.mesh).length, shown: agents.filter(a => a.mesh && a.mesh.visible).length }; },
     tp(name) { const a = this.find(name); if (!a) return null; controls.teleport(a.x + 2, a.z + 2); return [a.x, a.z]; }
   };
 }

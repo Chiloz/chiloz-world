@@ -233,3 +233,17 @@ Live address: https://chiloz-world.web.app  Rules arrive in Phase 4, the Worker 
 - Model renamed to `city_v2.glb`. **Rule: .glb files are cached immutable for a year, so a changed model needs a new file name.**
 - Facades use the emissive slot as a warm daytime lift and as lit windows at night.
 - Tested headless: townaudit, mptest (35), govtest pass; footprints do not overlap each other or the streets. Not tested on a real phone.
+
+## Actions, friends, rooms and hotel staff (2026-11-28)
+
+**Controls:** `Z` use the nearest thing (sit, dine, sleep, lounge, reception, bar, gym, spa, baths, library ...) / get up, `L` or the ★ Actions button for emotes, fishing, photos, friends and your room, `Space` jump, `E` talk. Deep water swims by itself. Stand close to a friend for High five / Hug / Wave.
+
+**Files:** `public/pose.js` (30 poses, shared by you and friends, number = presence `a`), `public/actions.js` (menus, spots, rooms), `public/hoteljobs.js` (13 residents on shift). `hotel.js` exports `spots` and `rooms`.
+
+**Rules changed:** presence `a` now 0..31, new `rooms/` node (one room per player, others may take it after 7 days). Deploy with a FULL `firebase deploy`, not hosting only.
+
+**Meeting yourself online:** use two different accounts (the same account on two devices is one player). Two tabs of one browser share a login: use two devices, or a normal window plus a private window. Then ★ Actions → Friends online → Go to.
+
+**Needs in the Firebase console:** Google and Anonymous sign-in enabled, the hosting domain authorised, Realtime Database created.
+
+**Tested:** `node tools/mptest.mjs` 48/48 in same-device mode (`?local=1`). Not tested against real Firebase or on a real phone.

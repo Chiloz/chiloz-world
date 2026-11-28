@@ -12,7 +12,6 @@
    ========================================================================== */
 /* global THREE */
 import { HOTEL, HOTEL_B as B, HOTEL_POOL as PL, mulberry32, TAU, clamp, smooth } from './config.js';
-import { createCharacter } from './characters.js';
 
 const FH = 3.8, FLOORS = 4, Y = HOTEL.y, F0 = Y + 0.15, R = 0.28;
 const LEN = B.z1 - B.z0, DEP = B.x1 - B.x0, ROOF = F0 + FH * FLOORS;
@@ -85,6 +84,13 @@ export function createHotel({ scene, terrainH }) {
     });
     seg(at, to, 0, h);
   }
+
+  /* ---------- things you can use (actions.js shows a button when you stand next to one) ---------- */
+  const spots = [], rooms = [];
+  const heading = face => ({ e: Math.PI / 2, w: -Math.PI / 2, s: 0, n: Math.PI }[face]);
+  const spot = (kind, label, x, y, z, r, seat, face) => spots.push({ kind, label, x, y, z, r, seat, face });
+  /* same, in building coordinates: floor k, stand near (u, v); seat = [u, v, height above the floor, facing] */
+  const inSpot = (kind, label, k, u, v, r, seat) => spot(kind, label, B.x0 + v, F0 + FH * k, B.z0 + u, r, seat ? { x: B.x0 + seat[1], y: F0 + FH * k + seat[2], z: B.z0 + seat[0], yaw: heading(seat[3]) } : undefined);
 
   /* ============================ SHELL ============================ */
   const ROOMS_E = Array.from({ length: 10 }, (_, i) => i * 6);
@@ -205,12 +211,12 @@ export function createHotel({ scene, terrainH }) {
   /* ---------- wayfinding ---------- */
   const labels = [];
   function label(text, k, u, v, face, h = 2.75, w = 1.7) {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
-    g.fillStyle = '#10234a'; g.fillRect(0, 0, 512, 128); g.strokeStyle = '#d9b25a'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 116);
-    g.fillStyle = '#ffe9ae'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 58px Georgia, serif'; g.fillText(text, 256, 66, 470);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    const paint = words => { const g = c.getContext('2d'); g.fillStyle = '#10234a'; g.fillRect(0, 0, 512, 128); g.strokeStyle = '#d9b25a'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 116);
+      g.fillStyle = '#ffe9ae'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 58px Georgia, serif'; g.fillText(words, 256, 66, 470); t.needsUpdate = true; };
+    paint(text);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: t }));
-    m.position.set(wx(v), floorY(k) + h, wz(u)); m.rotation.y = { e: Math.PI / 2, w: -Math.PI / 2, s: 0, n: Math.PI }[face]; m.userData.k = k; root.add(m); labels.push(m);
+    m.position.set(wx(v), floorY(k) + h, wz(u)); m.rotation.y = { e: Math.PI / 2, w: -Math.PI / 2, s: 0, n: Math.PI }[face]; m.userData.k = k; m.userData.paint = paint; m.userData.text = text; root.add(m); labels.push(m); return m;
   }
   for (let k = 0; k < FLOORS; k++) label('LIFT · ' + (k || 'G'), k, (LIFT.u0 + LIFT.u1) / 2, LIFT.v1 + 0.16, 'e', 2.95, 1.6);
   for (let k = 0; k < FLOORS; k++) label(k < FLOORS - 1 ? 'STAIRS ▲' : 'STAIRS ▼', k, (STAIR.u0 + STAIR.um) / 2, STAIR.v1 + 0.1, 'e', 3.0, 1.5);
@@ -234,7 +240,7 @@ export function createHotel({ scene, terrainH }) {
     const y = floorY(k), key = 'int' + k;
     ub(key, C.tile, u0, u1, v0, v1, y, y + 0.03);
     /* tub along the far (south) wall */
-    ub(key, C.white, u1 - 1.0, u1 - 0.15, v0 + 0.2, v1 - 0.2, y, y + 0.55); ub(key, C.water, u1 - 0.9, u1 - 0.25, v0 + 0.32, v1 - 0.32, y + 0.5, y + 0.565); block(u1 - 1.0, u1 - 0.15, v0 + 0.2, v1 - 0.2, k, 0.7);
+    ub(key, C.white, u1 - 1.0, u1 - 0.15, v0 + 0.2, v1 - 0.2, y, y + 0.55); inSpot('soak', 'Take a bath', k, u1 - 1.35, (v0 + v1) / 2, 1.1, [u1 - 0.58, (v0 + v1) / 2, 0.55, 'n']); ub(key, C.water, u1 - 0.9, u1 - 0.25, v0 + 0.32, v1 - 0.32, y + 0.5, y + 0.565); block(u1 - 1.0, u1 - 0.15, v0 + 0.2, v1 - 0.2, k, 0.7);
     const vm = faceDoor > 0 ? v0 + 0.35 : v1 - 0.35;
     ub(key, C.white, u0 + 0.2, u0 + 0.7, vm - 0.25, vm + 0.25, y, y + 0.42); ub(key, C.white, u0 + 0.2, u0 + 0.35, vm - 0.27, vm + 0.27, y + 0.42, y + 0.85);
     ub(key, C.walnut, u0 + 1.2, u0 + 2.1, vm - 0.25, vm + 0.25, y, y + 0.8); ub(key, C.marble, u0 + 1.17, u0 + 2.13, vm - 0.28, vm + 0.28, y + 0.8, y + 0.87); ub(key, C.tile, u0 + 1.3, u0 + 2.0, vm - (faceDoor > 0 ? 0.27 : -0.23), vm - (faceDoor > 0 ? 0.23 : -0.27), y + 1.15, y + 2.05);
@@ -253,6 +259,7 @@ export function createHotel({ scene, terrainH }) {
     put('BedKing', k, u0 + 1.2, vAt(5.9), 's', 1.5, style);
     [4.5, 7.3].forEach(a => { ub(key, C.walnut, u0 + 0.15, u0 + 0.65, ...vr(a - 0.25, a + 0.25), y, y + 0.55); ball(key, C.glow, wx(vAt(a)), y + 0.78, wz(u0 + 0.4), 0.13); });
     rug(k, u0 + 0.5, u0 + 3.4, ...vr(4.4, 7.6), style === 'navy' ? C.navy : C.carpet);
+    if (u0 === 0) ub(key, C.cream, u0 + 0.06, u0 + 0.11, ...vr(4.0, 7.8), y, y + 3.1);          // end rooms: the north side is glass, so the bed and picture get a solid panel
     art(k, 'v', u0 + 0.14, vAt(5.9), [C.blue, C.orange, C.court][n % 3]);
     put(n % 2 ? 'Closet' : 'Closet2', k, u0 + 5.55, vAt(4.0), 'n', 1.35);
     /* TV wall + desk */
@@ -278,11 +285,19 @@ export function createHotel({ scene, terrainH }) {
     wall(key, 'v', 24, 0, 10.5, k, [], C.wall, 0.18);
     ROOMS_E.forEach((u, i) => guestRoom(k, u, 1, i + k));
     ROOMS_W.forEach((u, i) => guestRoom(k, u, -1, i + k + 1));
+    const room = (u, side, no) => {
+      const id = 'r' + no, y = floorY(k), v = side > 0 ? 15 : 9;
+      rooms.push({ id, name: String(no), x: wx(v), y, z: wz(u + 1.4), yaw: side > 0 ? -Math.PI / 2 : Math.PI / 2, sign: label(String(no), k, u + 1.4, side > 0 ? 13.38 : 10.62, side > 0 ? 'w' : 'e', 2.8, 1.2) });
+    };
+    ROOMS_E.forEach((u, i) => room(u, 1, k * 100 + i + 1));
+    ROOMS_W.forEach((u, i) => room(u, -1, k * 100 + 11 + i));
     for (let u = 3; u < LEN; u += 9) { ball(key, C.glow, wx(12), floorY(k) + 3.45, wz(u), 0.2, 0.4); }
     rug(k, 0.5, LEN - 0.5, 11.2, 12.8, C.navy);
     plant(k, 0.6, 12); plant(k, LEN - 0.6, 12);
     put('SofaDouble', k, 23.2, 9.2, 'n', 1.1, 'navy', 0, false);
   }
+
+  rooms.push({ id: 'pres', name: 'the Presidential Suite', x: wx(17), y: floorY(3), z: wz(33), yaw: 0, sign: null });
 
   /* floor 3 */
   {
@@ -373,6 +388,17 @@ export function createHotel({ scene, terrainH }) {
     plant(k, 7, 11, 1); plant(k, 0.9, 11, 1); plant(k, 11, 23, 1);
   }
 
+  /* ---------- indoor things to use ---------- */
+  inSpot('reception', 'Reception', 0, 37.8, 6, 2.4);
+  inSpot('shop', 'Browse the gift shop', 0, 15, 12.9, 1.8);
+  for (let i = 0; i < 4; i++) { const u = 1.6 + i * 2.3; inSpot('run', 'Use the treadmill', 0, u, 20.3, 1.2, [u, 21.6, 0.24, 'e']); }
+  for (let i = 0; i < 3; i++) { const u = 2.5 + i * 3; inSpot('lift', 'Lift weights', 0, u, 18.1, 1.3, [u, 18.1, 0, 'w']); }
+  for (const u of [2.2, 5.6]) inSpot('massage', 'Get a massage', 0, u, 5, 1.2, [u, 3.3, 0.86, 'e']);
+  inSpot('soak', 'Get in the hot tub', 0, 3, 6.3, 1.5, [3, 7.4, 0.5, 'e']);
+  inSpot('sit', 'Sit in the sauna', 0, 10, 3, 1.4, [11.1, 3, 0.55, 'w']);
+  inSpot('soak', 'Get in the jacuzzi', 3, 55, 20.5, 1.7, [57, 19.8, 0.68, 'w']);
+  [29, 33, 37].forEach(u => inSpot('read', 'Read a book', 3, u, 1.7, 1.4));
+
   /* ============================ GROUNDS ============================ */
   const gb = (colour, x0, x1, z0, z1, y0, y1) => box('ground', colour, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0);
   const solid = (x0, x1, z0, z1) => solids.push({ x0, x1, z0, z1 });
@@ -409,17 +435,20 @@ export function createHotel({ scene, terrainH }) {
   const rest = Float32Array.from(poolGeo.attributes.position.array);
   /* swim-up bar, loungers, umbrellas */
   gb(C.walnut, 236, 239, -127.6, -126.3, Y, Y + 1.1); gb(C.marble, 235.8, 239.2, -127.8, -126.1, Y + 1.1, Y + 1.18); cyl('ground', C.walnut, 237.5, Y + 1.6, -127.6, 0.12, 0.12, 3.2); cyl('ground', C.sand, 237.5, Y + 3.4, -127.4, 0.2, 2.6, 0.9, 16); solid(236, 239, -127.7, -126.3);
-  const lounger = (x, z, face) => { gb(C.walnut, x - 1.0, x + 1.0, z - 0.4, z + 0.4, Y + 0.22, Y + 0.34); gb(C.white, x - 0.95, x + 0.95, z - 0.36, z + 0.36, Y + 0.34, Y + 0.42); box('ground', C.navy, x + face * 0.85, Y + 0.64, z, 0.14, 0.62, 0.74, 0, -face * 0.5); [-0.85, 0.85].forEach(dx => gb(C.walnut, x + dx - 0.05, x + dx + 0.05, z - 0.36, z + 0.36, Y, Y + 0.22)); solid(x - 1, x + 1, z - 0.4, z + 0.4); };
+  const lounger = (x, z, face) => { spot('lounge', 'Lie on the lounger', x, Y, z, 1.7, { x, y: Y + 0.42, z, yaw: -face * Math.PI / 2 }); gb(C.walnut, x - 1.0, x + 1.0, z - 0.4, z + 0.4, Y + 0.22, Y + 0.34); gb(C.white, x - 0.95, x + 0.95, z - 0.36, z + 0.36, Y + 0.34, Y + 0.42); box('ground', C.navy, x + face * 0.85, Y + 0.64, z, 0.14, 0.62, 0.74, 0, -face * 0.5); [-0.85, 0.85].forEach(dx => gb(C.walnut, x + dx - 0.05, x + dx + 0.05, z - 0.36, z + 0.36, Y, Y + 0.22)); solid(x - 1, x + 1, z - 0.4, z + 0.4); };
   const brolly = (x, z, c) => { cyl('ground', C.metal, x, Y + 1.2, z, 0.04, 0.04, 2.4, 6); cyl('ground', c, x, Y + 2.5, z, 0.06, 1.5, 0.5, 12); };
   for (let i = 0; i < 5; i++) { const z = -123 + i * 6.2; lounger(243, z, 1); if (i % 2 === 0) brolly(243, z + 2.8, C.navy); lounger(223.5, z + 1, -1); if (i % 2) brolly(223.5, z + 3.8, C.white); }
   /* south garden: cabanas, braai deck, fire pit */
   paveAround(C.wood, 220, 242, -76, -56, 0.08);
   [223, 229, 235].forEach(x => { [-1.8, 1.8].forEach(dx => [-1.5, 1.5].forEach(dz => { gb(C.walnut, x + dx - 0.08, x + dx + 0.08, -53 + dz - 0.08, -53 + dz + 0.08, Y, Y + 2.7); solid(x + dx - 0.1, x + dx + 0.1, -53 + dz - 0.1, -53 + dz + 0.1); })); gb(C.white, x - 2.1, x + 2.1, -54.8, -51.2, Y + 2.7, Y + 2.85); gb(C.cream, x - 1.8, x + 1.8, -51.55, -51.5, Y + 0.3, Y + 2.7); lounger(x, -53, 1); });
   gb(C.black, 222, 225.2, -72.5, -71, Y + 0.75, Y + 1.0); gb(C.metal, 222.1, 225.1, -72.4, -71.1, Y + 1.0, Y + 1.03); [222.15, 225.05].forEach(x => gb(C.black, x - 0.06, x + 0.06, -72.4, -71.1, Y, Y + 0.75)); for (let i = 0; i < 6; i++) gb(C.red, 222.4 + i * 0.45, 222.55 + i * 0.45, -72.1, -71.4, Y + 1.04, Y + 1.12); solid(222, 225.2, -72.5, -71);
-  [[229, -70], [229, -62], [237, -70]].forEach(([x, z]) => { cyl('ground', C.walnut, x, Y + 0.4, z, 0.1, 0.14, 0.8); cyl('ground', C.marble, x, Y + 0.82, z, 0.85, 0.85, 0.06, 18); [[-1.35, 0], [1.35, 0], [0, 1.35]].forEach(([dx, dz]) => { gb(C.navy, x + dx - 0.3, x + dx + 0.3, z + dz - 0.3, z + dz + 0.3, Y + 0.4, Y + 0.5); gb(C.walnut, x + dx - 0.07, x + dx + 0.07, z + dz - 0.07, z + dz + 0.07, Y, Y + 0.4); }); brolly(x, z, C.orange); solid(x - 0.9, x + 0.9, z - 0.9, z + 0.9); });
+  [[229, -70], [229, -62], [237, -70]].forEach(([x, z]) => { cyl('ground', C.walnut, x, Y + 0.4, z, 0.1, 0.14, 0.8); cyl('ground', C.marble, x, Y + 0.82, z, 0.85, 0.85, 0.06, 18); [[-1.35, 0], [1.35, 0], [0, 1.35]].forEach(([dx, dz]) => { spot('sit', 'Sit down', x + dx, Y, z + dz, 1.0, { x: x + dx, y: Y + 0.5, z: z + dz, yaw: Math.atan2(-dx, -dz) }); gb(C.navy, x + dx - 0.3, x + dx + 0.3, z + dz - 0.3, z + dz + 0.3, Y + 0.4, Y + 0.5); gb(C.walnut, x + dx - 0.07, x + dx + 0.07, z + dz - 0.07, z + dz + 0.07, Y, Y + 0.4); }); brolly(x, z, C.orange); solid(x - 0.9, x + 0.9, z - 0.9, z + 0.9); });
   cyl('ground', C.stone, 238, Y + 0.3, -60, 1.1, 1.2, 0.45, 16); solid(236.8, 239.2, -61.2, -58.8);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; gb(C.walnut, 238 + Math.cos(a) * 2.6 - 0.45, 238 + Math.cos(a) * 2.6 + 0.45, -60 + Math.sin(a) * 2.6 - 0.3, -60 + Math.sin(a) * 2.6 + 0.3, Y, Y + 0.45); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, lx = 238 + Math.cos(a) * 2.6, lz = -60 + Math.sin(a) * 2.6; spot('warm', 'Sit by the fire', lx, Y, lz, 1.1, { x: lx, y: Y + 0.45, z: lz, yaw: Math.atan2(238 - lx, -60 - lz) }); gb(C.walnut, 238 + Math.cos(a) * 2.6 - 0.45, 238 + Math.cos(a) * 2.6 + 0.45, -60 + Math.sin(a) * 2.6 - 0.3, -60 + Math.sin(a) * 2.6 + 0.3, Y, Y + 0.45); }
   const flames = [0xffb028, 0xff6a14, 0xffe27a].map((c, i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.42 - i * 0.1, 1.1 - i * 0.2, 8), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(238 + (i - 1) * 0.15, Y + 0.95, -60); root.add(m); return m; });
+  spot('cook', 'Braai some meat', 223.6, Y, -70.2, 1.6, undefined, Math.PI);
+  spot('wish', 'Make a wish', 183, Y, -108, 4.8);
+  spot('play', 'Play tennis', 216, Y, -153, 7);
   /* tennis court */
   paveAround(C.court, 200, 232, -161, -145, 0.05);
   [[200.5, 231.5, -160.6, -160.5], [200.5, 231.5, -145.5, -145.4], [200.5, 200.6, -160.6, -145.4], [231.4, 231.5, -160.6, -145.4], [209, 209.1, -158.5, -147.5], [223, 223.1, -158.5, -147.5], [209, 223, -153.05, -152.95]].forEach(([a, b2, c, d]) => gb(C.white, a, b2, c, d, Y + 0.05, Y + 0.062));
@@ -428,16 +457,6 @@ export function createHotel({ scene, terrainH }) {
   for (let x = 244; x < 258; x += 0.9) { const yy = Math.max(terrainH(x, -85), Y - 0.6); gb(x % 1.8 < 0.9 ? C.wood : C.walnut, x, x + 0.85, -86.4, -83.6, yy - 0.1, yy + 0.05); }
   /* garden lights */
   [[187.5, -128], [187.5, -88], [192, -112], [192, -104], [221, -136], [221, -84], [244.5, -111], [220, -66], [242, -66]].forEach(([x, z]) => { cyl('ground', C.dark, x, Y + 0.55, z, 0.06, 0.08, 1.1, 8); ball('ground', C.glow, x, Y + 1.2, z, 0.16); });
-
-  /* ============================ PEOPLE ============================ */
-  const people = [];
-  const person = (kind, x, y, z, yaw) => { try { const c = createCharacter(kind, { detail: 0 }); c.group.position.set(x, y, z); c.group.rotation.y = yaw; c.group.traverse(o => { o.castShadow = false; }); root.add(c.group); people.push(c); walls.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3, y0: y, y1: y + 1.4 }); } catch (e) { console.warn('[hotel] staff', e); } };
-  person('penguin', wx(6), F0, wz(40.3), Math.PI);                 // reception, facing the door side
-  person('bunny', wx(9.2), F0, wz(52), 0);                          // bartender
-  person('bunny', wx(6), F0, wz(7), -Math.PI / 2);                  // spa
-  person('penguin', wx(-2.5), Y, wz(28), -Math.PI / 2);             // doorman
-  person('penguin', wx(2.6), F0, wz(53), 0);                        // chef
-  person('bunny', 241.6, Y, -108, -Math.PI / 2); person('penguin', 226, Y, -72, 0);
 
   /* ============================ MERGE ============================ */
   const groups = {};
@@ -477,12 +496,37 @@ export function createHotel({ scene, terrainH }) {
           for (let j = 0; j < 9; j += 3) { b.pos.push(t[j], t[j + 1], t[j + 2]); b.nor.push(nx, ny, nz); b.col.push(col.r, col.g, col.b); }
         }
       });
+      if (p.dy === 0 && /^(Chair|ChairCushioned|ChairHandle|Stool|Sofa|SofaDouble|SofaLong|Bed|BedKing)$/.test(p.name)) seatFor(p, model, x, floorY(p.k), z, yaw);
       if (p.solid && p.dy === 0 && p.name !== 'Stool') {
         const w = model.size[0] * p.scale / 2 * 0.9, d = model.size[2] * p.scale / 2 * 0.9, turned = Math.abs(s) > 0.5;
         const hx = turned ? d : w, hz = turned ? w : d;
         walls.push({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, y0: y, y1: y + 1.0 });
       }
     });
+  }
+  /* height of the surface you sit or lie on: the highest triangle under the middle of the piece */
+  function topAtMiddle(model, ox) {
+    let best = 0;
+    Object.values(model.parts).forEach(a => {
+      for (let i = 0; i < a.length; i += 9) {
+        const ax = a[i], az = a[i + 2], bx = a[i + 3], bz = a[i + 5], cx = a[i + 6], cz = a[i + 8], d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+        if (Math.abs(d) < 1e-9) continue;
+        const l1 = ((bz - cz) * (ox - cx) + (cx - bx) * (0.01 - cz)) / d, l2 = ((cz - az) * (ox - cx) + (ax - cx) * (0.01 - cz)) / d, l3 = 1 - l1 - l2;
+        if (l1 >= -0.001 && l2 >= -0.001 && l3 >= -0.001) best = Math.max(best, l1 * a[i + 1] + l2 * a[i + 4] + l3 * a[i + 7]);
+      }
+    });
+    return best;
+  }
+  function seatFor(p, model, x, y, z, yaw) {
+    const bed = /^Bed/.test(p.name), top = topAtMiddle(model, bed ? 0 : 0.04) * p.scale || 0.45, h = yaw + Math.PI / 2, fwd = bed ? 0 : 0.06;
+    const seat = { x: x + Math.sin(h) * fwd, y: y + top, z: z + Math.cos(h) * fwd, yaw: h };
+    const u = p.u, v = p.v;
+    let kind = 'sit', label = 'Sit down';
+    if (bed) { kind = 'sleep'; label = 'Lie on the bed'; }
+    else if (p.k === 0 && p.name === 'Stool' && v > 11 && v < 13 && u > 48) { kind = 'bar'; label = 'Order a drink'; }
+    else if (p.k === 0 && u > 43 && v > 13 && /^Chair/.test(p.name)) { kind = 'dine'; label = 'Sit and order food'; }
+    else if (p.k === 3 && u < 23 && v > 15 && v < 22) { kind = 'meet'; label = 'Join the meeting'; }
+    spot(kind, label, x, y, z, bed ? 2.1 : 1.35, seat);
   }
   const finish = () => { for (let k = 0; k < FLOORS; k++) bake('int' + k); };
   const ready = fetch('assets/models/furniture.json').then(r => { if (!r.ok) throw new Error('furniture.json ' + r.status); return r.json(); })
@@ -549,7 +593,6 @@ export function createHotel({ scene, terrainH }) {
     buttons.forEach((b, k) => { b.style.background = k === lift.to ? '#d9b25a' : 'transparent'; b.style.color = k === lift.to ? '#10234a' : '#ffe9ae'; });
   }
   const centre = { x: (HOTEL.x0 + HOTEL.x1) / 2, z: (HOTEL.z0 + HOTEL.z1) / 2 };
-  let t0 = 0;
   function update(dt, t, player, cam) {
     const d = Math.hypot(cam.x - centre.x, cam.z - centre.z);
     root.visible = d < 380;
@@ -561,8 +604,6 @@ export function createHotel({ scene, terrainH }) {
     for (let k = 0; k < FLOORS; k++) if (groups['int' + k]) groups['int' + k].visible = li >= 0 ? Math.abs(k - li) <= 1 : near < 55;
     labels.forEach(m => { m.visible = !!groups['int' + m.userData.k] && groups['int' + m.userData.k].visible; });
     car.visible = near < 55; doors.forEach(p => p.forEach(m => { m.visible = near < 55; }));
-    people.forEach(c => { c.group.visible = d < 90; });
-    if (d < 90 && t - t0 > 0.033) { const step = t - t0; t0 = t; people.forEach(c => c.update(t, Math.min(step, 0.1), { speed: 0 })); }
     if (d < 140) {
       const a = poolGeo.attributes.position.array;
       for (let i = 0; i < a.length; i += 3) a[i + 1] = Math.sin(rest[i] * 1.6 + t * 1.8) * 0.018 + Math.sin(rest[i + 2] * 1.1 - t * 1.3) * 0.018;
@@ -578,8 +619,13 @@ export function createHotel({ scene, terrainH }) {
   }
   setNight(0);
 
+  /* who has booked what: paints names on the room doors */
+  function setGuests(map) {
+    rooms.forEach(r => { if (!r.sign) return; const g = map && map[r.id], words = g && typeof g.name === 'string' ? r.name + ' · ' + g.name.slice(0, 20) : r.name; if (r.sign.userData.text !== words) { r.sign.userData.text = words; r.sign.userData.paint(words); } });
+  }
+
   return {
-    name: HOTEL.name, group: root, solids, floorAt, blockedAt, where, update, setNight, ready,
+    spots, rooms, setGuests, name: HOTEL.name, group: root, solids, floorAt, blockedAt, where, update, setNight, ready,
     spawn: { x: 174, z: -108, yaw: -Math.PI / 2, pitch: 0.2 },
     lift: { send, state: () => Object.assign({}, lift) }, floorY, toWorld: (u, v) => ({ x: wx(v), z: wz(u) }),
     stats: () => ({ walls: walls.length, furniture: placed.length, triangles: Object.values(groups).reduce((n, m) => n + m.geometry.attributes.position.count / 3, 0) })

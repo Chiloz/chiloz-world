@@ -46,7 +46,7 @@ export function createNet({ sdk, cfg = FIREBASE_CONFIG }) {
   net.serverNow = () => Date.now() + net.offsetMs;
   if (sdk.mode === 'failed') {                                         // the CDN was unreachable: expose the same surface, do nothing
     const nop = () => () => {}; Object.assign(net, { init: async () => null, signIn: async () => { throw new Error(sdk.error); }, signOut: async () => {}, onUser: nop, onProfiles: nop, onPresence: nop, onChat: nop, onWorld: nop,
-      saveProfile: async () => {}, getIdToken: async () => null, loadNpcMemory: async () => null, saveNpcMemory: async () => false, savePosition: () => {}, publish: () => {}, startPresence: () => {}, stopPresence: () => {}, sendChat: async () => false, setWorld: async () => {} }); return net;
+      saveProfile: async () => {}, heartbeat: () => {}, onRooms: () => () => {}, bookRoom: async () => {}, leaveRoom: async () => {}, getIdToken: async () => null, loadNpcMemory: async () => null, saveNpcMemory: async () => false, savePosition: () => {}, publish: () => {}, startPresence: () => {}, stopPresence: () => {}, sendChat: async () => false, setWorld: async () => {} }); return net;
   }
 
   let app, auth, db; const S = sdk;
@@ -137,10 +137,21 @@ export function createNet({ sdk, cfg = FIREBASE_CONFIG }) {
   net.stopPresence = async function () { await removePresence(); stopPresence(); };
   net.publish = function (s) {
     if (!net.user || !presenceOn) return;
-    const v = { x: Math.round(clampN(s.x, -319, 319) * 10), z: Math.round(clampN(s.z, -319, 319) * 10), y: Math.round(clampN(s.y, -9, 39) * 10), yaw: Math.round(clampN(wrapPi(s.yaw), -3.2, 3.2) * 100), a: clampN(s.a | 0, 0, 7), t: null };
+    const v = { x: Math.round(clampN(s.x, -319, 319) * 10), z: Math.round(clampN(s.z, -319, 319) * 10), y: Math.round(clampN(s.y, -9, 39) * 10), yaw: Math.round(clampN(wrapPi(s.yaw), -3.2, 3.2) * 100), a: clampN(s.a | 0, 0, 31), t: null };
     lastPresence = v;
-    S.set(R('presence/' + net.user.uid), Object.assign({}, v, { t: S.serverTimestamp() })).catch(e => note('presence', e));
+    S.set(R('presence/' + net.user.uid), Object.assign({}, v, { t: S.serverTimestamp() })).catch(e => {
+      note('presence', e);
+      /* database still on the old rules (actions 0..7 only): keep my position visible, drop the pose */
+      if (v.a > 3) S.set(R('presence/' + net.user.uid), Object.assign({}, v, { a: 0, t: S.serverTimestamp() })).catch(() => {});
+    });
   };
+  /* a hidden tab stops drawing frames, so it stops publishing: say "still here" every 10 s */
+  net.heartbeat = function () { if (net.user && presenceOn && lastPresence) S.set(R('presence/' + net.user.uid), Object.assign({}, lastPresence, { t: S.serverTimestamp() })).catch(e => note('heartbeat', e)); };
+
+  /* ---------------- hotel rooms (rules: /rooms/$room = { uid, name, t }) ---------------- */
+  net.onRooms = function (cb) { try { return S.onValue(R('rooms'), s => cb(s.val() || {}), e => note('rooms', e)); } catch (e) { note('rooms', e); return () => {}; } };
+  net.bookRoom = async function (id, name) { if (!net.user) throw new Error('not signed in'); await S.set(R('rooms/' + id), { uid: net.user.uid, name: String(name || 'Friend').trim().slice(0, 20) || 'Friend', t: S.serverTimestamp() }); };
+  net.leaveRoom = async function (id) { if (!net.user) throw new Error('not signed in'); await S.remove(R('rooms/' + id)); };
   /* the listeners need a signed-in user and a database, so they are (re)started from startListeners() as well as from onPresence() */
   function listenPresence() {
     if (presenceOffs.length || !net.user || !db || !presenceCbs.size) return;
