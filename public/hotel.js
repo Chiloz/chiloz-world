@@ -11,6 +11,7 @@
    Walls are boxes with a height range, so four floors can share the same x,z.
    ========================================================================== */
 /* global THREE */
+import { poolWaterMaterial, basinMaterial, waterDisc, fountainJets } from './waterfx.js';
 import { HOTEL, HOTEL_B as B, HOTEL_POOL as PL, mulberry32, TAU, clamp, smooth } from './config.js';
 
 const FH = 3.8, FLOORS = 4, Y = HOTEL.y, F0 = Y + 0.15, R = 0.28;
@@ -32,6 +33,7 @@ FURN.wine = Object.assign({}, FURN.classic, { Sofa: '#7c2438', Sheets: '#7c2438'
 export function createHotel({ scene, terrainH }) {
   const root = new THREE.Group(); root.name = 'hotel'; scene.add(root);
   const rng = mulberry32(90210);
+  const tubs = [];                                                // [floor, radius, x, y, z] of indoor tubs
   const walls = [];                                               // {x0,x1,z0,z1,y0,y1}: height-ranged, answered by blockedAt
   const solids = [];                                              // ground things outside: added to the world's ordinary colliders
   const glow = { int: { value: 0.34 }, out: { value: 0.16 } };
@@ -326,7 +328,7 @@ export function createHotel({ scene, terrainH }) {
     put('BedKing', k, 47, 19.5, 's', 1.8, 'navy'); rug(k, 45, 50.5, 16.8, 22.4, C.navy); [18, 21].forEach(v => { ub(key, C.walnut, 44.15, 44.8, v - 0.3 + (v > 19 ? 0.2 : -0.2), v + 0.3 + (v > 19 ? 0.2 : -0.2), y, y + 0.6); });
     put('Closet', k, 52, 14.2, 's', 1.6); put('Closet', k, 50.8, 14.2, 's', 1.6); put('Sofa', k, 52, 22, 'n', 1.2); chandelier(k, 49, 19, 0.7, 0.4);
     ub(key, C.tile, 54.1, 59.8, 13.6, 23.8, y, y + 0.03);
-    cyl(key, C.white, wx(20.5), y + 0.35, wz(57), 1.7, 1.55, 0.7, 24); cyl(key, C.water, wx(20.5), y + 0.69, wz(57), 1.45, 1.45, 0.05, 24); block(55.4, 58.6, 18.9, 22.1, k, 0.8);
+    cyl(key, C.white, wx(20.5), y + 0.35, wz(57), 1.7, 1.55, 0.7, 24); tubs.push([k, 1.45, wx(20.5), y + 0.725, wz(57)]); block(55.4, 58.6, 18.9, 22.1, k, 0.8);
     counter(k, 55, 59, 13.8, 14.5, C.walnut, C.marble, 0.8); ub(key, C.tile, 55.2, 58.8, 13.62, 13.68, y + 1.1, y + 2.3); plant(k, 59.2, 23.2);
     /* two executive suites on the town side */
     [[0, 12], [42, LEN]].forEach(([a, b], i) => {
@@ -383,7 +385,7 @@ export function createHotel({ scene, terrainH }) {
     ub(key, C.tile, 0.22, 0.3, 13, 23, y + 0.3, y + 2.8);
     ub(key, C.tile, 0.2, 11.8, 0.2, 11.8, y, y + 0.02);
     for (const u of [2.2, 5.6]) { ub(key, C.walnut, u - 0.5, u + 0.5, 2.2, 4.4, y, y + 0.7); ub(key, C.white, u - 0.48, u + 0.48, 2.22, 4.38, y + 0.7, y + 0.82); ub(key, C.court, u - 0.48, u + 0.48, 3.2, 4.38, y + 0.82, y + 0.86); ball(key, C.white, wx(2.55), y + 0.9, wz(u), 0.18, 0.5); block(u - 0.5, u + 0.5, 2.2, 4.4, 0); }
-    cyl(key, C.marble2, wx(8.4), y + 0.25, wz(3), 1.8, 1.8, 0.5, 28); cyl(key, C.water, wx(8.4), y + 0.52, wz(3), 1.55, 1.55, 0.04, 28); block(1.4, 4.6, 6.8, 10, 0, 0.6);
+    cyl(key, C.marble2, wx(8.4), y + 0.25, wz(3), 1.8, 1.8, 0.5, 28); tubs.push([k, 1.55, wx(8.4), y + 0.55, wz(3)]); block(1.4, 4.6, 6.8, 10, 0, 0.6);
     ub(key, C.wood, 8, 11.8, 0.2, 5.5, y, y + 0.05); ub(key, C.walnut, 10.6, 11.7, 0.4, 5.2, y + 0.4, y + 0.55); ub(key, C.walnut, 8.2, 11.7, 0.4, 1.3, y + 0.4, y + 0.55); block(10.6, 11.7, 0.4, 5.2, 0); block(8.2, 11.7, 0.4, 1.3, 0);
     plant(k, 7, 11, 1); plant(k, 0.9, 11, 1); plant(k, 11, 23, 1);
   }
@@ -408,7 +410,7 @@ export function createHotel({ scene, terrainH }) {
   paveAround(C.road, 177, 193, -135, -55); paveAround(C.paving, 187, B.x0, -118, -98, 0.045);
   paveAround(C.paving, B.x1, PL.x0, -140, -80, 0.04); paveAround(C.paving, PL.x1, 245, -132, -90, 0.04); paveAround(C.paving, PL.x0, PL.x1, -132, PL.z0, 0.04); paveAround(C.paving, PL.x0, PL.x1, PL.z1, -90, 0.04);
   /* fountain in the arrival court */
-  cyl('ground', C.marble, 183, Y + 0.3, -108, 3.2, 3.4, 0.6, 24); cyl('ground', C.water, 183, Y + 0.62, -108, 2.85, 2.85, 0.05, 24); cyl('ground', C.marble, 183, Y + 1.2, -108, 0.3, 0.45, 1.3); cyl('ground', C.marble, 183, Y + 1.9, -108, 1.1, 0.4, 0.3, 20); ball('ground', C.water, 183, Y + 2.4, -108, 0.35, 1.8); solid(180, 186, -111, -105);
+  cyl('ground', C.marble, 183, Y + 0.3, -108, 3.2, 3.4, 0.6, 24); root.add(waterDisc(2.85, 183, Y + 0.65, -108, { depth: 0.6, churn: 0.8 }), fountainJets(183, -108, [{ n: 420, y: Y + 2.75, speed: 3.2, out: 1.1, from: 0.1, floor: Y + 0.65 }, { n: 520, y: Y + 0.68, speed: 3.6, out: -1.25, from: 2.65, floor: Y + 0.65, streams: 16 }])); cyl('ground', C.marble, 183, Y + 1.2, -108, 0.3, 0.45, 1.3); cyl('ground', C.marble, 183, Y + 1.9, -108, 1.1, 0.4, 0.3, 20); ball('ground', C.marble, 183, Y + 2.3, -108, 0.22, 1.8); solid(180, 186, -111, -105);
   /* parking bays + parked cars */
   for (let i = 0; i <= 8; i++) gb(C.white, 178, 182.8, -96 + i * 3.4, -95.85 + i * 3.4, Y + 0.03, Y + 0.045);
   [[0, C.black], [1, C.white], [3, C.red], [4, C.navy], [6, C.metal]].forEach(([i, c]) => { const z = -94.3 + i * 3.4; gb(c, 178.3, 182.5, z - 0.9, z + 0.9, Y + 0.35, Y + 0.95); gb(C.dark, 179.3, 181.7, z - 0.85, z + 0.85, Y + 0.95, Y + 1.5); gb(c, 179.5, 181.5, z - 0.88, z + 0.88, Y + 1.5, Y + 1.57); [179, 181.8].forEach(x => [-0.92, 0.92].forEach(dz => gb(C.black, x - 0.35, x + 0.35, z + dz - 0.12, z + dz + 0.12, Y + 0.03, Y + 0.65))); solid(178.3, 182.5, z - 0.95, z + 0.95); });
@@ -425,14 +427,17 @@ export function createHotel({ scene, terrainH }) {
   [[188, -124, -119], [188, -97, -92]].forEach(([x, z0, z1]) => { gb(C.walnut, x - 0.8, x + 0.8, z0, z1, Y, Y + 0.35); for (let i = 0; i < 14; i++) ball('ground', [C.red, C.orange, '#e86aa6', C.white][i % 4], x + (rng() - 0.5) * 1.3, Y + 0.5, z0 + rng() * (z1 - z0), 0.2); });
   /* pool: tiled basin with a beach-style slope from the hotel side */
   const POOL_D = 1.15, depthX = x => POOL_D * clamp((x - PL.x0) / 4, 0, 1);
-  gb(C.basin, PL.x0 + 4, PL.x1, PL.z0, PL.z1, Y - POOL_D - 0.2, Y - POOL_D);
-  { const len = Math.hypot(4, POOL_D); box('ground', C.basin, PL.x0 + 2, Y - POOL_D / 2 - 0.09, (PL.z0 + PL.z1) / 2, len, 0.18, PL.z1 - PL.z0, 0, -Math.atan2(POOL_D, 4)); }
-  gb(C.basin, PL.x0, PL.x1, PL.z0 - 0.2, PL.z0, Y - POOL_D, Y); gb(C.basin, PL.x0, PL.x1, PL.z1, PL.z1 + 0.2, Y - POOL_D, Y); gb(C.basin, PL.x1, PL.x1 + 0.2, PL.z0, PL.z1, Y - POOL_D, Y - 0.03);
+  {                                                                   // tiled basin: sun caustics by day, lit blue at night
+    const tiles = basinMaterial({ top: Y - 0.06 });
+    const slab = (x0, x1, z0, z1, y0, y1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), tiles); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); root.add(m); return m; };
+    slab(PL.x0 + 4, PL.x1, PL.z0, PL.z1, Y - POOL_D - 0.2, Y - POOL_D);
+    const ramp = slab(PL.x0, PL.x0 + Math.hypot(4, POOL_D), PL.z0, PL.z1, -0.09, 0.09); ramp.position.set(PL.x0 + 2, Y - POOL_D / 2 - 0.09, (PL.z0 + PL.z1) / 2); ramp.rotation.z = -Math.atan2(POOL_D, 4);
+    slab(PL.x0, PL.x1, PL.z0 - 0.2, PL.z0, Y - POOL_D, Y); slab(PL.x0, PL.x1, PL.z1, PL.z1 + 0.2, Y - POOL_D, Y); slab(PL.x1, PL.x1 + 0.2, PL.z0, PL.z1, Y - POOL_D, Y - 0.03);
+    for (let i = 1; i < 4; i++) gb(C.navy, PL.x0 + 4.2, PL.x1 - 0.8, PL.z0 + i * 7.5 - 0.12, PL.z0 + i * 7.5 + 0.12, Y - POOL_D + 0.001, Y - POOL_D + 0.006);   // lane lines
+  }
   gb(C.marble, PL.x0 - 0.4, PL.x1, PL.z0 - 0.45, PL.z0, Y, Y + 0.07); gb(C.marble, PL.x0 - 0.4, PL.x1, PL.z1, PL.z1 + 0.45, Y, Y + 0.07);
-  const waterMat = new THREE.MeshPhongMaterial({ color: lin('#1597c9'), emissive: lin('#07414f'), specular: 0x333a40, shininess: 140, transparent: true, opacity: 0.74, depthWrite: false });
-  const poolGeo = new THREE.PlaneGeometry(PL.x1 - PL.x0, PL.z1 - PL.z0, 24, 56); poolGeo.rotateX(-Math.PI / 2);
-  const poolWater = new THREE.Mesh(poolGeo, waterMat); poolWater.position.set((PL.x0 + PL.x1) / 2, Y - 0.06, (PL.z0 + PL.z1) / 2); poolWater.renderOrder = 3; root.add(poolWater);
-  const rest = Float32Array.from(poolGeo.attributes.position.array);
+  { const poolGeo = new THREE.PlaneGeometry(PL.x1 - PL.x0, PL.z1 - PL.z0); poolGeo.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(poolGeo, poolWaterMaterial({ depth: POOL_D, slope: { x0: PL.x0, len: 4 } })); m.position.set((PL.x0 + PL.x1) / 2, Y - 0.06, (PL.z0 + PL.z1) / 2); m.renderOrder = 3; m.name = 'hotelPool'; root.add(m); }
   /* swim-up bar, loungers, umbrellas */
   gb(C.walnut, 236, 239, -127.6, -126.3, Y, Y + 1.1); gb(C.marble, 235.8, 239.2, -127.8, -126.1, Y + 1.1, Y + 1.18); cyl('ground', C.walnut, 237.5, Y + 1.6, -127.6, 0.12, 0.12, 3.2); cyl('ground', C.sand, 237.5, Y + 3.4, -127.4, 0.2, 2.6, 0.9, 16); solid(236, 239, -127.7, -126.3);
   const lounger = (x, z, face) => { spot('lounge', 'Lie on the lounger', x, Y, z, 1.7, { x, y: Y + 0.42, z, yaw: -face * Math.PI / 2 }); gb(C.walnut, x - 1.0, x + 1.0, z - 0.4, z + 0.4, Y + 0.22, Y + 0.34); gb(C.white, x - 0.95, x + 0.95, z - 0.36, z + 0.36, Y + 0.34, Y + 0.42); box('ground', C.navy, x + face * 0.85, Y + 0.64, z, 0.14, 0.62, 0.74, 0, -face * 0.5); [-0.85, 0.85].forEach(dx => gb(C.walnut, x + dx - 0.05, x + dx + 0.05, z - 0.36, z + 0.36, Y, Y + 0.22)); solid(x - 1, x + 1, z - 0.4, z + 0.4); };
@@ -593,6 +598,7 @@ export function createHotel({ scene, terrainH }) {
     buttons.forEach((b, k) => { b.style.background = k === lift.to ? '#d9b25a' : 'transparent'; b.style.color = k === lift.to ? '#10234a' : '#ffe9ae'; });
   }
   const centre = { x: (HOTEL.x0 + HOTEL.x1) / 2, z: (HOTEL.z0 + HOTEL.z1) / 2 };
+  tubs.forEach(([k, r, x, y, z]) => { const m = waterDisc(r, x, y, z, { depth: 0.6, churn: 1, bubbles: 0.85, indoor: true }); (groups['int' + k] || root).add(m); });
   function update(dt, t, player, cam) {
     const d = Math.hypot(cam.x - centre.x, cam.z - centre.z);
     root.visible = d < 380;
@@ -605,9 +611,6 @@ export function createHotel({ scene, terrainH }) {
     labels.forEach(m => { m.visible = !!groups['int' + m.userData.k] && groups['int' + m.userData.k].visible; });
     car.visible = near < 55; doors.forEach(p => p.forEach(m => { m.visible = near < 55; }));
     if (d < 140) {
-      const a = poolGeo.attributes.position.array;
-      for (let i = 0; i < a.length; i += 3) a[i + 1] = Math.sin(rest[i] * 1.6 + t * 1.8) * 0.018 + Math.sin(rest[i + 2] * 1.1 - t * 1.3) * 0.018;
-      poolGeo.attributes.position.needsUpdate = true; poolGeo.computeVertexNormals();
       flames.forEach((m, i) => { m.scale.y = 0.85 + 0.28 * Math.sin(t * (9 + i * 3) + i); m.rotation.y = t * (1 + i); });
     }
   }
@@ -615,7 +618,6 @@ export function createHotel({ scene, terrainH }) {
     glow.int.value = 0.34 + 0.3 * n; glow.out.value = 0.16 - 0.07 * n;
     glassMat.color.setRGB(0.62 + 0.38 * n, 0.83 - 0.03 * n, 0.92 - 0.42 * n); glassMat.opacity = 0.28 + 0.2 * n; glassMat.emissive.setRGB(0.35 * n, 0.24 * n, 0.08 * n);
     signMat.color.setScalar(0.92 + 0.08 * n);
-    waterMat.emissive.copy(lin('#07414f')).lerp(lin('#1fc6e6'), 0.75 * n);          // pool lights
   }
   setNight(0);
 

@@ -6,6 +6,7 @@
    ========================================================================== */
 /* global THREE */
 import { SKYU, GLSL_SKY, GLSL_FOG } from './environment.js';
+import { GLSL_WATER, GLSL_FOG_PM, waterMaterial, WORLD_VS } from './waterfx.js';
 import { F, POOL } from './villaplan.js';
 import { mx } from './mesher.js';
 
@@ -77,46 +78,33 @@ export function buildPool(ctx) {
   basinMat.userData = { tile: 1, noShadow: true };
 
   /* ---------- the water surface ---------- */
-  const waterMat = new THREE.ShaderMaterial({
-    uniforms: uni, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    vertexShader: `varying vec3 vWPos; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWPos = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  const waterMat = waterMaterial({
+    uniforms: U, vertexShader: WORLD_VS,
     fragmentShader: `precision highp float; varying vec3 vWPos;
-      uniform float uTime; uniform float uNight; uniform vec3 uLW[8]; uniform vec3 uLC; uniform vec3 uSunLight;
-      ${GLSL_SKY}
-      ${COMMON}
+      ${GLSL_WATER}
+      uniform float uNight; uniform vec3 uLW[8]; uniform vec3 uLC;
       void main(){
-        vec2 p = vWPos.xz; float t = uTime; vec2 g = vec2(0.0);
-        const int NW = 5;
-        for (int i = 0; i < NW; i++) {
-          float fi = float(i); float a = 0.7 + fi * 1.37; vec2 dir = vec2(cos(a), sin(a));
-          float k = 3.2 + fi * 2.9, w = 1.1 + fi * 0.55, amp = 0.0105 / (1.0 + fi * 0.9);
-          g += dir * amp * k * cos(dot(dir, p) * k + w * t + fi * 2.0);
-        }
+        vec2 p = vWPos.xz; float t = uTime;
+        vec3 wv = vWPos - cameraPosition; float dist = length(wv); vec3 V = wv / dist;
+        vec2 g = (waveSlope(p*0.31 + t*vec2(0.041, 0.023)) * 0.055 + waveSlope(mat2(0.6, 0.8, -0.8, 0.6)*p*0.83 - t*vec2(0.052, 0.071)) * 0.038) / (1.0 + 0.015*dist) + ripples(p);
         vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
-        vec3 V = normalize(vWPos - cameraPosition);
-        float cosT = clamp(dot(N, -V), 0.0, 1.0);
-        float F = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
+        float path = 1.2 / max(abs(V.y), 0.16);
+        float a = clamp(1.0 - exp(-path*0.2), 0.08, 0.7);
+        float lit = clamp(0.14 + 1.1*uAmb, 0.1, 1.0);
+        vec3 tint = vec3(0.03, 0.46, 0.60) * lit + uLC * 0.22 * uNight;
+        vec4 c = waterSurface(N, V, tint, a, 0.0, vec3(0.0), 0.0);
+        /* the lit house mirrored in the water: a warm band toward the house */
         vec3 R = reflect(V, N); R.y = abs(R.y);
-        vec3 refl = skyBase(normalize(vec3(R.x, max(R.y, 0.03), R.z)));
-        float sg = pow(max(dot(R, uSunDir), 0.0), 300.0) * 16.0 + pow(max(dot(R, uSunDir), 0.0), 40.0) * 0.5;
-        refl += uSunLight * 0.12 * sg * smoothstep(-0.02, 0.1, uSunDir.y);
-        refl += uMoonGlow * pow(max(dot(R, uMoonDir), 0.0), 260.0) * 20.0;
-        /* the lit house reflected in the water: a warm band toward the house (villa-local -z = world +z ... the rotation is a half turn) */
-        vec3 Rl = vec3(-R.x, R.y, -R.z);
-        float toHouse = smoothstep(0.0, 0.55, -Rl.z) * smoothstep(0.015, 0.09, R.y) * (1.0 - smoothstep(0.09, 0.5, R.y));
-        refl += vec3(1.0, 0.68, 0.38) * toHouse * uNight * 0.9 * (0.55 + 0.45 * sin(vWPos.x * 7.0 + g.x * 90.0));
-        float day = smoothstep(-0.05, 0.3, uSunDir.y);
-        vec3 tint = vec3(0.05, 0.42, 0.52) * (0.35 + 0.65 * day) + uLC * 0.22 * uNight;
-        vec3 col = mix(tint, refl, F);
+        float toHouse = smoothstep(0.0, 0.55, R.z) * smoothstep(0.015, 0.09, R.y) * (1.0 - smoothstep(0.09, 0.5, R.y));
+        c.rgb += vec3(1.0, 0.68, 0.38) * toHouse * uNight * 0.55 * (0.6 + 0.4 * sin(vWPos.x * 7.0 + g.x * 90.0));
         /* the pool lights glow up through the surface */
         vec3 halo = vec3(0.0);
-        for (int i = 0; i < 8; i++) { vec2 d = vWPos.xz - uLW[i].xz; halo += uLC * exp(-dot(d, d) * 0.55); }
-        float cs = caustic(p * 1.4 + g * 3.0, t);
-        halo *= (0.55 + 0.9 * cs) * uNight;
-        col += halo * 0.55;
-        float a = clamp(0.20 + F * 0.9 + length(halo) * 0.35, 0.0, 0.96);
-        gl_FragColor = vec4(col, a);
-        ${GLSL_FOG}
+        for (int i = 0; i < 8; i++) { vec2 d = p - uLW[i].xz; halo += uLC * exp(-dot(d, d) * 0.55); }
+        halo *= (0.55 + 0.8 * causticAt(p*1.4 + g*3.0, t)) * uNight;
+        c.rgb += halo * 0.45;
+        c.a = clamp(c.a + length(halo) * 0.25, 0.0, 0.96);
+        gl_FragColor = c;
+        ${GLSL_FOG_PM}
       }`
   });
   waterMat.userData = { tile: 1, noShadow: true, order: 2 };

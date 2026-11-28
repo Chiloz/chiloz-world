@@ -268,6 +268,7 @@ export function createEnvironment({ scene, renderer, lights }) {
         gl_FragColor = vec4(col, 1.0);        // display-space on purpose: fog uses the same numbers
       }`
   });
+  SKYU.uCloudLit = skyMat.uniforms.uCloudLit; SKYU.uCloudShade = skyMat.uniforms.uCloudShade;   // water mirrors the same clouds
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), skyMat);
   sky.frustumCulled = false; sky.renderOrder = -10;
   scene.add(sky);

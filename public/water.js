@@ -11,100 +11,59 @@
    Water queries for gameplay: depthAt(x,z), surfaceY(x,z).
    ========================================================================== */
 /* global THREE */
-import { SKYU, GLSL_SKY, GLSL_FOG } from './environment.js';
+import { SKYU } from './environment.js';
+import { FX, RIP_N, GLSL_WATER, GLSL_FOG_PM, waterMaterial, waterUniforms, WORLD_VS } from './waterfx.js';
 import { LC, LAKE, WL, lakeQ, lakePoint, lakeBedY, streamNearest, waterY, STREAM, STREAM_FINE, STREAM_PTS, glslLake, SEA_Y, seaX, seaD } from './parkfield.js';
 import { clamp, smooth, HOTEL, HOTEL_POOL as HP } from './config.js';
 const inHotelPool = (x, z) => x > HP.x0 && x < HP.x1 && z > HP.z0 && z < HP.z1;
 
-const RIP_N = 12;
 const COMMON = `
 precision highp float;
 varying vec3 vWPos;
-uniform float uTime; uniform float uAmb; uniform vec4 uRip[${RIP_N}]; uniform vec3 uSunLight; uniform float uWindS; uniform vec2 uWind;
-float vh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-float vnoise(vec2 p){
-  vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
-  return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-${GLSL_SKY}
-/* expanding rings from footsteps / splashes: returns the surface slope (xz) they add */
-vec2 ripples(vec2 p){
-  vec2 g = vec2(0.0);
-  for (int i = 0; i < ${RIP_N}; i++) {
-    vec4 r = uRip[i];
-    float age = uTime - r.z;
-    if (r.w > 0.0 && age > 0.0 && age < 4.5) {
-      vec2 d = p - r.xy; float dist = length(d) + 1e-4;
-      float R = age * 1.6 + 0.12;                      // ring front moves out at 1.6 m/s
-      float x = dist - R;
-      float env = exp(-x*x*9.0) * exp(-age*0.85) * r.w;
-      float k = 15.0;
-      g += (d / dist) * cos(k*x) * k * env * 0.035;
-      g += (d / dist) * sin(k*0.55*(dist - R*0.6)) * exp(-age*1.4) * exp(-dist*0.9) * r.w * 0.06;   // calmer inner wobble
-    }
-  }
-  return g;
-}
-vec3 shade(vec3 N, vec3 base, float alpha, float foam, vec3 V){
-  float cosT = clamp(dot(N, -V), 0.0, 1.0);
-  float F = 0.03 + 0.97 * pow(1.0 - cosT, 4.2);
-  F = clamp(F, 0.04, 0.96);
-  vec3 R = reflect(V, N); R.y = abs(R.y);
-  vec3 refl = skyBase(normalize(vec3(R.x, max(R.y, 0.02), R.z)));
-  /* sun and moon glints */
-  float sg = pow(max(dot(R, uSunDir), 0.0), 380.0) * 14.0 + pow(max(dot(R, uSunDir), 0.0), 40.0) * 0.6;
-  refl += uSunLight * 0.12 * sg * smoothstep(-0.02, 0.1, uSunDir.y);
-  refl += uMoonGlow * pow(max(dot(R, uMoonDir), 0.0), 260.0) * 24.0;
-  vec3 col = mix(base, refl, F);
-  float lum = 0.12 + 1.15 * uAmb;
-  col = mix(col, vec3(0.92, 0.96, 1.0) * clamp(lum, 0.1, 1.0) + uSunLight * 0.05, clamp(foam, 0.0, 1.0));
-  return col;
-}`;
+uniform vec2 uWind;
+${GLSL_WATER}`;
 
 /* ---------------- lake ---------------- */
 const LAKE_FS = `
 ${COMMON}
 ${glslLake()}
 uniform vec2 uMouth;
-float hLake(vec2 p, float t){
-  float h = vnoise(p*0.30 + vec2(t*0.050, t*0.030));
-  h += vnoise(p*0.75 + vec2(-t*0.080, t*0.060)) * 0.55;
-  h += vnoise(p*1.90 + vec2(t*0.130, -t*0.100)) * 0.28;
-  h += vnoise(p*4.30 + vec2(-t*0.200, -t*0.170)) * 0.12;
-  return h;
-}
 void main(){
   vec3 wv = vWPos - cameraPosition; float dist = length(wv); vec3 V = wv / dist;
   float q = lakeQ(vWPos.xz);
   float depth = max(WL_ - lakeBedY(q), 0.0);
-  float chop = (0.10 + 0.07*uWindS) / (1.0 + 0.012*dist);
-  vec2 p = vWPos.xz, e = vec2(0.07, 0.0);
+  vec2 p = vWPos.xz;
   vec2 pw = p - uWind * (uTime * (0.10 + 0.14*uWindS));          // the whole ripple field drifts with the wind
-  float h0 = hLake(pw, uTime);
-  vec2 gr = vec2(hLake(pw + e.xy, uTime) - h0, hLake(pw + e.yx, uTime) - h0) / e.x;
-  vec2 rp = ripples(p);
+  float chop = (0.045 + 0.035*uWindS) / (1.0 + 0.009*dist);
+  vec2 g = windSlope(pw, uTime) * chop + ripples(p);
   /* the stream feeds the lake: a few steady rings spreading from the plunge pool */
   vec2 dm = p - uMouth; float dmm = length(dm) + 1e-3;
-  rp += (dm / dmm) * sin(dmm*6.0 - uTime*3.4) * exp(-dmm*0.28) * 0.06;
-  vec3 N = normalize(vec3(-(gr.x*chop) - rp.x, 1.0, -(gr.y*chop) - rp.y));
+  g += (dm / dmm) * sin(dmm*6.0 - uTime*3.4) * exp(-dmm*0.28) * 0.06;
+  vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
 
-  vec3 shallow = vec3(0.12, 0.40, 0.36), deep = vec3(0.010, 0.095, 0.17);
-  vec3 body = mix(shallow, deep, 1.0 - exp(-depth*0.75));
-  body *= 0.06 + 1.45*uAmb;
-  body += uSunLight * 0.012;
-  float alpha = mix(0.50, 0.97, 1.0 - exp(-depth*1.5));
-  alpha *= smoothstep(0.0, 0.07, depth);
+  float lit = 0.06 + 1.25*uAmb;
+  float path = depth / max(abs(V.y), 0.2);
+  vec3 body = mix(vec3(0.13, 0.36, 0.29), vec3(0.012, 0.11, 0.15), 1.0 - exp(-depth*0.9)) * lit;
+  float a = clamp(1.0 - exp(-path*0.85), 0.0, 0.96) * smoothstep(0.0, 0.06, depth);
 
-  /* shoreline foam lines lapping on the beach, and the churning plunge pool */
-  float shore = 1.0 - smoothstep(0.0, 0.22, depth);
-  float lap = 0.5 + 0.5*sin(depth*34.0 - uTime*1.7 + vnoise(p*0.9)*5.0);
-  float foam = shore * (0.25 + 0.55*lap) * smoothstep(0.0, 0.03, depth) * (0.6 + 0.4*vnoise(p*3.0));
+  /* shoreline foam lace lapping on the beach, and the churning plunge pool */
+  float lace = texture2D(uCellTex, p*0.55 + vec2(uTime*0.012, -uTime*0.009)).g;
+  float shore = 1.0 - smoothstep(0.0, 0.16, depth);
+  float lap = 0.5 + 0.5*sin(depth*38.0 - uTime*1.6 + texture2D(uCellTex, p*0.11).b*7.0);
+  float foam = shore * smoothstep(0.55, 1.0, lace + lap*0.45) * smoothstep(0.0, 0.025, depth) * 0.75;
   float pool = 1.0 - smoothstep(1.2, 6.5, dmm);
-  float fn = vnoise(p*1.8 + vec2(uTime*0.9, -uTime*0.6)) * 0.6 + vnoise(p*4.5 - uTime*0.7) * 0.4;
-  foam += pool * smoothstep(0.45, 0.8, fn) * 0.9;
-  vec3 col = shade(N, body, alpha, foam, V);
-  gl_FragColor = vec4(col, clamp(alpha + foam*0.5, 0.0, 1.0));
-  ${GLSL_FOG}
+  float churn = texture2D(uCellTex, p*0.4 + vec2(uTime*0.31, -uTime*0.22)).g * 0.6 + texture2D(uCellTex, p*0.9 - uTime*0.27).g * 0.55;
+  foam += pool * smoothstep(0.5, 0.95, churn) * 0.9;
+
+  /* the treeline mirrored along the far banks */
+  float ang = atan(V.z, V.x);
+  float tree = texture2D(uCellTex, vec2(ang*1.9, 0.5)).b;
+  vec4 c = waterSurface(N, V, body, a, foam, vec3(0.05, 0.15, 0.07) * lit, clamp(0.35 + tree*0.8, 0.0, 0.8));
+  c *= smoothstep(0.0, 0.025, depth);
+  /* sunlight netting on the shallow bed */
+  c.rgb += vec3(0.55, 0.75, 0.55) * causticAt(p*1.3 + g*2.0, uTime) * smoothstep(0.03, 0.12, depth) * exp(-depth*2.6) * smoothstep(0.0, 0.35, uSunDir.y) * 0.22;
+  gl_FragColor = c;
+  ${GLSL_FOG_PM}
 }`;
 
 /* ---------------- stream ---------------- */
@@ -120,13 +79,8 @@ const STREAM_FS = `
 ${COMMON}
 varying vec2 vUv; varying vec4 vFlow; varying float vHW;
 /* vFlow = (dir.x, dir.z, speed m/s, foam 0..1)   vUv = (-1..1 across, arc length L) */
-float hS(float a, float c){
-  float h = vnoise(vec2(a*0.9, c*1.5));
-  h += vnoise(vec2(a*2.1 + 3.3, c*3.1)) * 0.5;
-  h += vnoise(vec2(a*4.7 + 1.7, c*6.0)) * 0.25;
-  return h;
-}
-float fN(float a, float c){ return vnoise(vec2(a*1.3, c*1.6)) * 0.55 + vnoise(vec2(a*3.5 + 5.0, c*3.7)) * 0.45; }
+vec2 sS(float a, float c){ return waveSlope(vec2(c*0.23, a*0.17)) + waveSlope(vec2(c*0.55 + 0.37, a*0.41)) * 0.6; }
+float fN(float a, float c){ return texture2D(uCellTex, vec2(c*0.31, a*0.19)).g * 0.65 + texture2D(uCellTex, vec2(c*0.77 + 0.3, a*0.47)).g * 0.55; }
 void main(){
   vec3 wv = vWPos - cameraPosition; float dist = length(wv); vec3 V = wv / dist;
   vec2 f = normalize(vFlow.xy), perp = vec2(-f.y, f.x);
@@ -141,76 +95,83 @@ void main(){
   float w0 = 1.0 - abs(2.0*p0 - 1.0), w1 = 1.0 - abs(2.0*p1 - 1.0);
   /* arc length L grows from the lake to the sea, so ADD time: the pattern then travels toward smaller L = sea -> lake */
   float a0 = vUv.y + spd*p0*T, a1 = vUv.y + spd*p1*T + 7.3;
-  float e = 0.08;
-  float g00 = hS(a0, c), g01 = hS(a1, c);
-  float ha = (w0*(hS(a0 + e, c) - g00) + w1*(hS(a1 + e, c) - g01)) / e;
-  float hc = (w0*(hS(a0, c + e) - g00) + w1*(hS(a1, c + e) - g01)) / e;
-  float k = (0.10 + 0.07*fo) / (1.0 + 0.02*dist);
-  vec2 gw = (-ha * f + hc * perp) * k;                    // f points downstream = toward smaller L
+  vec2 s2 = sS(a0, c)*w0 + sS(a1, c)*w1;                 // x = across slope, y = along slope
+  float k = (0.07 + 0.08*fo) / (1.0 + 0.02*dist);
+  vec2 gw = (-s2.y * f + s2.x * perp) * k;                // f points downstream = toward smaller L
   vec2 rp = ripples(vWPos.xz);
   vec3 N = normalize(vec3(-gw.x - rp.x, 1.0, -gw.y - rp.y));
 
   float depth = 0.05 + 0.55*(1.0 - u*u);
-  vec3 shallow = vec3(0.16, 0.42, 0.36), deep = vec3(0.03, 0.17, 0.20);
+  vec3 shallow = vec3(0.14, 0.37, 0.30), deep = vec3(0.025, 0.15, 0.17);
   vec3 body = mix(shallow, deep, 1.0 - exp(-depth*1.1)) * (0.06 + 1.45*uAmb);
-  float alpha = mix(0.55, 0.92, 1.0 - exp(-depth*2.0));
-  alpha *= 1.0 - smoothstep(0.80, 1.0, abs(u));
+  float path = depth / max(abs(V.y), 0.25);
+  float a = clamp(1.0 - exp(-path*1.2), 0.25, 0.94);
 
   /* whitewater: steep chute + gentle foam streaks at the banks and over stones */
   float fn = w0*fN(a0, c) + w1*fN(a1, c);
-  fn = 0.5 + (fn - 0.5) * 1.55;                           // blending two layers flattens the noise: put the contrast back
-  float foam = smoothstep(1.0 - fo*0.85, 1.0, fn + fo*0.35) * fo;
-  float bn = w0*vnoise(vec2(a0*1.1, c*3.0 + 9.0)) + w1*vnoise(vec2(a1*1.1, c*3.0 + 9.0));
-  float bank = smoothstep(0.55, 0.95, abs(u)) * (0.30 + 0.5*bn) * (0.4 + 0.6*smoothstep(0.1, 0.5, spd - 0.6));
-  float fs = w0*vnoise(vec2(a0*5.0, c*5.5)) + w1*vnoise(vec2(a1*5.0, c*5.5));
-  foam += bank * 0.55 + fo * smoothstep(0.55, 0.9, 0.5 + (fs - 0.5)*1.5) * 0.4;
-  vec3 col = shade(N, body, alpha, foam, V);
-  gl_FragColor = vec4(col, clamp(alpha + foam*0.6, 0.0, 1.0) * (1.0 - smoothstep(0.88, 1.0, abs(u))));
-  ${GLSL_FOG}
+  float foam = smoothstep(1.05 - fo*0.85, 1.15, fn + fo*0.35) * fo;
+  float bank = smoothstep(0.62, 0.97, abs(u)) * (0.4 + 0.6*smoothstep(0.1, 0.5, spd - 0.6));
+  foam += bank * smoothstep(0.45, 0.95, fn) * 0.6 + fo * smoothstep(0.6, 1.0, fn) * 0.45;
+  float edge = 1.0 - smoothstep(0.84, 1.0, abs(u));
+  gl_FragColor = waterSurface(N, V, body, a, foam, vec3(0.05, 0.14, 0.07) * (0.06 + 1.25*uAmb), 0.6) * edge;
+  ${GLSL_FOG_PM}
 }`;
 
 /* ---------------- Samfya: swell rolling in to the shore ---------------- */
 const SEA_VS = `
-attribute float aShore; varying vec3 vWPos; varying float vShore;
-void main(){ vWPos = position; vShore = aShore; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
+attribute float aShore; uniform float uTime; uniform float uWindS; varying vec3 vWPos; varying float vShore; varying vec2 vSwell; varying float vCrest;
+void main(){
+  vec3 p = position; float h = 0.0; vec2 g = vec2(0.0);
+  /* four travelling swells, mostly heading west onto the beach; they die out in the shallows */
+  float grow = smoothstep(1.0, 18.0, aShore) * (1.0 - smoothstep(120.0, 220.0, aShore)) * (0.7 + 0.3*uWindS);
+  vec4 W[4];
+  W[0] = vec4( 1.00,  0.12, 17.0, 0.085); W[1] = vec4( 0.88, -0.47, 11.0, 0.050);
+  W[2] = vec4( 0.74,  0.67,  7.3, 0.028); W[3] = vec4( 0.97,  0.26, 29.0, 0.075);
+  for (int i = 0; i < 4; i++) {
+    vec2 d = normalize(W[i].xy); float k = 6.2831 / W[i].z, ph = dot(d, p.xz)*k + uTime*sqrt(9.8*k), a = W[i].w * grow;
+    h += a * sin(ph); g += d * a * k * cos(ph);
+  }
+  p.y += h; vWPos = p; vShore = aShore; vSwell = g; vCrest = h;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}`;
 const SEA_FS = `
 ${COMMON}
-varying float vShore;
-float hSea(vec2 p, float t){
-  float h = sin(p.x*0.42 + t*1.5 + vnoise(p*0.07)*4.0) * 0.35;      // swell moving west, onto the beach
-  h += vnoise(p*0.35 + vec2(t*0.20, t*0.05));
-  h += vnoise(p*1.10 + vec2(t*0.35, -t*0.15)) * 0.4;
-  h += vnoise(p*3.10 + vec2(-t*0.25, -t*0.30)) * 0.15;
-  return h;
-}
+varying float vShore; varying vec2 vSwell; varying float vCrest;
 void main(){
   vec3 wv = vWPos - cameraPosition; float dist = length(wv); vec3 V = wv / dist;
-  vec2 p = vWPos.xz, e = vec2(0.09, 0.0);
-  float h0 = hSea(p, uTime);
-  float chop = (0.13 + 0.09*uWindS) / (1.0 + 0.012*dist);
-  vec2 gr = vec2(hSea(p + e.xy, uTime) - h0, hSea(p + e.yx, uTime) - h0) / e.x;
-  vec2 rp = ripples(p);
-  vec3 N = normalize(vec3(-gr.x*chop - rp.x, 1.0, -gr.y*chop - rp.y));
+  vec2 p = vWPos.xz;
+  float chop = (0.075 + 0.055*uWindS) / (1.0 + 0.006*dist);
+  vec2 g = vSwell + windSlope(p*0.8 - uWind*uTime*0.3, uTime) * chop + ripples(p);
+  vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float d = max(vShore, 0.0);
-  vec3 body = mix(vec3(0.10, 0.42, 0.40), vec3(0.008, 0.10, 0.22), smoothstep(2.0, 38.0, d)) * (0.06 + 1.45*uAmb) + uSunLight*0.012;
-  float alpha = mix(0.35, 0.98, smoothstep(0.0, 14.0, d)) * smoothstep(-1.4, 0.2, vShore);
-  float n = vnoise(p*0.8 + vec2(uTime*0.3, 0.0));
-  float roll = smoothstep(0.78, 1.0, sin(d*0.85 + uTime*1.6 + n*3.0)) * (1.0 - smoothstep(3.0, 13.0, d));
-  float edge = 1.0 - smoothstep(0.2, 1.8, abs(vShore - 0.3 - 0.7*sin(uTime*0.9 + p.y*0.11)));
-  float foam = (roll*0.75 + edge*0.8) * (0.45 + 0.55*vnoise(p*2.6 - uTime*0.4));
-  vec3 col = shade(N, body, alpha, foam, V);
-  gl_FragColor = vec4(col, clamp(alpha + foam*0.6, 0.0, 1.0) * smoothstep(-1.6, -0.2, vShore));
-  ${GLSL_FOG}
+  float lit = 0.06 + 1.3*uAmb;
+  vec3 body = mix(vec3(0.07, 0.46, 0.44), vec3(0.006, 0.12, 0.23), smoothstep(2.0, 40.0, d)) * lit;
+  /* light shining through the lifted water when you look toward the sun */
+  body += vec3(0.02, 0.35, 0.27) * clamp(vCrest*4.0, 0.0, 1.0) * pow(max(dot(V, uSunDir), 0.0), 3.0) * smoothstep(-0.02, 0.2, uSunDir.y);
+  float a = mix(0.16, 0.97, smoothstep(0.0, 16.0, d));
+  /* breakers rolling in, then the thin wash sliding up and down the sand */
+  float lace = texture2D(uCellTex, p*0.21 + vec2(uTime*0.025, 0.0)).g * 0.7 + texture2D(uCellTex, p*0.57 - vec2(uTime*0.04, uTime*0.013)).g * 0.5;
+  float wob = texture2D(uCellTex, p*0.031).b;
+  float roll = smoothstep(0.80, 1.0, sin(d*0.75 + uTime*1.5 + wob*5.0)) * (1.0 - smoothstep(4.0, 15.0, d));
+  float wash = vShore - 0.2 - 0.75*sin(uTime*0.9 + p.y*0.11 + wob*2.0);
+  float edge = 1.0 - smoothstep(0.15, 2.4, abs(wash));
+  float foam = smoothstep(0.62, 1.05, lace + roll*0.55 + edge*0.65) * clamp(roll + edge, 0.0, 1.0);
+  foam += (1.0 - smoothstep(0.0, 0.22, abs(wash))) * 0.7;
+  foam += smoothstep(0.17, 0.25, vCrest) * smoothstep(0.7, 1.0, lace) * 0.35 * uWindS;
+  float shoreFade = smoothstep(-1.6, -0.3, vShore);
+  vec4 c = waterSurface(N, V, body, a, foam, vec3(0.0), 0.0);
+  c *= shoreFade * smoothstep(-0.35, 0.15, wash + 0.3);
+  c.rgb += vec3(0.6, 0.8, 0.65) * causticAt(p*0.9 + g, uTime) * smoothstep(0.0, 1.0, vShore) * (1.0 - smoothstep(2.0, 11.0, d)) * smoothstep(0.0, 0.35, uSunDir.y) * 0.16;
+  gl_FragColor = c;
+  ${GLSL_FOG_PM}
 }`;
 
 /* ---------------- builders ---------------- */
 export function createWater({ scene, terrainH }) {
-  const ripples = []; for (let i = 0; i < RIP_N; i++) ripples.push(new THREE.Vector4(0, 0, -100, 0));
-  const uni = Object.assign({
-    uAmb: { value: 0.5 }, uRip: { value: ripples }, uSunLight: SKYU.uSunLight, uWindS: { value: 1 },
-    uMouth: { value: new THREE.Vector2(STREAM_PTS[0].x, STREAM_PTS[0].z) }
-  }, SKYU);
-  const mk = (vs, fs) => new THREE.ShaderMaterial({ uniforms: uni, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const ripples = FX.uRip.value;
+  const uni = waterUniforms();
+  const mouth = { uMouth: { value: new THREE.Vector2(STREAM_PTS[0].x, STREAM_PTS[0].z) } };
+  const mk = (vs, fs) => waterMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: mouth });
 
   /* lake: polar fan out to q = 1.14 (the terrain climbs above the water well before that, so the edge is hidden) */
   {
@@ -227,7 +188,7 @@ export function createWater({ scene, terrainH }) {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const lake = new THREE.Mesh(g, mk(`varying vec3 vWPos; void main(){ vWPos = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`, LAKE_FS));
+    const lake = new THREE.Mesh(g, mk(WORLD_VS, LAKE_FS));
     lake.frustumCulled = false; lake.renderOrder = 3; lake.name = 'lake'; scene.add(lake);
   }
 
@@ -264,7 +225,7 @@ export function createWater({ scene, terrainH }) {
 
   /* the sea: strips that follow the shoreline and run out to the horizon, past the map edge */
   {
-    const OFF = [-1.6, 0, 3, 7, 13, 24, 45, 90, 220, 700], pos = [], sh = [], idx = [], zs = [];
+    const OFF = [-1.6, -0.6, 0, 1.2, 3, 5, 7, 10, 13, 16, 19, 22, 25, 28, 32, 36, 41, 47, 54, 62, 72, 85, 100, 120, 150, 220, 700], pos = [], sh = [], idx = [], zs = [];
     for (let z = -700; z < -330; z += 37) zs.push(z);
     for (let z = -330; z <= 60; z += 3) zs.push(z);
     zs.forEach(z => OFF.forEach(o => { pos.push(seaX(z) + o, SEA_Y, z); sh.push(o); }));
@@ -297,6 +258,8 @@ export function createWater({ scene, terrainH }) {
 
   const lum = c => 0.3 * c.r + 0.55 * c.g + 0.15 * c.b;
   function update(elapsed, windStrength) {
+    uni.uTime.value = elapsed;
+    uni.uNightW.value = clamp(1 - (SKYU.uSunDir.value.y + 0.04) / 0.18, 0, 1);
     uni.uAmb.value = clamp(0.5 * (lum(SKYU.uZenith.value) + lum(SKYU.uHorizon.value)), 0.02, 1.1);
     uni.uWindS.value = windStrength === undefined ? 1 : windStrength;
   }

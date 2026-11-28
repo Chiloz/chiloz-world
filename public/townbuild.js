@@ -9,6 +9,7 @@
    createTown({ scene, terrainH }) -> { group, colliders, homes, places, setNight, lamps, treeSpots, buildings, spawn }
    ========================================================================== */
 /* global THREE */
+import { waterDisc, fountainJets } from './waterfx.js';
 import { patchTreeMaterial } from './trees.js';
 import { plan, STREET, LANE } from './townplan.js';
 import { mulberry32, TAU, clamp } from './config.js';
@@ -361,7 +362,7 @@ export function createTown({ scene, terrainH }) {
   function setPieces() {
     const F0 = (x, z, rot = 0) => mkF(x, flat(x, z), z, rot);
     /* civic square: fountain, benches, flower beds */
-    { const F = F0(-135, -60); cyl(F, 'trim', 0, 0, 0, 3.6, 0.55, hexRGB('#b4aea0'), 20); cyl(F, 'trim', 0, 0.55, 0, 3.0, 0.02, hexRGB('#4a9ac4'), 20); cyl(F, 'trim', 0, 0, 0, 0.5, 2.2, hexRGB('#b4aea0'), 8, 0.3); cyl(F, 'trim', 0, 2.2, 0, 1.3, 0.12, hexRGB('#b4aea0'), 14);
+    { const F = F0(-135, -60); cyl(F, 'trim', 0, 0, 0, 3.6, 0.55, hexRGB('#b4aea0'), 20); scene.add(waterDisc(3.0, -135, flat(-135, -60) + 0.58, -60, { depth: 0.5, churn: 0.8 }), fountainJets(-135, -60, [{ n: 380, y: flat(-135, -60) + 2.35, speed: 3.0, out: 1.15, from: 0.15, floor: flat(-135, -60) + 0.58 }, { n: 420, y: flat(-135, -60) + 0.6, speed: 3.5, out: -1.2, from: 2.8, floor: flat(-135, -60) + 0.58, streams: 14 }])); cyl(F, 'trim', 0, 0, 0, 0.5, 2.2, hexRGB('#b4aea0'), 8, 0.3); cyl(F, 'trim', 0, 2.2, 0, 1.3, 0.12, hexRGB('#b4aea0'), 14);
       for (const [x, z, r] of [[-12, -5, 0], [12, -5, 0], [-12, 6, Math.PI], [12, 6, Math.PI], [0, -11, 0], [0, 11, Math.PI]]) { const Fb = F0(-135 + x, -60 + z, r); box(Fb, 'trim', 0, 0.4, 0, 1.7, 0.08, 0.5, hexRGB('#7a5a38')); box(Fb, 'trim', 0, 0.75, -0.22, 1.7, 0.3, 0.06, hexRGB('#7a5a38')); box(Fb, 'trim', -0.7, 0, 0, 0.08, 0.4, 0.4, DARK); box(Fb, 'trim', 0.7, 0, 0, 0.08, 0.4, 0.4, DARK); }
       for (const [x, z] of [[-9, 0], [9, 0]]) box(F0(-135 + x, -60 + z), 'trim', 0, 0, 0, 3.0, 0.35, 1.6, hexRGB('#4f8a3c'), { top: hexRGB('#d36a8c') }); }
     /* market: stalls in rows, crates; bus rank: shelter + minibuses */

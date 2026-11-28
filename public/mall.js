@@ -15,6 +15,7 @@
      mall.setNight(n) · mall.update(dt, t, player) · mall.spawn / mall.levelSpawn(level)
    ========================================================================== */
 /* global THREE */
+import { waterDisc, fountainJets } from './waterfx.js';
 import { MALL, MALL_Y, mallToWorld } from './layout.js';
 import { patchTreeMaterial } from './trees.js';
 import { mulberry32, TAU } from './config.js';
@@ -286,13 +287,15 @@ export function createMall({ scene, terrainH }) {
 
   /* ----- the penguin fountain in the middle of the atrium (ground floor) ----- */
   { const f = frame(SL[0], 0, 0, 0, Y[0]);
-    f.cyl(M.marble, 0, 0.3, 0, 3.6, 3.6, 0.6, 40); f.cyl(M.c(0x2f8fc4, 0.1, 0.1), 0, 0.52, 0, 3.3, 3.3, 0.06, 40); f.cyl(M.marble, 0, 0.7, 0, 3.7, 3.7, 0.2, 40);
-    f.cyl(M.c(0x9fd8ef, 0.2), 0, 0.9, 0, 1.8, 1.8, 0.04, 30); f.cyl(M.marble, 0, 0.9, 0, 1.2, 1.5, 0.55, 24);       // plinth
+    f.cyl(M.marble, 0, 0.3, 0, 3.6, 3.6, 0.6, 40); 
+    f.cyl(M.marble, 0, 0.9, 0, 1.2, 1.5, 0.55, 24);       // plinth
     f.sph(M.c(0x14181f, 0.4), 0, 2.0, 0, 0.62, 2, [1, 1.7, 0.85]); f.sph(M.white, 0, 1.95, 0.22, 0.46, 2, [0.95, 1.55, 0.6]);       // body + belly
     f.sph(M.c(0x14181f, 0.4), 0, 3.15, 0, 0.36, 2); f.box(M.c(0xff9f1c, 0.5), 0, 3.12, 0.36, 0.14, 0.07, 0.3, [0.2, 0, 0]);
     f.sph(M.white, -0.14, 3.2, 0.3, 0.07, 1); f.sph(M.white, 0.14, 3.2, 0.3, 0.07, 1);
     for (const s of [-1, 1]) { f.box(M.c(0x14181f, 0.4), s * 0.66, 2.0, 0, 0.1, 1.2, 0.5, [0, 0, s * 0.35]); f.box(M.c(0xff9f1c, 0.5), s * 0.25, 1.3, 0.28, 0.3, 0.07, 0.4); }
-    for (let i = 0; i < 10; i++) { const a = i * TAU / 10; f.sph(M.c(0xcfeaf7, 0.1), Math.cos(a) * 2.2, 0.75, Math.sin(a) * 2.2, 0.16, 1); }
+    for (let i = 0; i < 40; i++) { const a = i * TAU / 40; f.box(M.marble, Math.cos(a) * 3.55, 0.7, Math.sin(a) * 3.55, 0.3, 0.2, 0.58, [0, -a, 0]); }   // rim round the open bowl
+    f.cyl(M.c(0x2f8fc4, 0.3), 0, 0.605, 0, 3.45, 3.45, 0.01, 40);                                                    // blue tile floor of the bowl
+    group.add(waterDisc(3.45, 0, Y[0] + 0.74, 0, { depth: 0.45, churn: 0.7, indoor: true }), fountainJets(0, 0, [{ n: 420, y: Y[0] + 0.76, speed: 3.3, out: -1.1, from: 3.2, floor: Y[0] + 0.74, streams: 14 }]));
     addCol(-3.9, 3.9, -3.9, 3.9, Y[0] - 0.2, Y[0] + 3.5);
     addSign(X.simpleLabel("CHILOZ WORLD", '#0b3c5d', '#e6f7ff', 512, 110), 2.6, 0.56, 0, Y[0] + 0.78, 3.82, 0, { level: 0, k: 0.8 });
   }

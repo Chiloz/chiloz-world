@@ -1,5 +1,11 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-29: real water
+- New `public/waterfx.js`: one shared water look (wave and caustic textures built in code, sky + cloud reflections, sun/moon glitter, see-through depth). Used by the lake, river, sea, villa pool, hotel pool, both hotel tubs and the three fountains (hotel court, town square, mall; with moving jets).
+- Sea has real rolling swell; hotel pool has a tiled basin with caustics and lane lines; the mall fountain water is no longer hidden inside a marble slab.
+- Not changed: bathtubs; the villa pool still cannot be swum in.
+- Checked headless (screenshots, no shader errors). NOT tested for speed on a real phone.
+
 ## 2026-11-28 (later): JOKACHI Grand Samfya hotel
 - `public/hotel.js`: ground floor + 3, switchback stairs, working lift (stand at the doors to call; buttons or E/Q inside), furnished rooms and suites, pool, gardens, tennis, boardwalk. Key I / Hotel button teleports to the gate.
 - Footprint constants are in `config.js` (HOTEL, HOTEL_B, HOTEL_POOL). The hotel flattens its plot in `parkfield.js` (JS and GLSL twin) and the North-East lane is no longer drawn (still generated, so house numbers do not change).
