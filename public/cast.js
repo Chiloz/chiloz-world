@@ -1,5 +1,5 @@
 /* cast.js — the Penguin and Rabbit Cast (60 characters: 30 penguins + 30 rabbits, 15 male / 15 female each) as an ES module.
-   Extracted unchanged from Penguin_and_Rabbit_Cast.html. Cast.makeRoster(species) -> specs, Cast.buildCharacter(spec) -> THREE.Group (feet at y=0, faces +Z). */
+   Extracted from Penguin_and_Rabbit_Cast.html (changed since: the head now hangs off the body, it used to float beside it). Cast.makeRoster(species) -> specs, Cast.buildCharacter(spec) -> THREE.Group (feet at y=0, faces +Z). */
 /* global THREE */
 const root = window;
 const T = root.THREE, PI = Math.PI;
@@ -128,11 +128,13 @@ const GOLD = std(0xe8b84a, { roughness: .35, metalness: .4 });
 function buildCharacter(spec) {
   init();
   const isB = spec.species === 'bunny', fem = spec.sex === 'f', col = spec.colors;
-  const G = new T.Group(), Tg = new T.Group(); G.add(Tg);
+  /* Up = what walking and posing move (body AND head together); Tg = the body's width/depth shape inside it, so a wide build never squashes the head */
+  const G = new T.Group(), Up = new T.Group(), Tg = new T.Group(); G.add(Up); Up.add(Tg);
   const D = isB ? { cy: .55, rx: .34, ry: .44, rz: .3 } : { cy: .58, rx: .37, ry: .5, rz: .31 };
   const Hc = isB ? { y: 1.04, rx: .31, ry: .28, rz: .28 } : { y: 1.12, rx: .29, ry: .27, rz: .27 };
   const E = isB ? { x: .115, y: .03, z: .245 } : { x: .11, y: .05, z: .22 };
-  const H = new T.Group(); H.position.set(0, Hc.y, .02); H.scale.setScalar(spec.head); G.add(H);
+  const H = new T.Group(); H.position.set(0, Hc.y + Math.min(.4, Math.max(0, spec.gx - 1)) * .22, .02);   // wide builds sit the head a little higher, or the chin sinks into the collar
+  H.scale.setScalar(spec.head); Up.add(H);
   const eyes = [eye(-E.x, E.y, E.z, .036 * (fem ? 1.08 : 1), fem), eye(E.x, E.y, E.z, .036 * (fem ? 1.08 : 1), fem)];
   eyes.forEach(e => H.add(e));
   const arms = [new T.Group(), new T.Group()], feet = [new T.Group(), new T.Group()];
@@ -337,14 +339,14 @@ function buildCharacter(spec) {
 
   Tg.scale.set(spec.gx, 1, spec.gz);
   G.scale.setScalar(spec.h);
-  G.userData = { spec, body: Tg, head: H, eyes, arms, feet, ears, earBase, ph: spec.phase,
+  G.userData = { spec, body: Up, shape: Tg, head: H, eyes, arms, feet, ears, earBase, ph: spec.phase,
     armBase: .08 + (mus - 1) * .12, gx: spec.gx, gz: spec.gz };
   return G;
 }
 
 function animate(ch, t) {
   const u = ch.userData, tt = t + u.ph;
-  u.body.scale.set(u.gx, 1 + Math.sin(tt * 2) * .012, u.gz);
+  u.shape.scale.set(u.gx, 1 + Math.sin(tt * 2) * .012, u.gz);
   u.head.rotation.y = Math.sin(tt * .7) * .12; u.head.rotation.z = Math.sin(tt * .9) * .03;
   const bl = ((tt % 4.2) > 4.08) ? .1 : 1; u.eyes.forEach(e => e.scale.y = bl);
   u.arms[0].rotation.z = -u.armBase + Math.sin(tt * 1.6) * .05; u.arms[1].rotation.z = u.armBase - Math.sin(tt * 1.6) * .05;

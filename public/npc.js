@@ -109,7 +109,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
       needs: { tired: rnd() * 0.5, hunger: rnd() * 0.7, social: rnd() * 0.7, fun: rnd() * 0.7, shop: rnd() * 0.7, caffeine: rnd() * 0.7 },
       friends: [], recent: {}, x: 0, z: 0, y: 0, hd: rnd() * TAU, spd: 0, cruise: 3.4, mv: 0, state: ST.THINK, timer: 0,
       script: null, si: 0, kind: null, path: null, pi: 0, direct: false, inside: null, pose: 'stand', face: null,
-      doing: '', icon: '', say: null, wave: 0, greetCool: rnd() * 10, chatCool: rnd() * 15, chat: null, stuckT: 0, sx: 0, sz: 0, stucks: 0, pathFails: 0, lookAmt: 0,
+      doing: '', icon: '', say: null, wave: 0, greetCool: rnd() * 10, chatCool: rnd() * 15, chat: null, stuckT: 0, sx: 0, sz: 0, stucks: 0, pathFails: 0, lookAmt: 0, lookYaw: 0,
       mesh: null, shadowOn: true, label: null, bedCheck: rnd() * 2, talkT: 0, speak: 0, mood: 'neutral', fwait: false, repath: 0
     };
     a.bed = 21.2 + a.traits.night * 2.4; a.wake = 5.4 + r() * 2.0;
@@ -432,6 +432,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     /* gestures */
     const ps = (a.state === ST.CHAT || (a.state === ST.TALK && a.speak > 0)) ? 'chat' : (a.state === ST.IDLE ? a.pose : 'stand');
     const tt = t + u.ph;
+    u.head.rotation.x = 0;                                                           // or a nod / sip stays stuck on the neck afterwards
     if (a.wave > 0) { u.arms[1].rotation.z = 2.25 + Math.sin(tt * 9) * 0.3; u.arms[1].rotation.x = 0; }
     else if (ps === 'drink') { const s = 0.5 + 0.5 * Math.sin(tt * 0.9); u.arms[1].rotation.x = -1.35 * s; u.arms[1].rotation.z = u.armBase * 0.5; u.head.rotation.x = -0.18 * s; }
     else if (ps === 'knock') { u.arms[1].rotation.x = -1.2 + Math.sin(tt * 11) * 0.35; }
@@ -440,10 +441,11 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     const px = ctx.player.x - a.x, pz = ctx.player.z - a.z, pd = Math.hypot(px, pz);
     const want = (pd < 7 && a.state !== ST.INSIDE) ? 1 : (ps === 'look' ? 0.6 : 0);
     a.lookAmt += (want - a.lookAmt) * Math.min(1, dt * 4);
-    if (a.lookAmt > 0.02) {
-      const tgt = pd < 7 ? angDiff(a.hd, Math.atan2(px, pz)) : Math.sin(tt * 0.5) * 0.9;
-      u.head.rotation.y = clamp(tgt, -1.0, 1.0) * a.lookAmt;
-    }
+    /* a neck only turns so far: never look behind, turn less while walking, and ease there so the head cannot snap from side to side */
+    const rel = pd < 7 ? angDiff(a.hd, Math.atan2(px, pz)) : Math.sin(tt * 0.5) * 0.7;
+    const tgt = Math.abs(rel) > 1.9 ? 0 : clamp(rel, -0.7, 0.7) * (sp > 0.3 ? 0.5 : 1);
+    a.lookYaw += (tgt - a.lookYaw) * Math.min(1, dt * 4);
+    u.head.rotation.y += (a.lookYaw - u.head.rotation.y) * a.lookAmt;
   }
 
   /* ===================================================================== labels (name + what they are up to) */
