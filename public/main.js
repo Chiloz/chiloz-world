@@ -49,6 +49,8 @@ import { LC, SPUR, waterY } from './parkfield.js';
 import { createRoads } from './roads.js';
 import { createTown } from './townbuild.js';
 import { createStreetLights } from './streetlights.js';
+import { createPeaks } from './peaks.js';
+import { extraLamps } from './lampfill.js';
 import { createParkPlay } from './parkplay.js';
 import { roadNearest } from './layout.js';
 import { createCoffeeShop } from './coffeeshop.js';
@@ -132,7 +134,7 @@ const audio = createAudio();                                               // ON
 
 /* ---------- state ---------- */
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
-let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, hollow, under, beach, boards, hotel, actions;
+let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
 let net, remote, homes, acct, talk;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
@@ -260,7 +262,9 @@ async function boot() {
   await step('Building the town', 14, () => {                                                                           // streets, civic square, shops, school, church, mosque, ~56 homes, football ground
     town = createTown({ scene, terrainH });
     const dirTo = l => { let best = 1e9, ba = 0; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, d = roadNearest(l.x + Math.cos(a) * 3, l.z + Math.sin(a) * 3); if (d < best) { best = d; ba = a; } } return ba; };
-    lamps = createStreetLights({ scene, lamps: town.lamps, terrainH, dirTo });
+    const fill = extraLamps(town.lamps);
+    fill.forEach(l => house.colliders.push({ x0: l.x - 0.15, x1: l.x + 0.15, z0: l.z - 0.15, z1: l.z + 0.15 }));
+    lamps = createStreetLights({ scene, lamps: town.lamps.concat(fill), terrainH, dirTo });
   });
   await step('Brewing at The Daily Cup', 5, () => { coffee = createCoffeeShop({ scene, terrainH }); });               // building, patio, car park
   await step('Opening Riverdale Mall', 12, () => { mall = createMall({ scene, terrainH }); });                         // 3 floors, escalators, shops, car park
@@ -272,6 +276,7 @@ async function boot() {
   });
   await step('Waking the mountain', 6, () => {
     mountain = createMountain({ scene, terrainH, colliders: house.colliders });
+    peaks = createPeaks({ scene, colliders: house.colliders, coarse: window.matchMedia('(pointer: coarse)').matches });
     hollow = createHollow({ scene, terrainH, colliders: house.colliders, audio });
     beach = createBeach({ scene, terrainH, colliders: house.colliders });
     hotel = createHotel({ scene, terrainH });
@@ -296,11 +301,12 @@ async function boot() {
   /* what the player walks on / into: the house + the park together */
   world = {
     colliders: house.colliders, spawn: villa.spawn, deckAt: (x, z) => park.deckAt(x, z) || roads.deckAt(x, z),
-    tooSteep: (x0, z0, x1, z1) => tooSteep(terrainH, x0, z0, x1, z1),
+    tooSteep: (x0, z0, x1, z1) => tooSteep(terrainH, x0, z0, x1, z1) || peaks.tooSteep(x0, z0, x1, z1),
     blockedAt: (x, z, fy) => hotel.blockedAt(x, z, fy) || mall.blockedAt(x, z, fy) || villa.blockedAt(x, z, fy), drift: (x, z, fy, dt) => mall.drift(x, z, fy, dt),
     floorAt: (x, z, fy) => {
       if (under && under.active) return under.layer.floorAt(x, z);                // under the mountain
       const ho = hotel.floorAt(x, z, fy); if (ho !== null) return ho;           // hotel: 4 floors, stairs, lift, pool
+      const pk = peaks.floorAt(x, z); if (pk !== null) return pk;                  // THE FALLS (second mountain)
       const m = mall.floorAt(x, z, fy); if (m !== null) return m;                // the mall (several floors, escalators)
       const vi = villa.floorAt(x, z, fy); if (vi !== null) return vi;              // the villa (two floors, stair, deck)
       const f = park.floorAt(x, z); if (f !== null) return Math.max(f, terrainH(x, z));
@@ -563,7 +569,7 @@ async function boot() {
   };
   window.penguin = window.chiloz = window.meadow;
   if (window.__city) window.meadow.city = () => window.__city.stats();
-  window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach(); window.meadow.hotel = () => goHotel(); window.meadow.hotelApi = hotel; window.meadow.actions = actions;
+  window.meadow.falls = () => { controls.teleport(peaks.spawn.x, peaks.spawn.z); controls.setLook(peaks.spawn.yaw, peaks.spawn.pitch); }; window.meadow.peaks = peaks; window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach(); window.meadow.hotel = () => goHotel(); window.meadow.hotelApi = hotel; window.meadow.actions = actions;
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {

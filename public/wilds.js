@@ -5,6 +5,7 @@
    Used by the terrain, trees, cabins, collisions, minimap and the residents' nav grid. Imports only config.js. */
 import { clamp, smooth } from './config.js';
 
+import { PEAKS, peaksQ } from './config.js';
 export const MOUNTAIN = { name: 'THE MOUNTAIN', x: 66, z: -236, rx: 100, rz: 82, h: 125 };   // names are placeholders until the owner picks them
 export const HOLLOW = { name: 'THE HOLLOW', x: -255, z: -258, r: 38 };
 export const SUMMIT_Q = 0.11;                 // inside this the top is flat
@@ -95,17 +96,17 @@ export function wildPaint(x, z) {
 }
 export const inHollow = (x, z, margin = 0) => Math.hypot(x - HOLLOW.x, z - HOLLOW.z) < HOLLOW.r + margin;
 /* is this ground part of the wilderness (cabins must not stand here) */
-export const inWilds = (x, z, margin = 0) => qOf(x, z) < 1 + margin / MOUNTAIN.rz || inHollow(x, z, margin);
+export const inWilds = (x, z, margin = 0) => peaksQ(x, z) < 1 + margin / PEAKS.rz || qOf(x, z) < 1 + margin / MOUNTAIN.rz || inHollow(x, z, margin);
 /* no ordinary green trees: the haunted clearing, the high slopes, the trail and the cave ledges */
 export function wildNoTree(x, z) {
-  if (inHollow(x, z, 1)) return true;
+  if (inHollow(x, z, 1) || peaksQ(x, z) < 1.04) return true;
   if (x > HOLLOW.x && x < HOLLOW.x + HOLLOW.r + 16 && Math.abs(z - HOLLOW.z) < 9) return true;   // keep the way in (and its sign) in view
   if (!inBox(x, z)) return false;
   if (mountainRise(x, z) > 26 || trailNearest(x, z).d < 4.5) return true;
   return CAVE_SITES.some(c => Math.hypot(x - c.x, z - c.z) < 12);
 }
 /* residents and animals stay off the mountain and out of the hollow */
-export const wildNoWalk = (x, z) => inHollow(x, z) || (inBox(x, z) && mountainRise(x, z) > 2.5);
+export const wildNoWalk = (x, z) => peaksQ(x, z) < 1.02 || inHollow(x, z) || (inBox(x, z) && mountainRise(x, z) > 2.5);
 
 /* too steep to walk UP (walking down is always allowed). The trail is the way to the top. */
 export function tooSteep(groundH, x0, z0, x1, z1) {
@@ -118,5 +119,5 @@ export function tooSteep(groundH, x0, z0, x1, z1) {
 
 /* GLSL: 0 = no grass tufts (bare rock / dead soil), 1 = normal meadow */
 export function glslWildClear(f) {
-  return `smoothstep(1.0, 1.07, length((p - vec2(${f(MOUNTAIN.x)}, ${f(MOUNTAIN.z)})) / vec2(${f(MOUNTAIN.rx)}, ${f(MOUNTAIN.rz)}))) * smoothstep(${f(HOLLOW.r - 6)}, ${f(HOLLOW.r + 4)}, distance(p, vec2(${f(HOLLOW.x)}, ${f(HOLLOW.z)})))`;
+  return `smoothstep(0.98, 1.04, length((p - vec2(${f(PEAKS.x)}, ${f(PEAKS.z)})) / vec2(${f(PEAKS.rx)}, ${f(PEAKS.rz)}))) * smoothstep(1.0, 1.07, length((p - vec2(${f(MOUNTAIN.x)}, ${f(MOUNTAIN.z)})) / vec2(${f(MOUNTAIN.rx)}, ${f(MOUNTAIN.rz)}))) * smoothstep(${f(HOLLOW.r - 6)}, ${f(HOLLOW.r + 4)}, distance(p, vec2(${f(HOLLOW.x)}, ${f(HOLLOW.z)})))`;
 }

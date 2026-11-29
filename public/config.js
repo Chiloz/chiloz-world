@@ -1,5 +1,8 @@
 /* Shared constants + tiny math helpers. Units: 1 world unit = 1 metre. +X = east, +Y = up, -Z = north. */
 export const DEG = Math.PI / 180, TAU = Math.PI * 2;
+/* second mountain ("THE FALLS", name is the owner's to change): model units x these scales, flat ground under it */
+export const PEAKS = { name: 'THE FALLS', x: -112, z: -266, sx: 5.6, sy: 6, sz: 4.6, y: 0.8, rx: 60, rz: 49 };
+export const peaksQ = (x, z) => Math.hypot((x - PEAKS.x) / PEAKS.rx, (z - PEAKS.z) / PEAKS.rz);
 export const SIZE = 640, HALF = SIZE / 2;   // terrain edge length (m) and half-length (grown from 500 m in Phase 2)
 export const TILE = 8;                      // one ground texture tile covers 8 m
 export const EYE = 1.7;                     // eye height above ground (m)

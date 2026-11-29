@@ -28,10 +28,10 @@ const ZONES = ['meadow', 'woods', 'shore', 'street', 'park', 'mall', 'indoors', 
 /* level of each bed in each zone (0..1), in ZONES order */
 const MIX = {
   //           meadow woods shore street park  mall  indoors villa
-  windLow:  [1.00, 0.55, 0.90, 0.80, 0.70, 0.05, 0.25, 0.20],
-  windBody: [1.00, 0.60, 0.90, 0.80, 0.75, 0.03, 0.15, 0.12],
-  windGust: [1.00, 0.50, 0.90, 0.70, 0.70, 0.00, 0.08, 0.06],
-  air:      [1.00, 0.80, 1.00, 1.00, 1.00, 0.00, 0.00, 0.00],
+  windLow:  [0.70, 0.20, 0.60, 0.15, 0.30, 0.00, 0.00, 0.00],
+  windBody: [0.70, 0.25, 0.60, 0.15, 0.30, 0.00, 0.00, 0.00],
+  windGust: [0.60, 0.15, 0.55, 0.10, 0.20, 0.00, 0.00, 0.00],
+  air:      [0.50, 0.30, 0.50, 0.30, 0.35, 0.00, 0.00, 0.00],
   leaves:   [0.12, 1.00, 0.30, 0.30, 0.60, 0.00, 0.05, 0.04],
   grass:    [1.00, 0.35, 0.50, 0.25, 0.70, 0.00, 0.00, 0.00],
   birds:    [0.45, 0.90, 0.40, 0.35, 0.80, 0.00, 0.12, 0.10],
@@ -182,12 +182,12 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
     const chorus = day * (0.55 + 0.45 * (1 - smooth(8, 40, elev))) * calm * dry;       // fullest in the low morning / evening sun; birds shelter in the rain
     const doveAmt = smooth(2, 9, elev) * (1 - smooth(34, 55, elev)) * calm * dry;
 
-    audio.bedGain('windLow', (0.016 + 0.20 * ep) * lvl('windLow'), 0.25);
-    audio.bedGain('windBody', (0.010 + 0.17 * ep) * lvl('windBody'), 0.2); audio.bedFreq('windBody', 260 + 420 * Math.min(e, 2), 0.3);
-    audio.bedGain('windGust', 0.17 * Math.pow(Math.max(0, e - 0.2), 1.4) * (0.4 + gust) * lvl('windGust'), 0.25); audio.bedFreq('windGust', 380 + 700 * gust * Math.min(1.5, e + 0.2), 0.35);
-    audio.bedGain('air', (0.010 + 0.022 * (1 - Math.min(1, e / 1.2))) * lvl('air'), 0.3);
-    audio.bedGain('leaves', (0.006 + 0.10 * Math.pow(e, 1.3)) * Math.max(lvl('leaves'), 0.9 * prox * (1 - indoor)), 0.3);
-    audio.bedGain('grass', (0.003 + 0.040 * Math.pow(e, 1.2)) * lvl('grass'), 0.3);
+    audio.bedGain('windLow', (0.002 + 0.035 * ep) * lvl('windLow'), 0.25);
+    audio.bedGain('windBody', (0.001 + 0.028 * ep) * lvl('windBody'), 0.2); audio.bedFreq('windBody', 260 + 420 * Math.min(e, 2), 0.3);
+    audio.bedGain('windGust', 0.025 * Math.pow(Math.max(0, e - 0.5), 1.4) * (0.4 + gust) * lvl('windGust'), 0.25); audio.bedFreq('windGust', 380 + 700 * gust * Math.min(1.5, e + 0.2), 0.35);
+    audio.bedGain('air', (0.004 + 0.008 * (1 - Math.min(1, e / 1.2))) * lvl('air'), 0.3);
+    audio.bedGain('leaves', (0.003 + 0.035 * Math.pow(e, 1.3)) * Math.max(lvl('leaves'), 0.9 * prox * (1 - indoor)), 0.3);
+    audio.bedGain('grass', (0.001 + 0.012 * Math.pow(e, 1.2)) * lvl('grass'), 0.3);
     audio.bedGain('birds', 0.085 * chorus * lvl('birds'), 0.6);
     audio.bedGain('doves', 0.07 * doveAmt * lvl('doves'), 0.8);
     audio.bedGain('crickets', 0.075 * night * (1 - 0.6 * rain) * lvl('crickets'), 0.8);
@@ -196,7 +196,7 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
     audio.bedGain('roof', 0.11 * Math.pow(rain, 1.1) * lvl('roof'), 0.7);
 
     const dTown = Math.hypot(Math.max(-215 - p.x, 0, p.x + 60), Math.max(-215 - p.z, 0, p.z - 50));
-    audio.bedGain('city', (0.05 + 0.07 * Math.min(e, 1.6)) * (1 - smooth(5, 55, dTown)) * (1 - indoor), 0.8);
+    audio.bedGain('city', (0.006 + 0.012 * Math.min(e, 1.6)) * (1 - smooth(5, 55, dTown)) * (1 - indoor), 0.8);
     const sz = clamp(p.z, -318, 20);
     audio.place('surf', seaX(sz) + 2, SEA_Y + 0.4, sz); audio.setLevel('surf', (0.65 + 0.35 * Math.min(1, s)) * (1 - 0.8 * indoor));
 

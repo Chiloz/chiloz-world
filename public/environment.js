@@ -605,8 +605,8 @@ export function createEnvironment({ scene, renderer, lights }) {
   /* ---------- 7. time of day ---------- */
   const sunDir = new THREE.Vector3(), moonDir = new THREE.Vector3();
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3();
-  const NIGHT_AMBIENT = new THREE.Color(0.10, 0.16, 0.42).convertSRGBToLinear();
-  const NIGHT_GROUND = new THREE.Color(0.02, 0.03, 0.07);
+  const NIGHT_AMBIENT = new THREE.Color(0.38, 0.48, 0.68).convertSRGBToLinear();
+  const NIGHT_GROUND = new THREE.Color(0.14, 0.18, 0.22);
   const MOON_LIGHT = new THREE.Color(0.55, 0.68, 1.0);
 
   /* palette keyed on sun elevation in degrees (display-space colours) */
@@ -723,7 +723,7 @@ export function createEnvironment({ scene, renderer, lights }) {
       mixv(zen[0] * 1.2 + 0.05, hor[0], tw), mixv(zen[1] * 1.2 + 0.05, hor[1], tw), mixv(zen[2] * 1.2 + 0.05, hor[2], tw)
     ).convertSRGBToLinear().lerp(NIGHT_AMBIENT, nt);
     hemi.groundColor.setRGB(hor[0] * 0.35, hor[1] * 0.4, hor[2] * 0.22).convertSRGBToLinear().lerp(NIGHT_GROUND, nt);
-    hemi.intensity = Math.max(k.hemi * (1 + 0.12 * g), 0.20 * nt) + 1.4 * wx.flash;
+    hemi.intensity = Math.max(k.hemi * (1 + 0.12 * g), 0.9 * nt) + 1.4 * wx.flash;
     renderer.toneMappingExposure = k.exp * (1 + 0.06 * g);
 
     /* what the lamps listen to: night, or a storm dark enough to switch them on */

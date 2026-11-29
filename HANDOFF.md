@@ -1,5 +1,12 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-29 (later): THE FALLS, quieter wind, more lamps
+- Second mountain west of the old one (`public/peaks.js`, model in `public/assets/models/peaks/`, generator in `incoming/mountain2/`; position and scale are `PEAKS` in `config.js`; name is a stand-in). Waterfalls and lake use `waterfx.js`. The model is reshaped on load so the lake can be seen and walked into. Trees and rocks on it are code-built. Shallow wade only: no splashes or swimming there, and no waterfall sound.
+- Cabins 3, 4, 5 and 8 (list order from 1) moved to make room; numbers unchanged.
+- Wind, grass, leaf and city-wind sound levels cut hard (`ambience.js`).
+- Extra lamps: `public/lampfill.js` (roads, beach, cabins, park lake, both mountains; The Hollow stays dark). Night ambient light raised (`environment.js`).
+- Checked headless; NOT heard (sound) or speed-tested on a real device.
+
 ## 2026-11-29: real water
 - New `public/waterfx.js`: one shared water look (wave and caustic textures built in code, sky + cloud reflections, sun/moon glitter, see-through depth). Used by the lake, river, sea, villa pool, hotel pool, both hotel tubs and the three fountains (hotel court, town square, mall; with moving jets).
 - Sea has real rolling swell; hotel pool has a tiled basin with caustics and lane lines; the mall fountain water is no longer hidden inside a marble slab.
