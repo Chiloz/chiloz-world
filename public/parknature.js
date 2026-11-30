@@ -10,6 +10,7 @@
 /* global THREE */
 import { patchTreeMaterial } from './trees.js';
 import { LC, LAKE, WL, RING_Q, SPUR, discs, STREAM, lakePoint, lakeQ, streamNearest, streamPointAt, waterY } from './parkfield.js';
+import { roadNearestBase } from './layout.js';
 import { rockTexture, lilyTexture, reedTexture } from './parktex.js';
 import { mergeGeometries } from './merge.js';
 import { mulberry32, TAU, clamp, smooth } from './config.js';
@@ -53,6 +54,7 @@ export function createParkNature({ scene, terrainH, docks = [], bridge = null })
     return g;
   }
   function addRock(x, z, s, opt = {}) {
+    if (roadNearestBase(x, z) < 3.2 + s) return;                       // never on a road or bridge
     const set = rockSets[(rng() * VARIANTS) | 0], y = terrainH(x, z) + s * (opt.lift === undefined ? 0.12 : opt.lift);
     set.push({ x, y, z, s, yaw: rng() * TAU, tilt: (rng() - 0.5) * 0.35, sq: 0.8 + rng() * 0.45 });
     if (s > 0.42) { const h = s * 0.78; colliders.push({ x0: x - h, x1: x + h, z0: z - h, z1: z + h }); }

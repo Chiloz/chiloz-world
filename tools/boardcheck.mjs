@@ -2,7 +2,7 @@
 const P = new URL('../public/', import.meta.url).href;
 const [{ BILLBOARDS }, L, T, F] = await Promise.all(['billboardplan.js', 'layout.js', 'townplan.js', 'parkfield.js'].map(f => import(P + f)));
 const rects = T.townBuildingRects().map(o => o.r);
-const CITY = { x0: -199, x1: -71, z0: -214, z1: -126 };
+const CITY = { x0: -54, x1: 74, z0: -204, z1: -116 };
 let bad = 0;
 BILLBOARDS.forEach(([x, z, rot, w], i) => {
   const c = Math.cos(rot), s = Math.sin(rot), why = new Set();
@@ -14,7 +14,7 @@ BILLBOARDS.forEach(([x, z, rot, w], i) => {
     if (L.inCabin(px, pz, 1)) why.add('cabin');
     if (px > CITY.x0 && px < CITY.x1 && pz > CITY.z0 && pz < CITY.z1) why.add('city plaza');
     if (F.streamNearest(px, pz).d < 5 || F.lakeQ(px, pz) < 1.5 || F.seaD(px, pz) > -4) why.add('water');
-    if (Math.abs(px) > 312 || Math.abs(pz) > 312) why.add('edge');
+    if (Math.abs(px) > 480 || Math.abs(pz) > 480) why.add('edge');
   }
   if (why.size) { bad++; console.log(i, x, z, [...why].join(',')); }
 });

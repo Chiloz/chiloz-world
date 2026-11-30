@@ -85,8 +85,8 @@ t('presence: a guest can read', 'guest', 'read', '/presence', undefined, 'allow'
 t('presence: a guest can publish their position', 'guest', 'set', `/presence/${UID}`, pres(), 'allow');
 t('presence: signed out cannot publish', 'anon', 'set', `/presence/${UID}`, pres(), 'deny');
 t("presence: cannot publish as somebody else", 'other', 'set', `/presence/${UID}`, pres(), 'deny');
-t('presence: x beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 3300 }), 'deny');
-t('presence: z beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ z: -3300 }), 'deny');
+t('presence: x beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 5100 }), 'deny');
+t('presence: z beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ z: -5100 }), 'deny');
 t('presence: sky-high y refused', 'guest', 'set', `/presence/${UID}`, pres({ y: 900 }), 'deny');
 t('presence: yaw out of range refused', 'guest', 'set', `/presence/${UID}`, pres({ yaw: 400 }), 'deny');
 t('presence: action code 29 allowed', 'guest', 'set', `/presence/${UID}`, pres({ a: 29 }), 'allow');
@@ -95,15 +95,15 @@ t('presence: a string position refused', 'guest', 'set', `/presence/${UID}`, pre
 t('presence: a missing field refused', 'guest', 'set', `/presence/${UID}`, (() => { const p = pres(); delete p.yaw; return p; })(), 'deny');
 t('presence: an extra field refused', 'guest', 'set', `/presence/${UID}`, pres({ name: 'x' }), 'deny');
 t('presence: a timestamp from the future refused', 'guest', 'set', `/presence/${UID}`, pres({ t: 9999999999999 }), 'deny');
-t('presence: a guest inside the Villa plot is refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 60, z: 2100 }), 'deny');
-t('presence: another Google account inside the Villa plot is refused', 'google', 'set', `/presence/${UID}`, pres({ x: 60, z: 2100 }), 'deny');
-t('presence: a guest on the plot corner edge is refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 300, z: 1930 }), 'deny');
-t('presence: a guest just outside the plot (gate side) is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 200, z: 1920 }), 'allow');
-t('presence: a guest just east of the plot is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 301, z: 2100 }), 'allow');
-t('presence: a guest just west of the plot is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: -241, z: 2100 }), 'allow');
-t('presence: the penguin owner may be inside the Villa plot', 'penguin', 'set', `/presence/${UID}`, pres({ x: 60, z: 2100, y: 33 }), 'allow');
-t('presence: the bunny owner may be inside the Villa plot', 'bunny', 'set', `/presence/${UID}`, pres({ x: 60, z: 2100, y: 33 }), 'allow');
-t('presence: owner email that is not verified is refused inside the plot', 'penguinNoVerify', 'set', `/presence/${UID}`, pres({ x: 60, z: 2100 }), 'deny');
+t('presence: a guest inside the Villa plot is refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380 }), 'deny');
+t('presence: another Google account inside the Villa plot is refused', 'google', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380 }), 'deny');
+t('presence: a guest on the plot corner edge is refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 2140, z: 3210 }), 'deny');
+t('presence: a guest just outside the plot (gate side) is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 2040, z: 3200 }), 'allow');
+t('presence: a guest just east of the plot is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 2141, z: 3380 }), 'allow');
+t('presence: a guest just west of the plot is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 1599, z: 3380 }), 'allow');
+t('presence: the penguin owner may be inside the Villa plot', 'penguin', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380, y: 33 }), 'allow');
+t('presence: the bunny owner may be inside the Villa plot', 'bunny', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380, y: 33 }), 'allow');
+t('presence: owner email that is not verified is refused inside the plot', 'penguinNoVerify', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380 }), 'deny');
 t('presence: you may remove your own presence (disconnect)', 'guest', 'remove', `/presence/${UID}`, undefined, 'allow', { presence: { [UID]: pres({ t: OLD }) } });
 t("presence: you may not remove somebody else's", 'other', 'remove', `/presence/${UID}`, undefined, 'deny', { presence: { [UID]: pres({ t: OLD }) } });
 

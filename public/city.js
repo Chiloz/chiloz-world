@@ -1,7 +1,7 @@
 /* city.js: NEW CITY, 15 buildings: 3 from the Downtown City MegaKit and 12 built in citytowers.js (Phase 8). Packed by tools/glb/packcity.mjs.
    .glb files are cached immutable for a year: any change to the model needs a NEW file name (v3, v4...).
    Loads after the world is playable; if it fails there is just an empty paved square. ?city=0 turns it off. */
-export const CITY = { x: -135, z: -165 };           // front line of the middle row, facing south to town; the plaza is in townplan.js
+export const CITY = { x: 10, z: -155 };             // front line of the middle row, facing south; the plaza is in townplan.js
 import { createTowers } from './citytowers.js';
 
 const BASE = 'assets/models/city/';

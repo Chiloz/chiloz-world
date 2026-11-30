@@ -224,12 +224,25 @@ export function createWater({ scene, terrainH }) {
     stream.frustumCulled = false; stream.renderOrder = 4; stream.name = 'stream'; scene.add(stream);
   }
 
+  /* the source: a tumble of boulders where the river rises in the north-west woods, so it does not just stop */
+  {
+    const a = STREAM_PTS[STREAM_PTS.length - 1], b = STREAM_PTS[STREAM_PTS.length - 2];
+    let ux = a.x - b.x, uz = a.z - b.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;      // pointing upstream
+    const mat = new THREE.MeshStandardMaterial({ color: 0x77736a, flatShading: true, roughness: 0.95 });
+    [[0.6, 0, 1.9], [0.2, 2.6, 1.3], [0.1, -2.7, 1.5], [2.4, 1.2, 1.5], [2.6, -1.4, 1.1], [-1.2, 3.4, 0.8], [-1.6, -3.5, 0.9]].forEach(([along, side, r], i) => {
+      const x = a.x + ux * along - uz * side, z = a.z + uz * along + ux * side;
+      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat);
+      rock.position.set(x, terrainH(x, z) + r * 0.3, z); rock.rotation.set(i * 1.3, i * 2.1, i * 0.7); rock.scale.y = 0.75;
+      rock.castShadow = rock.receiveShadow = true; scene.add(rock);
+    });
+  }
+
   /* the sea: strips that follow the shoreline and run out to the horizon, past the map edge */
   {
     const OFF = [-1.6, -0.6, 0, 1.2, 3, 5, 7, 10, 13, 16, 19, 22, 25, 28, 32, 36, 41, 47, 54, 62, 72, 85, 100, 120, 150, 220, 700], pos = [], sh = [], idx = [], zs = [];
     for (let z = -720; z < -330; z += 30) zs.push(z);
-    for (let z = -330; z <= 60; z += 3) zs.push(z);
-    for (let z = 72; z <= 720; z += 24) zs.push(z);                        // the coast carries on south to the edge of the bigger map
+    for (let z = -330; z <= 420; z += 4) zs.push(z);
+    for (let z = 432; z <= 720; z += 24) zs.push(z);
     zs.forEach(z => OFF.forEach(o => { pos.push(seaX(z) + o, SEA_Y, z); sh.push(o); }));
     const W = OFF.length;
     for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d); }

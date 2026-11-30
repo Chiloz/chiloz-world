@@ -10,7 +10,7 @@ export function extraLamps(existing) {
   const out = [], near = (x, z, r) => existing.some(l => Math.hypot(l.x - x, l.z - z) < r) || out.some(l => Math.hypot(l.x - x, l.z - z) < r);
   const add = (x, z, r = 20) => {
     if (Math.abs(x) > HALF - 6 || Math.abs(z) > HALF - 6 || streamNearest(x, z).d < 4 || lakeQ(x, z) < 1.12 || seaD(x, z) > -3 || inHollow(x, z, 8) || near(x, z, r)) return;
-    if (roadNearestBase(x, z) < 3.3 || inHotel(x, z, 2) || (Math.abs(x - 19.8) < 11 && z > -342 && z < -290) || Math.hypot(x - 184.2, z + 47) < 12 || Math.hypot(x - 20, z - 193) < 7) return;   // never on tarmac or across a gate
+    if (roadNearestBase(x, z) < 3.3 || inHotel(x, z, 2) || (Math.abs(x - 19.8) < 11 && z > -342 && z < -290) || Math.hypot(x - 184.2, z + 47) < 12 || Math.hypot(x - 204, z - 321) < 7) return;   // never on tarmac or across a gate
     out.push({ x, z, h: 5.4, k: 'lane' });
   };
   Object.values(ROADS).forEach(P => {

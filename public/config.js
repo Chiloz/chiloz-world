@@ -18,7 +18,7 @@ export const DECL = -7.0 * DEG;             // solar declination on 8 October
    catches the afternoon/sunset light the scene opens on. Terrain is flattened to a pad around it
    (environment.js reads this) and grass is cleared on it. */
 export const HOUSE = {
-  x: 0, z: -25,           // world position of the house centre (middle of the map, as on the 3D world map)
+  x: 135, z: 5,           // world position of the house centre (east of River Side Mall on the master map)
   rot: -Math.PI / 2,      // rotation about Y (multiples of 90 deg): local +Z (front) -> world -X (west)
   doorX: 0.5,             // front-door offset in the house's local frame (see house.js)
   padHalf: 12,            // flat terrain pad half-size (m)
@@ -29,9 +29,9 @@ export const HOUSE = {
    Local frame: +Z = FRONT (the pool / garden facade, facing NORTH toward the road), +X = right seen from the front, y = 0 is the flat plot pad.
    rot = PI turns local +Z to world -Z, so local (lx, lz) -> world x = VILLA.x - lx, z = VILLA.z - lz (axis-aligned quarter turn, boxes stay boxes). */
 export const VILLA = {
-  x: 6, z: 212, rot: Math.PI,
-  plot: { x: 3, z: 210, hx: 27, hz: 17 },        // fenced plot (world box): x -24..30, z 193..227
-  pad:  { x: 3, z: 210, hx: 31, hz: 21, blend: 12 }   // flat terrain pad (world box)
+  x: 190, z: 340, rot: Math.PI,                   // bottom right of the master map, by the beach
+  plot: { x: 187, z: 338, hx: 27, hz: 17 },        // fenced plot (world box): x 160..214, z 321..355
+  pad:  { x: 187, z: 338, hx: 31, hz: 21, blend: 12 }   // flat terrain pad (world box)
 };
 export function villaToWorld(lx, lz, out = {}) { out.x = VILLA.x - lx; out.z = VILLA.z - lz; return out; }
 /* world AABB {x,z,hx,hz} of a villa-local box (centre + half sizes) */

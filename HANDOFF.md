@@ -1,5 +1,42 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-30 (night): MASTER MAP REARRANGEMENT
+
+**Deploy needs the database rules too:** `git pull && firebase deploy --only hosting,database` (the Villa privacy box moved; the old rules also refused positions beyond 320 m).
+
+### Where things are now (world metres, +X east, -Z north)
+| Place | Centre (x, z) | Before |
+|---|---|---|
+| The Hollow, The Mountain, Samfya Grand hotel, coffee shop | unchanged | |
+| KOPALA City (15 buildings) | (10, -160) | (-135, -165) |
+| Football pitch | (-200, -110) | (45, -105) |
+| Riverdale Mall | (20, 45) | (175, 175) |
+| Mini Town (grid, 18 town buildings, market) | (-201, 110) | (-141, -40) |
+| Park and lake | (20, 225) | (-140, 150) |
+| The Villa | (190, 340) | (6, 212) |
+| Old house | (135, 5) | (0, -25) |
+| Lane houses | frozen in `public/housedata.js` (ids unchanged) | seeded |
+
+- River: rises at boulders in the north-west woods (-175, -325), runs south to the park lake. It no longer starts at the sea. The sea and beach now run the whole east side.
+- Roads: same tarmac system, new control points in `layout.js` (`CTRL`, `JUNCTIONS`): city ring, park ring, pitch loop, spurs. Roads may now cross the river more than once.
+- Cabins 3, 5, 7, 8, 11, 12 (list order from 1) moved; numbers unchanged. Billboards re-placed.
+- Saved positions from before 2 December 2026 (UTC) are ignored once, so returning players start at home (`MAP_MOVED` in `main.js`). If deploying later than that, move the date forward.
+
+### Fitting adjustments
+- Buildings were not resized or rotated. The mall still faces west (its car park meets the road on that side); the picture draws it facing south.
+- Mini Town moved as one grid, so the market is in its south-east corner rather than a separate block below.
+- Coffee shop, old house and lane houses are not on the picture: kept in the east, south-east and far west.
+
+### Names left as they are (owner to decide)
+The picture says "River Side Mall" and "Samfya Grand Hotel"; signs in the game still say "Riverdale Mall" and "JOKACHI Grand Samfya".
+
+### Checks
+Passed: wildstest, boardcheck, townaudit, rulescheck (102), govtest, skyshare, workertest (38), mptest (48; Villa coordinates updated). Headless: every road and 18 destinations reachable on the residents' nav grid; walked all four bridges, the hotel gate and the house path (a boulder on the park-ring bridge was found and removed). The walk into the mall car park stopped at x -38.7, about 9 m short of its target; not investigated. harness.mjs (Pixel 5 quick) fails its budgets before and after; town square draw calls 469 -> 552 at Low, heap about 15 MB higher, triangles mixed.
+NOT done: real phone, sounds, talktest, walking into every interior, cinema/escalator retest, boards/lamps judged by eye.
+
+### Downtown City MegaKit (inspected only; CC0, free version)
+153 glTF models in `incoming/buildings_props/Downtown_City_MegaKit_Standard_/glTF`. Useful later: `Decal_Crosswalk` (2 tris), `Decal_BrokenLine_Straight`, `Sidewalk_*_3m` (60 tris a straight), `Prop_Bollard`, `Prop_Drain`, `Prop_ManholeCover`. `Street_2Lane` is 6 m wide (ours 5.2 m) and junction pieces are about 24.7 m with fixed curves, so they suit only the straight, square city ring. Suggestion: keep our curved tarmac; add crosswalks and pavements around KOPALA first.
+
 ## 2026-11-30: one big mountain, deep lake, secret grotto, swimming, roads, hotel entrance, real cars
 
 **Deploy now includes database rules** (the map grew, so positions up to ±500 must be accepted):

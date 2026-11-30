@@ -195,9 +195,10 @@ export function createAmbience({ audio, wind, camera, trees = null, getElev = ()
     audio.bedGain('rain', 0.24 * Math.pow(rain, 1.15) * lvl('rain'), 0.7);
     audio.bedGain('roof', 0.11 * Math.pow(rain, 1.1) * lvl('roof'), 0.7);
 
-    const dTown = Math.hypot(Math.max(-215 - p.x, 0, p.x + 60), Math.max(-215 - p.z, 0, p.z - 50));
+    const box = (x0, x1, z0, z1) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.z, 0, p.z - z1));
+    const dTown = Math.min(box(-56, 76, -206, -114), box(-282, -120, 10, 210));      // KOPALA City or Mini Town
     audio.bedGain('city', (0.006 + 0.012 * Math.min(e, 1.6)) * (1 - smooth(5, 55, dTown)) * (1 - indoor), 0.8);
-    const sz = clamp(p.z, -318, 20);
+    const sz = clamp(p.z, -318, 440);
     audio.place('surf', seaX(sz) + 2, SEA_Y + 0.4, sz); audio.setLevel('surf', (0.65 + 0.35 * Math.min(1, s)) * (1 - 0.8 * indoor));
 
     /* the gusts arrive from upwind: lean that way */

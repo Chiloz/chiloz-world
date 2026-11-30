@@ -11,7 +11,7 @@
    ========================================================================== */
 /* global THREE */
 import { patchTreeMaterial } from './trees.js';
-import { ROADS, ROAD_NAMES, ROAD, FORK, ROAD_START, MALL_JUNCTION } from './layout.js';
+import { ROADS, ROAD_NAMES, ROAD, FORK, ROAD_START, MALL_JUNCTION, JUNCTIONS } from './layout.js';
 import { streamNearest } from './parkfield.js';
 import { woodTexture, stoneTexture } from './parktex.js';
 import { mulberry32, TAU, clamp } from './config.js';
@@ -129,9 +129,7 @@ export function createRoads({ scene, terrainH }) {
   };
 
   const hidden = {}; ROAD_NAMES.forEach(n => { hidden[n] = new Set(); });
-  junction(FORK, 11);
-  junction(MALL_JUNCTION, 10);
-  junction({ x: -60, z: 136 }, 11);                                     // the villa road leaving the park road
+  JUNCTIONS.forEach(j => junction(j, 9));
   /* tarmac along samples i0..i1 of a road, skipping whatever a junction patch already covers */
   function tarmac(name, i0, i1) {
     const P = ROADS[name]; let run = [];
@@ -143,13 +141,16 @@ export function createRoads({ scene, terrainH }) {
   }
 
   ROAD_NAMES.forEach(name => {
-    const P = ROADS[name], near = P.map(p => streamNearest(p.x, p.z).d < 5.6);
-    let i0 = near.indexOf(true), i1 = near.lastIndexOf(true);
-    if (i0 < 0) { tarmac(name, 0, P.length - 1); return; }
-    const EXT = 3; i0 = Math.max(1, i0 - EXT); i1 = Math.min(P.length - 2, i1 + EXT);
-    tarmac(name, 0, i0);
-    tarmac(name, i1, P.length - 1);
-    buildBridge(P.slice(i0, i1 + 1));
+    const P = ROADS[name], near = P.map(p => streamNearest(p.x, p.z).d < 5.6), EXT = 3;
+    let from = 0;
+    for (let i = 0; i < P.length; i++) {                                // a road may cross the river more than once
+      if (!near[i]) continue;
+      let k = i; while (k + 1 < P.length && near[k + 1]) k++;
+      const i0 = Math.max(1, i - EXT), i1 = Math.min(P.length - 2, k + EXT);
+      tarmac(name, from, i0); buildBridge(P.slice(i0, i1 + 1));
+      from = i1; i = k;
+    }
+    tarmac(name, from, P.length - 1);
   });
 
   function ribbonY(p, q) {                      // same height rule as the tarmac, so the deck meets the road exactly
@@ -222,7 +223,10 @@ export function createRoads({ scene, terrainH }) {
       const P = ROADS[name]; let k = 0, bd = 1e9;
       P.forEach((p, i) => { const d = Math.hypot(p.x - J.x, p.z - J.z); if (d < bd) { bd = d; k = i; } });
       if (bd > 2.5) return;
-      for (const dir of [1, -1]) {                                     // walk both ways along this road until we are `reach` away
+      /* a closed loop that starts on this junction has an arm at each end of its sample list */
+      const ends = [P[0], P[P.length - 1]].every(p => Math.hypot(p.x - J.x, p.z - J.z) < 2.5);
+      const visits = ends ? [[0, 1], [P.length - 1, -1]] : [[k, 1], [k, -1]];
+      for (const [k, dir] of visits) {                                     // walk both ways along this road until we are `reach` away
         let i = k; while (P[i + dir] && Math.hypot(P[i].x - J.x, P[i].z - J.z) < reach) i += dir;
         const p = P[i], d = Math.hypot(p.x - J.x, p.z - J.z); if (d < reach * 0.8) continue;
         const q = P[i - dir]; let tx = p.x - q.x, tz = p.z - q.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
@@ -270,7 +274,7 @@ export function createRoads({ scene, terrainH }) {
   }
   disc(ROAD_START.x - 0.8, ROAD_START.z, 3.4, 0.052, plainMat);
   /* the villa road narrows neatly into its gate instead of ploughing into the pillars */
-  surface({ x: 20, z: 191.6 }, [[17.4, 190.4], [18.7, 190.4], [20, 190.4], [21.3, 190.4], [22.6, 190.4], [21.8, 193.2], [20, 193.2], [18.2, 193.2]], plainMat);
+  surface({ x: 204, z: 319.6 }, [[201.4, 318.4], [202.7, 318.4], [204, 318.4], [205.3, 318.4], [206.6, 318.4], [205.8, 321.2], [204, 321.2], [202.2, 321.2]], plainMat);
 
   /* ---------- lamp posts (they only glow at night; no real lights, so it costs nothing) ---------- */
   const lampSpots = [], lampGroup = new THREE.Group(); group.add(lampGroup);
@@ -281,8 +285,8 @@ export function createRoads({ scene, terrainH }) {
       next = p.L + spacing;
       const a = P[i - 1], b = P[Math.min(P.length - 1, i + 1)]; let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
       if (streamNearest(p.x, p.z).d < 14) return;                                     // none near the bridges
-      if ([FORK, MALL_JUNCTION].some(j => Math.hypot(p.x - j.x, p.z - j.z) < 11)) return;
-      if (Math.hypot(p.x - 184.2, p.z + 47) < 12 || Math.hypot(p.x - 20, p.z - 193) < 7) return;   // keep the two gates clear
+      if (JUNCTIONS.some(j => Math.hypot(p.x - j.x, p.z - j.z) < 11)) return;
+      if (Math.hypot(p.x - 184.2, p.z + 47) < 12 || Math.hypot(p.x - 204, p.z - 321) < 7) return;   // keep the two gates clear
       const side = (ri + lampSpots.length) % 2 ? 1 : -1, x = p.x - tz * (ROAD.halfW + 1.3) * side, z = p.z + tx * (ROAD.halfW + 1.3) * side, y = terrainH(x, z);
       lampSpots.push({ x, z, y });
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 4.4, 8), M.iron); post.position.set(x, y + 2.2, z); lampGroup.add(post);
@@ -295,19 +299,17 @@ export function createRoads({ scene, terrainH }) {
   mergeStaticMeshes(lampGroup, { castShadow: true, receiveShadow: false });
 
   /* ---------- the fork signpost ---------- */
-  const lenOf = n => ROADS[n][ROADS[n].length - 1].L;
-  const junctionL = ROADS.coffee.reduce((b, p) => { const d = Math.hypot(p.x - MALL_JUNCTION.x, p.z - MALL_JUNCTION.z); return d < b.d ? { d, L: p.L } : b; }, { d: 1e9, L: 0 }).L;
   const sign = new THREE.Group(); group.add(sign);
   {
-    const sx = FORK.x - 7.6, sz = FORK.z - 3.6, sy = terrainH(sx, sz);
+    const sx = FORK.x + 7, sz = FORK.z - 8, sy = terrainH(sx, sz);
     sign.position.set(sx, sy, sz);
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.0, 0.22), M.woodD); post.position.y = 1.5; sign.add(post);
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.34), M.woodD); cap.position.y = 3.05; sign.add(cap);
     const boards = [
-      { t: 'COFFEE SHOP', s: Math.round(lenOf('coffee') / 10) * 10 + ' m  → east', y: 2.55, dx: -0.05, ry: 0.10 },
-      { t: 'PARK & LAKE', s: Math.round(lenOf('park') / 10) * 10 + ' m  → south-west', y: 2.0, dx: 0.05, ry: -0.08 },
-      { t: 'HOUSE', s: Math.round(lenOf('trunk') / 10) * 10 + ' m  ↑ north', y: 1.45, dx: 0.0, ry: 0.04 },
-      { t: 'RIVERDALE MALL', s: Math.round((junctionL + lenOf('mall')) / 10) * 10 + ' m  → south-east', y: 0.9, dx: 0.0, ry: -0.05 }
+      { t: 'KOPALA CITY', s: '↑ north  → east', y: 2.55, dx: -0.05, ry: 0.10 },
+      { t: 'RIVERDALE MALL', s: '↓ south, then the Park', y: 2.0, dx: 0.05, ry: -0.08 },
+      { t: 'FOOTBALL PITCH', s: '← west, over the bridge', y: 1.45, dx: 0.0, ry: 0.04 },
+      { t: 'MINI TOWN', s: '← west, past the pitch', y: 0.9, dx: 0.0, ry: -0.05 }
     ];
     boards.forEach(b => {
       const tex = boardTexture(b.t, b.s), front = fog(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));

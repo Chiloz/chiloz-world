@@ -387,7 +387,7 @@ async function boot() {
   function goVilla(inside) { if (homes.villaLocked) { if (acct) acct.addChatLine('·', 'The Villa is private. Its gate is shut to everyone but its owners.'); return; } const sp = inside ? villa.spawnInside : villa.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goTown() { const sp = town.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goCoffee() { controls.teleport(coffee.spawn.x, coffee.spawn.z); controls.setLook(coffee.spawn.yaw, coffee.spawn.pitch); }
-  function goCity() { controls.teleport(CITY.x, -110); controls.setLook(0, 0.3); }
+  function goCity() { controls.teleport(CITY.x, CITY.z + 55); controls.setLook(0, 0.3); }
   function goMountain() { const sp = mountain.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goHollow() { const sp = hollow.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goBeach() { controls.teleport(beach.spawn.x, beach.spawn.z); controls.setLook(beach.spawn.yaw, beach.spawn.pitch); }
@@ -442,9 +442,11 @@ async function boot() {
     if (!shared.on) { shared.localMin = clock.dayMinutes; shared.on = true; }
     skyWx.setShared(true); hud.setShared(true); remote.setCap(quality.settings.remotes);
     homes.setVillaLocked(!net.user.owner); net.startPresence(); refreshOwner();
-    const ok = v => Number.isFinite(v) && Math.abs(v) <= 300;
+    const ok = v => Number.isFinite(v) && Math.abs(v) <= 499;
+    /* the whole map was rearranged: a spot saved before that could be inside a building now, so start those players at home */
+    const MAP_MOVED = Date.UTC(2026, 11, 2), fresh = Number(prof.updatedAt) > MAP_MOVED;
     let sp = null;
-    if (!isNew && ok(prof.lastX) && ok(prof.lastZ) && (net.user.owner || !homes.insideVilla(prof.lastX, prof.lastZ))) sp = { x: prof.lastX, z: prof.lastZ, yaw: controls.yaw, pitch: 0 };
+    if (!isNew && fresh && ok(prof.lastX) && ok(prof.lastZ) && (net.user.owner || !homes.insideVilla(prof.lastX, prof.lastZ))) sp = { x: prof.lastX, z: prof.lastZ, yaw: controls.yaw, pitch: 0 };
     if (!sp) goHouse(false); else { controls.teleport(sp.x, sp.z); }
     if (offChat) offChat();
     offChat = net.onChat(m => { const mine = net.user && m.uid === net.user.uid; acct.addChatLine(String(m.name || 'Friend'), m.text, mine); if (!mine) remote.say(m.uid, m.text); });
@@ -579,8 +581,8 @@ async function boot() {
       window.__life = createWildlife({ scene, terrainH, blocked: (x, z) => trees.blocked(x, z) || wildNoWalk(x, z), colliders: house.colliders, herds: {
         cow: at(c0, 16, 14, 3).concat(at(old, 26, 22, 3)),
         bull: at(c0, 22, 6, 1),
-        donkey: at(c1, 12, 14, 2).concat(at({ x: -85, z: 56 }, 0, 0, 2)),
-        dog: at(c0, -8, 10, 1).concat(at(c1, -10, 8, 1), at(old, -10, 14, 1), at({ x: -135, z: -30 }, 0, 0, 1), at(villa.spawn, 6, 14, 1))
+        donkey: at(c1, 12, 14, 2).concat(at({ x: -145, z: 206 }, 0, 0, 2)),
+        dog: at(c0, -8, 10, 1).concat(at(c1, -10, 8, 1), at(old, -10, 14, 1), at({ x: -195, z: 120 }, 0, 0, 1), at(villa.spawn, 6, 14, 1))
       } });
       window.__life.setQuality(quality.settings);
       window.meadow.animals = () => Object.assign(window.__life.stats(), { list: window.__life.list() });

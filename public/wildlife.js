@@ -10,7 +10,7 @@ const KINDS = {
   donkey: { height: 1.5,  walk: 0.9, shy: 2.8 },
   dog:    { height: 0.75, walk: 1.5, shy: 0, friendly: true }
 };
-const STATUE = { x: -135, z: -52, height: 2.8 };           // civic square, between the fountain and the town-hall view point
+const STATUE = { x: -195, z: 98, height: 2.8 };           // civic square, between the fountain and the town-hall view point
 
 const script = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
 

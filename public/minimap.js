@@ -99,9 +99,9 @@ export function createMinimap({ terrainH, trees, getPlayer, getYaw, getNpcs = nu
   const base = paintStatic(terrainH, trees);
   let big = false, acc = 0, lastKey = '';
   const LABELS = [
-    { t: 'House', x: HOUSE.x, z: HOUSE.z - 15 }, { t: 'YOUR HOUSE', sub: 'Expensive House', x: VILLA.x, z: VILLA.z - 24, home: true }, { t: 'Park & Lake', x: LC.x, z: LC.z - 52 },
-    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -105, z: -285 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Falls', x: 28, z: -321 }, { t: 'The Hollow', x: HOLLOW.x + 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
-    { t: 'KOPALA City', x: -135, z: -190 }, { t: 'JOKACHI Grand', x: 208, z: -150 }, { t: 'Samfya Beach', x: 252, z: -105 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
+    { t: 'House', x: HOUSE.x - 14, z: HOUSE.z - 17 }, { t: 'YOUR HOUSE', sub: 'Expensive House', x: VILLA.x, z: VILLA.z - 24, home: true }, { t: 'Park', x: LC.x, z: LC.z - 52 },
+    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z + 22 }, { t: 'Woods', x: -300, z: -330 }, { t: 'Woods', x: 205, z: -330 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Falls', x: 28, z: -321 }, { t: 'The Hollow', x: HOLLOW.x + 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
+    { t: 'KOPALA City', x: 10, z: -190 }, { t: 'JOKACHI Grand', x: 208, z: -150 }, { t: 'Samfya Beach', x: 252, z: -40 }, { t: 'Mini Town', x: -200, z: 60 }, { t: 'Football Pitch', x: -200, z: -155 }, { t: 'Market', x: -145, z: 190 }
   ];
 
   function size() {
@@ -111,7 +111,7 @@ export function createMinimap({ terrainH, trees, getPlayer, getYaw, getNpcs = nu
   }
   function label(t, x, y, s, home) {
     g.font = `${home ? 800 : 600} ${(home ? 12 : 11) * s}px "Bricolage Grotesque", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 3.5 * s; g.strokeStyle = 'rgba(8,12,22,0.85)'; g.strokeText(t, x, y); g.fillStyle = home ? '#ffd36a' : '#f4f0e4'; g.fillText(t, x, y);
+    g.lineWidth = 3.5 * s; g.lineJoin = 'round'; g.strokeStyle = 'rgba(8,12,22,0.85)'; g.strokeText(t, x, y); g.fillStyle = home ? '#ffd36a' : '#f4f0e4'; g.fillText(t, x, y);
   }
   function homePin(x, y, s) {                                  // a gold house marker above the label
     g.save(); g.translate(x, y - 15 * s); g.fillStyle = '#ffd36a'; g.strokeStyle = '#10131c'; g.lineWidth = 2 * s;

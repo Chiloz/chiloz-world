@@ -15,8 +15,8 @@
 import { villaToWorld } from './config.js';
 
 const ACTIVATE_R = 17, RELEASE_R = 21;
-export const VILLA_BOX = { x0: -24, x1: 30, z0: 193, z1: 227 };                 // the whole plot in world metres (same as the "presence" rule)
-export const VILLA_GATE = { x: 20, z: 193, half: 2.3 };                          // villaToWorld(-14, 19): the opening in the front wall
+export const VILLA_BOX = { x0: 160, x1: 214, z0: 321, z1: 355 };                 // the whole plot in world metres (same as the "presence" rule)
+export const VILLA_GATE = { x: 204, z: 321, half: 2.3 };                          // villaToWorld(-14, 19): the opening in the front wall
 
 const WALL_PAINT = [0xf1e6d2, 0xe8efe6, 0xf3dfd0, 0xe3e6f0, 0xf0ead0, 0xefd9d9];
 const FLOOR_WOOD = [0xa8794b, 0x8d6540, 0xb98a5a, 0x7b5a3c];

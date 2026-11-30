@@ -20,7 +20,7 @@ export function baseH(x, z) {
        + 0.10 * Math.sin(x * 0.061 - z * 0.047 + 0.4);
 }
 
-export const LC = { x: -140, z: 150 };
+export const LC = { x: 20, z: 225 };          // lower centre of the master map
 export const LAKE = { ax: 40, az: 32 };
 export const PARK_R = 78, PARK_BLEND = 40;     // flat plateau radius, then it eases into the hills
 export const RING_Q = 1.38;                    // stone path ring, in lake-radius units
@@ -38,10 +38,12 @@ export function lakePoint(th, q) {
   return { x: LC.x + c * t, z: LC.z + s * t };
 }
 
-/* ---------- the stream centre line: Catmull-Rom through hand-placed points, re-sampled every 12 m ---------- */
-const e0 = lakePoint(-0.32, 1.0);
-const CTRL = [[e0.x, e0.z], [-70, 124], [-35, 118], [5, 116], [45, 108], [88, 92], [118, 60], [126, 20], [122, -25],
-  [136, -70], [150, -115], [158, -160], [180, -200], [212, -238], [236, -252], [258, -260], [284, -262]];
+/* ---------- the stream centre line: Catmull-Rom through hand-placed points, re-sampled every 12 m ----------
+   Listed from the lake UPSTREAM: it rises in the north-west woods near The Hollow, runs down between the football
+   ground and KOPALA City, passes west of the mall and enters the park lake from the west. */
+const e0 = lakePoint(3.05, 1.0);
+const CTRL = [[e0.x, e0.z], [-45, 231], [-64, 221], [-80, 202], [-85, 170], [-87, 110], [-86, 40], [-92, -10], [-108, -55], [-113, -105],
+  [-106, -150], [-118, -190], [-139, -228], [-135, -265], [-150, -300], [-175, -325]];
 function catmull(P, step) {
   const out = [];
   for (let i = 0; i < P.length - 1; i++) {
@@ -121,9 +123,9 @@ export function waterY(L) {
 }
 export const lakeBedY = q => PARK_Y + (BED_Y - PARK_Y) * (1 - smooth(0.7, 1.25, q));
 
-/* ---------- Samfya Beach: the big water along the east edge. The river leaves it and runs down to the lake. ---------- */
-export const SEA_Y = WATER_KNOTS[WATER_KNOTS.length - 1][1];       // same level as the river where they meet
-export const seaX = z => 276 + 7 * Math.sin(z * 0.028) + 3 * Math.sin(z * 0.071 + 1) + 70 * smooth(-15, 55, z);   // shoreline; curves off the map south of the coffee shop
+/* ---------- Samfya Beach: the big water along the whole east edge. ---------- */
+export const SEA_Y = -0.323;                                        // sea level (the river no longer starts at the sea)
+export const seaX = z => 276 + 7 * Math.sin(z * 0.028) + 3 * Math.sin(z * 0.071 + 1);   // shoreline, the whole length of the map
 export const seaD = (x, z) => x - seaX(z);                          // metres into the water (negative = on land)
 export const BEACH_W = 22;                                          // sand width
 function seaShape(h, x, z) {
@@ -220,7 +222,7 @@ ${segCode}  return vec2(bd, bL);
 float waterY(float L){
 ${wy}  return y;
 }
-float seaD_(vec2 p){ return p.x - (276.0 + 7.0*sin(p.y*0.028) + 3.0*sin(p.y*0.071 + 1.0) + 70.0*smoothstep(-15.0, 55.0, p.y)); }
+float seaD_(vec2 p){ return p.x - (276.0 + 7.0*sin(p.y*0.028) + 3.0*sin(p.y*0.071 + 1.0)); }
 float parkHeightS(float h, vec2 p, vec2 s){
   float r = length(p - LC_);
   h += (PARK_Y_ - h) * (1.0 - smoothstep(PARK_R_, PARK_R_ + PARK_B_, r));

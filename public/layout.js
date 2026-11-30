@@ -42,9 +42,9 @@ export function coffeePadMask(x, z) {
 /* ---------- Riverdale Mall site (south-east corner of the map, the yellow zone on the world map) ----------
    Same local frame as the coffee shop: front (entrance, car park) = +Z, local (lx, lz) -> world x = MALL.x - lz, z = MALL.z + lx. */
 export const MALL = {
-  x: 175, z: 175, rot: -Math.PI / 2, hw: 50, hd: 35,                       // building centre + half sizes (100 x 70 m)
-  land: { x: 177, z: 177, hx: 69, hz: 69 },                                 // fenced plot (world box) x 108..246, z 108..246
-  pad: { x: 178, z: 178, hx: 70, hz: 70, blend: 16 }                        // flat terrain pad
+  x: 20, z: 45, rot: -Math.PI / 2, hw: 50, hd: 35,                       // building centre + half sizes (100 x 70 m)
+  land: { x: 22, z: 47, hx: 69, hz: 69 },                                   // fenced plot (world box) x -47..91, z -22..116
+  pad: { x: 23, z: 48, hx: 70, hz: 70, blend: 16 }                          // flat terrain pad
 };
 export const MALL_Y = baseH(MALL.x, MALL.z);
 export function mallToWorld(lx, lz, out = {}) { out.x = MALL.x - lz; out.z = MALL.z + lx; return out; }
@@ -68,28 +68,48 @@ export function inVillaPlot(x, z, margin = 0) { const L = VILLA.plot; return Mat
 export const TERRAIN_HOLES = [Object.assign({}, HOTEL_POOL), (() => { const t = POOL.wall; return { x0: VILLA.x - (POOL.x1 + t), x1: VILLA.x - (POOL.x0 - t), z0: VILLA.z - (POOL.z1 + t), z1: VILLA.z - (POOL.z0 - t) }; })()];
 
 /* ---------- Phase 2: the town pad and the football-ground pad (flat terrain, JS + GLSL twins) ---------- */
-export const TOWN_PAD = { x: -140, z: -78, hx: 98, hz: 140, blend: 22 };   // stretched north for NEW CITY
-export const TOWN_Y = -0.55;                                         // mean of the hills under the town: the pad is flat at this height
-export const SPORT_PAD = { x: 45, z: -105, hx: 58, hz: 44, blend: 16 };
-export const SPORT_Y = 0.36;
+export const TOWN_PAD = { x: -201, z: 110, hx: 90, hz: 100, blend: 22 };   // MINI TOWN (south-west)
+export const TOWN_Y = (() => { let s = 0, n = 0; for (let x = -281; x <= -121; x += 20) for (let z = 20; z <= 200; z += 20) { s += baseH(x, z); n++; } return s / n; })();   // mean of the hills under it
+export const CITY_PAD = { x: 10, z: -160, hx: 66, hz: 46, blend: 12 };      // KOPALA City (centre of the map)
+export const CITY_Y = baseH(10, -160);
+export const SPORT_PAD = { x: -200, z: -110, hx: 58, hz: 44, blend: 16 };
+export const SPORT_Y = baseH(-200, -110);
 const boxMask = (P, x, z) => { const dx = Math.max(Math.abs(x - P.x) - P.hx, 0), dz = Math.max(Math.abs(z - P.z) - P.hz, 0); return 1 - smooth(0, P.blend, Math.hypot(dx, dz)); };
 export const townPadMask = (x, z) => boxMask(TOWN_PAD, x, z);
+export const cityPadMask = (x, z) => boxMask(CITY_PAD, x, z);
 export const sportPadMask = (x, z) => boxMask(SPORT_PAD, x, z);
 
 /* ---------- roads ---------- */
 export const ROAD = { halfW: 2.6 };                            // 5.2 m wide
 
-/* hand-placed control points (world x, z); the first point of every branch is where it starts */
-export const FORK = { x: -4, z: 58 };
+/* Road control points (world x, z), 2026-11-30 master map. Roads that meet share the exact same point; those points are
+   JUNCTIONS and get one filleted tarmac patch each (roads.js). The park ring is a closed loop. */
+export const FORK = { x: -72, z: -60 };                        // south-west corner of the city ring
+export const MALL_JUNCTION = { x: 112, z: -60 };               // south-east corner of the city ring
+const NW = [-72, -228], NE = [112, -228], HC = [158, -40], HS = [104, 5.5], FE = [-140, -47], FT = [-170, -48];
+const PNW = [-45, 161], PNE = [92, 167], PSE = [85, 290], PW = [-61, 177];     // where roads meet the park ring
+const F = [FORK.x, FORK.z], M = [MALL_JUNCTION.x, MALL_JUNCTION.z];
 const CTRL = {
-  trunk: [[-21, -24.5], [-27, -23], [-31, -16], [-31, -4], [-27, 12], [-19, 30], [-10, 46], [FORK.x, FORK.z]],
-  park: [[FORK.x, FORK.z], [-14, 80], [-30, 100], [-46, 118], [-60, 136], [-71, 147], [-77, 150]],
-  coffee: [[FORK.x, FORK.z], [22, 53], [54, 44], [88, 37], [124, 36], [144, 31], [164, 19], [181, 8]],
-  hotel: [[144, 31], [148, 22], [152, 10], [161, -8], [170, -22], [180, -31], [184.2, -39], [184.2, -45], [184.2, -50]],   // arrives dead straight through the middle of the hotel gate
-  mall: [[144, 31], [146, 55], [144, 80], [134, 100], [118, 108], [104, 118], [98, 135], [98, 160], [98, 200], [98, 232]],
-  villa: [[-60, 136], [-46, 156], [-28, 172], [-6, 181], [10, 183], [17, 185.5], [20, 188], [20, 190.6]]     // from the park road (south of the stream) to the villa gate
+  trunk: [[114, 5.5], [109, 5.5], HS],                                          // the old house's front path
+  cityS: [F, [-30, -60], [20, -60], [70, -60], M],
+  cityE: [M, [112, -100], [112, -190], NE],
+  cityN: [NE, [70, -228], [-30, -228], NW],
+  cityW: [NW, [-72, -190], [-72, -100], F],
+  coffee: [HC, [164, -24], [170, -6], [176, 5], [181, 8]],
+  hotel: [M, [135, -52], HC, [172, -31], [180, -34], [184.2, -39], [184.2, -45], [184.2, -50]],   // arrives dead straight through the middle of the hotel gate
+  mall: [F, [-60, -48], [-57, -28], [-57, 20], [-57, 70], [-57, 120], [-53, 142], PNW],
+  east: [M, [106, -42], [104, -22], HS, [104, 60], [102, 112], PNE],
+  park: [PNW, [-37, 170], [-30, 179]],                                          // into the park, meets the lake's stone spur
+  ring: [PNW, [-18, 146], [20, 139], [62, 147], PNE, [114, 205], [116, 240], [108, 268], PSE, [55, 307], [20, 311], [-28, 300], [-64, 268], [-78, 225], PW, PNW],
+  villa: [PSE, [118, 299], [160, 305], [192, 308], [204, 313], [204, 316], [204, 318.6]],
+  pitchlink: [F, [-90, -54], [-110, -50], FE],
+  pitch: [FE, FT, [-215, -48], [-255, -49], [-270, -57], [-274, -75], [-274, -145], [-266, -164], [-248, -172], [-190, -172], [-148, -170], [-133, -162], [-128, -145], [-128, -75], [-131, -57], FE],
+  town: [FT, [-170, -15], [-170, 20]],
+  market: [[-120, 200], [-106, 196], [-92, 183], [-76, 177], PW],
+  hollow: [NW, [-98, -246], [-122, -256], [-150, -260], [-185, -260], [-214, -258]],
+  north: [NE, [134, -248], [147, -285], [150, -340], [150, -395], [140, -440]]
 };
-export const MALL_JUNCTION = { x: 144, z: 31 };            // one clean crossroads: coffee, mall and hotel roads meet here
+export const JUNCTIONS = [FORK, MALL_JUNCTION, ...[NW, NE, HC, HS, FE, FT, PNW, PNE, PSE, PW].map(p => ({ x: p[0], z: p[1] }))];
 
 function catmull(P, step) {
   const out = [];
@@ -167,6 +187,10 @@ export function glslLayoutDefs() {
 #define TWN_PAD_H vec2(${f(TOWN_PAD.hx)}, ${f(TOWN_PAD.hz)})
 #define TWN_PAD_B ${f(TOWN_PAD.blend)}
 #define TWN_Y ${f(TOWN_Y)}
+#define CTY_PAD_C vec2(${f(CITY_PAD.x)}, ${f(CITY_PAD.z)})
+#define CTY_PAD_H vec2(${f(CITY_PAD.hx)}, ${f(CITY_PAD.hz)})
+#define CTY_PAD_B ${f(CITY_PAD.blend)}
+#define CTY_Y ${f(CITY_Y)}
 #define SPT_PAD_C vec2(${f(SPORT_PAD.x)}, ${f(SPORT_PAD.z)})
 #define SPT_PAD_H vec2(${f(SPORT_PAD.hx)}, ${f(SPORT_PAD.hz)})
 #define SPT_PAD_B ${f(SPORT_PAD.blend)}
@@ -220,7 +244,7 @@ float roadClear(vec2 p){
    12 cabins, scattered along the northern woods band (the area marked "THE WOODS AND SOME CABINS" on the world map).
    Local frame of a cabin (like the house): +Z = front (porch + steps), +X = right seen from the front, y = 0 at the floor.
    Rotations are quarter turns, so every cabin box stays axis-aligned for collisions and the grass mask.
-   Sites are picked once, deterministically, on gentle ground away from the stream, roads, park and the other buildings. */
+   Sites are fixed; first picked, deterministically, on gentle ground away from the stream, roads, park and the other buildings. */
 export const CABIN_BAND = { x0: -210, x1: 210, z0: -222, z1: -176 };
 export const CABIN_COUNT = 12;
 const gH = (x, z) => parkHeight(baseH(x, z), x, z);              // terrain height outside the flat pads (cabins are far from all of them)
@@ -232,16 +256,16 @@ export function cabinBox(c, lcx, lcz, lhx, lhz) { const w = cabinToWorld(c, lcx,
 const CABIN_SITES = [
   [-158.53, -194.51, -Math.PI / 2, 3, 445956],
   [-232.17, -303.89, 0, 0, 935346],
-  [-140, -300, 0, 0, 546545],
+  [-285, -318, 0, 0, 546545],
   [-248, -208, 0, 2, 431987],
-  [-248, -180, 0, 2, 430170],
+  [-302, -184, 0, 2, 430170],
   [-209.72, -184.97, 0, 3, 548207],
-  [-195.75, -253.76, 0, 0, 577831],
-  [-32, -180, 0, 1, 712394],
+  [-215, -214, 0, 0, 577831],
+  [190, -250, 0, 1, 712394],
   [206.49, -176.98, Math.PI / 2, 0, 343620],
   [-189.42, -302.40, 0, 2, 70416],
-  [-116.81, -177.45, 0, 2, 328981],
-  [-62.36, -188.31, Math.PI / 2, 3, 280025]
+  [215, -310, 0, 2, 328981],
+  [190, -370, Math.PI / 2, 3, 280025]
 ];
 export const CABINS = (() => {
   const STEP_RUN = 0.3, STEP0 = 5.35;

@@ -122,12 +122,12 @@ try {
   ok(inside === near.id, 'you can walk through the front door (inside ' + inside + ')');
   ok(await M(A, () => /home/i.test(document.getElementById('where').textContent)), 'the corner label names the house');
   /* the Villa gate, from outside */
-  await M(A, () => { window.meadow.teleport(20, 189); window.meadow.look(Math.PI, 0); });
+  await M(A, () => { window.meadow.teleport(204, 317); window.meadow.look(Math.PI, 0); });
   ok(await M(A, () => window.meadow.homes.villaLocked), 'the Villa is locked for a guest');
   await walk(A, 40);
-  const gz = await M(A, () => window.meadow.player.z); ok(gz < 193.2, 'a guest cannot walk through the Villa gate (z=' + gz.toFixed(2) + ')');
-  await M(A, () => { window.meadow.teleport(10, 205); }); await sleep(900);
-  ok(await M(A, () => window.meadow.player.z < 193), 'a guest teleported inside the plot is put back outside');
+  const gz = await M(A, () => window.meadow.player.z); ok(gz < 321.2, 'a guest cannot walk through the Villa gate (z=' + gz.toFixed(2) + ')');
+  await M(A, () => { window.meadow.teleport(194, 333); }); await sleep(900);
+  ok(await M(A, () => window.meadow.player.z < 321), 'a guest teleported inside the plot is put back outside');
 
   /* the owner: a third tab with the penguin owner's email */
   const O = await open('O', '&owner=penguin');
@@ -139,8 +139,8 @@ try {
   ok(await M(O, () => window.meadow.acct.profile.char === 'main_penguin' && window.meadow.acct.profile.house === 'main'), 'owner is the main penguin, home = the Villa');
   ok(await M(O, () => !window.meadow.homes.villaLocked), 'the Villa gate is open for the owner');
   ok(await M(O, () => !document.getElementById('ownerClock').hidden), 'owner clock panel is visible');
-  await M(O, () => { window.meadow.teleport(20, 189); window.meadow.look(Math.PI, 0); }); await walk(O, 40);
-  const oz = await M(O, () => window.meadow.player.z); ok(oz > 194, 'the owner walks through the gate (z=' + oz.toFixed(2) + ')');
+  await M(O, () => { window.meadow.teleport(204, 317); window.meadow.look(Math.PI, 0); }); await walk(O, 40);
+  const oz = await M(O, () => window.meadow.player.z); ok(oz > 322, 'the owner walks through the gate (z=' + oz.toFixed(2) + ')');
   /* owner changes the shared clock: everyone follows */
   await fill(O, '#ownerClock select', '12'); await fill(O, '#ownerClock input', '21'); await click(O, '#ownerClock button');
   await A.waitForFunction(() => { const h = window.meadow.clock(); return h > 20.9 && h < 22.5; }, null, { timeout: 120000 }).catch(() => {});

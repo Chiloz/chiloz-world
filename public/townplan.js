@@ -10,12 +10,16 @@
    THE TOWN (flat pad TOWN_PAD, layout.js): avenues x = -60 -110 -160 -210, streets z = -130 -85 -40 5 50, 7.2 m tarmac + 1.8 m pavements.
    Blocks (interior, metres):  columns c1 x -104..-66 · c2 -154..-116 · c3 -204..-166     rows r1 z -124..-91 · r2 -79..-46 · r3 -34..-1 · r4 11..44
    ========================================================================== */
-import { mulberry32, clamp, smooth, HOUSE, VILLA } from './config.js';
-import { baseH, parkHeight, streamNearest, lakeQ, LC, PARK_R, parkKeepClear } from './parkfield.js';
+import { mulberry32, clamp } from './config.js';
+import { baseH, parkHeight } from './parkfield.js';
+import { HOUSES } from './housedata.js';
 import * as L from './layout.js';
 
 export const STREET = { halfW: 3.6, walk: 1.8 };          // tarmac half width + pavement width
 export const LANE = { halfW: 2.2 };                        // dirt ("murram") lanes
+/* MINI TOWN moved as one piece on 2026-11-30. The grid, buildings and plazas below are written in their ORIGINAL frame
+   and shifted by TD once, in buildStreets() / plan(), so everything keeps its relationship to its neighbours. */
+export const TD = { x: -60, z: 150 };
 let P = null;
 
 const rect = (x, z, hw, hd, rot) => { const q = Math.abs(Math.sin(rot)) > 0.5; return { x, z, hx: q ? hd : hw, hz: q ? hw : hd }; };
@@ -23,11 +27,7 @@ const rect = (x, z, hw, hd, rot) => { const q = Math.abs(Math.sin(rot)) > 0.5; r
 /* ---------------- street grid ---------------- */
 const AVE = [[-60, -130, 50], [-110, -130, 50], [-160, -130, 50], [-210, -85, 50]];          // [x, z0, z1]
 const STR = [[-130, -160, -60], [-85, -222, -60], [-40, -222, -60], [5, -222, -60], [50, -222, -60]];   // [z, x0, x1]
-const LINKS = [                                                // curves from the grid to the old trunk road
-  [[-60, -40], [-44, -40], [-32, -35], [-24, -27], [-21, -24.5]],
-  [[-60, 5], [-45, 5], [-36, 4.5], [-30, 4]],
-  [[-60, 50], [-40, 50], [-22, 48], [-11, 46.5]]
-];
+const LINKS = [];                                              // (the old curves to the trunk road are gone: ROADS join the town now)
 
 function buildStreets() {
   const axis = [];                                              // full spans, axis aligned: { a:[x,z], b:[x,z], o:'x'|'z' }
@@ -48,6 +48,9 @@ function buildStreets() {
       rib.push(s.o === 'x' ? { a: [a, s.c], b: [b, s.c] } : { a: [s.c, a], b: [s.c, b] });
     }
   });
+  axis.forEach(s => { const dc = s.o === 'x' ? TD.z : TD.x; s.a = [s.a[0] + TD.x, s.a[1] + TD.z]; s.b = [s.b[0] + TD.x, s.b[1] + TD.z]; s.c += dc; });
+  nodes.forEach(n => { n.x += TD.x; n.z += TD.z; });
+  rib.forEach(r => { r.a = [r.a[0] + TD.x, r.a[1] + TD.z]; r.b = [r.b[0] + TD.x, r.b[1] + TD.z]; });
   return { axis, nodes, rib };
 }
 
@@ -55,15 +58,14 @@ function buildStreets() {
 const segD = (x, z, a, b) => { const abx = b[0] - a[0], abz = b[1] - a[1], t = clamp(((x - a[0]) * abx + (z - a[1]) * abz) / (abx * abx + abz * abz || 1), 0, 1); return Math.hypot(x - a[0] - abx * t, z - a[1] - abz * t); };
 
 /* ---------------- lanes + houses ---------------- */
-const LANES = [
-  { id: 'riverside', pts: [[62, -38], [62, 40]], gap: 24, off: 11, max: 8 },
-  { id: 'northeast', pts: [[212, -152], [212, -44]], gap: 24, off: 11, max: 10 },
-  { id: 'eastbank',  pts: [[190, 38], [190, 98]], gap: 24, off: 11, max: 6 },
-  { id: 'villalane', pts: [[66, 126], [66, 246]], gap: 25, off: 11, max: 8 },
-  { id: 'westend',   pts: [[-290, -140], [-290, 214]], gap: 28, off: 11, max: 14 },
-  { id: 'mainwest',  pts: [[-222, -40], [-290, -40]], gap: 99, off: 0, max: 0 },
-  { id: 'villajoin', pts: [[66, 150], [96, 150]], gap: 99, off: 0, max: 0 },
-  { id: 'sports',    pts: [[-40, -38], [-34, -66], [-18, -96], [-8, -104]], gap: 99, off: 0, max: 0 }
+const LANES = [                                            // world coordinates (final)
+  { id: 'riverside', pts: [[140, 60], [140, 138]] },
+  { id: 'eastbank',  pts: [[190, 38], [190, 98]] },
+  { id: 'villalane', pts: [[100, 320], [100, 440]] },
+  { id: 'westend',   pts: [[-350, 10], [-350, 364]] },
+  { id: 'mainwest',  pts: [[-282, 110], [-350, 110]], join: true },
+  { id: 'villajoin', pts: [[100, 344], [158, 344]], join: true },
+  { id: 'sports',    pts: [[-251, -110], [-262, -108], [-272, -105]], join: true }
 ];
 
 /* ground height as the terrain will have it (hills + the flat pads); good enough for siting */
@@ -109,76 +111,25 @@ const PLAZAS = [
   { x: -46, z: 17, hx: 8.5, hz: 10.5, tex: 'plaza' },           // fuel forecourt
   { x: -188, z: -122, hx: 17, hz: 8, tex: 'yard' },             // school yard
   { x: -85, z: -90.5, hx: 9, hz: 2.2, tex: 'plaza' },           // church forecourt strip
-  { x: -135, z: -170, hx: 64, hz: 44, tex: 'plaza' }           // NEW CITY (city.js)
-];
-
-/* the houses inside the town blocks: [cx, cz, rot] */
-const TOWN_HOUSE_SLOTS = [
-  [-146, -98, 0], [-124, -98, 0], [-146, -117, Math.PI], [-124, -117, Math.PI],            // r1 c2
-  [-196, -74, 0], [-174, -74, 0], [-196, -52, Math.PI], [-174, -52, Math.PI],              // r2 c3
-  [-196, -30, 0], [-174, -30, 0], [-196, -9, Math.PI], [-174, -9, Math.PI],                // r3 c3
-  [-196, 16, 0], [-174, 16, 0], [-196, 37, Math.PI], [-174, 37, Math.PI]                   // r4 c3
+  { x: 10, z: -160, hx: 64, hz: 44, tex: 'plaza', fixed: true }  // KOPALA CITY (city.js), final coordinates
 ];
 
 /* ---------------- the plan ---------------- */
 export function plan() {
   if (P) return P;
-  const rng = mulberry32(260719);
   const streets = buildStreets();
   const town = townBuildings();
-  const houses = [];
-  const spec = (x, z, rot, id) => {
-    const r = rng(), w = 7 + Math.floor(rng() * 4);            // 7..10 wide, always 6.4 deep: the front wall is at lz 3.2 and the door spot at 3.5 lies on the porch
-    return { id, kind: 'house', x, z, hw: w / 2, hd: 3.2, rot, style: r < 0.45 ? 0 : r < 0.75 ? 1 : 2, wall: (rng() * 8) | 0, roof: (rng() * 5) | 0, veranda: rng() < 0.7, tank: rng() < 0.35, seed: (rng() * 1e6) | 0 };
-  };
-  TOWN_HOUSE_SLOTS.forEach(([x, z, rot]) => { houses.push(spec(x, z, rot, houses.length)); houses[houses.length - 1].inTown = true; });
-
-  /* lane houses: both sides, facing the lane, rejected unless the ground and the neighbours allow it */
-  const occupied = () => town.concat(houses);
-  const fits = (h) => {
-    const b = rect(h.x, h.z, h.hw + 1.2, 6.6, h.rot);
-    for (const o of occupied()) { const r = rect(o.x, o.z, o.hw + 2, o.hd + 3, o.rot || 0); if (Math.abs(b.x - r.x) < b.hx + r.hx && Math.abs(b.z - r.z) < b.hz + r.hz) return false; }
-    if (Math.abs(h.x) > 302 || Math.abs(h.z) > 302) return false;
-    if (parkKeepClear(h.x, h.z, 6) || streamNearest(h.x, h.z).d < 17 || lakeQ(h.x, h.z) < 2.6 || Math.hypot(h.x - LC.x, h.z - LC.z) < PARK_R + 30) return false;
-    if (L.inMallLand(h.x, h.z, 14) || L.inVillaPlot(h.x, h.z, 24) || L.inCabin(h.x, h.z, 14)) return false;
-    const C = L.COFFEE.pad; if (Math.abs(h.x - C.x) < C.hx + 14 && Math.abs(h.z - C.z) < C.hz + 14) return false;
-    if (Math.abs(h.x - HOUSE.x) < 34 && Math.abs(h.z - HOUSE.z) < 34) return false;
-    if (L.roadNearestBase(h.x, h.z) < 9) return false;
-    if (L.CABIN_BAND && h.z < L.CABIN_BAND.z1 + 16 && h.z > L.CABIN_BAND.z0 - 40 && h.x > L.CABIN_BAND.x0 - 20 && h.x < L.CABIN_BAND.x1 + 20) return false;
-    const S = L.SPORT_PAD; if (Math.abs(h.x - S.x) < S.hx + 18 && Math.abs(h.z - S.z) < S.hz + 18) return false;
-    const T = L.TOWN_PAD; if (Math.abs(h.x - T.x) < T.hx + 28 && Math.abs(h.z - T.z) < T.hz + 28) return false;
-    let mn = 1e9, mx = -1e9;
-    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const q = rect(0, 0, h.hw + 1, 5.5, h.rot), g = hApprox(h.x + a * q.hx, h.z + c * q.hz); mn = Math.min(mn, g); mx = Math.max(mx, g); }
-    return mx - mn < 1.05;
-  };
-  LANES.forEach(Ln => {
-    if (!Ln.max) return;
-    const [a, b] = Ln.pts, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
-    let n = 0;
-    for (let s = Ln.gap * 0.6; s < len - 4 && n < Ln.max; s += Ln.gap) for (const side of [-1, 1]) {
-      if (n >= Ln.max) break;
-      const nx = -uz * side, nz = ux * side;                    // side normal
-      const jitter = (rng() - 0.5) * 6;
-      const x = a[0] + ux * (s + jitter) + nx * Ln.off, z = a[1] + uz * (s + jitter) + nz * Ln.off;
-      /* the front faces the lane: front direction = -normal; rot 0 faces +Z */
-      const fx = -nx, fz = -nz, rot = Math.abs(fz) > Math.abs(fx) ? (fz > 0 ? 0 : Math.PI) : (fx > 0 ? Math.PI / 2 : -Math.PI / 2);
-      const h = spec(x, z, rot, houses.length); h.lane = Ln.id;
-      if (fits(h)) { houses.push(h); n++; }
-    }
-  });
-  /* the North-East lane plots are cleared (something new goes there later). Filtered AFTER siting so every other house keeps
-     its spot, and each house keeps its number (spec id) because players claim houses by number. */
-  for (let i = houses.length - 1; i >= 0; i--) if (houses[i].lane === 'northeast') houses.splice(i, 1);
-  const shops = town.filter(b => b.kind === 'shop' && b.x < -250);
-  void shops;
+  town.forEach(b => { b.x += TD.x; b.z += TD.z; });
+  const plazas = PLAZAS.map(q => q.fixed ? q : Object.assign({}, q, { x: q.x + TD.x, z: q.z + TD.z }));
+  const houses = HOUSES.map(h => Object.assign({}, h));
 
   /* ---- sports ground, water tower, fields ---- */
-  const sports = { pitch: { x: 45, z: -105, hw: 50, hd: 32 }, stand: { x: 45, z: -141, hw: 22, hd: 3.5, rot: Math.PI }, tower: { x: 94, z: -138 }, gate: { x: -6, z: -105 } };
-  const fields = [{ x: -40, z: 282, hx: 24, hz: 14 }, { x: 0, z: 282, hx: 14, hz: 14 }, { x: 36, z: 284, hx: 20, hz: 12 }, { x: 130, z: 284, hx: 26, hz: 14 }].filter(f => !L.inVillaPlot(f.x, f.z, 20) && streamNearest(f.x, f.z).d > 14);
+  const sports = { pitch: { x: -200, z: -110, hw: 50, hd: 32 }, stand: { x: -200, z: -146, hw: 22, hd: 3.5, rot: Math.PI }, tower: { x: -151, z: -143 }, gate: { x: -251, z: -110 } };
+  const fields = [{ x: -230, z: 296, hx: 24, hz: 14 }, { x: -180, z: 296, hx: 14, hz: 14 }, { x: -140, z: 298, hx: 20, hz: 12 }, { x: -40, z: 380, hx: 26, hz: 14 }];
 
   /* ---- lamps: along the grid, the lanes, the plazas and the pitch ---- */
   const lamps = [], hw = STREET.halfW;
-  const lampOK = (x, z) => !plazaAt(x, z, 0) && !town.some(b => { const r = rect(b.x, b.z, b.hw + 0.6, b.hd + 0.6, b.rot); return Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz; });
+  const lampOK = (x, z) => !plazaAt(x, z, 0, plazas) && !town.some(b => { const r = rect(b.x, b.z, b.hw + 0.6, b.hd + 0.6, b.rot); return Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz; });
   streets.axis.forEach(s => {
     const al = s.o === 'x' ? 0 : 1, lo = Math.min(s.a[al], s.b[al]), hi = Math.max(s.a[al], s.b[al]);
     let side = 1;
@@ -189,17 +140,16 @@ export function plan() {
       if (lampOK(x, z)) lamps.push({ x, z, h: 6.2, k: 'street' });
     }
   });
-  streets.nodes.forEach(n => { if (n.x === -110 || n.x === -60) lamps.push({ x: n.x + hw + 1.2, z: n.z + hw + 1.2, h: 6.8, k: 'street' }); });
+  streets.nodes.forEach(n => { if (n.x === -110 + TD.x || n.x === -60 + TD.x) lamps.push({ x: n.x + hw + 1.2, z: n.z + hw + 1.2, h: 6.8, k: 'street' }); });
   LINKS.forEach(l => { const m = l[Math.floor(l.length / 2)]; lamps.push({ x: m[0], z: m[1] + hw + 1, h: 6.2, k: 'street' }); });
-  LANES.forEach(Ln => { if (!Ln.max || Ln.id === 'northeast') return; const [a, b] = Ln.pts, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len; for (let s = 10; s < len; s += 48) lamps.push({ x: a[0] + ux * s - uz * 3.2, z: a[1] + uz * s + ux * 3.2, h: 5.4, k: 'lane' }); });
-  PLAZAS.filter(p => p.tex !== 'yard').forEach(p => { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => lamps.push({ x: p.x + sx * (p.hx - 1.5), z: p.z + sz * (p.hz - 1.5), h: 5, k: 'plaza' })); });
+  LANES.forEach(Ln => { if (Ln.join) return; const [a, b] = Ln.pts, len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len; for (let s = 10; s < len; s += 48) lamps.push({ x: a[0] + ux * s - uz * 3.2, z: a[1] + uz * s + ux * 3.2, h: 5.4, k: 'lane' }); });
+  plazas.filter(p => p.tex !== 'yard').forEach(p => { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => lamps.push({ x: p.x + sx * (p.hx - 1.5), z: p.z + sz * (p.hz - 1.5), h: 5, k: 'plaza' })); });
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => lamps.push({ x: sports.pitch.x + sx * (sports.pitch.hw + 4), z: sports.pitch.z + sz * (sports.pitch.hd + 4), h: 14, k: 'flood' }));
-  lamps.push({ x: -37, z: 26, h: 5.2, k: 'plaza' });
 
   /* ---- street trees (forced placements for trees.js `extras`): jacarandas on the avenues, shade trees on Main Street ---- */
   const treeSpots = [];
   const tr = mulberry32(7771), mix = ['jacaranda', 'jacaranda', 'maple', 'mango', 'jacaranda', 'oak'];
-  const clearOfTown = (x, z) => !town.some(b => { const r = rect(b.x, b.z, b.hw + 2.5, b.hd + 2.5, b.rot); return Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz; }) && !houses.some(h => { const r = rect(h.x, h.z, h.hw + 2.5, h.hd + 3.5, h.rot); return Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz; }) && !plazaAt(x, z, 1);
+  const clearOfTown = (x, z) => !town.some(b => { const r = rect(b.x, b.z, b.hw + 2.5, b.hd + 2.5, b.rot); return Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz; }) && !houses.some(h => { const r = rect(h.x, h.z, h.hw + 2.5, h.hd + 3.5, h.rot); return Math.abs(x - r.x) < r.hx && Math.abs(z - r.z) < r.hz; }) && !plazaAt(x, z, 1, plazas);
   streets.axis.forEach(s => {
     const al = s.o === 'x' ? 0 : 1, lo = Math.min(s.a[al], s.b[al]), hi = Math.max(s.a[al], s.b[al]);
     let side = -1;
@@ -211,8 +161,8 @@ export function plan() {
     }
   });
   /* a few trees in the lawns of the civic square and church, and a belt round the pitch */
-  [[-150, -62], [-120, -62], [-135, -48], [-100, -100], [-70, -100], [-100, -72], [-70, -72]].forEach(([x, z]) => { if (clearOfTown(x, z)) treeSpots.push(['jacaranda', x, z]); });
-  for (let i = 0; i < 14; i++) { const x = sports.pitch.x - 70 + i * 10.5; for (const z of [-158, -52]) if (Math.abs(x - sports.stand.x) > 26 || z > -100) treeSpots.push([mix[(tr() * mix.length) | 0], x + (tr() - 0.5) * 3, z + (tr() - 0.5) * 3]); }
+  [[-150, -62], [-120, -62], [-135, -48], [-100, -100], [-70, -100], [-100, -72], [-70, -72]].map(([x, z]) => [x + TD.x, z + TD.z]).forEach(([x, z]) => { if (clearOfTown(x, z)) treeSpots.push(['jacaranda', x, z]); });
+  for (let i = 0; i < 14; i++) { const x = sports.pitch.x - 70 + i * 10.5; for (const z of [sports.pitch.z - 53, sports.pitch.z + 53]) if (Math.abs(x - sports.stand.x) > 26 || z > sports.pitch.z) treeSpots.push([mix[(tr() * mix.length) | 0], x + (tr() - 0.5) * 3, z + (tr() - 0.5) * 3]); }
 
   /* ---- homes for the residents (same shape as a cabin: id, x, z, rot, spawn) ---- */
   const homes = houses.map((h, i) => {
@@ -222,21 +172,21 @@ export function plan() {
 
   /* ---- places residents like to visit in town (the nav grid snaps each to the nearest walkable cell) ---- */
   const places = [];
-  const pl = (x, z, tag) => places.push({ x, z, tag });
+  const pl = (x, z, tag) => places.push({ x: x + (tag === 'pitch' ? 0 : TD.x), z: z + (tag === 'pitch' ? 0 : TD.z), tag });
   [[-135, -60], [-146, -66], [-124, -66], [-135, -48], [-126, -58], [-144, -58]].forEach(p => pl(p[0], p[1], 'square'));
   [[-95, 24], [-88, 30], [-80, 22], [-74, 34], [-100, 34], [-90, 18]].forEach(p => pl(p[0], p[1], 'market'));
   [[-85, -86], [-85, -97], [-80, -92]].forEach(p => pl(p[0], p[1], 'church'));
   [[-135, -3], [-148, -22], [-135, -22], [-122, -22], [-94, -22], [-75, -22], [-85, 0]].forEach(p => pl(p[0], p[1], 'shops'));
   [[-135, 40], [-128, 20]].forEach(p => pl(p[0], p[1], 'mosque'));
   [[-188, -122], [-175, -118], [-200, -118]].forEach(p => pl(p[0], p[1], 'school'));
-  [[45, -66], [20, -66], [70, -66], [-5, -105], [45, -148]].forEach(p => pl(p[0], p[1], 'pitch'));
+  [[-200, -71], [-225, -71], [-175, -71], [-250, -110], [-200, -153]].forEach(p => pl(p[0], p[1], 'pitch'));
 
-  P = { streets, links: LINKS, lanes: LANES.filter(l => l.id !== 'northeast').map(l => ({ id: l.id, pts: l.pts.map(p => p.slice()), join: !l.max })), town, houses, plazas: PLAZAS, sports, fields, lamps, treeSpots, homes, places, hApprox };
+  P = { streets, links: LINKS, lanes: LANES.map(l => ({ id: l.id, pts: l.pts.map(p => p.slice()), join: !!l.join })), town, houses, plazas, sports, fields, lamps, treeSpots, homes, places, hApprox };
   return P;
 }
 
 /* ---------------- queries (used by layout.js, trees, nav, minimap) ---------------- */
-function plazaAt(x, z, m) { for (const q of PLAZAS) if (Math.abs(x - q.x) < q.hx + m && Math.abs(z - q.z) < q.hz + m) return true; return false; }
+function plazaAt(x, z, m, list = plan().plazas) { for (const q of list) if (Math.abs(x - q.x) < q.hx + m && Math.abs(z - q.z) < q.hz + m) return true; return false; }
 /* distance to the nearest town street or lane, minus the extra width so the old "halfW + 1.6" keep-clear rule still works */
 export function townRoadDist(x, z) {
   const T = L.TOWN_PAD;
@@ -251,13 +201,14 @@ export function townRoadDist(x, z) {
 }
 /* trees / scatter keep out of the town grid, the houses, the pitch and the fields */
 export function inTownLand(x, z, margin = 0) {
+  const K = L.CITY_PAD; if (Math.abs(x - K.x) < K.hx + margin && Math.abs(z - K.z) < K.hz + margin) return true;
   const T = L.TOWN_PAD;
   if (Math.abs(x - T.x) < T.hx - 4 + margin && Math.abs(z - T.z) < T.hz - 4 + margin) return true;
   const S = L.SPORT_PAD; if (Math.abs(x - S.x) < S.hx - 6 + margin && Math.abs(z - S.z) < S.hz - 6 + margin) return true;
   const p = plan();
   for (const h of p.houses) { if (h.inTown) continue; const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz < (10 + margin) * (10 + margin)) return true; }
   for (const f of p.fields) if (Math.abs(x - f.x) < f.hx + 2 + margin && Math.abs(z - f.z) < f.hz + 2 + margin) return true;
-  const c = p.town.find(b => b.x < -250); if (c && Math.hypot(x - c.x, z - c.z) < 9 + margin) return true;
+  const c = p.town.find(b => b.x < -320); if (c && Math.hypot(x - c.x, z - c.z) < 9 + margin) return true;
   return false;
 }
 export const townBuildingRects = () => { const p = plan(); return p.town.concat(p.houses).map(b => ({ b, r: rect(b.x, b.z, b.hw, b.hd, b.rot) })); };
@@ -268,7 +219,7 @@ export function glslTown(f) {
   const segs = [];
   p.streets.axis.forEach(s => segs.push(`    rseg(p, vec2(${f(s.a[0])}, ${f(s.a[1])}), vec2(${f(s.b[0])}, ${f(s.b[1])}), bd);`));
   LINKS.forEach(l => { for (let i = 0; i < l.length - 1; i++) segs.push(`    rseg(p, vec2(${f(l[i][0])}, ${f(l[i][1])}), vec2(${f(l[i + 1][0])}, ${f(l[i + 1][1])}), bd);`); });
-  const pz = PLAZAS.map(q => `sdb_(p, vec2(${f(q.x)}, ${f(q.z)}), vec2(${f(q.hx + 0.5)}, ${f(q.hz + 0.5)}))`).reduce((a, b) => `min(${a}, ${b})`);
+  const pz = p.plazas.map(q => `sdb_(p, vec2(${f(q.x)}, ${f(q.z)}), vec2(${f(q.hx + 0.5)}, ${f(q.hz + 0.5)}))`).reduce((a, b) => `min(${a}, ${b})`);
   const hs = p.houses.filter(h => !h.inTown).map(h => { const q = rect(h.x, h.z, h.hw + 0.4, 5.0, h.rot), c = { x: h.x + 1.4 * Math.round(Math.sin(h.rot)), z: h.z + 1.4 * Math.round(Math.cos(h.rot)) }; return `sdb_(p, vec2(${f(c.x)}, ${f(c.z)}), vec2(${f(q.hx)}, ${f(q.hz)}))`; });
   const houseExpr = hs.length ? hs.reduce((a, b) => `min(${a}, ${b})`) : '1e9';
   const sp = p.sports, S = L.SPORT_PAD;
@@ -288,6 +239,7 @@ ${segs.join('\n')}
   }
   float sd = sdb_(p, vec2(${f(S.x)}, ${f(S.z)}), vec2(${f(S.hx - 3)}, ${f(S.hz - 3)}));
   m *= mix(0.0, 1.0, smoothstep(0.0, 4.0, sd));
+  m *= smoothstep(0.0, 2.0, sdb_(p, vec2(${f(L.CITY_PAD.x)}, ${f(L.CITY_PAD.z)}), vec2(${f(L.CITY_PAD.hx - 2)}, ${f(L.CITY_PAD.hz - 2)})));
   return m;
 }`;
 }

@@ -9,7 +9,7 @@
 import { DEG, TAU, SIZE, HALF, TILE, HOUSE, houseBox, clamp, smooth, mulberry32 } from './config.js';
 import * as AS from './astro.js';
 import { baseH, parkHeight, glslPark, glslLake, lakeQ, streamNearest, waterY, WL, seaD, BEACH_W } from './parkfield.js';
-import { COFFEE_Y, coffeePadMask, MALL_Y, mallPadMask, VILLA_Y, villaPadMask, TOWN_Y, townPadMask, SPORT_Y, sportPadMask, TERRAIN_HOLES, glslLayoutDefs, glslLayout } from './layout.js';
+import { COFFEE_Y, coffeePadMask, MALL_Y, mallPadMask, VILLA_Y, villaPadMask, TOWN_Y, townPadMask, CITY_Y, cityPadMask, SPORT_Y, sportPadMask, TERRAIN_HOLES, glslLayoutDefs, glslLayout } from './layout.js';
 import { mountainRise, wildPaint, LAKE_F } from './wilds.js';
 
 /* ---------- 1. terrain height (JS side; the GLSL copy in parkfield.js / below must match) ---------- */
@@ -26,7 +26,8 @@ function padH(x, z) {
   const h3 = h2 + (MALL_Y - h2) * mallPadMask(x, z);          // and a third under Riverdale Mall
   const h4 = h3 + (VILLA_Y - h3) * villaPadMask(x, z);        // and a fourth under the Villa (south-centre)
   const h5 = h4 + (TOWN_Y - h4) * townPadMask(x, z);          // Phase 2: the town (flat, so streets and plots are level)
-  return h5 + (SPORT_Y - h5) * sportPadMask(x, z);            // and the football ground
+  const h6 = h5 + (CITY_Y - h5) * cityPadMask(x, z);          // KOPALA City
+  return h6 + (SPORT_Y - h6) * sportPadMask(x, z);            // and the football ground
 }
 /* final ground height: hills + the flat house pad, then the park (lake bowl, plateau, stream bed) carved into it.
    The GLSL twin lives in parkfield.js (glslPark) and must stay in step with this. */
@@ -94,6 +95,9 @@ float padH(vec2 p){
   vec2 tt = max(abs(p - TWN_PAD_C) - TWN_PAD_H, 0.0);
   float t5 = clamp(length(tt)/TWN_PAD_B, 0.0, 1.0);
   float h5 = mix(h4, TWN_Y, 1.0 - t5*t5*(3.0 - 2.0*t5));
+  vec2 cc = max(abs(p - CTY_PAD_C) - CTY_PAD_H, 0.0);
+  float c7 = clamp(length(cc)/CTY_PAD_B, 0.0, 1.0);
+  h5 = mix(h5, CTY_Y, 1.0 - c7*c7*(3.0 - 2.0*c7));
   vec2 ss = max(abs(p - SPT_PAD_C) - SPT_PAD_H, 0.0);
   float s6 = clamp(length(ss)/SPT_PAD_B, 0.0, 1.0);
   return mix(h5, SPT_Y, 1.0 - s6*s6*(3.0 - 2.0*s6));

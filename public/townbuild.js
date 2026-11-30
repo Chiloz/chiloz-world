@@ -419,7 +419,7 @@ export function createTown({ scene, terrainH }) {
     LIFT.forEach(l => { l.u.value = l.k * (1 - 0.85 * n); });
   }
   /* quick-trip spawn: the civic square, looking at the town hall */
-  const spawn = { x: -135, z: -46, yaw: 0, pitch: -0.02 };
+  const spawn = { x: -195, z: 104, yaw: 0, pitch: -0.02 };
   /* the main "street" spawn the HUD button uses */
   const stats = () => ({ buckets: B.b.size, houses: P.houses.length, buildings: P.town.length, lamps: P.lamps.length, signs: signs.size, colliders: colliders.length });
   return { group, colliders, homes, places, setNight, lamps: P.lamps, treeSpots: P.treeSpots, rects, spawn, stats, plan: P };
