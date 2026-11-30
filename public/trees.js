@@ -942,7 +942,7 @@ export function createTrees({ scene, terrainH, colliders = [], coarse = false, e
       if (tryPlace('willow', p.x, p.z, false)) n++;
     }
   }
-  const target = coarse ? 190 : 340, lim = HALF - 20;       // 640 m map (was 500 m): more trees, but the town and its lanes take much of the land
+  const target = coarse ? 300 : 560, lim = HALF - 20;       // 1000 m map (was 640 m): more trees, but the town and its lanes take much of the land
   for (let a = 0; a < 14000 && placed.length < target; a++) {
     const x = (rng() * 2 - 1) * lim, z = (rng() * 2 - 1) * lim;
     if (blocked(x, z)) continue;

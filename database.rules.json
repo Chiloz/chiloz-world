@@ -11,8 +11,8 @@
         "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
         "char": { ".validate": "newData.isString() && newData.val().matches(/^(main_penguin|main_bunny|(penguin|bunny)-[mf]-(0[1-9]|1[0-5]))$/) && (newData.val() !== 'main_penguin' || (auth.token.email_verified === true && auth.token.email === 'josaphatkychiloz@gmail.com')) && (newData.val() !== 'main_bunny' || (auth.token.email_verified === true && auth.token.email === 'spikesam019@gmail.com'))" },
         "house": { ".validate": "newData.isString() && newData.val().matches(/^(main|home-[0-9]{1,2}|cabin-[0-9]{1,2})$/) && (newData.val() !== 'main' || (auth.token.email_verified === true && (auth.token.email === 'josaphatkychiloz@gmail.com' || auth.token.email === 'spikesam019@gmail.com')))" },
-        "lastX": { ".validate": "newData.isNumber() && newData.val() >= -320 && newData.val() <= 320" },
-        "lastZ": { ".validate": "newData.isNumber() && newData.val() >= -320 && newData.val() <= 320" },
+        "lastX": { ".validate": "newData.isNumber() && newData.val() >= -500 && newData.val() <= 500" },
+        "lastZ": { ".validate": "newData.isNumber() && newData.val() >= -500 && newData.val() <= 500" },
         "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
         "$other": { ".validate": false }
       }

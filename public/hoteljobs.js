@@ -5,7 +5,7 @@ import { HOTEL, HOTEL_B } from './config.js';
 
 const SHIFTS = [
   { who: 3,  title: 'Receptionist',    floor: 0, face: 'n', pts: [[40.4, 6]], hello: 'Welcome to the JOKACHI Grand! Use the Reception button and I will sort you a room.' },
-  { who: 8,  title: 'Doorman',         floor: null, face: 'w', pts: [[28.6, -3.5]], hello: 'Good day! Mind the fountain, people keep making wishes and falling in.' },
+  { who: 8,  title: 'Doorman',         floor: null, face: 'w', pts: [[28.6, -1.2]], hello: 'Good day! Mind the fountain, people keep making wishes and falling in.' },
   { who: 13, title: 'Bartender',       floor: 0, face: 'e', pts: [[49.5, 9.2], [55.5, 9.2]], hello: 'Pull up a stool. The munkoyo is cold and my gossip is warm.' },
   { who: 17, title: 'Head chef',       floor: 0, face: 'w', pts: [[49, 2.4], [55.5, 2.4]], hello: 'Careful, hot pans! Sit in the restaurant and order, I do not do takeaway through the kitchen.' },
   { who: 22, title: 'Waiter',          floor: 0, face: 'e', pts: [[44.5, 13.4], [48.2, 13.4], [48.2, 18.7], [53.7, 18.7], [59, 18.7], [53.7, 18.7], [53.7, 13.4]], hello: 'Table for one? Take any chair and I will pretend I was not busy.' },

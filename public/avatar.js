@@ -26,6 +26,7 @@ const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d 
          onMore      = called when the player asks for the 60 town characters (accounts.js opens the picker) */
 export function createAvatar({ scene, camera, stage, controls, hud, detail: detail0 = 1, deferSelect = false, onMore = null }) {
   let posed = null;                                                  // { code, anchor } from actions.js, or null
+  let bank = 0;
   const $ = id => document.getElementById(id);
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
   const save = () => { if (!rules.persist) return; try { localStorage.setItem(KEY, JSON.stringify({ char: S.char, cam: S.cam, dist: S.dist })); } catch (_) {} };
@@ -141,15 +142,17 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
     const dx = p.x - px, dz = p.z - pz; px = p.x; pz = p.z;
     const sp = Math.hypot(dx, dz) / Math.max(dt, 1e-4);
     moving += ((sp > 0.25 ? 1 : 0) - moving) * Math.min(1, dt * 10);
+    const at = posed && posed.anchor, free = !!(at && at.free);                                  // free = swimming: you steer, the pose does not pin you
+    let turn = 0;
     if (S.cam === 'eye') heading = controls.yaw + Math.PI;                                       // looks where you look
-    else if (sp > 0.35) heading += angDiff(heading, Math.atan2(dx, dz)) * Math.min(1, dt * 11);  // turns to face the way it walks
-    const at = posed && posed.anchor;
-    if (at) heading = at.yaw;
+    else if (sp > 0.35) { turn = angDiff(heading, Math.atan2(dx, dz)); heading += turn * Math.min(1, dt * (free ? 6 : 11)); }  // turns to face the way it goes
+    if (at && !free) heading = at.yaw;
+    bank += ((free ? clamp(-turn * 0.45, -0.4, 0.4) : 0) - bank) * Math.min(1, dt * 5);          // lean into swimming turns
     const bx = at ? at.x : p.x, bz = at ? at.z : p.z, by = at ? at.y : ground - 0.1 * p.wade;
-    world.position.set(bx, by, bz); world.rotation.y = heading;
+    world.position.set(bx, by, bz); world.rotation.order = 'YXZ'; world.rotation.set(0, heading, bank);
     if (waving > 0) waving -= dt;
     cur.update(t, dt, { speed: posed ? 0 : Math.min(p.speed, 9), run: p.running && !posed ? 1 : 0, wave: 0 });
-    applyPose(cur, posed ? posed.code : waving > 0 && sp < 0.5 ? POSE.wave : 0, t);
+    applyPose(cur, posed ? posed.code : waving > 0 && sp < 0.5 ? POSE.wave : 0, t, free ? at.move : 1);
     world.visible = S.cam !== 'eye';
     controls.viewOffset = S.cam === 'side' ? Math.PI / 2 : 0;                                    // Side camera looks 90 deg across you: stick up = into the screen, right = screen right
 

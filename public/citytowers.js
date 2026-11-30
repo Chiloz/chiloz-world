@@ -3,6 +3,7 @@
    Coordinates are relative to CITY (city.js): fronts face +Z (south).
    The lots are mixed like a grown city (no two towers side by side, uneven setbacks). The three city-pack lots are in tools/glb/packcity.mjs:
    (-49, 1), (0, -29), (48, 26) as (x, front). */
+import { placeCars } from './cars.js';
 import { mulberry32 } from './config.js';
 
 const CELL = 3.2;                                   // one window bay / storey, metres
@@ -83,7 +84,15 @@ export function createTowers({ group, y }) {
   });
 
   /* ---- parked cars and blue-and-white minibuses (reuse colours already drawn, so no extra draw calls) ---- */
+  const parked = [];                                       // cars come from the car pack; minibuses stay hand-built
+  const PAINT = { '#d9483b': 'red', '#2573c2': 'blue', '#e0922f': 'orange' };
   const vehicle = (x, z, colour, bus) => {
+    if (!bus) {
+      const model = ['NormalCar1', 'SUV', 'SportsCar', 'NormalCar2', 'SportsCar2'][parked.length % 5];
+      parked.push({ model, paint: PAINT[colour], x, y: y + 0.16, z, yaw: Math.PI / 2 });
+      solids.push({ x0: x - 2.2, x1: x + 2.2, z0: z - 1.0, z1: z + 1.0 });
+      return;
+    }
     const w = bus ? 4.6 : 3.8, h = bus ? 1.5 : 0.75, d = 1.8;
     box(colour, x, z, w, h, d, 0.45);
     box('#2b3440', x - (bus ? 0 : 0.25), z, bus ? w - 0.5 : 2, 0.6, d + 0.04, bus ? 1.15 : 1.2);
@@ -95,6 +104,7 @@ export function createTowers({ group, y }) {
   [[-52, 30.2, '#e9e4da', true], [-18, 33.8, '#d9483b'], [30, 30.2, '#e0922f'], [52, 33.8, '#e9e4da', true],
    [-44, 9.4, '#2573c2'], [4, 5.6, '#e9e4da', true], [44, 9.4, '#d9483b'],
    [-29, -19.2, '#e0922f'], [19, -22.8, '#2573c2'], [28, -22.8, '#e9e4da', true]].forEach(v => vehicle(...v));
+  placeCars(group, parked, { name: 'cityCars' });
 
   /* ---- streets and the city sign ---- */
   [32, 7.5, -21].forEach(z => { box('#3a3d42', 0, z, 122, 0.16, 6.4); for (let x = -57; x <= 57; x += 8) box('#e8e4d0', x, z, 3.2, 0.18, 0.22); });

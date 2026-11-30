@@ -5,6 +5,7 @@
    the loading dock with trucks and bins, a roadside totem sign.
    ========================================================================== */
 /* global THREE */
+import { placeCars } from './cars.js';
 import { mulberry32, TAU } from './config.js';
 import { mergeGeometries } from './merge.js';
 import { Mesher, frame } from './mallmesh.js';
@@ -42,21 +43,17 @@ export function buildSite({ group, M, addCol, terrainH, addSign }) {
   /* kerb + hedge along the far edge of the front car park */
   S.box(LX[0], LX[1], 0, 0.15, 64.6, 65.0, M.kerb);
 
-  /* ---------- cars (instanced) ---------- */
-  const part = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g.toNonIndexed(); };
-  const bodyGeo = mergeGeometries([part(4.4, 0.62, 1.8, 0, 0.6, 0), part(2.25, 0.62, 1.62, -0.2, 1.2, 0), part(1.4, 0.1, 1.76, 1.15, 0.94, 0)]);
-  const darkParts = [part(2.3, 0.36, 1.66, -0.2, 1.18, 0)]; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const g = new THREE.CylinderGeometry(0.34, 0.34, 0.24, 12); g.rotateX(Math.PI / 2); g.translate(sx * 1.4, 0.34, sz * 0.88); darkParts.push(g.toNonIndexed()); }
-  const darkGeo = mergeGeometries(darkParts);
-  const cars = []; const colors = [0xe8e8e4, 0x8b1d1d, 0x1d2c52, 0x303236, 0xb9bcc2, 0x2f5d3a, 0x7a5a2a, 0xc9c9c9, 0x111111, 0xa8322d];
+  /* ---------- parked cars from the car pack ---------- */
+  const cars = []; const colors = ['white', 'red', 'blue', 'black', 'silver', 'green', 'orange', 'silver', null, null], models = ['NormalCar1', 'NormalCar2', 'SUV', 'SportsCar', 'SportsCar2', 'NormalCar1', 'SUV', 'Taxi', 'Cop'];
   const park = (lx, lz, ry) => { cars.push({ lx, lz, ry, c: colors[(rng() * colors.length) | 0] }); };
   for (let r of [1, 2]) for (let i = 0; i < frontN; i++) { if (rng() > 0.55) continue; const lx = LX[0] + (i + 0.5) * stallW, lz = HD + (r === 1 ? 14 + stallD / 2 : 19.4 + stallD / 2); park(lx, lz, Math.PI / 2 + (rng() - 0.5) * 0.06); }
   for (let i = 0; i < frontN; i++) { const lx = LX[0] + (i + 0.5) * stallW; if (Math.abs(lx) < 28 || rng() > 0.5) continue; park(lx, HD + 2 + stallD / 2, Math.PI / 2); }
   for (const [x0, offs] of [[LX[0], [0.5, 11.6]], [HW, [0.5, 15.6]]]) for (const o of offs) for (let i = 0; i < sideN; i++) { if (rng() > 0.5) continue; park(x0 + o + stallD / 2, -HD + (i + 0.5) * stallW, 0); }
-  const bodyMat = patchTreeMaterial(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.4 }), {});
-  const carMesh = new THREE.InstancedMesh(bodyGeo, bodyMat, cars.length), darkMesh = new THREE.InstancedMesh(darkGeo, M.carGlass, cars.length);
-  const m4 = new THREE.Matrix4(), col = new THREE.Color();
-  cars.forEach((c, i) => { m4.makeRotationY(c.ry); m4.setPosition(c.lx, 0.05, c.lz); carMesh.setMatrixAt(i, m4); darkMesh.setMatrixAt(i, m4); carMesh.setColorAt(i, col.setHex(c.c)); const side = Math.abs(Math.sin(c.ry)) > 0.5; addCol(c.lx - (side ? 2.3 : 1.0), c.lx + (side ? 2.3 : 1.0), c.lz - (side ? 1.0 : 2.3), c.lz + (side ? 1.0 : 2.3)); });
-  [carMesh, darkMesh].forEach(m => { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; group.add(m); });
+  placeCars(group, cars.map((c, i) => {
+    const model = models[(i * 7 + 3) % models.length], own = model === 'Taxi' || model === 'Cop';
+    const side = Math.abs(Math.sin(c.ry)) > 0.5; addCol(c.lx - (side ? 2.3 : 1.0), c.lx + (side ? 2.3 : 1.0), c.lz - (side ? 1.0 : 2.3), c.lz + (side ? 1.0 : 2.3));
+    return { model, paint: own ? null : c.c, x: c.lx, y: 0.05, z: c.lz, yaw: c.ry + Math.PI / 2 };
+  }), { name: 'mallCars', lite: true });
 
   /* ---------- trees and palms ---------- */
   const greens = [M.cx(0x2f6b2c, 0.9), M.cx(0x3f7f33, 0.9), M.cx(0x2a5e2f, 0.9)], trunkM = M.cx(0x5a3f2a, 0.9), palmTrunk = M.cx(0x8a6a48, 0.9), frond = M.cx(0x3a7d2c, 0.85); frond.side = THREE.DoubleSide;

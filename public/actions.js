@@ -270,7 +270,7 @@ export function createActions({ stage, controls, avatar, water, hotel, coffeeAt,
   /* what the body should show right now: null = ordinary walking */
   function pose() {
     if (cur) return { code: cur.code, anchor: cur.anchor };
-    if (swimming) { const p = controls.player; return { code: POSE.swim, anchor: { x: p.x, y: water.surfaceY(p.x, p.z), z: p.z, yaw: avatar.heading } }; }
+    if (swimming) { const p = controls.player; return { code: POSE.swim, anchor: { x: p.x, y: water.surfaceY(p.x, p.z), z: p.z, yaw: avatar.heading, free: true, move: Math.min(1, p.speed / 1.6) } }; }
     return null;
   }
 

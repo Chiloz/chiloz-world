@@ -1,5 +1,7 @@
 # The caves under the mountain
 
+2026-11-30: the three mouths now sit on ledges of the new mountain (`CAVE_SITES` in `wilds.js`). A fourth, secret room (BEHIND THE FALLS, `secret: true` in `cavemaps.js`) has no visible mouth: swim straight into the waterfall.
+
 Three caves, four rooms each. Walk into a mouth on the mountain, the screen fades, you are underground. A glowing arch (first room and deepest room) brings you back.
 
 | Cave | Rooms |

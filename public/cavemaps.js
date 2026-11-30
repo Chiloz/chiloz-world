@@ -51,7 +51,7 @@ function pool(k, x, z, rx, rz, color, opacity, wave) {
 /* ====================== 1. THE CRYSTAL THROAT: wet stone, living light ====================== */
 const A = plan(false);
 const crystal = {
-  id: 'crystal', name: 'THE CRYSTAL THROAT', y: -44, ox: 6, oz: -192, seed: 111, shine: 40, eye: 0x7fe9ff, noises: ['drip', 'drip', 'chime', 'whisper'], corridors: A.corridors,
+  id: 'crystal', name: 'THE CRYSTAL THROAT', y: -44, ox: -50, oz: -334, seed: 111, shine: 40, eye: 0x7fe9ff, noises: ['drip', 'drip', 'chime', 'whisper'], corridors: A.corridors,
   rooms: withRooms(A, [
     { name: 'The Webbed Gate', line: 'Something spun these. Something big.', h: 4.4, wall: 0x59606a, floor: 0x3b3f45, fog: 0x07090c, dense: 0.05, sky: 0x7c8aa0, amb: 0.55,
       dress(k, r) { sideTorches(k, r, 0xffa040, [0.55]); webs(k, r, 14); scatter(k, r, 'Skull', 5, { s: 0.8 }); scatter(k, r, 'Bricks', 4, { s: 0.7 }); scatter(k, r, 'Pot1_Broken', 3); } },
@@ -86,7 +86,7 @@ const crystal = {
 /* ====================== 2. THE BURIED CITY: somebody lived down here ====================== */
 const B = plan(true);
 const buried = {
-  id: 'buried', name: 'THE BURIED CITY', y: -62, ox: 48, oz: -192, seed: 222, shine: 6, eye: 0xffd27f, noises: ['whisper', 'stone', 'drum', 'whisper'], corridors: B.corridors,
+  id: 'buried', name: 'THE BURIED CITY', y: -62, ox: -8, oz: -334, seed: 222, shine: 6, eye: 0xffd27f, noises: ['whisper', 'stone', 'drum', 'whisper'], corridors: B.corridors,
   rooms: withRooms(B, [
     { name: 'The Broken Gate', line: 'Doors this big were not built to keep people out.', h: 5.4, wall: 0x62513d, floor: 0x3d3328, fog: 0x0e0a06, dense: 0.04, sky: 0xb89a70, amb: 0.5,
       dress(k, r) {
@@ -129,7 +129,7 @@ const buried = {
 /* ====================== 3. THE MAW: do not go in there ====================== */
 const C = plan(false);
 const maw = {
-  id: 'maw', name: 'THE MAW', y: -82, ox: 92, oz: -192, seed: 333, shine: 20, eye: 0xff2a10, noises: ['growl', 'whisper', 'chains', 'heart'], corridors: C.corridors,
+  id: 'maw', name: 'THE MAW', y: -82, ox: 36, oz: -334, seed: 333, shine: 20, eye: 0xff2a10, noises: ['growl', 'whisper', 'chains', 'heart'], corridors: C.corridors,
   rooms: withRooms(C, [
     { name: 'The Bone Throat', line: 'None of these walked back out.', h: 3.9, wall: 0x4f3a34, floor: 0x2e221f, fog: 0x0b0302, dense: 0.062, sky: 0x8a4438, amb: 0.4, sting: 'growl',
       dress(k, r) {
@@ -174,4 +174,16 @@ const maw = {
   ])
 };
 
-export const CAVES = [crystal, buried, maw];
+/* ====================== 4. BEHIND THE FALLS: the secret one. No mouth anywhere; you swim into the waterfall ====================== */
+const falls = {
+  id: 'falls', name: 'BEHIND THE FALLS', secret: true, y: -26, ox: 6, oz: -344, seed: 444, shine: 60, eye: 0x9fffe6, noises: ['drip', 'drip', 'drip', 'chime'], corridors: [],
+  rooms: [{ rect: [3, 0, 10, 10], name: 'The Hidden Grotto', line: 'The roar fades. Something belongs here, but not yet.', h: 6, wall: 0x31505a, floor: 0x22383d, fog: 0x031013, dense: 0.03, sky: 0x58c8d8, amb: 0.6, sting: 'chime',
+    dress(k, r) {
+      pool(k, r.cx - 5.2, r.cz, 3, 6, 0x0a4a58, 0.82, 0.7); pool(k, r.cx + 5.2, r.cz, 3, 6, 0x0a4a58, 0.82, 0.7);
+      [[0.1, 0.12], [0.9, 0.12], [0.08, 0.88], [0.92, 0.88], [0.5, 0.06]].forEach(([u, v], i) => { const x = r.x0 + u * (r.x1 - r.x0), z = r.z0 + v * (r.z1 - r.z0), c = i % 2 ? 0x58e0ff : 0x6bffb0; crystals(k, x, z, c, 1.3); k.light(x, 1.8, z, c, 0.8, 11, 0.06); });
+      k.prop('Pedestal', r.cx, r.z0 + 4, { s: 1.1, solid: 1.1 }); k.glow(r.cx, 2.2, r.z0 + 4, 0xbfffee, 2.6, 0.45); k.light(r.cx, 3, r.z0 + 4.5, 0xbfffee, 0.9, 10, 0.05);
+      k.motes(r, 0xaef6ff, 160, 0.07, 0.2, 5.5, -0.25);
+    } }]
+};
+
+export const CAVES = [crystal, buried, maw, falls];

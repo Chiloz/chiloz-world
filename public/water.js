@@ -11,6 +11,7 @@
    Water queries for gameplay: depthAt(x,z), surfaceY(x,z).
    ========================================================================== */
 /* global THREE */
+import { LAKE_F, lakeFQ } from './config.js';
 import { SKYU } from './environment.js';
 import { FX, RIP_N, GLSL_WATER, GLSL_FOG_PM, waterMaterial, waterUniforms, WORLD_VS } from './waterfx.js';
 import { LC, LAKE, WL, lakeQ, lakePoint, lakeBedY, streamNearest, waterY, STREAM, STREAM_FINE, STREAM_PTS, glslLake, SEA_Y, seaX, seaD } from './parkfield.js';
@@ -226,8 +227,9 @@ export function createWater({ scene, terrainH }) {
   /* the sea: strips that follow the shoreline and run out to the horizon, past the map edge */
   {
     const OFF = [-1.6, -0.6, 0, 1.2, 3, 5, 7, 10, 13, 16, 19, 22, 25, 28, 32, 36, 41, 47, 54, 62, 72, 85, 100, 120, 150, 220, 700], pos = [], sh = [], idx = [], zs = [];
-    for (let z = -700; z < -330; z += 37) zs.push(z);
+    for (let z = -720; z < -330; z += 30) zs.push(z);
     for (let z = -330; z <= 60; z += 3) zs.push(z);
+    for (let z = 72; z <= 720; z += 24) zs.push(z);                        // the coast carries on south to the edge of the bigger map
     zs.forEach(z => OFF.forEach(o => { pos.push(seaX(z) + o, SEA_Y, z); sh.push(o); }));
     const W = OFF.length;
     for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d); }
@@ -238,12 +240,14 @@ export function createWater({ scene, terrainH }) {
 
   /* ---- gameplay queries ---- */
   function surfaceY(x, z) {
+    if (lakeFQ(x, z) < 1) return LAKE_F.y;                          // the mountain lake
     if (inHotelPool(x, z)) return HOTEL.y - 0.06;
     if (lakeQ(x, z) < 1.2) return WL;
     if (seaD(x, z) > -3) return SEA_Y;
     const s = streamNearest(x, z); return waterY(s.L);
   }
   function depthAt(x, z) {
+    if (lakeFQ(x, z) < 1) return Math.max(0, LAKE_F.y - terrainH(x, z));
     if (inHotelPool(x, z)) return Math.max(0, HOTEL.y - 0.06 - (HOTEL.y - 1.15 * Math.min(1, (x - HP.x0) / 4)));
     const q = lakeQ(x, z);
     if (q < 1.2) { const d = WL - terrainH(x, z); if (d > 0) return d; }

@@ -100,7 +100,7 @@ export function createMinimap({ terrainH, trees, getPlayer, getYaw, getNpcs = nu
   let big = false, acc = 0, lastKey = '';
   const LABELS = [
     { t: 'House', x: HOUSE.x, z: HOUSE.z - 15 }, { t: 'YOUR HOUSE', sub: 'Expensive House', x: VILLA.x, z: VILLA.z - 24, home: true }, { t: 'Park & Lake', x: LC.x, z: LC.z - 52 },
-    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -105, z: -285 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Falls', x: -112, z: -266 }, { t: 'The Hollow', x: HOLLOW.x + 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
+    { t: 'Coffee shop', x: COFFEE.x, z: COFFEE.z - 19 }, { t: 'The woods & cabins', x: -105, z: -285 }, { t: 'The Mountain', x: MOUNTAIN.x, z: MOUNTAIN.z }, { t: 'The Falls', x: 28, z: -321 }, { t: 'The Hollow', x: HOLLOW.x + 8, z: HOLLOW.z }, { t: 'Riverdale Mall', x: MALL.x, z: MALL.z - 42 },
     { t: 'KOPALA City', x: -135, z: -190 }, { t: 'JOKACHI Grand', x: 208, z: -150 }, { t: 'Samfya Beach', x: 252, z: -105 }, { t: 'Town centre', x: -135, z: -78 }, { t: 'Football ground', x: 45, z: -150 }, { t: 'West End', x: -290, z: -150 }, { t: 'Villa Lane', x: 66, z: 118 }, { t: 'Market', x: -85, z: 49 }
   ];
 

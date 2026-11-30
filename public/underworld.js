@@ -6,6 +6,7 @@
 /* global THREE */
 import { mulberry32, TAU, EYE, clamp, smooth } from './config.js';
 import { CAVE_SITES, CAVE_DEPTH, caveToWorld, caveLocal } from './wilds.js';
+import { FALLS, LAKE_F } from './config.js';
 import { CAVES, CELL, CORRIDOR_H } from './cavemaps.js';
 import { createCaveSounds } from './cavesounds.js';
 
@@ -175,7 +176,8 @@ export function createUnderworld({ surface, camera, controls, audio, movers, onC
       return { x, z };
     };
     const last = rooms[rooms.length - 1];
-    const portals = [portal(cave.exit.x, cave.exit.z - 0.7, 0), portal(last.cx, last.z0 + 0.8, 0)];
+    const portals = [portal(cave.exit.x, cave.exit.z - 0.7, 0)];
+    if (rooms.length > 1) portals.push(portal(last.cx, last.z0 + 0.8, 0));
 
     /* ---- instanced props ---- */
     places.forEach((list, name) => {
@@ -245,7 +247,8 @@ export function createUnderworld({ surface, camera, controls, audio, movers, onC
     if (onChange) onChange(false, null);
   }
   function exitNow() {
-    const n = caves.indexOf(current), c = CAVE_SITES[n]; leaveNow();
+    const n = caves.indexOf(current), c = CAVE_SITES[n], secret = current && current.def.secret; leaveNow();
+    if (secret) { realTeleport(FALLS.x, FALLS.z + 6); controls.setLook(Math.PI, 0); return; }     // back in the lake, the falls behind you
     const p = caveToWorld(c, 0, 1.2);
     realTeleport(p.x, p.z, c.y); controls.setLook(Math.atan2(c.ix, c.iz), 0);
   }
@@ -270,6 +273,8 @@ export function createUnderworld({ surface, camera, controls, audio, movers, onC
     const pl = controls.player;
     if (!current) {                                                   // on the surface: has the player walked into a mouth?
       if (busy || cooldown > 0) return;
+      /* the secret way: SWIMMING straight into the waterfall (facing it) */
+      if (Math.abs(pl.x - FALLS.x) < 2.4 && pl.z < FALLS.z + 1.8 && pl.z > FALLS.z - 4 && pl.y - EYE < LAKE_F.y - 0.4 && Math.cos(controls.yaw) > 0.6) { sounds.enter(); curtain(() => enterNow(CAVES.findIndex(c => c.secret))); return; }
       CAVE_SITES.forEach((c, n) => {
         if (Math.abs(pl.x - c.x) > 12 || Math.abs(pl.z - c.z) > 12 || Math.abs(pl.y - EYE - c.y) > 2.5) return;
         const L = caveLocal(c, pl.x, pl.z);
@@ -336,7 +341,7 @@ export function createUnderworld({ surface, camera, controls, audio, movers, onC
     scene, layer, update,
     get active() { return !!current; },
     /* where this player counts as standing on the surface (for saving the position) */
-    surfaceSpot() { if (!current) return null; const p = caveToWorld(CAVE_SITES[caves.indexOf(current)], 0, 1); return { x: p.x, z: p.z }; },
+    surfaceSpot() { if (!current) return null; if (current.def.secret) return { x: FALLS.x, z: FALLS.z + 6 }; const p = caveToWorld(CAVE_SITES[caves.indexOf(current)], 0, 1); return { x: p.x, z: p.z }; },
     enter: n => curtain(() => enterNow(n)), leave: () => { if (current) curtain(exitNow); },
     info: () => ({ in: current ? current.def.id : null, room: roomNow, found: found.size, rooms: totalRooms }),
     _caves: caves

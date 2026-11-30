@@ -20,6 +20,7 @@
      shop.setNight(n) 0..1 lamps, string lights, neon, window glow     shop.spawn  where "go to the coffee shop" puts you
    ========================================================================== */
 /* global THREE */
+import { placeCars } from './cars.js';
 import { COFFEE, COFFEE_Y } from './layout.js';
 import { patchTreeMaterial } from './trees.js';
 import { mulberry32, TAU } from './config.js';
@@ -433,15 +434,9 @@ export function createCoffeeShop({ scene, terrainH }) {
     const mat = fog(new THREE.MeshStandardMaterial({ map: X.carParkTexture(lw, ld, stalls), roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     const g = new THREE.PlaneGeometry(lw, ld); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.set((LOT.x0 + LOT.x1) / 2, 0.03, (LOT.z0 + LOT.z1) / 2); m.receiveShadow = true; group.add(m);
   }
-  const car = (px, pz, ry, body) => {
-    const f = frame(S, px, pz, ry, 0);
-    f.box(body, 0, 0.58, 0, 4.4, 0.55, 1.8); f.box(body, 0.9, 0.9, 0, 1.4, 0.12, 1.76); f.box(M.carGlass, -0.15, 1.12, 0, 2.3, 0.52, 1.6); f.box(body, -0.15, 1.4, 0, 2.15, 0.07, 1.56);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.box(body, -0.15 + sx * 1.05, 1.12, sz * 0.78, 0.07, 0.52, 0.06);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) f.cyl(M.tyre, sx * 1.4, 0.33, sz * 0.88, 0.33, 0.33, 0.24, 14, [Math.PI / 2, 0, 0]);
-    f.box(M.bulb, 2.2, 0.72, -0.62, 0.04, 0.1, 0.3); f.box(M.bulb, 2.2, 0.72, 0.62, 0.04, 0.1, 0.3); f.box(M.carRed, -2.2, 0.72, -0.62, 0.04, 0.1, 0.3); f.box(M.carRed, -2.2, 0.72, 0.62, 0.04, 0.1, 0.3);
-    colC(px, pz, 0.95, 2.25);
-  };
-  car(-12.25, 24.0, Math.PI / 2, M.carRed); car(-4.75, 24.2, Math.PI / 2, M.carWhite); car(0.25, 23.9, Math.PI / 2, M.carBlue); car(13.2, 24.1, Math.PI / 2, M.carWhite);
+  placeCars(group, [[-12.25, 24.0, 'NormalCar1', 'red'], [-4.75, 24.2, 'NormalCar2', 'white'], [0.25, 23.9, 'SUV', 'blue'], [13.2, 24.1, 'SportsCar2', 'white']].map(([x, z, model, paint]) => {
+    colC(x, z, 0.95, 2.25); return { model, paint, x, y: 0.03, z, yaw: Math.PI };
+  }), { name: 'coffeeCars' });
   const lampPost = (px, pz) => { const f = frame(S, px, pz, 0, 0); f.cyl(M.frame, 0, 2.3, 0, 0.05, 0.08, 4.6, 8); f.box(M.frame, 0, 4.58, 0, 0.5, 0.1, 0.5); f.box(M.lanternGlass, 0, 4.4, 0, 0.36, 0.2, 0.36); colC(px, pz, 0.12, 0.12); };
   [[-16.2, 14.5], [16.2, 14.5], [-8.5, 20.5], [9.0, 20.5], [-16.2, 26.0]].forEach(([x, z]) => lampPost(x, z));
   { /* wheel stops */ for (const x of [-12.25, -4.75, 0.25, 13.2]) B(x - 0.9, x + 0.9, 0, 0.12, 21.6, 21.9, M.concrete); }

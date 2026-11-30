@@ -1,5 +1,20 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-11-30: one big mountain, deep lake, secret grotto, swimming, roads, hotel entrance, real cars
+
+**Deploy now includes database rules** (the map grew, so positions up to ±500 must be accepted):
+`git pull && firebase deploy --only hosting,database`
+
+- Mountain: the owner's second model REPLACES the old one. Old 200 x 164 x 108 m, new about 204 x 198 x 152 m: geometric mean of width, depth, height up 20% (152.5 -> 182.9 m), one uniform scale so nothing is stretched. Mostly taller and deeper, hardly wider. Bake: `python3 tools/bakepeaks.py` -> `public/peaksdata.js`; position in `config.js` `MOUNTAIN`. Map 640 -> 1000 m. Cabin that was in the way moved to (-140,-300).
+- Caves: all three moved onto ledges of the new mountain (about 26, 65 and 103 m up), floor plans unchanged. New hidden room "The Hidden Grotto": swim straight into the waterfall. The pedestal is empty, waiting for the owner's idea.
+- Lake `LAKE_F`: about 60 x 36 m, 11 m deep (for a future underwater feature), fish that flee swimmers.
+- Swimming: all directions, turns and banks with movement, treading water <-> crawl. No diving yet.
+- Roads: villa road enters its gate; mall/coffee/hotel roads meet at one crossroads; junctions are filleted patches (`roads.js` `junction()`).
+- Hotel entrance: new gate with pedestrian arch, straight avenue, turning circle round the fountain under a wider porte-cochere, footpath, parking, lanterns that light at night.
+- Parked cars: `incoming/Realistic Car Pack - Nov 2018` (Quaternius, CC0) -> `python3 tools/packcars.py` -> `public/assets/models/cars.json`, placed by `public/cars.js` (hotel, coffee shop, mall, city). Minibuses are still hand-built.
+- Tests passed: wildstest, boardcheck, townaudit, rulescheck, govtest, skyshare, workertest, mptest (48), plus headless walk tests through both gates, into the lobby, swimming, grotto and three caves.
+- NOT done: no real-phone test, sounds not listened to, `talktest.mjs` hit the 150 s limit (not rerun). `harness.mjs` still fails its Low-tier budgets (it did before this change too); on Pixel 5 emulation park entrance 645k triangles (was 516k), town square 624 draw calls (was 547), memory about 40 MB higher after cleanup.
+
 ## 2026-11-29 (later): THE FALLS, quieter wind, more lamps
 - Second mountain west of the old one (`public/peaks.js`, model in `public/assets/models/peaks/`, generator in `incoming/mountain2/`; position and scale are `PEAKS` in `config.js`; name is a stand-in). Waterfalls and lake use `waterfx.js`. The model is reshaped on load so the lake can be seen and walked into. Trees and rocks on it are code-built. Shallow wade only: no splashes or swimming there, and no waterfall sound.
 - Cabins 3, 4, 5 and 8 (list order from 1) moved to make room; numbers unchanged.

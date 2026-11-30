@@ -1,9 +1,13 @@
 /* Shared constants + tiny math helpers. Units: 1 world unit = 1 metre. +X = east, +Y = up, -Z = north. */
 export const DEG = Math.PI / 180, TAU = Math.PI * 2;
-/* second mountain ("THE FALLS", name is the owner's to change): model units x these scales, flat ground under it */
-export const PEAKS = { name: 'THE FALLS', x: -112, z: -266, sx: 5.6, sy: 6, sz: 4.6, y: 0.8, rx: 60, rz: 49 };
-export const peaksQ = (x, z) => Math.hypot((x - PEAKS.x) / PEAKS.rx, (z - PEAKS.z) / PEAKS.rz);
-export const SIZE = 640, HALF = SIZE / 2;   // terrain edge length (m) and half-length (grown from 500 m in Phase 2)
+/* THE MOUNTAIN (the owner's model, baked into peaksdata.js; name is his to change): centre of its footprint, flat ground
+   height under it, and the ellipse kept clear for it. LAKE_F = the lake at the foot of the waterfalls (metres). */
+export const MOUNTAIN = { name: 'THE MOUNTAIN', x: 10, z: -378, rx: 112, rz: 106, y: 0.8, h: 152 };
+export const mountainQ = (x, z) => Math.hypot((x - MOUNTAIN.x) / MOUNTAIN.rx, (z - MOUNTAIN.z) / MOUNTAIN.rz);
+export const LAKE_F = { x: 28, z: -321, a: 30, b: 18, y: 0.65, deep: 11, float: 1.0 };
+export const FALLS = { x: 19.8, z: -337.8 };     // where the big waterfall meets the lake (the secret cave is behind it)
+export const lakeFQ = (x, z) => Math.hypot((x - LAKE_F.x) / LAKE_F.a, (z - LAKE_F.z) / LAKE_F.b);
+export const SIZE = 1000, HALF = SIZE / 2;   // terrain edge length (m) and half-length (500 -> 640 in Phase 2 -> 1000 for the big mountain)
 export const TILE = 8;                      // one ground texture tile covers 8 m
 export const EYE = 1.7;                     // eye height above ground (m)
 export const DAY_SECONDS = 300;             // 5 real minutes = 24 virtual hours

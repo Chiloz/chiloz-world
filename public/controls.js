@@ -17,10 +17,11 @@
    sinks a little, and it fires onWater({type:'enter'|'step'|'exit', x, z, y, depth, power, run}) so the splash
    effects, ripples and sound can react. The lake is wadeable up to MAX_DEPTH, deeper than that is a soft wall.
    ========================================================================== */
-import { HALF, EYE, clamp, smooth } from './config.js';
+import { HALF, EYE, clamp, smooth, lakeFQ } from './config.js';
 
 export const LOOK_SENS = 0.0032;          // radians per pixel dragged
-export const MAX_DEPTH = 1.05;            // deepest water you can wade into (m)
+export const MAX_DEPTH = 1.05;            // deepest water you can wade into (m); the mountain lake is the exception, you swim there
+export const SWIM_DEPTH = 0.6, SWIM_SPEED = 2.6, SWIM_FAST = 4.4;     // deeper than this you are swimming (matches actions.js)
 
 export const WALK_SPEED = 3.0, RUN_SPEED = 7.5;   // m/s
 
@@ -145,7 +146,7 @@ export function createControls({ stage, camera, terrainH, house, water = null, o
   const wetDepth = (x, z) => (!water || (house.layer && house.layer.active) || (house.deckAt && house.deckAt(x, z))) ? 0 : water.depthAt(x, z);   // decks / the bridge keep your feet dry
   /* walls, furniture, tree trunks, park props: axis-aligned boxes, tested per axis so you slide along them; very deep water is a soft wall */
   const blocked = (x, z) => (house.layer && house.layer.active) ? house.layer.blocked(x, z) :      // under the mountain only the cave counts
-    house.colliders.some(c => x > c.x0 - RADIUS && x < c.x1 + RADIUS && z > c.z0 - RADIUS && z < c.z1 + RADIUS) || wetDepth(x, z) > MAX_DEPTH
+    house.colliders.some(c => x > c.x0 - RADIUS && x < c.x1 + RADIUS && z > c.z0 - RADIUS && z < c.z1 + RADIUS) || (wetDepth(x, z) > MAX_DEPTH && lakeFQ(x, z) >= 1)
     || (house.tooSteep ? house.tooSteep(player.x, player.z, x, z) : false)           // the mountain: use the trail
     || (house.blockedAt ? house.blockedAt(x, z, player.y - EYE) : false);          // multi-storey buildings: boxes with a height range
   const groundAt = (x, z, hint) => { const f = house.floorAt(x, z, hint !== undefined ? hint : player.y - EYE); return f !== null ? f : terrainH(x, z); };   // `hint` = where the feet are (the mall has three floors)
@@ -154,6 +155,7 @@ export function createControls({ stage, camera, terrainH, house, water = null, o
   const kicks = [];
   function kick(power, side = 1) { kicks.push({ a: clamp(power, 0, 1.6), t: 0, side }); if (kicks.length > 4) kicks.shift(); }
 
+  const swimV = { x: 0, z: 0 };                                          // swimming has momentum: you glide into turns and stops
   let lastStep = 0, quiet = 0.35, px = player.x, pz = player.z, stepSide = 1;
   function emit(type, power, fx, fz) {
     if (!onWater || quiet > 0) return;
@@ -173,16 +175,20 @@ export function createControls({ stage, camera, terrainH, house, water = null, o
     const depth = wetDepth(player.x, player.z), wade = smooth(0.03, 0.9, depth);
     const goal = (run ? RUN_SPEED : WALK_SPEED) * (1 - 0.45 * wade);               // water drags at your legs
     curSpeed += (goal - curSpeed) * Math.min(1, dt * 6);                          // ease between walking and running
-    const speed = curSpeed;
-    if (mag > 0.001) {
-      const n = mag > 1 ? 1 / mag : 1, f = fwd * n, s = str * n;
-      const my = yaw + viewOffset;                                                   // movement is relative to what the camera shows
-      const dx = (-Math.sin(my) * f + Math.cos(my) * s) * speed * dt;
-      const dz = (-Math.cos(my) * f - Math.sin(my) * s) * speed * dt;
+    const swimming = depth > SWIM_DEPTH, speed = swimming ? (run ? SWIM_FAST : SWIM_SPEED) : curSpeed;
+    const n = mag > 1 ? 1 / mag : 1, f = fwd * n, s = str * n;
+    const my = yaw + viewOffset;                                                     // movement is relative to what the camera shows: any direction
+    let vx = mag > 0.001 ? (-Math.sin(my) * f + Math.cos(my) * s) * speed : 0;
+    let vz = mag > 0.001 ? (-Math.cos(my) * f - Math.sin(my) * s) * speed : 0;
+    if (swimming && !frozen) {
+      const k = Math.min(1, dt * (mag > 0.001 ? 4.5 : 2.2));
+      swimV.x += (vx - swimV.x) * k; swimV.z += (vz - swimV.z) * k; vx = swimV.x; vz = swimV.z;
+    } else { swimV.x = vx; swimV.z = vz; }
+    if (Math.hypot(vx, vz) > 0.02) {
       const ox = player.x, oz = player.z;
-      if (!blocked(player.x + dx, player.z)) player.x += dx;
-      if (!blocked(player.x, player.z + dz)) player.z += dz;
-      if (Math.hypot(player.x - ox, player.z - oz) > 1e-4) player.bob += dt * speed * 2.4;       // steps only count while you actually move
+      if (!blocked(player.x + vx * dt, player.z)) player.x += vx * dt; else swimV.x = 0;
+      if (!blocked(player.x, player.z + vz * dt)) player.z += vz * dt; else swimV.z = 0;
+      if (Math.hypot(player.x - ox, player.z - oz) > 1e-4) player.bob += dt * speed * (swimming ? 1.5 : 2.4);       // steps / strokes only count while you actually move
     }
     /* escalators (and anything else that carries you): the world says how far you are moved this frame */
     if (house.drift) { const d = house.drift(player.x, player.z, player.y - EYE, dt); if (d) { if (!blocked(player.x + d.dx, player.z)) player.x += d.dx; if (!blocked(player.x, player.z + d.dz)) player.z += d.dz; } }

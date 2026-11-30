@@ -32,7 +32,7 @@ function setProp(body, code) {
   if (PROPS[code]) { body.prop = PROPS[code](); body.group.add(body.prop); }
 }
 
-export function applyPose(body, code, t) {
+export function applyPose(body, code, t, move = 1) {
   const u = body.parts, g = body.group;
   /* undo the last frame's pose */
   g.position.set(0, 0, 0); g.rotation.set(0, 0, 0);
@@ -46,8 +46,13 @@ export function applyPose(body, code, t) {
     case POSE.wave: R.rotation.x = 0; R.rotation.z = 2.25 + s(t * 9) * 0.3; break;
     case POSE.sit: g.position.y = -0.2; legsOut(0.46, 0.06); arms(-0.35, -0.1); torso.rotation.x = -0.04; break;
     case POSE.lie: g.rotation.x = -PI / 2; g.position.set(0, 0.34, H / 2); arms(0, -0.12); head.rotation.x = 0.12; break;       // on the back, head away from the facing direction
-    case POSE.swim: { g.rotation.x = 1.3; g.position.set(0, -0.28, -H * 0.42); head.rotation.x = -0.9;
-      L.rotation.x = -((t * 4.2) % (PI * 2)); R.rotation.x = -((t * 4.2 + PI) % (PI * 2)); fl.position.z = 0.14 + s(t * 11) * 0.12; fr.position.z = 0.14 - s(t * 11) * 0.12; break; }
+    case POSE.swim: {                                    // move 0 = treading water (upright, sculling), 1 = front crawl
+      const k = move < 0 ? 0 : move > 1 ? 1 : move, mix = (a, b) => a + (b - a) * k;
+      g.rotation.x = mix(0.18, 1.3); g.position.set(0, mix(-H * 0.62 + s(t * 2.2) * 0.04, -0.28), mix(0, -H * 0.42)); head.rotation.x = mix(-0.1, -0.9);
+      if (k > 0.35) { L.rotation.x = -((t * 4.2) % (PI * 2)); R.rotation.x = -((t * 4.2 + PI) % (PI * 2)); }
+      else arms(-0.6 + s(t * 3) * 0.25, -1.1 - s(t * 3) * 0.3);
+      const kick = mix(6, 11), amp = mix(0.07, 0.12);
+      fl.position.z = 0.14 + s(t * kick) * amp; fr.position.z = 0.14 - s(t * kick) * amp; break; }
     case POSE.dance: g.rotation.y = s(t * 2.2) * 0.8; torso.position.y = Math.abs(s(t * 6.5)) * 0.12; torso.rotation.z = s(t * 3.25) * 0.18;
       arms(-0.4, -1.2 - s(t * 6.5) * 0.9, -0.4, 1.2 - s(t * 6.5) * 0.9); fl.position.y += Math.max(0, s(t * 6.5)) * 0.1; fr.position.y += Math.max(0, -s(t * 6.5)) * 0.1; head.rotation.z = s(t * 3.25) * 0.2; break;
     case POSE.jump: g.position.y = Math.abs(s(t * 5.2)) * 0.55; arms(0, -2.1); legsOut(0.1, 0.12); break;

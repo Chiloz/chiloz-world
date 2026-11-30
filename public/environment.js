@@ -10,7 +10,7 @@ import { DEG, TAU, SIZE, HALF, TILE, HOUSE, houseBox, clamp, smooth, mulberry32 
 import * as AS from './astro.js';
 import { baseH, parkHeight, glslPark, glslLake, lakeQ, streamNearest, waterY, WL, seaD, BEACH_W } from './parkfield.js';
 import { COFFEE_Y, coffeePadMask, MALL_Y, mallPadMask, VILLA_Y, villaPadMask, TOWN_Y, townPadMask, SPORT_Y, sportPadMask, TERRAIN_HOLES, glslLayoutDefs, glslLayout } from './layout.js';
-import { mountainRise, wildPaint } from './wilds.js';
+import { mountainRise, wildPaint, LAKE_F } from './wilds.js';
 
 /* ---------- 1. terrain height (JS side; the GLSL copy in parkfield.js / below must match) ---------- */
 /* The hills ease into a flat pad under the house so the foundation sits level. */
@@ -30,7 +30,8 @@ function padH(x, z) {
 }
 /* final ground height: hills + the flat house pad, then the park (lake bowl, plateau, stream bed) carved into it.
    The GLSL twin lives in parkfield.js (glslPark) and must stay in step with this. */
-export function terrainH(x, z) { return parkHeight(padH(x, z), x, z) + mountainRise(x, z); }   // mountain: no GLSL twin needed, no grass grows on it
+const flatH = (x, z) => parkHeight(padH(x, z), x, z);     // what the terrain mesh draws (peaks.js draws the mountain on top of it)
+export function terrainH(x, z) { return flatH(x, z) + mountainRise(x, z); }   // what you stand on: no GLSL twin needed, no grass grows on the mountain
 
 /* ---------- 2. shared GLSL + uniforms (sky, ground and grass all read the same palette) ---------- */
 export const SKYU = {
@@ -307,6 +308,7 @@ export function createEnvironment({ scene, renderer, lights }) {
           }`)
         .replace('#include <map_fragment>', `
           ${TERRAIN_HOLES.map(h => `if (vWPos.x > ${h.x0.toFixed(3)} && vWPos.x < ${h.x1.toFixed(3)} && vWPos.z > ${h.z0.toFixed(3)} && vWPos.z < ${h.z1.toFixed(3)}) discard;`).join('\n          ')}
+          if (length((vWPos.xz - vec2(${LAKE_F.x.toFixed(2)}, ${LAKE_F.z.toFixed(2)})) / vec2(${LAKE_F.a.toFixed(2)}, ${LAKE_F.b.toFixed(2)})) < 0.995) discard;   // the mountain lake is a real hole
           #ifdef USE_MAP
             vec3 g1 = mapTexelToLinear(texture2D(map, vUv)).rgb;
             vec3 g2 = mapTexelToLinear(texture2D(map, vUv*0.29 + vec2(0.37, 0.11))).rgb;
@@ -377,7 +379,7 @@ export function createEnvironment({ scene, renderer, lights }) {
      vertex, so distant ground can never rise above a road, a floor or the water it is supposed to sit under; each chunk
      has a short skirt hanging from its edge, which hides the step between neighbours of different levels.
      Chunks are separate meshes, so three.js frustum-culls the ones behind you for free. */
-  const T_N = Math.max(4, Math.round(SIZE / 62.5)), T_CH = SIZE / T_N;
+  const T_N = Math.max(4, Math.round(SIZE / 100)), T_CH = SIZE / T_N;
   const T_CELLS = [Math.round(T_CH), Math.round(T_CH / 2), Math.round(T_CH / 4)];
   const chunks = [];
   let terrainMat = null, terrainGroup = null, terrainNear = 70, tJob = null, tAcc = 1, tBuilt = 0;
@@ -386,7 +388,7 @@ export function createEnvironment({ scene, renderer, lights }) {
     const n = T_CELLS[lod], cs = T_CH / n, W = n + 3, H = new Float32Array(W * W), coarse = lod > 0, hc = cs / 2;
     for (let j = 0; j < W; j++) {
       const z = c.z0 + (j - 1) * cs;
-      for (let i = 0; i < W; i++) H[j * W + i] = terrainH(c.x0 + (i - 1) * cs, z);
+      for (let i = 0; i < W; i++) H[j * W + i] = flatH(c.x0 + (i - 1) * cs, z);
       if ((j & 7) === 7) yield;
     }
     const nv = (n + 1) * (n + 1), ns = 8 * (n + 1), pos = new Float32Array((nv + ns) * 3), nor = new Float32Array((nv + ns) * 3), uv = new Float32Array((nv + ns) * 2), sh = new Float32Array((nv + ns) * 2), wd = new Float32Array((nv + ns) * 3);
@@ -397,7 +399,7 @@ export function createEnvironment({ scene, renderer, lights }) {
       for (let i = 0; i <= n; i++) {
         const x = c.x0 + i * cs, k = j * (n + 1) + i, hi = (j + 1) * W + i + 1, h = H[hi];
         let y = h;
-        if (coarse) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (a || b) { const v = terrainH(x + a * hc, z + b * hc); if (v < y) y = v; } }
+        if (coarse) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (a || b) { const v = flatH(x + a * hc, z + b * hc); if (v < y) y = v; } }
         pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z; if (y < ymin) ymin = y; if (y > ymax) ymax = y;
         const nx = (H[hi - 1] - H[hi + 1]) / (2 * cs), nz = (H[hi - W] - H[hi + W]) / (2 * cs), nl = 1 / Math.sqrt(nx * nx + 1 + nz * nz);
         nor[k * 3] = nx * nl; nor[k * 3 + 1] = nl; nor[k * 3 + 2] = nz * nl;
@@ -409,7 +411,7 @@ export function createEnvironment({ scene, renderer, lights }) {
         sh[k * 2] = 1 - smooth(0.04, lim, rel); sh[k * 2 + 1] = 1 - smooth(-0.9, 0.0, rel);
         const sea = seaD(x, z);
         if (sea > -BEACH_W - 8) { sh[k * 2] = Math.max(sh[k * 2], smooth(-BEACH_W - 3, -BEACH_W + 5, sea)); sh[k * 2 + 1] = Math.max(sh[k * 2 + 1], smooth(-3, 1.5, sea)); }
-        const wp = wildPaint(x, z); wd[k * 3] = wp.rock; wd[k * 3 + 1] = wp.trail; wd[k * 3 + 2] = wp.dead;
+        const wp = wildPaint(x, z); wd[k * 3 + 2] = wp.dead;
       }
       if ((j & 7) === 7) yield;
     }

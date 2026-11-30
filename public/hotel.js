@@ -12,6 +12,7 @@
    ========================================================================== */
 /* global THREE */
 import { poolWaterMaterial, basinMaterial, waterDisc, fountainJets } from './waterfx.js';
+import { placeCars } from './cars.js';
 import { HOTEL, HOTEL_B as B, HOTEL_POOL as PL, mulberry32, TAU, clamp, smooth } from './config.js';
 
 const FH = 3.8, FLOORS = 4, Y = HOTEL.y, F0 = Y + 0.15, R = 0.28;
@@ -149,10 +150,13 @@ export function createHotel({ scene, terrainH }) {
   sign(B.x0 - 0.4, ROOF + 2.9, wz(32), 26, -Math.PI / 2); sign(B.x1 + 0.4, ROOF + 2.9, wz(32), 26, Math.PI / 2);
   box('out', C.navy, B.x0 - 0.2, ROOF + 2.9, wz(32), 0.3, 4.5, 26.4); box('out', C.navy, B.x1 + 0.2, ROOF + 2.9, wz(32), 0.3, 4.5, 26.4);
 
-  /* entrance canopy + columns + red carpet */
-  ub('out', C.navy, 26, 38, -7, 0, F0 + 3.4, F0 + 3.8); ub('out', C.trim, 25.8, 38.2, -7.2, 0, F0 + 3.8, F0 + 3.92);
-  [[26.6, -6.4], [37.4, -6.4], [26.6, -2], [37.4, -2]].forEach(([u, v]) => { cyl('out', C.marble, wx(v), Y + 1.8, wz(u), 0.28, 0.34, 3.6); cyl('out', C.trim, wx(v), Y + 0.15, wz(u), 0.45, 0.5, 0.3); solids.push({ x0: wx(v) - 0.35, x1: wx(v) + 0.35, z0: wz(u) - 0.35, z1: wz(u) + 0.35 }); });
-  ub('ground', C.carpet, 30.5, 33.5, -12, 0, Y + 0.02, Y + 0.07);
+  /* porte-cochere: cars drop guests off under it; columns stand clear of the driveway */
+  ub('out', C.navy, 22.6, 41.4, -7, 0, F0 + 3.4, F0 + 3.8); ub('out', C.trim, 22.4, 41.6, -7.2, 0, F0 + 3.8, F0 + 3.92); ub('out', C.trim, 22.4, 41.6, -7.2, -7.0, F0 + 3.32, F0 + 3.4);
+  ub('out', C.navy, 28, 36, -6.2, 0, F0 + 3.92, F0 + 4.35); ub('out', C.trim, 27.8, 36.2, -6.4, 0, F0 + 4.35, F0 + 4.45);
+  [[23.4, -6.4], [40.6, -6.4], [23.4, -1.4], [40.6, -1.4]].forEach(([u, v]) => { cyl('out', C.marble, wx(v), Y + 1.8, wz(u), 0.28, 0.34, 3.6); cyl('out', C.trim, wx(v), Y + 0.15, wz(u), 0.45, 0.5, 0.3); cyl('out', C.trim, wx(v), F0 + 3.28, wz(u), 0.44, 0.3, 0.24); solids.push({ x0: wx(v) - 0.35, x1: wx(v) + 0.35, z0: wz(u) - 0.35, z1: wz(u) + 0.35 }); });
+  ub('ground', C.carpet, 30, 34, -2.4, 0, Y + 0.02, Y + 0.085);
+  [29.4, 34.6].forEach(u => [-2.2, -0.7].forEach(v => { cyl('ground', C.trim, wx(v), Y + 0.5, wz(u), 0.05, 0.07, 1.0, 8); ball('ground', C.trim, wx(v), Y + 1.05, wz(u), 0.09); }));
+  [29.0, 35.0].forEach(u => { cyl('ground', C.marble2, wx(-0.6), Y + 0.4, wz(u), 0.42, 0.3, 0.8, 12); ball('ground', C.leaf, wx(-0.6), Y + 1.15, wz(u), 0.48, 1.35); solids.push({ x0: wx(-0.6) - 0.4, x1: wx(-0.6) + 0.4, z0: wz(u) - 0.4, z1: wz(u) + 0.4 }); });
 
   /* ============================ STAIRS ============================ */
   for (let k = 0; k < FLOORS - 1; k++) {
@@ -402,29 +406,93 @@ export function createHotel({ scene, terrainH }) {
   [29, 33, 37].forEach(u => inSpot('read', 'Read a book', 3, u, 1.7, 1.4));
 
   /* ============================ GROUNDS ============================ */
+  const cars = [];
+  /* lamp globes that really glow after dark, with a soft pool of light on the paving (no real lights: costs nothing) */
+  const globeGeo = [], poolSpots = [];
+  const globe = (x, y, z, r) => globeGeo.push([x, y, z, r]);
+  const pool = (x, z, r) => poolSpots.push([x, z, r]);
   const gb = (colour, x0, x1, z0, z1, y0, y1) => box('ground', colour, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0);
   const solid = (x0, x1, z0, z1) => solids.push({ x0, x1, z0, z1 });
   const paveAround = (colour, x0, x1, z0, z1, h = 0.03) => gb(colour, x0, x1, z0, z1, Y - 0.2, Y + h);
   paveAround(C.grass, HOTEL.x0, PL.x0, HOTEL.z0, HOTEL.z1, 0.005); paveAround(C.grass, PL.x1, HOTEL.x1, HOTEL.z0, HOTEL.z1, 0.005);
   paveAround(C.grass, PL.x0, PL.x1, HOTEL.z0, PL.z0, 0.005); paveAround(C.grass, PL.x0, PL.x1, PL.z1, HOTEL.z1, 0.005);
-  paveAround(C.road, 177, 193, -135, -55); paveAround(C.paving, 187, B.x0, -118, -98, 0.045);
-  paveAround(C.paving, B.x1, PL.x0, -140, -80, 0.04); paveAround(C.paving, PL.x1, 245, -132, -90, 0.04); paveAround(C.paving, PL.x0, PL.x1, -132, PL.z0, 0.04); paveAround(C.paving, PL.x0, PL.x1, PL.z1, -90, 0.04);
-  /* fountain in the arrival court */
-  cyl('ground', C.marble, 183, Y + 0.3, -108, 3.2, 3.4, 0.6, 24); root.add(waterDisc(2.85, 183, Y + 0.65, -108, { depth: 0.6, churn: 0.8 }), fountainJets(183, -108, [{ n: 420, y: Y + 2.75, speed: 3.2, out: 1.1, from: 0.1, floor: Y + 0.65 }, { n: 520, y: Y + 0.68, speed: 3.6, out: -1.25, from: 2.65, floor: Y + 0.65, streams: 16 }])); cyl('ground', C.marble, 183, Y + 1.2, -108, 0.3, 0.45, 1.3); cyl('ground', C.marble, 183, Y + 1.9, -108, 1.1, 0.4, 0.3, 20); ball('ground', C.marble, 183, Y + 2.3, -108, 0.22, 1.8); solid(180, 186, -111, -105);
-  /* parking bays + parked cars */
-  for (let i = 0; i <= 8; i++) gb(C.white, 178, 182.8, -96 + i * 3.4, -95.85 + i * 3.4, Y + 0.03, Y + 0.045);
-  [[0, C.black], [1, C.white], [3, C.red], [4, C.navy], [6, C.metal]].forEach(([i, c]) => { const z = -94.3 + i * 3.4; gb(c, 178.3, 182.5, z - 0.9, z + 0.9, Y + 0.35, Y + 0.95); gb(C.dark, 179.3, 181.7, z - 0.85, z + 0.85, Y + 0.95, Y + 1.5); gb(c, 179.5, 181.5, z - 0.88, z + 0.88, Y + 1.5, Y + 1.57); [179, 181.8].forEach(x => [-0.92, 0.92].forEach(dz => gb(C.black, x - 0.35, x + 0.35, z + dz - 0.12, z + dz + 0.12, Y + 0.03, Y + 0.65))); solid(178.3, 182.5, z - 0.95, z + 0.95); });
-  /* gate */
-  [[172.6, -47.5], [185, -46.5]].forEach(([x, z]) => { gb(C.stone, x - 0.6, x + 0.6, z - 0.6, z + 0.6, Y - 0.5, Y + 3.2); gb(C.trim, x - 0.75, x + 0.75, z - 0.75, z + 0.75, Y + 3.2, Y + 3.4); ball('ground', C.glow, x, Y + 3.7, z, 0.32); solid(x - 0.65, x + 0.65, z - 0.65, z + 0.65); });
-  sign(178.8, Y + 4.4, -47, 12.6, 0); sign(178.8, Y + 4.4, -47.02, 12.6, Math.PI);
-  /* hedges: north, west (open at the drive) and south */
+  /* ---------- arrival court: straight drive in from the gate, a turning circle round the fountain that runs
+     under the porte-cochere, a separate footpath on the west and parking on the east ---------- */
+  const AX = 184.2, AZ = -108, R_IN = 4.4, R_OUT = 7.8, DRIVE = 2.6;
+  /* flat ring of any colour, draped level at height h (the hotel plot is level) */
+  const ringFlat = (colour, cx, cz, r0, r1, h, seg = 56, a0 = 0, a1 = TAU) => {
+    const b = bucket('ground'), c = lin(colour), y = Y + h, P = (r, a) => [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r];
+    for (let i = 0; i < seg; i++) {
+      const a = a0 + (a1 - a0) * i / seg, d = a0 + (a1 - a0) * (i + 1) / seg;
+      for (const p of [P(r0, a), P(r1, d), P(r1, a), P(r0, a), P(r0, d), P(r1, d)]) { b.pos.push(p[0], p[1], p[2]); b.nor.push(0, 1, 0); b.col.push(c.r, c.g, c.b); }
+    }
+  };
+  /* mown stripes and clipped shrubs so the front lawn reads as a garden, not a blank green sheet */
+  for (let z = -78; z < -50; z += 4) gb('#5f8f45', 193.45, 219, z, z + 2, Y - 0.1, Y + 0.022);
+  for (let z = -92; z < -50; z += 3.6) { ball('ground', C.leaf, 194.4, Y + 0.38, z, 0.55, 0.9); ball('ground', C.leaf, 195.1, Y + 0.24, z + 1.5, 0.34, 0.85); }
+  paveAround(C.paving, 176.8, B.x0, -122, -94, 0.02);                                    // stone forecourt
+  paveAround(C.road, AX - DRIVE, AX + DRIVE, AZ + R_OUT - 0.4, -49.5, 0.045);                  // avenue from the gate
+  ringFlat(C.road, AX, AZ, R_IN, R_OUT, 0.05);
+  ringFlat(C.marble, AX, AZ, R_IN - 0.3, R_IN, 0.09); ringFlat(C.marble, AX, AZ, R_OUT, R_OUT + 0.22, 0.062);
+  /* flares where the avenue meets the circle, and a dashed centre line */
+  for (const k of [-1, 1]) for (let i = 0; i < 8; i++) { const t = i / 8, w = 1.9 * (1 - t) * (1 - t), z = AZ + R_OUT - 0.6 + i * 0.55; gb(C.road, AX + k * DRIVE - (k < 0 ? w : 0), AX + k * DRIVE + (k > 0 ? w : 0), z, z + 0.55, Y - 0.1, Y + 0.044); }
+  for (let z = AZ + R_OUT + 3; z < -52; z += 4) gb('#e6d27a', AX - 0.08, AX + 0.08, z, z + 2, Y + 0.04, Y + 0.052);
+  /* zebra crossings on both sides of the fountain: street side → fountain → front doors */
+  for (let i = 0; i < 4; i++) { const dz = -1.2 + i * 0.8; gb(C.white, AX - R_OUT + 0.25, AX - R_IN - 0.35, AZ + dz - 0.2, AZ + dz + 0.2, Y, Y + 0.058); gb(C.white, AX + R_IN + 0.35, AX + R_OUT - 0.25, AZ + dz - 0.2, AZ + dz + 0.2, Y, Y + 0.058); }
+  /* footpath from the pedestrian gate, kerbed and kept apart from the cars */
+  paveAround(C.marble2, 177.3, 180.1, AZ + R_OUT - 1.5, -46.2, 0.06);
+  for (let z = -98; z < -48; z += 1.6) gb(C.paving, 177.5, 179.9, z, z + 1.35, Y, Y + 0.068);
+  gb(C.stone, 180.1, 180.3, -97, -49, Y - 0.1, Y + 0.14);
+  /* fountain at the heart of the circle, ringed with flowers */
+  ringFlat('#4a3322', AX, AZ, 3.4, R_IN - 0.3, 0.07, 40);
+  for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, r = 3.62 + (i % 2) * 0.3; if (Math.abs(Math.sin(a)) < 0.2) continue; ball('ground', [C.red, C.orange, '#e86aa6', C.white][i % 4], AX + Math.cos(a) * r, Y + 0.22, AZ + Math.sin(a) * r, 0.16); ball('ground', C.leaf, AX + Math.cos(a) * (r + 0.12), Y + 0.12, AZ + Math.sin(a) * (r + 0.12), 0.18, 0.7); }
+  cyl('ground', C.marble, AX, Y + 0.3, AZ, 3.2, 3.4, 0.6, 28); cyl('ground', C.trim, AX, Y + 0.62, AZ, 3.22, 3.22, 0.07, 28); root.add(waterDisc(2.85, AX, Y + 0.67, AZ, { depth: 0.6, churn: 0.8 }), fountainJets(AX, AZ, [{ n: 420, y: Y + 2.75, speed: 3.2, out: 1.1, from: 0.1, floor: Y + 0.67 }, { n: 520, y: Y + 0.7, speed: 3.6, out: -1.25, from: 2.65, floor: Y + 0.67, streams: 16 }])); cyl('ground', C.marble, AX, Y + 1.2, AZ, 0.3, 0.45, 1.3); cyl('ground', C.marble, AX, Y + 1.9, AZ, 1.1, 0.4, 0.3, 20); ball('ground', C.trim, AX, Y + 2.3, AZ, 0.22, 1.8); solid(AX - 3, AX + 3, AZ - 3, AZ + 3);
+  /* parking bays east of the avenue; the cars themselves come from the car pack */
+  const BAY = i => -97 + i * 3.3;
+  paveAround(C.road, AX + DRIVE, 193.2, -97, BAY(10), 0.043);
+  for (let i = 0; i <= 10; i++) gb(C.white, 188.2, 193, BAY(i) - 0.07, BAY(i) + 0.07, Y, Y + 0.052);
+  gb(C.stone, 193.2, 193.45, -97, BAY(10), Y - 0.1, Y + 0.2);
+  [[0, 'SportsCar', 'black'], [1, 'NormalCar1', 'white'], [3, 'SUV', 'red'], [4, 'NormalCar2', 'blue'], [6, 'SportsCar2', 'silver'], [8, 'Taxi', null]].forEach(([i, model, paint]) => { const z = BAY(i) + 1.65; cars.push({ model, paint, x: 190.7, y: Y + 0.045, z, yaw: -Math.PI / 2 }); solid(188.6, 192.8, z - 1.0, z + 1.0); });
+
+  /* ---------- the grand gate ---------- */
+  const GZ = -47, pillar = (x, big) => {
+    const h = big ? 4.3 : 3.1, r = big ? 0.6 : 0.46;
+    gb(C.marble2, x - r - 0.18, x + r + 0.18, GZ - r - 0.18, GZ + r + 0.18, Y - 0.5, Y + 0.45);
+    gb(C.stone, x - r, x + r, GZ - r, GZ + r, Y + 0.45, Y + h);
+    for (let k = 1; k * 0.7 < h - 0.5; k++) gb(C.marble2, x - r - 0.015, x + r + 0.015, GZ - r - 0.015, GZ + r + 0.015, Y + 0.45 + k * 0.7, Y + 0.49 + k * 0.7);
+    gb(C.trim, x - r - 0.1, x + r + 0.1, GZ - r - 0.1, GZ + r + 0.1, Y + h - 0.22, Y + h - 0.08);
+    gb(C.marble, x - r - 0.2, x + r + 0.2, GZ - r - 0.2, GZ + r + 0.2, Y + h, Y + h + 0.22);
+    solid(x - r - 0.05, x + r + 0.05, GZ - r - 0.05, GZ + r + 0.05);
+  };
+  pillar(176.9, false); pillar(180.2, true); pillar(188.2, true);
+  /* arch beam and name over the vehicle lane (high enough for anything that drives) */
+  gb(C.navy, 180.2, 188.2, GZ - 0.3, GZ + 0.3, Y + 4.52, Y + 4.95); gb(C.trim, 179.5, 188.9, GZ - 0.36, GZ + 0.36, Y + 4.95, Y + 5.08);
+  gb(C.navy, 180.15, 188.25, GZ - 0.16, GZ + 0.16, Y + 5.08, Y + 6.5); gb(C.trim, 180.05, 188.35, GZ - 0.2, GZ + 0.2, Y + 6.5, Y + 6.62);
+  sign(AX, Y + 5.79, GZ + 0.17, 8.0, 0); sign(AX, Y + 5.79, GZ - 0.17, 8.0, Math.PI);
+  [182.2, 186.2].forEach(x => { gb(C.dark, x - 0.03, x + 0.03, GZ - 0.03, GZ + 0.03, Y + 4.15, Y + 4.52); globe(x, Y + 4.05, GZ, 0.16); });
+  gb(C.trim, 176.9, 180.2, GZ - 0.12, GZ + 0.12, Y + 2.75, Y + 2.9);                              // small arch for people on foot
+  [[176.9, 3.55], [180.2, 4.75], [188.2, 4.75]].forEach(([x, h]) => globe(x, Y + h, GZ, 0.27));
+  [180.2, 188.2].forEach(x => { globe(x, Y + 2.5, GZ + 0.72, 0.14); globe(x, Y + 2.5, GZ - 0.72, 0.14); });
+
+  /* ---------- boundary hedges: open at the gate and at the west footpath ---------- */
   const hedge = (x0, x1, z0, z1) => { gb(C.green, x0, x1, z0, z1, Y - 0.2, Y + 1.0); solid(x0, x1, z0, z1); };
-  hedge(176, 244, -163.8, -163); hedge(176, 176.8, -163, -113); hedge(176, 176.8, -103, -62);
-  [-113, -103].forEach(z => { gb(C.stone, 175.8, 177, z - 0.5, z + 0.5, Y - 0.4, Y + 2.6); gb(C.trim, 175.65, 177.15, z - 0.65, z + 0.65, Y + 2.6, Y + 2.8); ball('ground', C.glow, 176.4, Y + 3.05, z, 0.28); solid(175.8, 177, z - 0.5, z + 0.5); }); hedge(190, 244, -47, -46.2);
+  hedge(176, 244, -163.8, -163); hedge(176, 176.8, -163, -113); hedge(176, 176.8, -103, -47.6); hedge(188.9, 244, -47.4, -46.6);
+  [-113, -103].forEach(z => { gb(C.stone, 175.8, 177, z - 0.5, z + 0.5, Y - 0.4, Y + 2.6); gb(C.trim, 175.65, 177.15, z - 0.65, z + 0.65, Y + 2.6, Y + 2.8); globe(176.4, Y + 3.05, z, 0.28); solid(175.8, 177, z - 0.5, z + 0.5); });
+
+  /* ---------- planting and lighting along the way in ---------- */
+  const flowers = (x, z0, z1) => { gb(C.walnut, x - 0.32, x + 0.32, z0, z1, Y - 0.1, Y + 0.2); for (let z = z0 + 0.3; z < z1; z += 0.42) { ball('ground', C.leaf, x, Y + 0.22, z, 0.27, 0.7); ball('ground', [C.red, C.orange, '#e86aa6', C.white][(rng() * 4) | 0], x + (rng() - 0.5) * 0.35, Y + 0.4, z, 0.12); } };
+  for (let z = -95; z < -55; z += 10) { flowers(180.9, z + 1.4, z + 8.6); flowers(187.5, z + 1.4, z + 8.6); }
+  const bollard = (x, z) => { cyl('ground', C.dark, x, Y + 0.45, z, 0.07, 0.1, 0.9, 8); cyl('ground', C.trim, x, Y + 0.93, z, 0.12, 0.12, 0.06, 8); globe(x, Y + 1.06, z, 0.13); pool(x, z, 1.7); solid(x - 0.12, x + 0.12, z - 0.12, z + 0.12); };
+  for (let z = -95; z < -52; z += 10) { bollard(180.9, z); bollard(187.5, z); }
+  const lampPost = (x, z) => { cyl('ground', C.dark, x, Y + 1.6, z, 0.07, 0.12, 3.2, 8); cyl('ground', C.trim, x, Y + 3.22, z, 0.2, 0.08, 0.14, 8); globe(x, Y + 3.5, z, 0.26); pool(x, z, 3.6); solid(x - 0.18, x + 0.18, z - 0.18, z + 0.18); };
+  [[178, -120.5], [178, -95.5], [190.8, -120.5], [190.8, -98.2]].forEach(([x, z]) => lampPost(x, z));
+  pool(AX, -49, 4); pool(AX, AZ, 8);
+
+  paveAround(C.paving, B.x1, PL.x0, -140, -80, 0.04); paveAround(C.paving, PL.x1, 245, -132, -90, 0.04); paveAround(C.paving, PL.x0, PL.x1, -132, PL.z0, 0.04); paveAround(C.paving, PL.x0, PL.x1, PL.z1, -90, 0.04);
   /* palms and flower beds */
   const palm = (x, z, h = 5.5) => { for (let i = 0; i < 6; i++) cyl('ground', i % 2 ? '#8a6b45' : '#7a5c3a', x, Y + h / 12 + i * h / 6, z, 0.17 - i * 0.012, 0.19 - i * 0.012, h / 6, 7); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; box('ground', i % 2 ? '#3f8f3a' : '#4da345', x + Math.cos(a) * 0.8, Y + h + 0.1, z - Math.sin(a) * 0.8, 1.7, 0.05, 0.6, a, 0.2); box('ground', '#3f8f3a', x + Math.cos(a) * 2.0, Y + h - 0.15, z - Math.sin(a) * 2.0, 1.2, 0.05, 0.4, a, -0.45); } solid(x - 0.25, x + 0.25, z - 0.25, z + 0.25); };
-  [[190, -122], [190, -94], [190, -140], [190, -76], [222, -142], [222, -78], [243, -134], [243, -88], [200, -73], [238, -73], [179, -58]].forEach(([x, z]) => palm(x, z, 5 + rng() * 1.6));
-  [[188, -124, -119], [188, -97, -92]].forEach(([x, z0, z1]) => { gb(C.walnut, x - 0.8, x + 0.8, z0, z1, Y, Y + 0.35); for (let i = 0; i < 14; i++) ball('ground', [C.red, C.orange, '#e86aa6', C.white][i % 4], x + (rng() - 0.5) * 1.3, Y + 0.5, z0 + rng() * (z1 - z0), 0.2); });
+  [[191, -124.5], [180.9, -96.4], [190, -140], [187.5, -96.4], [180.9, -76], [180.9, -56], [187.5, -76], [187.5, -56], [178.5, -126], [222, -142], [222, -78], [243, -134], [243, -88], [200, -73], [238, -73]].forEach(([x, z]) => palm(x, z, 5 + rng() * 1.6));
+  [[189, -124, -118]].forEach(([x, z0, z1]) => { gb(C.walnut, x - 0.8, x + 0.8, z0, z1, Y, Y + 0.35); for (let i = 0; i < 14; i++) ball('ground', [C.red, C.orange, '#e86aa6', C.white][i % 4], x + (rng() - 0.5) * 1.3, Y + 0.5, z0 + rng() * (z1 - z0), 0.2); });
   /* pool: tiled basin with a beach-style slope from the hotel side */
   const POOL_D = 1.15, depthX = x => POOL_D * clamp((x - PL.x0) / 4, 0, 1);
   {                                                                   // tiled basin: sun caustics by day, lit blue at night
@@ -452,7 +520,7 @@ export function createHotel({ scene, terrainH }) {
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, lx = 238 + Math.cos(a) * 2.6, lz = -60 + Math.sin(a) * 2.6; spot('warm', 'Sit by the fire', lx, Y, lz, 1.1, { x: lx, y: Y + 0.45, z: lz, yaw: Math.atan2(238 - lx, -60 - lz) }); gb(C.walnut, 238 + Math.cos(a) * 2.6 - 0.45, 238 + Math.cos(a) * 2.6 + 0.45, -60 + Math.sin(a) * 2.6 - 0.3, -60 + Math.sin(a) * 2.6 + 0.3, Y, Y + 0.45); }
   const flames = [0xffb028, 0xff6a14, 0xffe27a].map((c, i) => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.42 - i * 0.1, 1.1 - i * 0.2, 8), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); m.position.set(238 + (i - 1) * 0.15, Y + 0.95, -60); root.add(m); return m; });
   spot('cook', 'Braai some meat', 223.6, Y, -70.2, 1.6, undefined, Math.PI);
-  spot('wish', 'Make a wish', 183, Y, -108, 4.8);
+  spot('wish', 'Make a wish', 184.2, Y, -108, 4.8);
   spot('play', 'Play tennis', 216, Y, -153, 7);
   /* tennis court */
   paveAround(C.court, 200, 232, -161, -145, 0.05);
@@ -461,7 +529,7 @@ export function createHotel({ scene, terrainH }) {
   /* boardwalk down to the sand */
   for (let x = 244; x < 258; x += 0.9) { const yy = Math.max(terrainH(x, -85), Y - 0.6); gb(x % 1.8 < 0.9 ? C.wood : C.walnut, x, x + 0.85, -86.4, -83.6, yy - 0.1, yy + 0.05); }
   /* garden lights */
-  [[187.5, -128], [187.5, -88], [192, -112], [192, -104], [221, -136], [221, -84], [244.5, -111], [220, -66], [242, -66]].forEach(([x, z]) => { cyl('ground', C.dark, x, Y + 0.55, z, 0.06, 0.08, 1.1, 8); ball('ground', C.glow, x, Y + 1.2, z, 0.16); });
+  [[187.5, -128], [221, -136], [221, -84], [244.5, -111], [220, -66], [242, -66]].forEach(([x, z]) => { cyl('ground', C.dark, x, Y + 0.55, z, 0.06, 0.08, 1.1, 8); ball('ground', C.glow, x, Y + 1.2, z, 0.16); });
 
   /* ============================ MERGE ============================ */
   const groups = {};
@@ -478,6 +546,19 @@ export function createHotel({ scene, terrainH }) {
     delete buckets[key];
   }
   bake('out'); bake('ground');
+  placeCars(root, cars, { name: 'hotelCars' });
+  /* the entrance lanterns, merged into one mesh, plus soft pools of light that fade in at dusk */
+  const globeMat = new THREE.MeshStandardMaterial({ color: 0x6b5a3c, emissive: lin('#ffcf85'), emissiveIntensity: 0.15, roughness: 0.4 });
+  {
+    const pos = [], nor = [], unit = new THREE.SphereGeometry(1, 10, 8).toNonIndexed();
+    globeGeo.forEach(([x, y, z, r]) => { const g = unit.clone(); g.scale(r, r, r); g.translate(x, y, z); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); g.dispose(); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, globeMat); m.name = 'hotelLanterns'; root.add(m); unit.dispose();
+  }
+  const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,214,140,1)'); r.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pools = new THREE.Group(); pools.visible = false; root.add(pools);
+  poolSpots.forEach(([x, z, r]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), poolMat); m.rotation.x = -Math.PI / 2; m.position.set(x, Y + 0.11, z); m.renderOrder = 2; pools.add(m); });
   const glassMat = new THREE.MeshPhongMaterial({ color: 0x9fd3ea, specular: 0xffffff, shininess: 120, transparent: true, opacity: 0.28, depthWrite: false });
   {
     const pos = [], nor = [];
@@ -618,6 +699,7 @@ export function createHotel({ scene, terrainH }) {
     glow.int.value = 0.34 + 0.3 * n; glow.out.value = 0.16 - 0.07 * n;
     glassMat.color.setRGB(0.62 + 0.38 * n, 0.83 - 0.03 * n, 0.92 - 0.42 * n); glassMat.opacity = 0.28 + 0.2 * n; glassMat.emissive.setRGB(0.35 * n, 0.24 * n, 0.08 * n);
     signMat.color.setScalar(0.92 + 0.08 * n);
+    globeMat.emissiveIntensity = 0.15 + 1.5 * n; poolMat.opacity = 0.55 * n; pools.visible = n > 0.03;
   }
   setNight(0);
 

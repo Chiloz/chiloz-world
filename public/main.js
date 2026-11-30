@@ -67,7 +67,7 @@ import { createHotel } from './hotel.js';
 import { createActions } from './actions.js';
 import { coffeeToWorld } from './layout.js';
 import { createBillboards } from './billboards.js';
-import { tooSteep, wildNoWalk } from './wilds.js';
+import { tooSteep, wildNoWalk, walkHeight, lakeFQ } from './wilds.js';
 import { cabinTreeExtras, northWoodExtras } from './layout.js';
 import { buildVilla } from './villa.js';
 import { createAvatar } from './avatar.js';
@@ -301,12 +301,12 @@ async function boot() {
   /* what the player walks on / into: the house + the park together */
   world = {
     colliders: house.colliders, spawn: villa.spawn, deckAt: (x, z) => park.deckAt(x, z) || roads.deckAt(x, z),
-    tooSteep: (x0, z0, x1, z1) => tooSteep(terrainH, x0, z0, x1, z1) || peaks.tooSteep(x0, z0, x1, z1),
+    tooSteep: (x0, z0, x1, z1) => tooSteep((x, z) => walkHeight(terrainH(x, z), x, z), x0, z0, x1, z1),
     blockedAt: (x, z, fy) => hotel.blockedAt(x, z, fy) || mall.blockedAt(x, z, fy) || villa.blockedAt(x, z, fy), drift: (x, z, fy, dt) => mall.drift(x, z, fy, dt),
     floorAt: (x, z, fy) => {
       if (under && under.active) return under.layer.floorAt(x, z);                // under the mountain
       const ho = hotel.floorAt(x, z, fy); if (ho !== null) return ho;           // hotel: 4 floors, stairs, lift, pool
-      const pk = peaks.floorAt(x, z); if (pk !== null) return pk;                  // THE FALLS (second mountain)
+      if (lakeFQ(x, z) < 1) return walkHeight(terrainH(x, z), x, z);                // the mountain lake: wade, then float
       const m = mall.floorAt(x, z, fy); if (m !== null) return m;                // the mall (several floors, escalators)
       const vi = villa.floorAt(x, z, fy); if (vi !== null) return vi;              // the villa (two floors, stair, deck)
       const f = park.floorAt(x, z); if (f !== null) return Math.max(f, terrainH(x, z));
@@ -514,6 +514,7 @@ async function boot() {
     if (window.__life) window.__life.update(dt, camera.position, controls.player);
     if (window.__city) window.__city.update(camera.position);
     mountain.update(elapsed);
+    peaks.update(elapsed, dt, controls.player);
     hollow.update(dt, elapsed, camera.position);
     beach.update(camera.position);
     hotel.update(dt, elapsed, controls.player, camera.position);

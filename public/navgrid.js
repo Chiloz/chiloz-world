@@ -12,7 +12,7 @@
    ========================================================================== */
 import { clamp } from './config.js';
 
-export const NAV_N = 640, NAV_ORG = -320;      // 1 m cells over the whole 640 m map
+export const NAV_N = 1000, NAV_ORG = -500;     // 1 m cells over the whole 1000 m map
 const N = NAV_N, ORG = NAV_ORG, R = 0.34;                       // R = body radius used to inflate obstacles
 
 export function createNavGrid() {

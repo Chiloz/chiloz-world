@@ -113,7 +113,7 @@ export function createNet({ sdk, cfg = FIREBASE_CONFIG }) {
   /* ---------------- profile ---------------- */
   net.saveProfile = async function (p) {
     if (!net.user) throw new Error('not signed in');
-    const v = { name: String(p.name || 'Friend').trim().slice(0, 20) || 'Friend', char: p.char, house: p.house, lastX: clampN(+p.lastX || 0, -320, 320), lastZ: clampN(+p.lastZ || 0, -320, 320), updatedAt: S.serverTimestamp() };
+    const v = { name: String(p.name || 'Friend').trim().slice(0, 20) || 'Friend', char: p.char, house: p.house, lastX: clampN(+p.lastX || 0, -500, 500), lastZ: clampN(+p.lastZ || 0, -500, 500), updatedAt: S.serverTimestamp() };
     await S.set(R('players/' + net.user.uid), v); net.hasProfile = true;
   };
   net.loadProfile = async function () { if (!net.user) return null; const s = await S.get(R('players/' + net.user.uid)); return s.exists() ? s.val() : null; };
@@ -121,7 +121,7 @@ export function createNet({ sdk, cfg = FIREBASE_CONFIG }) {
   net.savePosition = function (x, z, force) {
     if (!net.user || !net.hasProfile || net.connected === false) return;
     const now = Date.now(); if (!force && now - lastSave < 20000) return; lastSave = now;
-    S.update(R('players/' + net.user.uid), { lastX: Math.round(clampN(x, -320, 320) * 10) / 10, lastZ: Math.round(clampN(z, -320, 320) * 10) / 10, updatedAt: S.serverTimestamp() }).catch(e => note('savePosition', e));
+    S.update(R('players/' + net.user.uid), { lastX: Math.round(clampN(x, -500, 500) * 10) / 10, lastZ: Math.round(clampN(z, -500, 500) * 10) / 10, updatedAt: S.serverTimestamp() }).catch(e => note('savePosition', e));
   };
 
   /* ---------------- presence ---------------- */

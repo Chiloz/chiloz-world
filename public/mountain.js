@@ -2,7 +2,7 @@
    three sealed cave mouths. The ground itself is in wilds.js. Rocks are merged per material to keep draw calls low. */
 /* global THREE */
 import { mulberry32, TAU } from './config.js';
-import { MOUNTAIN, TRAIL, CAVE_SITES, CAVE_DEPTH, caveToWorld, trailNearest, mountainRise, SUMMIT_Q } from './wilds.js';
+import { MOUNTAIN, TRAIL, CAVE_SITES, CAVE_DEPTH, caveToWorld, trailNearest, mountainRise, SUMMIT, lakeFQ } from './wilds.js';
 import { CAVES } from './cavemaps.js';
 const MOUTH = { halfW: 1.7, height: 3.0 };
 
@@ -43,7 +43,7 @@ export function createMountain({ scene, terrainH, colliders }) {
   for (let a = 0, n = 0; a < 3000 && n < 230; a++) {
     const th = rng() * TAU, r = 0.14 + rng() * 0.88, x = MOUNTAIN.x + Math.cos(th) * MOUNTAIN.rx * r, z = MOUNTAIN.z + Math.sin(th) * MOUNTAIN.rz * r;
     const s = 0.5 + Math.pow(rng(), 2.4) * 2.6;
-    if (trailNearest(x, z).d < 3.4 + s || CAVE_SITES.some(c => Math.hypot(x - c.x, z - c.z) < 11 + s) || z < -312) continue;
+    if (trailNearest(x, z).d < 3.4 + s || CAVE_SITES.some(c => Math.hypot(x - c.x, z - c.z) < 11 + s) || mountainRise(x, z) < 2.5 || lakeFQ(x, z) < 1.4) continue;
     field[(rng() * 3) | 0].push({ x, y: terrainH(x, z) - s * 0.25, z, rx: rng() * 3, ry: rng() * 6, rz: rng() * 3, sx: s, sy: s * (0.6 + rng() * 0.5), sz: s });
     if (s > 1.4 && mountainRise(x, z) < 20) colliders.push({ x0: x - s * 0.7, x1: x + s * 0.7, z0: z - s * 0.7, z1: z + s * 0.7 });
     n++;
@@ -73,7 +73,7 @@ export function createMountain({ scene, terrainH, colliders }) {
   board(MOUNTAIN.name, 'Summit trail · ' + metres + ' m climb', foot.x + 3.6, terrainH(foot.x + 3.6, foot.z + 2), foot.z + 2, 0, 3);
 
   /* ---- summit: cairn, flag pole, waving flag ---- */
-  const top = { x: MOUNTAIN.x, z: MOUNTAIN.z }; top.y = terrainH(top.x, top.z);
+  const top = { x: SUMMIT.x, z: SUMMIT.z }; top.y = terrainH(top.x, top.z);
   const cairn = [];
   for (let k = 0, y = top.y; k < 6; k++) { const s = 1.15 - k * 0.16; y += s * 0.45; cairn.push({ x: top.x + (rng() - 0.5) * 0.15, y, z: top.z + (rng() - 0.5) * 0.15, ry: rng() * 6, sx: s, sy: s * 0.6, sz: s }); y += s * 0.35; }
   instanced(shapes[1], darkRock, cairn);
@@ -82,7 +82,7 @@ export function createMountain({ scene, terrainH, colliders }) {
   const flagGeo = new THREE.PlaneGeometry(3.2, 1.8, 12, 1); flagGeo.translate(1.6, 0, 0);
   const flag = new THREE.Mesh(flagGeo, new THREE.MeshLambertMaterial({ color: 0xe2582f, emissive: 0x4a1608, side: THREE.DoubleSide })); flag.position.set(top.x, top.y + 9.5, top.z); group.add(flag);
   const flagBase = Float32Array.from(flagGeo.attributes.position.array);
-  const sx = top.x + MOUNTAIN.rx * SUMMIT_Q * 0.6;
+  const sx = top.x + SUMMIT.r * 0.7;
   board('SUMMIT', 'You made it. Mwacita!', sx, terrainH(sx, top.z), top.z, -Math.PI / 2, 2);
 
   /* ---- the cave mouths: a rock arch around a black way in ---- */

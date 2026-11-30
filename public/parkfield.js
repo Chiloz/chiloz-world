@@ -10,7 +10,7 @@
      a stream that enters from the north-east corner of the map, runs across the meadow and
      arrives at the lake over a small waterfall (a steep chute) on its east shore.
    ========================================================================== */
-import { smooth, clamp, HOTEL, PEAKS, peaksQ } from './config.js';
+import { smooth, clamp, HOTEL, MOUNTAIN, mountainQ } from './config.js';
 const hotelDist = (x, z) => Math.hypot(Math.max(HOTEL.x0 - x, 0, x - HOTEL.x1), Math.max(HOTEL.z0 - z, 0, z - HOTEL.z1));
 
 /* ---------- base hills (moved here from environment.js so every module can share it) ---------- */
@@ -148,8 +148,8 @@ export function parkHeight(h, x, z) {
   }
   const hd = hotelDist(x, z);
   if (hd < HOTEL.blend) h += (HOTEL.y - h) * (1 - smooth(0, HOTEL.blend, hd));      // the hotel stands on level ground
-  const pq = peaksQ(x, z);
-  if (pq < 1.22) h += (PEAKS.y - h) * (1 - smooth(1.0, 1.22, pq));                   // so does the second mountain
+  const pq = mountainQ(x, z);
+  if (pq < 1.22) h += (MOUNTAIN.y - h) * (1 - smooth(1.0, 1.22, pq));                // so does the mountain
   return h;
 }
 
@@ -238,7 +238,7 @@ float parkHeightS(float h, vec2 p, vec2 s){
   }
   vec2 hq_ = max(abs(p - vec2(${f((HOTEL.x0 + HOTEL.x1) / 2)}, ${f((HOTEL.z0 + HOTEL.z1) / 2)})) - vec2(${f((HOTEL.x1 - HOTEL.x0) / 2)}, ${f((HOTEL.z1 - HOTEL.z0) / 2)}), 0.0);
   h += (${f(HOTEL.y)} - h) * (1.0 - smoothstep(0.0, ${f(HOTEL.blend)}, length(hq_)));
-  h += (${f(PEAKS.y)} - h) * (1.0 - smoothstep(1.0, 1.22, length((p - vec2(${f(PEAKS.x)}, ${f(PEAKS.z)})) / vec2(${f(PEAKS.rx)}, ${f(PEAKS.rz)}))));
+  h += (${f(MOUNTAIN.y)} - h) * (1.0 - smoothstep(1.0, 1.22, length((p - vec2(${f(MOUNTAIN.x)}, ${f(MOUNTAIN.z)})) / vec2(${f(MOUNTAIN.rx)}, ${f(MOUNTAIN.rz)}))));
   return h;
 }
 /* grass scale for the park: 0 in the lake / stream / on paths and plazas, a short mown lawn elsewhere inside the plateau */

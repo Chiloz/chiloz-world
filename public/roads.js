@@ -128,13 +128,27 @@ export function createRoads({ scene, terrainH }) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.rotation.order = 'YXZ'; bridgeGroup.add(m); return m;
   };
 
+  const hidden = {}; ROAD_NAMES.forEach(n => { hidden[n] = new Set(); });
+  junction(FORK, 11);
+  junction(MALL_JUNCTION, 10);
+  junction({ x: -60, z: 136 }, 11);                                     // the villa road leaving the park road
+  /* tarmac along samples i0..i1 of a road, skipping whatever a junction patch already covers */
+  function tarmac(name, i0, i1) {
+    const P = ROADS[name]; let run = [];
+    for (let i = i0; i <= i1; i++) {
+      if (!hidden[name].has(i)) { run.push(P[i]); continue; }
+      ribbon(run, ROAD.halfW, 0.06, roadMat); run = [];
+    }
+    ribbon(run, ROAD.halfW, 0.06, roadMat);
+  }
+
   ROAD_NAMES.forEach(name => {
     const P = ROADS[name], near = P.map(p => streamNearest(p.x, p.z).d < 5.6);
     let i0 = near.indexOf(true), i1 = near.lastIndexOf(true);
-    if (i0 < 0) { ribbon(P, ROAD.halfW, 0.06, roadMat); return; }
+    if (i0 < 0) { tarmac(name, 0, P.length - 1); return; }
     const EXT = 3; i0 = Math.max(1, i0 - EXT); i1 = Math.min(P.length - 2, i1 + EXT);
-    ribbon(P.slice(0, i0 + 1), ROAD.halfW, 0.06, roadMat);
-    ribbon(P.slice(i1), ROAD.halfW, 0.06, roadMat);
+    tarmac(name, 0, i0);
+    tarmac(name, i1, P.length - 1);
     buildBridge(P.slice(i0, i1 + 1));
   });
 
@@ -201,10 +215,62 @@ export function createRoads({ scene, terrainH }) {
   }
   mergeStaticMeshes(bridgeGroup);
 
-  /* ---------- junction + driveway aprons ---------- */
-  disc(FORK.x, FORK.z, 5.2, 0.052, plainMat);
+  /* ---------- junctions: one filleted tarmac patch shaped by the roads that actually meet there ---------- */
+  function junction(J, reach) {
+    const arms = [];
+    ROAD_NAMES.forEach(name => {
+      const P = ROADS[name]; let k = 0, bd = 1e9;
+      P.forEach((p, i) => { const d = Math.hypot(p.x - J.x, p.z - J.z); if (d < bd) { bd = d; k = i; } });
+      if (bd > 2.5) return;
+      for (const dir of [1, -1]) {                                     // walk both ways along this road until we are `reach` away
+        let i = k; while (P[i + dir] && Math.hypot(P[i].x - J.x, P[i].z - J.z) < reach) i += dir;
+        const p = P[i], d = Math.hypot(p.x - J.x, p.z - J.z); if (d < reach * 0.8) continue;
+        const q = P[i - dir]; let tx = p.x - q.x, tz = p.z - q.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+        arms.push({ a: Math.atan2(p.z - J.z, p.x - J.x), x: p.x, z: p.z, tx, tz });
+        for (let h = k; h !== i; h += dir) hidden[name].add(h);     // the road ribbons stop where the junction patch takes over
+      }
+    });
+    arms.sort((a, b) => a.a - b.a);
+    if (arms.length < 2) return;
+    const hw = ROAD.halfW, ring = [];
+    const edge = (m, s) => [m.x - m.tz * hw * s, m.z + m.tx * hw * s];  // s=+1: the side facing the next arm round
+    arms.forEach((m, i) => {
+      const n = arms[(i + 1) % arms.length], A = edge(m, -1), B = edge(m, 1), C = edge(n, -1);
+      for (let k = 0; k < 4; k++) ring.push([A[0] + (B[0] - A[0]) * k / 4, A[1] + (B[1] - A[1]) * k / 4]);
+      const den = m.tx * n.tz - m.tz * n.tx;                           // inner corner = where the two road edges would cross
+      let cx = (B[0] + C[0]) / 2, cz = (B[1] + C[1]) / 2;
+      if (Math.abs(den) > 0.05) {
+        const t = ((C[0] - B[0]) * n.tz - (C[1] - B[1]) * n.tx) / den, x = B[0] + m.tx * t, z = B[1] + m.tz * t;
+        if (Math.hypot(x - J.x, z - J.z) < reach) { cx = x; cz = z; }
+      }
+      for (let k = 0; k < 10; k++) { const t = k / 10, u = 1 - t; ring.push([u * u * B[0] + 2 * u * t * cx + t * t * C[0], u * u * B[1] + 2 * u * t * cz + t * t * C[1]]); }
+    });
+    surface(J, ring, plainMat);
+  }
+  /* tarmac filling a closed outline, fanned from a point inside it and draped on the ground */
+  function surface(J, ring, mat) {
+    const RINGS = 5, n = ring.length, pos = [], uv = [], idx = [];
+    const h = ROAD.halfW, high = (x, z) => Math.max(terrainH(x, z), terrainH(x + h, z), terrainH(x - h, z), terrainH(x, z + h), terrainH(x, z - h)) + 0.08;   // always above the ribbons it covers
+    const put = (x, z) => { pos.push(x, high(x, z), z); uv.push(0.46 + (x - J.x) / 260, z / 7); };   // sample the middle of the tile: no stripes
+    put(J.x, J.z);
+    for (let k = 1; k <= RINGS; k++) ring.forEach(([x, z]) => put(J.x + (x - J.x) * k / RINGS, J.z + (z - J.z) * k / RINGS));
+    const tri = (a, b, c) => {                                          // wind every triangle so it faces the sky
+      const up = (pos[b * 3 + 2] - pos[a * 3 + 2]) * (pos[c * 3] - pos[a * 3]) - (pos[b * 3] - pos[a * 3]) * (pos[c * 3 + 2] - pos[a * 3 + 2]);
+      if (up >= 0) idx.push(a, b, c); else idx.push(a, c, b);
+    };
+    for (let i = 0; i < n; i++) tri(0, 1 + i, 1 + (i + 1) % n);
+    for (let k = 1; k < RINGS; k++) for (let i = 0; i < n; i++) {
+      const a = 1 + (k - 1) * n + i, b = 1 + (k - 1) * n + (i + 1) % n, c = a + n, d = b + n;
+      tri(a, c, b); tri(b, c, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; group.add(m); return m;
+  }
   disc(ROAD_START.x - 0.8, ROAD_START.z, 3.4, 0.052, plainMat);
-  disc(MALL_JUNCTION.x, MALL_JUNCTION.z, 4.6, 0.054, plainMat);                 // where the mall road leaves the coffee road
+  /* the villa road narrows neatly into its gate instead of ploughing into the pillars */
+  surface({ x: 20, z: 191.6 }, [[17.4, 190.4], [18.7, 190.4], [20, 190.4], [21.3, 190.4], [22.6, 190.4], [21.8, 193.2], [20, 193.2], [18.2, 193.2]], plainMat);
 
   /* ---------- lamp posts (they only glow at night; no real lights, so it costs nothing) ---------- */
   const lampSpots = [], lampGroup = new THREE.Group(); group.add(lampGroup);
@@ -215,7 +281,8 @@ export function createRoads({ scene, terrainH }) {
       next = p.L + spacing;
       const a = P[i - 1], b = P[Math.min(P.length - 1, i + 1)]; let tx = b.x - a.x, tz = b.z - a.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
       if (streamNearest(p.x, p.z).d < 14) return;                                     // none near the bridges
-      if (Math.hypot(p.x - FORK.x, p.z - FORK.z) < 9) return;
+      if ([FORK, MALL_JUNCTION].some(j => Math.hypot(p.x - j.x, p.z - j.z) < 11)) return;
+      if (Math.hypot(p.x - 184.2, p.z + 47) < 12 || Math.hypot(p.x - 20, p.z - 193) < 7) return;   // keep the two gates clear
       const side = (ri + lampSpots.length) % 2 ? 1 : -1, x = p.x - tz * (ROAD.halfW + 1.3) * side, z = p.z + tx * (ROAD.halfW + 1.3) * side, y = terrainH(x, z);
       lampSpots.push({ x, z, y });
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 4.4, 8), M.iron); post.position.set(x, y + 2.2, z); lampGroup.add(post);
