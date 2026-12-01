@@ -13,6 +13,7 @@ import { waterDisc, fountainJets } from './waterfx.js';
 import { patchTreeMaterial } from './trees.js';
 import { plan, STREET, LANE } from './townplan.js';
 import { mulberry32, TAU, clamp } from './config.js';
+import { loadHouseKit } from './townhouses.js';
 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function tex(c, { repeat = true, srgb = true, aniso = 8 } = {}) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = aniso; if (srgb) t.encoding = THREE.sRGBEncoding; return t; }
@@ -83,7 +84,8 @@ class Batch {
 
 export function createTown({ scene, terrainH }) {
   const P = plan(), group = new THREE.Group(); group.name = 'town'; scene.add(group);
-  const colliders = [], B = new Batch(), rng = mulberry32(90210);
+  /* B is the batch every helper writes to. House shells go to their own batch (HB) so they can be swapped for the GLB kit houses later; their plinths stay in the main one. */
+  const colliders = [], B0 = new Batch(), HB = new Batch(), rng = mulberry32(90210); let B = B0;
   /* noon sun is nearly overhead, so vertical walls get only the blue sky light. Like cabins.js, add back a share of the surface's own
      colour as emissive (vertex colour x map), fading out at night: `lift` is that share, driven by setNight(). */
   const LIFT = [];
@@ -196,7 +198,7 @@ export function createTown({ scene, terrainH }) {
   /* =========================================================  HOUSES  ========================================================= */
   function house(h) {
     const g = groundOf(h), Fy = g.mx + 0.2, F = mkF(h.x, Fy, h.z, h.rot), hw = h.hw, hd = h.hd, wh = 2.75, wc = WALLS[h.wall], rc = ROOFS[h.roof];
-    plinth(F, h, Fy, g.mn);
+    plinth(F, h, Fy, g.mn); B = HB;
     box(F, 'wall', 0, 0, 0, hw * 2, wh, hd * 2, wc);
     if (h.style === 0) gable(F, 0, wh, 0, hw, hd, 1.5, 0.45, rc, wc, true);
     else if (h.style === 1) hip(F, 0, wh, 0, hw, hd, 1.35, 0.5, mul(rc, 1.15));
@@ -214,7 +216,7 @@ export function createTown({ scene, terrainH }) {
       quad(F, 'roof', [[-hw + 0.1, 2.55, hd + 1.7], [hw - 0.1, 2.55, hd + 1.7], [hw - 0.1, 2.9, hd - 0.02], [-hw + 0.1, 2.9, hd - 0.02]], rc, 3);
     } else box(F, 'trim', 0, 2.45, hd + 0.9, hw * 2 - 0.8, 0.12, 1.8, mul(wc, 0.7));
     if (h.tank) { const tx = hw - 1.1, tz = -hd - 1.1; for (const [a, b] of [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]]) box(F, 'trim', tx + a, 0, tz + b, 0.08, 1.1, 0.08, DARK); cyl(F, 'trim', tx, 1.1, tz, 0.55, 1.0, hexRGB('#1d2226'), 10); }
-    collide(h); h.Fy = Fy; h.doorX = door; h.collider = colliders[colliders.length - 1];
+    B = B0; collide(h); h.Fy = Fy; h.doorX = door; h.collider = colliders[colliders.length - 1];
     return { door: W(F, 0, 0, 3.5) };
   }
 
@@ -404,23 +406,67 @@ export function createTown({ scene, terrainH }) {
     const t = tex(c, { repeat: false }); MAT.sign = fog(new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.6, side: THREE.DoubleSide })); }
 
   /* ---- bake the batch into meshes ---- */
-  B.b.forEach(o => {
+  const houseShell = new THREE.Group(); houseShell.name = 'town:houses-code'; group.add(houseShell);
+  const bake = (batch, into) => batch.b.forEach(o => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(o.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.nor, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(o.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.col, 3));
-    const m = new THREE.Mesh(g, MAT[o.mat]); m.castShadow = ['wall', 'roof', 'trim'].includes(o.mat); m.receiveShadow = true; m.name = 'town:' + o.mat; group.add(m);
+    const m = new THREE.Mesh(g, MAT[o.mat]); m.castShadow = ['wall', 'roof', 'trim', 'houseKit'].includes(o.mat); m.receiveShadow = true; m.name = 'town:' + o.mat; into.add(m);
   });
+  bake(B0, group); bake(HB, houseShell);
   /* no vertex colours on the textured ground materials: they read white; fine (colour attribute is all 1s) */
 
   const ground = Object.keys(MAT).filter(k => /^(tar|tarPlain|murram|plaza|market|yard|pitch|field)/.test(k));
   void ground;
   function setNight(n) {
-    MAT.glassLit.emissiveIntensity = n * 1.1; MAT.sign.emissiveIntensity = n * 0.85;
+    nightNow = n;
+    MAT.glassLit.emissiveIntensity = n * 1.1; MAT.sign.emissiveIntensity = n * 0.85; if (MAT.houseKit) MAT.houseKit.emissiveIntensity = n * 1.1;
     LIFT.forEach(l => { l.u.value = l.k * (1 - 0.85 * n); });
   }
+  /* ---- the GLB houses: assembled from houses_v1.glb modules, merged per 72 m cell into ONE material (one atlas), swapped in once loaded ---- */
+  let houseGlb = null;
+  async function upgradeHouses() {
+    const kit = await loadHouseKit(), GB = new Batch(), M = kit.mods;
+    /* walls and roofs are tinted through vertex colours; a little more saturation than the palette keeps them from washing out under the overhead sun */
+    const sat = (c, k, d) => { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return [0, 1, 2].map(i => Math.min(1, Math.max(0, (l + (c[i] - l) * k) * d))); };
+    MAT.houseKit = fog(new THREE.MeshStandardMaterial({ map: kit.map, emissiveMap: kit.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide }), { lift: 0.42 });
+    kit.map.anisotropy = 4; kit.map.encoding = kit.emissiveMap.encoding = THREE.sRGBEncoding;
+    const put = (name, F, mirror, wc, rc, ox = 0, oy = 0, oz = 0, rot = 0) => {
+      const m = M[name]; if (!m) return; const rc0 = Math.cos(rot), rs0 = Math.sin(rot);
+      for (const part of ['wall', 'roof', 'fix']) {
+        const g = m[part]; if (!g) continue; const col = part === 'wall' ? wc : part === 'roof' ? rc : [1, 1, 1], o = GB.bucket('houseKit', F.x, F.z);
+        const vp = [], vn = [];
+        for (let i = 0; i < g.P.length; i += 3) {
+          let x = g.P[i], y = g.P[i + 1], z = g.P[i + 2], nx = g.N[i], ny = g.N[i + 1], nz = g.N[i + 2];
+          [x, z] = [x * rc0 + z * rs0 + ox, -x * rs0 + z * rc0 + oz]; [nx, nz] = [nx * rc0 + nz * rs0, -nx * rs0 + nz * rc0]; y += oy;
+          if (mirror) { x = -x; nx = -nx; }
+          vp.push(F.x + x * F.c + z * F.s, F.y + y, F.z - x * F.s + z * F.c); vn.push(nx * F.c + nz * F.s, ny, -nx * F.s + nz * F.c);
+        }
+        for (let t = 0; t < g.I.length; t += 3) for (const k of (mirror ? [0, 2, 1] : [0, 1, 2])) { const i = g.I[t + k]; o.pos.push(vp[i * 3], vp[i * 3 + 1], vp[i * 3 + 2]); o.nor.push(vn[i * 3], vn[i * 3 + 1], vn[i * 3 + 2]); o.uv.push(g.U[i * 2], g.U[i * 2 + 1]); o.col.push(col[0], col[1], col[2]); }
+      }
+    };
+    let n = 0;
+    for (const h of P.houses) {
+      if (h.Fy === undefined) continue;
+      const F = mkF(h.x, h.Fy, h.z, h.rot), k = String(Math.round(h.hw * 10)), mirror = h.doorX < 0, wc = sat(WALLS[h.wall], 1.5, 0.94), rc = sat(ROOFS[h.roof], 1.15, h.style === 1 ? 1.1 : 1);
+      const ws = h.style === 2 ? 'm' : [0, 1, 2][((h.seed >> 2) % 3 + 3) % 3];
+      put(`BODY_${k}_${ws}`, F, mirror, wc, rc); put(`ROOF_${h.style === 0 ? 'g' : h.style === 1 ? 'h' : 'f'}_${k}`, F, mirror, wc, rc);
+      put(`PORCH_${h.veranda ? 'v' : 's'}${h.style === 2 ? 2 : 0}_${k}`, F, mirror, wc, rc);
+      if (h.tank) put('TANK', F, mirror, wc, rc, h.hw - 1.1, 0, -h.hd - 1.1);
+      if (h.style === 0 && h.seed % 5 === 0) put('CHIMNEY', F, mirror, wc, rc, h.hw - 1.3, 2.75 + 0.8, -0.8);
+      if (h.seed % 4 === 1) put('AC', F, mirror, wc, rc, -h.hw + 1.5, 0.4, -h.hd - 0.18, Math.PI);
+      n++;
+    }
+    const grp = new THREE.Group(); grp.name = 'town:houses-glb'; bake(GB, grp);
+    group.add(grp); group.remove(houseShell); houseShell.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    houseGlb = grp; MAT.houseKit.emissiveIntensity = nightNow * 1.1;
+    return { group: grp, houses: n, meshes: grp.children.length };
+  }
+  let nightNow = 0;
+
   /* quick-trip spawn: the civic square, looking at the town hall */
   const spawn = { x: -195, z: 104, yaw: 0, pitch: -0.02 };
   /* the main "street" spawn the HUD button uses */
   const stats = () => ({ buckets: B.b.size, houses: P.houses.length, buildings: P.town.length, lamps: P.lamps.length, signs: signs.size, colliders: colliders.length });
-  return { group, colliders, homes, places, setNight, lamps: P.lamps, treeSpots: P.treeSpots, rects, spawn, stats, plan: P };
+  return { group, colliders, homes, places, setNight, upgradeHouses, houseGlb: () => houseGlb, lamps: P.lamps, treeSpots: P.treeSpots, rects, spawn, stats, plan: P };
 }

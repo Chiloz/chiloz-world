@@ -350,6 +350,8 @@ async function boot() {
   await step('Tidying up', 3, () => {
     [house, park, roads, coffee, cabins, villa, nature, parkPlay].forEach(m => { if (m && m.group) detail.register(m.group); });
     detail.register(town.group, { k: 55, k2: 800, minDist: 40, core: 70, far: 380 });   // the town is merged per 72 m cell: small trim goes at distance, walls + roofs stay
+    /* the GLB houses (houses_v1.glb, townbuild.upgradeHouses) arrive after the world is playable and replace the code-built shells; on any failure the old houses stay */
+    town.upgradeHouses().then(r => { detail.register(r.group, { k: 55, k2: 800, minDist: 40, core: 70, far: 380 }); console.log('[houses] GLB houses in:', r.houses, 'houses,', r.meshes, 'meshes'); }).catch(e => console.warn('[houses] kept the code-built houses:', e && e.message || e));
     detail.register(mall.group, { k: 45, k2: 650, minDist: 24, core: 16 });       // the mall is ~700 meshes: be stricter with it
     const pn = scene.children.find(c => c.name === 'parkNature');
     if (pn) pn.children.forEach(m => { if (m.isInstancedMesh && m.count * (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 > 3000) detail.registerInstanced(m, 75); });
