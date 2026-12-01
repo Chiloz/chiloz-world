@@ -318,7 +318,29 @@ export function createTown({ scene, terrainH }) {
     if (b.name) signOn(F, 'f', hw, hd, -6, 6, 3.5, 4.3, 'S:' + b.name, drawSign('#2c6a9a', '#fff3c4', b.name), 0.1);
     face(F, 'trim', 'f', hw, hd, -0.7, 0.7, 0, 2.2, 0.03, DOOR);
   }
+  /* ---- architectural detail pass (2026-12-01): keeps every building's identity, adds depth. Same buckets as the shells, so no extra draw calls. ---- */
+  const STONE = hexRGB('#d8cfb6'), SLATE = hexRGB('#4a4f58');
+  const basePlinth = (F, hw, hd, c = CONC) => { box(F, 'trim', 0, 0, 0, hw * 2 + 0.3, 0.35, hd * 2 + 0.3, c); };           // stone base all round
+  const cornice = (F, hw, hd, y, c = STONE) => { box(F, 'trim', 0, y, 0, hw * 2 + 0.5, 0.22, hd * 2 + 0.5, c); box(F, 'trim', 0, y - 0.28, 0, hw * 2 + 0.2, 0.28, hd * 2 + 0.2, mul(c, 0.92)); };
+  const quoins = (F, hw, hd, h, c = STONE) => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0.4; y < h - 0.5; y += 0.9) box(F, 'trim', sx * (hw - 0.14), y, sz * (hd - 0.14), 0.42 + (y % 1.8 < 0.9 ? 0.06 : 0), 0.45, 0.42, c); };
+  const steps = (F, hd, w, n = 3, z0 = 0) => { for (let i = 0; i < n; i++) box(F, 'trim', 0, 0, hd + z0 + 0.28 + (n - 1 - i) * 0.0 + i * 0.0 - 0.0 + (n - i) * 0.0, w, 0.12 * (n - i), 0.34 * (n - i) + 0.1, CONC); };
+  const sills = (F, hw, hd, y, n, gap, w = 1.1) => { for (let i = 0; i < n; i++) box(F, 'trim', (i - (n - 1) / 2) * gap, y, hd + 0.05, w, 0.09, 0.2, TRIM); };
+  const rooftop = (F, x, z, y, seed) => { box(F, 'trim', x, y, z, 1.1, 0.7, 0.9, hexRGB('#aab2b8')); cyl(F, 'trim', x + 1.5, y, z, 0.55, 1.1, hexRGB('#5d6770'), 8); cyl(F, 'trim', x - 1.3, y, z + 0.2, 0.05, 2.3 + (seed % 3) * 0.5, DARK, 4); };
+  const DETAIL = {
+    shop: (F, b, hw, hd) => { const h = 4.0; basePlinth(F, hw, hd); cornice(F, hw, hd, h - 0.05); quoins(F, hw, hd, h); steps(F, hd, 2.0, 2, 0.0); sills(F, hw, hd, 0.7, Math.max(2, Math.round(hw / 2.6)), hw * 2 / Math.max(2, Math.round(hw / 2.6))); rooftop(F, hw * 0.45, -hd * 0.3, h + 0.6, b.colour | 0); },
+    bank: (F, b, hw, hd) => { basePlinth(F, hw, hd, STONE); cornice(F, hw, hd, 4.5, STONE); quoins(F, hw, hd, 4.6); steps(F, hd, 3.6, 3, 1.2); box(F, 'trim', 0, 4.6, hd + 0.6, hw * 1.3, 0.5, 1.4, STONE); rooftop(F, -hw * 0.4, 0, 5.2, 1); },
+    library: (F, b, hw, hd) => { basePlinth(F, hw, hd, STONE); cornice(F, hw, hd, 4.7, STONE); steps(F, hd, 3.6, 3, 1.2); for (const sx of [-1, 1]) cyl(F, 'trim', sx * (hw - 0.5), 0.35, hd + 0.2, 0.22, 4.1, TRIM, 8); rooftop(F, hw * 0.3, 0, 5.4, 2); },
+    hall: (F, b, hw, hd) => { basePlinth(F, hw, hd, STONE); quoins(F, hw, hd, 7.2); cornice(F, hw, hd, 7.15); steps(F, hd, 6, 3, 2.2); for (const sx of [-1, 1]) box(F, 'trim', sx * 5.2, 0, hd + 0.6, 0.9, 6.4, 0.5, STONE); for (let i = 0; i < 12; i++) box(F, 'trim', -hw + 0.8 + i * ((hw * 2 - 1.6) / 11), 7.2, hd + 0.15, 0.22, 0.5, 0.22, STONE); },
+    church: (F, b, hw, hd) => { basePlinth(F, hw, hd, CONC); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) box(F, 'trim', s * (hw + 0.2), 0, -hd + 3 + i * 3.4 + 1.5, 0.5, 4.2 - i * 0.0, 0.5, CONC); cyl(F, 'trim', 0, 7.8, hd + 0.05, 0.9, 0.12, STONE, 12); steps(F, hd, 3.4, 3, 0.4); },
+    clinic: (F, b, hw, hd) => { basePlinth(F, hw, hd, CONC); cornice(F, hw, hd, 3.5, TRIM); steps(F, hd, 3.0, 2, 1.6); rooftop(F, hw * 0.5, 0, 4.2, 3); for (const sx of [-1, 1]) box(F, 'trim', sx * (hw * 0.62), 0, hd + 1.0, 0.7, 0.4, 2.2, hexRGB('#4f9a52')); },
+    police: (F, b, hw, hd) => { basePlinth(F, hw, hd, CONC); cornice(F, hw, hd, 3.3, TRIM); steps(F, hd, 2.0, 2, 0.1); box(F, 'trim', 0, 3.45, hd - 0.2, 1.8, 0.6, 0.2, hexRGB('#2c4f7c')); rooftop(F, -hw * 0.5, 0, 3.9, 2); },
+    fire: (F, b, hw, hd) => { basePlinth(F, hw, hd, CONC); cornice(F, hw, hd, 4.75, hexRGB('#d8cfc0')); quoins(F, hw, hd, 4.8, hexRGB('#d8cfc0')); box(F, 'trim', 0, 4.9, hd + 0.2, 2.0, 0.6, 0.2, hexRGB('#b8322a')); cyl(F, 'trim', -hw + 1.5, 4.8, 0, 0.12, 3.6, DARK, 5); },
+    school: (F, b, hw, hd) => { basePlinth(F, hw, hd, CONC); cornice(F, hw, hd, 3.15, TRIM); steps(F, hd, 3.2, 3, 1.5); box(F, 'trim', 0, 3.1, hd - 0.0, 3.0, 1.4, 1.4, hexRGB('#f0e2a8')); tri(F, 'trim', [[-1.7, 4.5, hd + 0.8], [1.7, 4.5, hd + 0.8], [0, 5.5, hd + 0.8]], hexRGB('#2c6a9a')); box(F, 'trim', 0, 5.5, hd + 0.2, 0.7, 0.9, 0.7, hexRGB('#d9c06a')); cyl(F, 'trim', hw - 2, 0, hd + 3.6, 0.07, 6.5, hexRGB('#c9ced4'), 5); box(F, 'trim', hw - 1.6, 5.6, hd + 3.6, 0.8, 0.5, 0.04, hexRGB('#2f7a3a')); },
+    restaurant: (F, b, hw, hd) => DETAIL.shop(F, b, hw, hd), post: (F, b, hw, hd) => DETAIL.shop(F, b, hw, hd), grocery: (F, b, hw, hd) => DETAIL.shop(F, b, hw, hd)
+  };
+  const withDetail = (k, fn) => (b, Fy, F) => { fn(b, Fy, F); const d = DETAIL[k]; if (d) try { d(F, b, b.hw, b.hd); } catch (e) { console.warn('[town] detail ' + k, e); } };
   const BUILD = { shop: (b, Fy, F) => shop(b, Fy, F), bank: (b, Fy, F) => shop(b, Fy, F, { pillars: true, wall: hexRGB('#ece6d4'), awn: hexRGB('#1f4f7a'), h: 4.6 }), post: (b, Fy, F) => shop(b, Fy, F, { wall: hexRGB('#f0d9a0'), awn: hexRGB('#b8322a') }), grocery: (b, Fy, F) => shop(b, Fy, F, { wall: hexRGB('#dff0cf'), awn: hexRGB('#2f7a3a') }), restaurant: (b, Fy, F) => shop(b, Fy, F, { tables: true, wall: hexRGB('#f2d9b8'), awn: hexRGB('#7a3a22') }), library: (b, Fy, F) => shop(b, Fy, F, { pillars: true, wall: hexRGB('#d9a88a'), awn: hexRGB('#5a3a2a'), h: 4.8 }), hall, church, mosque, clinic, police, fire, fuel, school };
+  for (const k of Object.keys(BUILD)) BUILD[k] = withDetail(k, BUILD[k]);
 
   /* =========================================================  GROUND: roads, plazas, pitch, fields  ========================================================= */
   const ribbonTris = (mat, pts, halfW, lift, tile, col = [1, 1, 1]) => {
