@@ -65,6 +65,7 @@ import { createHollow } from './hollow.js';
 import { createBeach } from './beach.js';
 import { createHotel } from './hotel.js';
 import { createActions } from './actions.js';
+import { createQuests } from './quests.js';                               // Phase 7: coins, kwacha and errands (Kopala Journal, key Q)
 import { coffeeToWorld } from './layout.js';
 import { createBillboards } from './billboards.js';
 import { tooSteep, wildNoWalk, walkHeight, lakeFQ } from './wilds.js';
@@ -136,7 +137,7 @@ const audio = createAudio();                                               // ON
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
 let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
-let net, remote, homes, acct, talk;                                        // Phase 4 + 5
+let net, remote, homes, acct, talk, quests;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
 const pub = { t: 0, x: 1e9, z: 1e9, yaw: 0, a: -1, keep: 0 };
 const whereEl = $('where');
@@ -428,6 +429,8 @@ async function boot() {
     renderPhoto: () => { renderer.render(under.active ? under.scene : scene, camera); return renderer.domElement.toDataURL('image/png'); },
     openChat: () => acct.openChat()
   });
+  quests = createQuests({ scene, terrainH, controls, host: stage, colliders: house.colliders, getPose: () => { const p = actions.pose(); return p ? p.code : 0; }, getName: () => (acct.profile && acct.profile.name) || '', toast: (t, s) => actions.toast(t, s), getSlot: () => (net.user && net.user.uid) || 'guest' });
+  window.__quests = quests; window.__terrainH = terrainH;
   setInterval(() => { if (document.hidden && acct.online) net.heartbeat(); }, 10000);
 
   /* ---------------- Phase 5: talk to a resident ---------------- */
@@ -484,7 +487,7 @@ async function boot() {
       skyfx.frame(dt, camera.position);
       if ((skyHudT -= dt) <= 0) { skyHudT = 0.5; hud.setSky(skyInfo()); } }
     controls.update(dt);
-    actions.update(dt); avatar.setPose(actions.pose());
+    actions.update(dt); avatar.setPose(actions.pose()); if (quests) quests.update(dt, elapsed);
     avatar.update(dt, elapsed);                      // places the character, then moves the camera for Follow / Eye / Side
     npcs.update(dt, { hours: simT, sph: clock.daySeconds / 24 / Math.max(0.1, hud.speed), paused: hud.paused, player: controls.player });
     homes.update(dt, controls.player);
