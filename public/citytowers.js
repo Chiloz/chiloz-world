@@ -83,6 +83,53 @@ export function createTowers({ group, y }) {
     foot(x, front, w, d);
   });
 
+  /* ---- architectural detail layer (2026-12-01): podiums, glazed lobbies with canopies, pilasters, floor bands, balconies, rooftop plant.
+     Built only from boxes and drums written into flat-colour buckets that already exist, so it adds triangles but no draw calls and no downloads.
+     The kit-derived rooftop and shopfront parts (AC units, cornices, door frames) come with the kit-based city pass. ---- */
+  const TRIM = '#e9e4da', MET = '#2b3440', GLS = '#2c3945', CON = '#cfd8dc', GRN = '#5c9440', MAST = '#9aa6b2';
+  const aroundDrum = (key, x, z, r, n, w, h, d, base) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; put(key, new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), x + Math.cos(a) * r, base, z + Math.sin(a) * r, -a); } };
+  /* podium + lobby + canopy on the +Z front of a w x d tower centred (x, z) */
+  const lobby = (x, z, w, d, lw = Math.min(10, w - 4), ph = 4.2) => {
+    const f = z + d / 2;
+    box(CON, x, z, w + 1.0, ph, d + 1.0);                                              // stone podium, a little wider than the shaft
+    box(GLS, x, f + 0.55, lw, ph - 0.8, 0.12, 0.3);                                    // glazed lobby front
+    for (let i = -2; i <= 2; i++) box(MET, x + i * lw / 4, f + 0.6, 0.1, ph - 0.7, 0.16, 0.3);   // mullions
+    box(MET, x, f + 1.9, lw + 1.6, 0.28, 3.0, ph - 0.1);                               // canopy
+    box(TRIM, x, f + 1.9, lw + 1.6, 0.12, 3.0, ph + 0.18);
+    [-1, 1].forEach(sg => box(MET, x + sg * (lw / 2 + 0.6), f + 3.2, 0.34, ph - 0.1, 0.34));          // canopy posts
+  };
+  const fins = (x, z, w, d, base, h, step, key = TRIM) => { for (let u = -w / 2 + step / 2; u < w / 2; u += step) { box(key, x + u, z + d / 2 + 0.12, 0.34, h, 0.3, base); box(key, x + u, z - d / 2 - 0.12, 0.34, h, 0.3, base); } };
+  const bands = (x, z, w, d, base, h, every, key = TRIM) => { for (let y = base + every; y < base + h; y += every) box(key, x, z, w + 0.5, 0.34, d + 0.5, y); };
+  const roofPlant = (x, z, y, w, d, seed = 0) => {                                      // plant room, AC units, water tank, mast
+    box(CON, x - w * 0.18, z + d * 0.1, w * 0.34, 2.4, d * 0.36, y); box(MET, x - w * 0.18, z + d * 0.1, w * 0.36, 0.2, d * 0.38, y + 2.4);
+    for (let i = 0; i < 3; i++) box(MET, x + w * 0.15 + i * 1.1, z - d * 0.2, 0.9, 0.7, 0.9, y);
+    drum(MAST, x + w * 0.28, z + d * 0.22, 0.8, 0.8, 1.6, y, 10); drum(MAST, x - w * 0.3, z - d * 0.3, 0.07, 0.04, 6 + seed, y);
+    box(TRIM, x, z, w, 0.35, d, y - 0.35);                                              // parapet slab under it all
+  };
+  const balconies = (x, z, w, d, y0, y1, every, n, key = TRIM) => { for (let y = y0; y < y1; y += every) for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * (w / n); box(key, x + u, z + d / 2 + 0.6, 2.6, 0.2, 1.3, y); box(MET, x + u, z + d / 2 + 1.2, 2.6, 0.95, 0.06, y + 0.2); box(MET, x + u - 1.3, z + d / 2 + 0.6, 0.06, 0.95, 1.3, y + 0.2); box(MET, x + u + 1.3, z + d / 2 + 0.6, 0.06, 0.95, 1.3, y + 0.2); } };
+  /* 1: blue glass tower with set-backs */
+  { const x = -48, z = -34; lobby(x, z, 15, 15); fins(x, z, 15, 15, 4.2, 25.8, 2.5); bands(x, z, 15, 15, 0, 30, 9.6); bands(x, z, 12, 12, 30, 20, 6.4); balconies(x, z, 12, 12, 30, 48, 6.4, 2); roofPlant(x, z, 64.8, 7.6, 7.6, 6); }
+  /* 2: round teal tower */
+  { const x = 48, z = -6; drum(CON, x, z, 9.4, 9.4, 4.2); drum(MET, x, z, 10.2, 10.2, 0.28, 4.2); aroundDrum(TRIM, x, z, 8.15, 18, 0.3, 54, 0.5, 4.2); box(GLS, x, z + 8.4, 8, 3.4, 1.4, 0.3); box(MET, x, z + 9.6, 9.2, 0.28, 2.6, 4.2); roofPlant(x, z, 66.6, 5, 5, 4); }
+  /* 3: stepped sandstone tower with a spire: balconies on the lower tiers */
+  { const x = -24, z = -6; lobby(x, z, 17, 17, 9, 4.6); balconies(x, z, 17, 17, 5.5, 28, 3.2, 3); balconies(x, z + 1.75, 13.5, 13.5, 28, 50, 3.2, 3); fins(x, z, 17, 17, 4.6, 23.4, 3.4, '#f3e3bf'); roofPlant(x, z, 80.7, 4, 4, 2); }
+  /* 4: twisting bronze tower: podium, lobby, crown rail */
+  { const x = 24, z = -35; lobby(x, z, 12, 12, 8, 4.2); [-1, 1].forEach(sg => { box('#d9a520', x + sg * 5.8, z, 0.3, 1.2, 12.2, 58.4); box('#d9a520', x, z + sg * 5.8, 12.2, 1.2, 0.3, 58.4); }); roofPlant(x, z, 58.4, 6, 6, 5); }
+  /* 5: twin slabs: lobbies at the foot of both, a glazed sky bridge, crown fins */
+  { const z = 19; [-4.8, 4.8].forEach((sx, k) => { lobby(sx, z, 6.5, 13, 5, 4.2); fins(sx, z, 6.5, 13, 4.2, k ? 47.8 : 57.8, 1.6, MET); roofPlant(sx, z, k ? 52.9 : 62.9, 5, 9, 4); }); box(GLS, 0, z, 4.2, 3.2, 6.2, 34.4); box(MET, 0, z, 4.4, 0.3, 6.4, 37.6); }
+  /* blocks */
+  { const x = -24; lobby(x, 26 - 7.5, 18, 15, 9, 4); box(MET, x, 26 - 0.05, 16, 0.25, 0.1, 9.6 + 0.9); }
+  { const x = 24, z = -9; lobby(x, z, 18, 15, 10, 4.2); fins(x, z, 18, 15, 4.2, 19.8, 3, TRIM); bands(x, z, 18, 15, 0, 24, 8); roofPlant(x, z, 29.8, 12, 10, 4); }
+  /* shops: storefront mullions, planters, door frames, small upper balconies, roof AC */
+  shops.forEach(([name, style, accent, floors, x, front], i) => {
+    const w = 15, d = 11, h = floors * CELL;
+    for (let u = -w / 2 + 1.3; u < w / 2; u += 1.6) if (Math.abs(u - (i % 2 ? 2.4 : -2.4)) > 0.9) box(MET, x + u, front + 0.1, 0.07, 3.1, 0.1, 0.25);
+    box(MET, x + (i % 2 ? 2.4 : -2.4), front + 0.12, 1.5, 0.12, 0.14, 2.7); [-0.8, 0.8].forEach(sg => box(MET, x + (i % 2 ? 2.4 : -2.4) + sg, front + 0.12, 0.12, 2.7, 0.14, 0.25));
+    [-1, 1].forEach(sg => { box(CON, x + sg * 5.6, front + 0.9, 1.7, 0.55, 0.7, 0); box(GRN, x + sg * 5.6, front + 0.9, 1.5, 0.15, 0.55, 0.55); });
+    if (floors >= 3) { [-1, 1].forEach(sg => { box(TRIM, x + sg * 4, front + 0.55, 2.6, 0.16, 1.1, 3.4 + CELL * 2); box(MET, x + sg * 4, front + 1.08, 2.6, 0.9, 0.05, 3.4 + CELL * 2 + 0.16); }); }
+    box(MET, x + 3, front - d + 3, 1.3, 0.8, 1.0, 3.4 + h + 0.5); box(MET, x + 4.6, front - d + 3, 1.0, 0.7, 0.9, 3.4 + h + 0.5);
+  });
+
   /* ---- parked cars and blue-and-white minibuses (reuse colours already drawn, so no extra draw calls) ---- */
   const parked = [];                                       // cars come from the car pack; minibuses stay hand-built
   const PAINT = { '#d9483b': 'red', '#2573c2': 'blue', '#e0922f': 'orange' };

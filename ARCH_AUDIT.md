@@ -45,3 +45,6 @@ Code-built flowers, bushes and landscaping around the hotel (`hotel.js`) and the
 ## Hotel and mall: visual notes for later
 
 Not touched. Both would gain from kit cornices and window frames on the exterior, the same palette as the new houses, and real glass on the hotel entrance. No interior changes proposed here.
+
+## Update 2026-12-01: city code-built buildings
+Detail layer added (see D-87). Still to do: city_v2.glb kit buildings, Mini Town civic/shop buildings.
