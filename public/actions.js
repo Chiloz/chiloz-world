@@ -192,7 +192,10 @@ export function createActions({ stage, controls, avatar, water, hotel, coffeeAt,
     play: () => perform(POSE.throw, { anchor: here(), secs: 4, label: 'Serving like a champion. Allegedly.' }),
     meet: s => perform(POSE.sit, { anchor: s.seat, label: 'In a meeting that could have been a WhatsApp message.' })
   };
-  const interact = () => { if (cur && cur.anchor) { stop(); return; } if (near) DO[near.kind](near); };
+  let ext = false;                                  // interact.js (the Universal Interaction Framework) draws the prompt and picks the target
+  const interact = () => { if (cur && cur.anchor) { stop(); return; } if (!ext && near) DO[near.kind](near); };
+  const useSpot = s => { if (DO[s.kind]) DO[s.kind](s); };
+  const spots = () => hotel.spots.concat(coffeeAt);
 
   /* ---------- friends ---------- */
   function toFriend(uid) {
@@ -258,7 +261,7 @@ export function createActions({ stage, controls, avatar, water, hotel, coffeeAt,
       if (acct && acct.online) for (const f of remote.list()) if (Math.hypot(f.x - p.x, f.z - p.z) < 2.8 && Math.abs(f.y - fy) < 1.5) { nearFriend = f; break; }
       /* the buttons */
       const key = cur && cur.anchor ? 'stop' : near ? near.label : '';
-      if (key !== useShown) { useShown = key; useBox.replaceChildren(); if (key === 'stop') useBox.appendChild(pill('Get up (Z)', stop)); else if (key) useBox.appendChild(pill(key + ' (Z)', interact)); useBox.hidden = !key; }
+      if (ext) { useBox.hidden = true; useShown = key; } else if (key !== useShown) { useShown = key; useBox.replaceChildren(); if (key === 'stop') useBox.appendChild(pill('Get up (Z)', stop)); else if (key) useBox.appendChild(pill(key + ' (Z)', interact)); useBox.hidden = !key; }
       const fk = nearFriend && !cur ? nearFriend.uid : '';
       if (fk !== friendShown) {
         friendShown = fk; friendBox.replaceChildren(); friendBox.hidden = !fk;
@@ -275,7 +278,8 @@ export function createActions({ stage, controls, avatar, water, hotel, coffeeAt,
   }
 
   return {
-    update, pose, perform, stop, jump, interact, toast, openPanel, closePanel,
+    update, pose, perform, stop, jump, interact, toast, openPanel, closePanel, useSpot, spots, setExternal: on => { ext = !!on; useBox.hidden = true; },
+    busy: () => (cur && cur.anchor ? { label: 'Get up', stop } : null), feetY: feet,
     get near() { return near; }, get swimming() { return swimming; }, get current() { return cur ? cur.code : swimming ? POSE.swim : 0; },
     rooms: () => roomsCache, myRoom, book, checkOut, goToRoom, goToFriend: toFriend
   };

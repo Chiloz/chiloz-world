@@ -32,7 +32,7 @@ export function resolveWorkerUrl(configured, params) {
 export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio = null, isBlocked = () => false, workerUrl = '', params = null, fetchFn = (...a) => fetch(...a) }) {
   const T = { agent: null, info: null, id: null, turns: [], first: true, busy: false, lastCall: 0, restUntil: 0, restStep: 0, authOff: false, calls: 0, aiReplies: 0, canned: 0, notice: '', ownerKey: 'solo', lastReply: null };
   const URL_ = resolveWorkerUrl(workerUrl, params || new URLSearchParams(location.search));
-  let typer = 0, lastBlip = 0, saveTimer = 0, pendingAct = null, promptT = 0, nearAgent = null;
+  let external = false, typer = 0, lastBlip = 0, saveTimer = 0, pendingAct = null, promptT = 0, nearAgent = null;
 
   /* ---------------------------------------------------------------- the pieces on screen ---------------------------------------------------------------- */
   const btn = el('button', 'hud talk-btn'); btn.type = 'button'; btn.hidden = true;
@@ -197,7 +197,7 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
   window.addEventListener('keydown', e => {
     if (e.code !== 'KeyE' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test((document.activeElement || {}).tagName || '')) return;
-    if (T.agent) return; if (nearAgent && !isBlocked()) { e.preventDefault(); open(nearAgent); }
+    if (T.agent || external) return; if (nearAgent && !isBlocked()) { e.preventDefault(); open(nearAgent); }
   });
   net && net.onUser && net.onUser(() => { T.authOff = false; });                                      // signing in or out gives the AI another chance
 
@@ -211,11 +211,11 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
     promptT -= dt; if (promptT > 0) return; promptT = 0.15;
     const blocked = !npcs.ready || isBlocked(), pl = getPlayer();
     nearAgent = blocked ? null : npcs.nearest(pl.x, pl.z, getYaw());
-    if (nearAgent) { const t = 'Talk to ' + nearAgent.name; if (btnText.textContent !== t) btnText.textContent = t; btn.hidden = false; } else btn.hidden = true;
+    if (nearAgent && !external) { const t = 'Talk to ' + nearAgent.name; if (btnText.textContent !== t) btnText.textContent = t; btn.hidden = false; } else btn.hidden = true;
   }
 
   return {
-    update, open, send, close, forget: forgetAll,
+    update, open, send, close, forget: forgetAll, setExternalPrompt(on) { external = !!on; if (external) btn.hidden = true; },
     state: () => ({ open: !!T.agent, npc: T.info && T.agent ? T.info.name : null, workerUrl: URL_, authOff: T.authOff, resting: Math.max(0, Math.round((T.restUntil - Date.now()) / 1000)), restStep: T.restStep, calls: T.calls, lastCall: T.lastCall, aiReplies: T.aiReplies, canned: T.canned, turns: T.turns.slice(), last: T.lastReply, mode: status.dataset.mode }),
     resetRest() { T.restUntil = 0; T.restStep = 0; T.authOff = false; },
     get el() { return sheet; }

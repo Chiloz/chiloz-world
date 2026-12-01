@@ -133,11 +133,11 @@ try {
   await waitFor(nm => { const a = window.meadow.npcs.find(nm); return a && a.mesh && a.mesh.visible; }, name);
   console.log('   talking to', name);
   await M(nm => { const a = window.meadow.npcs.find(nm), p = window.meadow.player; window.meadow.teleport(a.x + 2.2, a.z); window.meadow.look(Math.atan2(-(a.x - (a.x + 2.2)), -(a.z - a.z)), 0); }, name);
-  await waitFor(() => { const b = document.querySelector('.talk-btn'); return b && !b.hidden; }, null, 120000).catch(() => {});
-  ok(await M(() => { const b = document.querySelector('.talk-btn'); return !!b && !b.hidden && /^Talk to /.test(b.querySelector('.tt').textContent); }), 'the "Talk to ..." button appears when a resident is close', await M(() => document.querySelector('.talk-btn').outerHTML));
+  await waitFor(() => { const b = document.querySelector('.ix'); return b && !b.hidden && /Talk/.test(b.textContent); }, null, 120000).catch(() => {});
+  ok(await M(() => { const b = document.querySelector('.ix'); return !!b && !b.hidden && /Talk/.test(b.textContent) && /\S/.test(b.querySelector('.ix-name').textContent); }), 'the "Talk" prompt (Universal Interaction Framework) appears when a resident is close', await M(() => (document.querySelector('.ix') || {}).textContent));
 
   console.log('B1 opening');
-  await M(() => document.querySelector('.talk-btn').click());
+  await M(() => document.querySelector('.ix-btn.main').click());
   await waitFor(() => !document.querySelector('.talk').hidden);
   await waitFor(() => document.querySelectorAll('.talk-line.them').length >= 1);
   const a0 = await M(nm => { const a = window.meadow.npcs.find(nm); return { state: a.state, name: a.name }; }, name);

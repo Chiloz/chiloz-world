@@ -180,3 +180,6 @@ The 5 skyscrapers, 2 blocks and 5 shops in `citytowers.js` get podiums, glazed l
 
 ## D-89 Phase 7 start: Kopala Journal (2026-12-02)
 `quests.js`: kwacha wallet, 72 gold JOKACHI coins (one InstancedMesh, one draw call) across city, FIN TOWER plaza, Mini Town, mall, coffee shop, hotel/beach, sports ground and villa, and 15 errands that tick off by themselves (visits, fishing, swimming, sitting, dancing, waving, coin totals). Key Q or the coin chip opens it. Progress is per signed-in uid (or guest) in localStorage on that device; coins regrow daily. Nothing goes over the network, so online play is untouched. Not yet shared/leaderboard: that needs a server rule change and is a later step. Coins avoid colliders, pool holes and deep water.
+
+## D-90 Gameplay Phase 1: Universal Interaction Framework (2026-12-02)
+`interact.js` + `interactworld.js`. One scanner, one prompt, validation (reach, floor, facing, wall check), gates and events for later phases. `actions.js` and `talk.js` no longer draw their own prompts (`setExternal`, `setExternalPrompt`); their behaviour is reused through `useSpot` and `open`. Door/chair/NPC demos use existing objects. Details in docs/INTERACTION.md. `talktest.mjs` now looks for the framework prompt instead of the old Talk button.
