@@ -1,0 +1,217 @@
+{
+  "file": "exterior_v1.glb",
+  "sizeBytes": 310516,
+  "triangles": 2576,
+  "vertices": 5152,
+  "meshes": 12,
+  "materials": 14,
+  "textures": {
+    "windows": {
+      "bytes": 1614,
+      "mime": "image/png"
+    },
+    "concrete": {
+      "bytes": 14135,
+      "mime": "image/jpeg"
+    },
+    "sign": {
+      "bytes": 19583,
+      "mime": "image/jpeg"
+    },
+    "brand_chiloz": {
+      "bytes": 28539,
+      "mime": "image/jpeg"
+    },
+    "brand_jokachi": {
+      "bytes": 29349,
+      "mime": "image/jpeg"
+    },
+    "brand_silent": {
+      "bytes": 24602,
+      "mime": "image/jpeg"
+    },
+    "brand_bunny": {
+      "bytes": 21381,
+      "mime": "image/jpeg"
+    }
+  },
+  "units": "m",
+  "up": "+Y",
+  "front": "+Z",
+  "bounds": {
+    "min": [
+      -44.0,
+      0.0,
+      -19.97
+    ],
+    "max": [
+      42.0,
+      81.7,
+      25.5
+    ]
+  },
+  "floorHeight": 3.6,
+  "roofDeckY": 68.4,
+  "levels": [
+    {
+      "floor": 0,
+      "yBottom": 0.0,
+      "yTop": 3.6
+    },
+    {
+      "floor": 1,
+      "yBottom": 3.6,
+      "yTop": 7.2
+    },
+    {
+      "floor": 2,
+      "yBottom": 7.2,
+      "yTop": 10.8
+    },
+    {
+      "floor": 3,
+      "yBottom": 10.8,
+      "yTop": 14.4
+    },
+    {
+      "floor": 4,
+      "yBottom": 14.4,
+      "yTop": 18.0
+    },
+    {
+      "floor": 5,
+      "yBottom": 18.0,
+      "yTop": 21.6
+    },
+    {
+      "floor": 6,
+      "yBottom": 21.6,
+      "yTop": 25.2
+    },
+    {
+      "floor": 7,
+      "yBottom": 25.2,
+      "yTop": 28.8
+    },
+    {
+      "floor": 8,
+      "yBottom": 28.8,
+      "yTop": 32.4
+    },
+    {
+      "floor": 9,
+      "yBottom": 32.4,
+      "yTop": 36.0
+    },
+    {
+      "floor": 10,
+      "yBottom": 36.0,
+      "yTop": 39.6
+    },
+    {
+      "floor": 11,
+      "yBottom": 39.6,
+      "yTop": 43.2
+    },
+    {
+      "floor": 12,
+      "yBottom": 43.2,
+      "yTop": 46.8
+    },
+    {
+      "floor": 13,
+      "yBottom": 46.8,
+      "yTop": 50.4
+    },
+    {
+      "floor": 14,
+      "yBottom": 50.4,
+      "yTop": 54.0
+    },
+    {
+      "floor": 15,
+      "yBottom": 54.0,
+      "yTop": 57.6
+    },
+    {
+      "floor": 16,
+      "yBottom": 57.6,
+      "yTop": 61.2
+    },
+    {
+      "floor": 17,
+      "yBottom": 61.2,
+      "yTop": 64.8
+    },
+    {
+      "floor": 18,
+      "yBottom": 64.8,
+      "yTop": 68.4
+    },
+    {
+      "floor": 19,
+      "yBottom": 68.4,
+      "yTop": 72.0
+    }
+  ],
+  "layout": {
+    "podium": "floors 0-1, 56 x 36 m",
+    "transferLevel": "floor 2",
+    "shaft": "floors 3-16 (14 floors), tapered 23x20 m to 29x26 m",
+    "crown": "floors 17-18",
+    "roofDeck": "floor 19 level (y=68.4)",
+    "shaftCentreXZ": [
+      0.0,
+      -3.0
+    ]
+  },
+  "nodes": {
+    "meshes": [
+      "Podium",
+      "Entrance",
+      "Transfer",
+      "Shaft",
+      "Crown",
+      "BRAND_CHILOZ",
+      "BRAND_JOKACHI",
+      "BRAND_SILENT",
+      "BRAND_BUNNY",
+      "BillboardFrame",
+      "RoofDeck",
+      "ExteriorLights"
+    ],
+    "anchors": [
+      "ANCHOR_ENTRANCE_MAIN",
+      "ANCHOR_EXIT_SPAWN_MAIN",
+      "ANCHOR_ROOFTOP_DECK_CENTER",
+      "ANCHOR_ROOFTOP_LOUNGE_DOOR",
+      "ANCHOR_BRAND_CHILOZ",
+      "ANCHOR_BRAND_JOKACHI",
+      "ANCHOR_BRAND_SILENT",
+      "ANCHOR_BRAND_BUNNY",
+      "ANCHOR_BEACON_1",
+      "ANCHOR_BEACON_2"
+    ],
+    "colliders": [
+      "COL_PODIUM",
+      "COL_WING_L",
+      "COL_WING_R",
+      "COL_CORE",
+      "COL_SHAFT",
+      "COL_CROWN",
+      "COL_CANOPY_COLUMN_L",
+      "COL_CANOPY_COLUMN_R"
+    ]
+  },
+  "brandMeshes": {
+    "CHILOZ": "BRAND_CHILOZ (+Z)",
+    "JOKACHI": "BRAND_JOKACHI (+X)",
+    "SILENT": "BRAND_SILENT (-Z)",
+    "BUNNY": "BRAND_BUNNY (-X)"
+  },
+  "tuning": {
+    "M_TOWER_GLASS.emissiveIntensity": "0 day, 1-2 night",
+    "M_BRAND_*.emissiveIntensity": "0.3 day, 1 night",
+    "M_LIGHT_EMISSIVE": "off by day, on at night"
+  }
+}

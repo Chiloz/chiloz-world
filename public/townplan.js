@@ -202,6 +202,7 @@ export function townRoadDist(x, z) {
 /* trees / scatter keep out of the town grid, the houses, the pitch and the fields */
 export function inTownLand(x, z, margin = 0) {
   const K = L.CITY_PAD; if (Math.abs(x - K.x) < K.hx + margin && Math.abs(z - K.z) < K.hz + margin) return true;
+  const F = L.FIN_FOOT; if (Math.abs(x - F.x) < F.hx + margin && Math.abs(z - F.z) < F.hz + margin) return true;
   const T = L.TOWN_PAD;
   if (Math.abs(x - T.x) < T.hx - 4 + margin && Math.abs(z - T.z) < T.hz - 4 + margin) return true;
   const S = L.SPORT_PAD; if (Math.abs(x - S.x) < S.hx - 6 + margin && Math.abs(z - S.z) < S.hz - 6 + margin) return true;
@@ -239,6 +240,7 @@ ${segs.join('\n')}
   }
   float sd = sdb_(p, vec2(${f(S.x)}, ${f(S.z)}), vec2(${f(S.hx - 3)}, ${f(S.hz - 3)}));
   m *= mix(0.0, 1.0, smoothstep(0.0, 4.0, sd));
+  m *= smoothstep(0.0, 2.0, sdb_(p, vec2(${f(L.FIN_FOOT.x)}, ${f(L.FIN_FOOT.z)}), vec2(${f(L.FIN_FOOT.hx - 1)}, ${f(L.FIN_FOOT.hz - 1)})));
   m *= smoothstep(0.0, 2.0, sdb_(p, vec2(${f(L.CITY_PAD.x)}, ${f(L.CITY_PAD.z)}), vec2(${f(L.CITY_PAD.hx - 2)}, ${f(L.CITY_PAD.hz - 2)})));
   return m;
 }`;

@@ -85,3 +85,7 @@ Raw downloads live in `incoming/` (never deployed). Processed packs live in `pub
 | File | Source | Licence |
 |---|---|---|
 | `public/assets/models/furniture.json` | Project owner's upload, `incoming/Furniture Pack - Oct 2017/` (packed by `tools/packfurniture.py`, recoloured in `public/hotel.js`) | **Not stated in the upload.** It looks like a Quaternius pack (those are CC0), but check the download page before relying on that. |
+
+## Architecture upgrade (2026-12-01)
+
+- `public/assets/models/buildings/chiloz-tower/exterior_v1.glb` (303 KB, 2,576 tris, 14 materials, 7 embedded textures): FIN TOWER exterior. Original work by JOKACHI Labs, generated procedurally by `tools/chiloz-tower/build_exterior_v1.py`. No third-party models or textures. Silhouette inspired by Findeco House, Lusaka (shape only). Brand and sign text rendered with DejaVu Sans Bold (free licence). The four brand panels and the JKC emblem are placeholder art until approved artwork is supplied. Supplied handoff notes: `docs/chiloz-tower/`.

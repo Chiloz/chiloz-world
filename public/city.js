@@ -3,6 +3,7 @@
    Loads after the world is playable; if it fails there is just an empty paved square. ?city=0 turns it off. */
 export const CITY = { x: 10, z: -155 };             // front line of the middle row, facing south; the plaza is in townplan.js
 import { createTowers } from './citytowers.js';
+import { createFinTower } from './fintower.js';
 
 const BASE = 'assets/models/city/';
 
@@ -16,6 +17,8 @@ export function createCity({ scene, terrainH, colliders }) {
   const towers = createTowers({ group: towerGroup, y: terrainH(CITY.x, CITY.z) + 0.04 });
   towers.solids.forEach(s => colliders.push({ x0: CITY.x + s.x0, x1: CITY.x + s.x1, z0: CITY.z + s.z0, z1: CITY.z + s.z1 }));
   status.buildings = 12;
+  /* FIN TOWER: its own group (the city group is hidden beyond 460 m, the tower is a landmark) and its own lazy load */
+  const fin = createFinTower({ scene, terrainH, colliders });
   const centre = new THREE.Vector3(CITY.x, 0, CITY.z);
   async function load() {
     if (!THREE.GLTFLoader) await script('vendor/GLTFLoader.js');
@@ -37,7 +40,7 @@ export function createCity({ scene, terrainH, colliders }) {
     status.loaded = true; status.buildings += info.solids.length;
   }
   const ready = load().catch(e => { status.error = String((e && e.message) || e); console.warn('[city] not loaded', e); });
-  return { group, ready, setNight: towers.setNight, stats: () => Object.assign({}, status),
+  return { group, ready, fin, setNight: n => { towers.setNight(n); fin.setNight(n); }, stats: () => Object.assign({}, status, { fin: fin.stats() }),
     /* not drawn from far across the map */
-    update: cam => { group.visible = Math.hypot(cam.x - centre.x, cam.z - centre.z) < 460; } };
+    update: cam => { group.visible = Math.hypot(cam.x - centre.x, cam.z - centre.z) < 460; fin.update(cam); } };
 }

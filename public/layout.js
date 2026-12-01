@@ -72,6 +72,10 @@ export const TOWN_PAD = { x: -201, z: 110, hx: 90, hz: 100, blend: 22 };   // MI
 export const TOWN_Y = (() => { let s = 0, n = 0; for (let x = -281; x <= -121; x += 20) for (let z = 20; z <= 200; z += 20) { s += baseH(x, z); n++; } return s / n; })();   // mean of the hills under it
 export const CITY_PAD = { x: 10, z: -160, hx: 66, hz: 46, blend: 12 };      // KOPALA City (centre of the map)
 export const CITY_Y = baseH(10, -160);
+/* FIN TOWER (fintower.js): origin = centre of the podium at ground level, turned half a circle so the entrance faces NORTH onto the city plaza.
+   It sits on the free land between the plaza (pad edge z -114) and the south city road (z -60). FIN_FOOT = its footprint plus 2.5 m, kept clear of trees, grass and scatter. */
+export const FIN_TOWER = { x: 10, z: -86, rot: Math.PI, name: 'FIN TOWER' };
+export const FIN_FOOT = { x: 11, z: -88.75, hx: 45.5, hz: 25.25 };
 export const SPORT_PAD = { x: -200, z: -110, hx: 58, hz: 44, blend: 16 };
 export const SPORT_Y = baseH(-200, -110);
 const boxMask = (P, x, z) => { const dx = Math.max(Math.abs(x - P.x) - P.hx, 0), dz = Math.max(Math.abs(z - P.z) - P.hz, 0); return 1 - smooth(0, P.blend, Math.hypot(dx, dz)); };
