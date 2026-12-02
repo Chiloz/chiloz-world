@@ -1,0 +1,944 @@
+{
+ "coordinate_system": "glTF/Three.js: +Y up, +Z front. Local interior coordinates (origin = tower plan centre, y=0 = walking surface). World = tower_origin + (x, y + elevation_y, z).",
+ "common": {
+  "elevator": {
+   "door_centre_local": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_centre_xz": [
+    -1.9,
+    -3.1
+   ],
+   "car_size": [
+    3.0,
+    2.6,
+    3.0
+   ],
+   "shaft_interior": {
+    "x0": -3.6,
+    "x1": -0.2,
+    "z0": -4.8,
+    "z1": -1.4
+   },
+   "call_button_local": [
+    -0.65,
+    1.1,
+    -0.985
+   ],
+   "exit_spawn_local": [
+    -1.9,
+    0.0,
+    0.4
+   ]
+  },
+  "stairs": {
+   "door_centre_local": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "exit_spawn_local": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "arrival_inside_shaft_local": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "flight_x_ranges": [
+    [
+     0.3,
+     1.75
+    ],
+    [
+     2.05,
+     3.5
+    ]
+   ],
+   "hinge_node_note": "<LEVEL>_STAIR_DOOR origin is on the hinge edge (rotate about Y)"
+  }
+ },
+ "exterior": {
+  "main_entrance_trigger_world": [
+   0.0,
+   0.0,
+   29.87
+  ],
+  "main_entrance_door_world": [
+   0.0,
+   1.7,
+   26.87
+  ],
+  "doorway_width": 4.4,
+  "doorway_height": 3.4,
+  "note": "Exterior collision stops the player at the glass line; place the load trigger ~3 m in front of the door (cave-style)."
+ },
+ "levels": [
+  {
+   "id": "JT-G",
+   "number": 0,
+   "environment_id": "JT_ENV_G",
+   "elevation_y": 0.0,
+   "elevator_call_button_world": [
+    -0.65,
+    1.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 0.0,
+   "stair_door_world": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    4.4,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "GROUND_FLOOR_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "GROUND_FLOOR_ELEV_LANDING_DOOR_R",
+    "stair_door": "GROUND_FLOOR_STAIR_DOOR",
+    "call_panel": "GROUND_FLOOR_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F01",
+   "number": 1,
+   "environment_id": "JT_ENV_F01",
+   "elevation_y": 7.0,
+   "elevator_call_button_world": [
+    -0.65,
+    8.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    8.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 7.0,
+   "stair_door_world": [
+    1.9,
+    8.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    10.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_01_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_01_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_01_STAIR_DOOR",
+    "call_panel": "FLOOR_01_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F02",
+   "number": 2,
+   "environment_id": "JT_ENV_F02",
+   "elevation_y": 11.5,
+   "elevator_call_button_world": [
+    -0.65,
+    12.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    12.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 11.5,
+   "stair_door_world": [
+    1.9,
+    12.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    14.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_02_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_02_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_02_STAIR_DOOR",
+    "call_panel": "FLOOR_02_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F03",
+   "number": 3,
+   "environment_id": "JT_ENV_F03",
+   "elevation_y": 16.0,
+   "elevator_call_button_world": [
+    -0.65,
+    17.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    17.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 16.0,
+   "stair_door_world": [
+    1.9,
+    17.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    19.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_03_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_03_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_03_STAIR_DOOR",
+    "call_panel": "FLOOR_03_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F04",
+   "number": 4,
+   "environment_id": "JT_ENV_F04",
+   "elevation_y": 20.5,
+   "elevator_call_button_world": [
+    -0.65,
+    21.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    21.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 20.5,
+   "stair_door_world": [
+    1.9,
+    21.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    23.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_04_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_04_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_04_STAIR_DOOR",
+    "call_panel": "FLOOR_04_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F05",
+   "number": 5,
+   "environment_id": "JT_ENV_F05",
+   "elevation_y": 25.0,
+   "elevator_call_button_world": [
+    -0.65,
+    26.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    26.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 25.0,
+   "stair_door_world": [
+    1.9,
+    26.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    28.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_05_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_05_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_05_STAIR_DOOR",
+    "call_panel": "FLOOR_05_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F06",
+   "number": 6,
+   "environment_id": "JT_ENV_F06",
+   "elevation_y": 29.5,
+   "elevator_call_button_world": [
+    -0.65,
+    30.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    30.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 29.5,
+   "stair_door_world": [
+    1.9,
+    30.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    32.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_06_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_06_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_06_STAIR_DOOR",
+    "call_panel": "FLOOR_06_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F07",
+   "number": 7,
+   "environment_id": "JT_ENV_F07",
+   "elevation_y": 34.0,
+   "elevator_call_button_world": [
+    -0.65,
+    35.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    35.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 34.0,
+   "stair_door_world": [
+    1.9,
+    35.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    37.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_07_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_07_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_07_STAIR_DOOR",
+    "call_panel": "FLOOR_07_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F08",
+   "number": 8,
+   "environment_id": "JT_ENV_F08",
+   "elevation_y": 38.5,
+   "elevator_call_button_world": [
+    -0.65,
+    39.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    39.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 38.5,
+   "stair_door_world": [
+    1.9,
+    39.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    41.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_08_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_08_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_08_STAIR_DOOR",
+    "call_panel": "FLOOR_08_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F09",
+   "number": 9,
+   "environment_id": "JT_ENV_F09",
+   "elevation_y": 43.0,
+   "elevator_call_button_world": [
+    -0.65,
+    44.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    44.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 43.0,
+   "stair_door_world": [
+    1.9,
+    44.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    46.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_09_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_09_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_09_STAIR_DOOR",
+    "call_panel": "FLOOR_09_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F10",
+   "number": 10,
+   "environment_id": "JT_ENV_F10",
+   "elevation_y": 47.5,
+   "elevator_call_button_world": [
+    -0.65,
+    48.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    48.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 47.5,
+   "stair_door_world": [
+    1.9,
+    48.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    50.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_10_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_10_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_10_STAIR_DOOR",
+    "call_panel": "FLOOR_10_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F11",
+   "number": 11,
+   "environment_id": "JT_ENV_F11",
+   "elevation_y": 52.0,
+   "elevator_call_button_world": [
+    -0.65,
+    53.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    53.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 52.0,
+   "stair_door_world": [
+    1.9,
+    53.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    55.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_11_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_11_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_11_STAIR_DOOR",
+    "call_panel": "FLOOR_11_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F12",
+   "number": 12,
+   "environment_id": "JT_ENV_F12",
+   "elevation_y": 56.5,
+   "elevator_call_button_world": [
+    -0.65,
+    57.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    57.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 56.5,
+   "stair_door_world": [
+    1.9,
+    57.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    59.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_12_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_12_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_12_STAIR_DOOR",
+    "call_panel": "FLOOR_12_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F13",
+   "number": 13,
+   "environment_id": "JT_ENV_F13",
+   "elevation_y": 61.0,
+   "elevator_call_button_world": [
+    -0.65,
+    62.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    62.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 61.0,
+   "stair_door_world": [
+    1.9,
+    62.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    64.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_13_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_13_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_13_STAIR_DOOR",
+    "call_panel": "FLOOR_13_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F14",
+   "number": 14,
+   "environment_id": "JT_ENV_F14",
+   "elevation_y": 65.5,
+   "elevator_call_button_world": [
+    -0.65,
+    66.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    66.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 65.5,
+   "stair_door_world": [
+    1.9,
+    66.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    68.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_14_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_14_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_14_STAIR_DOOR",
+    "call_panel": "FLOOR_14_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F15",
+   "number": 15,
+   "environment_id": "JT_ENV_F15",
+   "elevation_y": 70.0,
+   "elevator_call_button_world": [
+    -0.65,
+    71.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    71.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 70.0,
+   "stair_door_world": [
+    1.9,
+    71.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    73.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_15_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_15_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_15_STAIR_DOOR",
+    "call_panel": "FLOOR_15_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F16",
+   "number": 16,
+   "environment_id": "JT_ENV_F16",
+   "elevation_y": 74.5,
+   "elevator_call_button_world": [
+    -0.65,
+    75.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    75.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 74.5,
+   "stair_door_world": [
+    1.9,
+    75.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    77.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_16_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_16_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_16_STAIR_DOOR",
+    "call_panel": "FLOOR_16_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F17",
+   "number": 17,
+   "environment_id": "JT_ENV_F17",
+   "elevation_y": 79.0,
+   "elevator_call_button_world": [
+    -0.65,
+    80.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    80.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 79.0,
+   "stair_door_world": [
+    1.9,
+    80.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    82.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_17_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_17_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_17_STAIR_DOOR",
+    "call_panel": "FLOOR_17_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F18",
+   "number": 18,
+   "environment_id": "JT_ENV_F18",
+   "elevation_y": 83.5,
+   "elevator_call_button_world": [
+    -0.65,
+    84.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    84.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 83.5,
+   "stair_door_world": [
+    1.9,
+    84.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    86.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_18_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_18_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_18_STAIR_DOOR",
+    "call_panel": "FLOOR_18_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F19",
+   "number": 19,
+   "environment_id": "JT_ENV_F19",
+   "elevation_y": 88.0,
+   "elevator_call_button_world": [
+    -0.65,
+    89.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    89.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 88.0,
+   "stair_door_world": [
+    1.9,
+    89.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    91.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_19_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_19_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_19_STAIR_DOOR",
+    "call_panel": "FLOOR_19_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F20",
+   "number": 20,
+   "environment_id": "JT_ENV_F20",
+   "elevation_y": 92.5,
+   "elevator_call_button_world": [
+    -0.65,
+    93.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    93.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 92.5,
+   "stair_door_world": [
+    1.9,
+    93.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    95.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_20_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_20_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_20_STAIR_DOOR",
+    "call_panel": "FLOOR_20_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F21",
+   "number": 21,
+   "environment_id": "JT_ENV_F21",
+   "elevation_y": 97.0,
+   "elevator_call_button_world": [
+    -0.65,
+    98.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    98.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 97.0,
+   "stair_door_world": [
+    1.9,
+    98.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    100.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_21_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_21_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_21_STAIR_DOOR",
+    "call_panel": "FLOOR_21_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F22",
+   "number": 22,
+   "environment_id": "JT_ENV_F22",
+   "elevation_y": 101.5,
+   "elevator_call_button_world": [
+    -0.65,
+    102.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    102.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 101.5,
+   "stair_door_world": [
+    1.9,
+    102.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    104.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_22_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_22_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_22_STAIR_DOOR",
+    "call_panel": "FLOOR_22_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F23",
+   "number": 23,
+   "environment_id": "JT_ENV_F23",
+   "elevation_y": 106.0,
+   "elevator_call_button_world": [
+    -0.65,
+    107.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    107.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 106.0,
+   "stair_door_world": [
+    1.9,
+    107.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    109.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_23_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_23_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_23_STAIR_DOOR",
+    "call_panel": "FLOOR_23_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-F24",
+   "number": 24,
+   "environment_id": "JT_ENV_F24",
+   "elevation_y": 110.5,
+   "elevator_call_button_world": [
+    -0.65,
+    111.6,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    111.7,
+    -1.2
+   ],
+   "elevator_car_stop_y": 110.5,
+   "stair_door_world": [
+    1.9,
+    111.6,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    113.55,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "FLOOR_24_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "FLOOR_24_ELEV_LANDING_DOOR_R",
+    "stair_door": "FLOOR_24_STAIR_DOOR",
+    "call_panel": "FLOOR_24_ELEV_CALL_PANEL"
+   }
+  },
+  {
+   "id": "JT-ROOF",
+   "number": 25,
+   "environment_id": "JT_ENV_ROOF",
+   "elevation_y": 115.0,
+   "elevator_call_button_world": [
+    -0.65,
+    116.1,
+    -0.985
+   ],
+   "elevator_door_world": [
+    -1.9,
+    116.2,
+    -1.2
+   ],
+   "elevator_car_stop_y": 115.0,
+   "stair_door_world": [
+    1.9,
+    116.1,
+    -1.2
+   ],
+   "level_sign_world": [
+    0.0,
+    118.05,
+    -0.985
+   ],
+   "node_names": {
+    "landing_door_L": "ROOFTOP_ELEV_LANDING_DOOR_L",
+    "landing_door_R": "ROOFTOP_ELEV_LANDING_DOOR_R",
+    "stair_door": "ROOFTOP_STAIR_DOOR",
+    "call_panel": "ROOFTOP_ELEV_CALL_PANEL"
+   }
+  }
+ ]
+}

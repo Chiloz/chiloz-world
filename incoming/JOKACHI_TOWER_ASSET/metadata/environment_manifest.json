@@ -1,0 +1,758 @@
+{
+ "schema": 1,
+ "load_model": "one level GLB at a time (like the Chiloz World caves). Exterior GLB is never required by an interior and vice-versa.",
+ "exterior": {
+  "id": "JT_ENV_EXTERIOR",
+  "glb": "exterior/JOKACHI_TOWER_EXTERIOR.glb",
+  "lods": [
+   "exterior/JOKACHI_TOWER_LOD1.glb",
+   "exterior/JOKACHI_TOWER_LOD2.glb"
+  ],
+  "collision": "collision/EXTERIOR_COLLISION.glb",
+  "lod_switch_distance_m": [
+   0,
+   160,
+   380
+  ]
+ },
+ "shared_components": {
+  "elevator": "components/ELEVATOR.glb",
+  "stairwell": "components/STAIRWELL.glb",
+  "doors": "components/DOORS.glb",
+  "kit": "components/INTERIOR_COMPONENTS.glb"
+ },
+ "environments": [
+  {
+   "environment_id": "JT_ENV_G",
+   "level_id": "JT-G",
+   "number": 0,
+   "glb": "interiors/GROUND_FLOOR.glb",
+   "collision": "collision/INTERIOR_COLLISION/GROUND_FLOOR_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    0.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": [
+    0.0,
+    0.0,
+    24.37
+   ]
+  },
+  {
+   "environment_id": "JT_ENV_F01",
+   "level_id": "JT-F01",
+   "number": 1,
+   "glb": "interiors/FLOOR_01.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_01_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    7.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F02",
+   "level_id": "JT-F02",
+   "number": 2,
+   "glb": "interiors/FLOOR_02.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_02_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    11.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F03",
+   "level_id": "JT-F03",
+   "number": 3,
+   "glb": "interiors/FLOOR_03.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_03_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    16.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F04",
+   "level_id": "JT-F04",
+   "number": 4,
+   "glb": "interiors/FLOOR_04.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_04_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    20.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F05",
+   "level_id": "JT-F05",
+   "number": 5,
+   "glb": "interiors/FLOOR_05.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_05_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    25.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F06",
+   "level_id": "JT-F06",
+   "number": 6,
+   "glb": "interiors/FLOOR_06.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_06_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    29.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F07",
+   "level_id": "JT-F07",
+   "number": 7,
+   "glb": "interiors/FLOOR_07.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_07_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    34.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F08",
+   "level_id": "JT-F08",
+   "number": 8,
+   "glb": "interiors/FLOOR_08.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_08_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    38.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F09",
+   "level_id": "JT-F09",
+   "number": 9,
+   "glb": "interiors/FLOOR_09.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_09_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    43.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F10",
+   "level_id": "JT-F10",
+   "number": 10,
+   "glb": "interiors/FLOOR_10.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_10_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    47.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F11",
+   "level_id": "JT-F11",
+   "number": 11,
+   "glb": "interiors/FLOOR_11.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_11_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    52.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F12",
+   "level_id": "JT-F12",
+   "number": 12,
+   "glb": "interiors/FLOOR_12.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_12_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    56.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F13",
+   "level_id": "JT-F13",
+   "number": 13,
+   "glb": "interiors/FLOOR_13.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_13_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    61.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F14",
+   "level_id": "JT-F14",
+   "number": 14,
+   "glb": "interiors/FLOOR_14.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_14_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    65.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F15",
+   "level_id": "JT-F15",
+   "number": 15,
+   "glb": "interiors/FLOOR_15.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_15_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    70.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F16",
+   "level_id": "JT-F16",
+   "number": 16,
+   "glb": "interiors/FLOOR_16.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_16_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    74.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F17",
+   "level_id": "JT-F17",
+   "number": 17,
+   "glb": "interiors/FLOOR_17.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_17_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    79.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F18",
+   "level_id": "JT-F18",
+   "number": 18,
+   "glb": "interiors/FLOOR_18.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_18_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    83.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F19",
+   "level_id": "JT-F19",
+   "number": 19,
+   "glb": "interiors/FLOOR_19.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_19_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    88.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F20",
+   "level_id": "JT-F20",
+   "number": 20,
+   "glb": "interiors/FLOOR_20.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_20_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    92.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F21",
+   "level_id": "JT-F21",
+   "number": 21,
+   "glb": "interiors/FLOOR_21.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_21_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    97.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F22",
+   "level_id": "JT-F22",
+   "number": 22,
+   "glb": "interiors/FLOOR_22.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_22_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    101.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F23",
+   "level_id": "JT-F23",
+   "number": 23,
+   "glb": "interiors/FLOOR_23.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_23_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    106.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_F24",
+   "level_id": "JT-F24",
+   "number": 24,
+   "glb": "interiors/FLOOR_24.glb",
+   "collision": "collision/INTERIOR_COLLISION/FLOOR_24_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    110.5,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  },
+  {
+   "environment_id": "JT_ENV_ROOF",
+   "level_id": "JT-ROOF",
+   "number": 25,
+   "glb": "interiors/ROOFTOP.glb",
+   "collision": "collision/INTERIOR_COLLISION/ROOFTOP_COLLISION.glb",
+   "origin": "tower plan centre, y=0 at walking surface",
+   "place_in_tower_at": [
+    0,
+    115.0,
+    0
+   ],
+   "standalone_ok": true,
+   "needs_components": [
+    "elevator_car (components/ELEVATOR.glb, move on Y between car_stop_y values)"
+   ],
+   "spawn_from_elevator": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_stairs": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "spawn_from_exterior": null
+  }
+ ]
+}

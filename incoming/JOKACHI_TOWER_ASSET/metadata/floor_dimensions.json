@@ -1,0 +1,652 @@
+{
+ "units": "metres",
+ "note": "Plan is a regular 32-gon (circumradius = polygon vertex radius). Vertex k is at angle (pi/32 + 2*pi*k/32) from +Z toward +X. Core footprint (all levels, identical): x[-4,4] z[-8,-1].",
+ "core": {
+  "x": [
+   -4.0,
+   4.0
+  ],
+  "z": [
+   -8.0,
+   -1.0
+  ],
+  "elevator_shaft_interior": {
+   "x0": -3.6,
+   "x1": -0.2,
+   "z0": -4.8,
+   "z1": -1.4
+  },
+  "stair_shaft_interior": {
+   "x0": 0.2,
+   "x1": 3.6,
+   "z0": -7.6,
+   "z1": -1.4
+  }
+ },
+ "levels": [
+  {
+   "id": "JT-G",
+   "number": 0,
+   "elevation_y": 0.0,
+   "clear_height": 6.6,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 27.0,
+   "apothem": 26.87,
+   "glass_line_circumradius": 26.95,
+   "bounds_x": [
+    -27.0,
+    27.0
+   ],
+   "bounds_z": [
+    -27.0,
+    27.0
+   ],
+   "gross_area_m2": 2275.5,
+   "open_area_m2": 2219.5
+  },
+  {
+   "id": "JT-F01",
+   "number": 1,
+   "elevation_y": 7.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 22.0,
+   "apothem": 21.894,
+   "glass_line_circumradius": 21.95,
+   "bounds_x": [
+    -22.0,
+    22.0
+   ],
+   "bounds_z": [
+    -22.0,
+    22.0
+   ],
+   "gross_area_m2": 1510.8,
+   "open_area_m2": 1454.8
+  },
+  {
+   "id": "JT-F02",
+   "number": 2,
+   "elevation_y": 11.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 21.3,
+   "apothem": 21.197,
+   "glass_line_circumradius": 21.25,
+   "bounds_x": [
+    -21.3,
+    21.3
+   ],
+   "bounds_z": [
+    -21.3,
+    21.3
+   ],
+   "gross_area_m2": 1416.2,
+   "open_area_m2": 1360.2
+  },
+  {
+   "id": "JT-F03",
+   "number": 3,
+   "elevation_y": 16.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 20.6,
+   "apothem": 20.501,
+   "glass_line_circumradius": 20.55,
+   "bounds_x": [
+    -20.6,
+    20.6
+   ],
+   "bounds_z": [
+    -20.6,
+    20.6
+   ],
+   "gross_area_m2": 1324.6,
+   "open_area_m2": 1268.6
+  },
+  {
+   "id": "JT-F04",
+   "number": 4,
+   "elevation_y": 20.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 19.9,
+   "apothem": 19.804,
+   "glass_line_circumradius": 19.85,
+   "bounds_x": [
+    -19.9,
+    19.9
+   ],
+   "bounds_z": [
+    -19.9,
+    19.9
+   ],
+   "gross_area_m2": 1236.1,
+   "open_area_m2": 1180.1
+  },
+  {
+   "id": "JT-F05",
+   "number": 5,
+   "elevation_y": 25.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 17.0,
+   "apothem": 16.918,
+   "glass_line_circumradius": 16.95,
+   "bounds_x": [
+    -17.0,
+    17.0
+   ],
+   "bounds_z": [
+    -17.0,
+    17.0
+   ],
+   "gross_area_m2": 902.1,
+   "open_area_m2": 846.1
+  },
+  {
+   "id": "JT-F06",
+   "number": 6,
+   "elevation_y": 29.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 16.8,
+   "apothem": 16.719,
+   "glass_line_circumradius": 16.75,
+   "bounds_x": [
+    -16.8,
+    16.8
+   ],
+   "bounds_z": [
+    -16.8,
+    16.8
+   ],
+   "gross_area_m2": 881.0,
+   "open_area_m2": 825.0
+  },
+  {
+   "id": "JT-F07",
+   "number": 7,
+   "elevation_y": 34.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -2.5,
+    1.5
+   ],
+   "circumradius": 19.9,
+   "apothem": 19.804,
+   "glass_line_circumradius": 19.85,
+   "bounds_x": [
+    -22.4,
+    17.4
+   ],
+   "bounds_z": [
+    -18.4,
+    21.4
+   ],
+   "gross_area_m2": 1236.1,
+   "open_area_m2": 1180.1
+  },
+  {
+   "id": "JT-F08",
+   "number": 8,
+   "elevation_y": 38.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -2.5,
+    1.5
+   ],
+   "circumradius": 19.9,
+   "apothem": 19.804,
+   "glass_line_circumradius": 19.85,
+   "bounds_x": [
+    -22.4,
+    17.4
+   ],
+   "bounds_z": [
+    -18.4,
+    21.4
+   ],
+   "gross_area_m2": 1236.1,
+   "open_area_m2": 1180.1
+  },
+  {
+   "id": "JT-F09",
+   "number": 9,
+   "elevation_y": 43.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 16.2,
+   "apothem": 16.122,
+   "glass_line_circumradius": 16.15,
+   "bounds_x": [
+    -16.2,
+    16.2
+   ],
+   "bounds_z": [
+    -16.2,
+    16.2
+   ],
+   "gross_area_m2": 819.2,
+   "open_area_m2": 763.2
+  },
+  {
+   "id": "JT-F10",
+   "number": 10,
+   "elevation_y": 47.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 16.0,
+   "apothem": 15.923,
+   "glass_line_circumradius": 15.95,
+   "bounds_x": [
+    -16.0,
+    16.0
+   ],
+   "bounds_z": [
+    -16.0,
+    16.0
+   ],
+   "gross_area_m2": 799.1,
+   "open_area_m2": 743.1
+  },
+  {
+   "id": "JT-F11",
+   "number": 11,
+   "elevation_y": 52.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.8,
+   "apothem": 15.724,
+   "glass_line_circumradius": 15.75,
+   "bounds_x": [
+    -15.8,
+    15.8
+   ],
+   "bounds_z": [
+    -15.8,
+    15.8
+   ],
+   "gross_area_m2": 779.2,
+   "open_area_m2": 723.2
+  },
+  {
+   "id": "JT-F12",
+   "number": 12,
+   "elevation_y": 56.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.6,
+   "apothem": 15.525,
+   "glass_line_circumradius": 15.55,
+   "bounds_x": [
+    -15.6,
+    15.6
+   ],
+   "bounds_z": [
+    -15.6,
+    15.6
+   ],
+   "gross_area_m2": 759.6,
+   "open_area_m2": 703.6
+  },
+  {
+   "id": "JT-F13",
+   "number": 13,
+   "elevation_y": 61.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.4,
+   "apothem": 15.326,
+   "glass_line_circumradius": 15.35,
+   "bounds_x": [
+    -15.4,
+    15.4
+   ],
+   "bounds_z": [
+    -15.4,
+    15.4
+   ],
+   "gross_area_m2": 740.3,
+   "open_area_m2": 684.3
+  },
+  {
+   "id": "JT-F14",
+   "number": 14,
+   "elevation_y": 65.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.2,
+   "apothem": 15.127,
+   "glass_line_circumradius": 15.15,
+   "bounds_x": [
+    -15.2,
+    15.2
+   ],
+   "bounds_z": [
+    -15.2,
+    15.2
+   ],
+   "gross_area_m2": 721.2,
+   "open_area_m2": 665.2
+  },
+  {
+   "id": "JT-F15",
+   "number": 15,
+   "elevation_y": 70.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.0,
+   "apothem": 14.928,
+   "glass_line_circumradius": 14.95,
+   "bounds_x": [
+    -15.0,
+    15.0
+   ],
+   "bounds_z": [
+    -15.0,
+    15.0
+   ],
+   "gross_area_m2": 702.3,
+   "open_area_m2": 646.3
+  },
+  {
+   "id": "JT-F16",
+   "number": 16,
+   "elevation_y": 74.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -5.0,
+    1.0
+   ],
+   "circumradius": 20.2,
+   "apothem": 20.103,
+   "glass_line_circumradius": 20.15,
+   "bounds_x": [
+    -25.2,
+    15.2
+   ],
+   "bounds_z": [
+    -19.2,
+    21.2
+   ],
+   "gross_area_m2": 1273.7,
+   "open_area_m2": 1217.7
+  },
+  {
+   "id": "JT-F17",
+   "number": 17,
+   "elevation_y": 79.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -5.0,
+    1.0
+   ],
+   "circumradius": 20.2,
+   "apothem": 20.103,
+   "glass_line_circumradius": 20.15,
+   "bounds_x": [
+    -25.2,
+    15.2
+   ],
+   "bounds_z": [
+    -19.2,
+    21.2
+   ],
+   "gross_area_m2": 1273.7,
+   "open_area_m2": 1217.7
+  },
+  {
+   "id": "JT-F18",
+   "number": 18,
+   "elevation_y": 83.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -5.0,
+    1.0
+   ],
+   "circumradius": 20.2,
+   "apothem": 20.103,
+   "glass_line_circumradius": 20.15,
+   "bounds_x": [
+    -25.2,
+    15.2
+   ],
+   "bounds_z": [
+    -19.2,
+    21.2
+   ],
+   "gross_area_m2": 1273.7,
+   "open_area_m2": 1217.7
+  },
+  {
+   "id": "JT-F19",
+   "number": 19,
+   "elevation_y": 88.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 13.2,
+   "apothem": 13.136,
+   "glass_line_circumradius": 13.15,
+   "bounds_x": [
+    -13.2,
+    13.2
+   ],
+   "bounds_z": [
+    -13.2,
+    13.2
+   ],
+   "gross_area_m2": 543.9,
+   "open_area_m2": 487.9
+  },
+  {
+   "id": "JT-F20",
+   "number": 20,
+   "elevation_y": 92.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.94,
+   "apothem": 12.878,
+   "glass_line_circumradius": 12.89,
+   "bounds_x": [
+    -12.94,
+    12.94
+   ],
+   "bounds_z": [
+    -12.94,
+    12.94
+   ],
+   "gross_area_m2": 522.7,
+   "open_area_m2": 466.7
+  },
+  {
+   "id": "JT-F21",
+   "number": 21,
+   "elevation_y": 97.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.68,
+   "apothem": 12.619,
+   "glass_line_circumradius": 12.63,
+   "bounds_x": [
+    -12.68,
+    12.68
+   ],
+   "bounds_z": [
+    -12.68,
+    12.68
+   ],
+   "gross_area_m2": 501.9,
+   "open_area_m2": 445.9
+  },
+  {
+   "id": "JT-F22",
+   "number": 22,
+   "elevation_y": 101.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.42,
+   "apothem": 12.36,
+   "glass_line_circumradius": 12.37,
+   "bounds_x": [
+    -12.42,
+    12.42
+   ],
+   "bounds_z": [
+    -12.42,
+    12.42
+   ],
+   "gross_area_m2": 481.5,
+   "open_area_m2": 425.5
+  },
+  {
+   "id": "JT-F23",
+   "number": 23,
+   "elevation_y": 106.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.16,
+   "apothem": 12.101,
+   "glass_line_circumradius": 12.11,
+   "bounds_x": [
+    -12.16,
+    12.16
+   ],
+   "bounds_z": [
+    -12.16,
+    12.16
+   ],
+   "gross_area_m2": 461.6,
+   "open_area_m2": 405.6
+  },
+  {
+   "id": "JT-F24",
+   "number": 24,
+   "elevation_y": 110.5,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 11.899999999999999,
+   "apothem": 11.843,
+   "glass_line_circumradius": 11.85,
+   "bounds_x": [
+    -11.9,
+    11.9
+   ],
+   "bounds_z": [
+    -11.9,
+    11.9
+   ],
+   "gross_area_m2": 442.0,
+   "open_area_m2": 386.0
+  },
+  {
+   "id": "JT-ROOF",
+   "number": 25,
+   "elevation_y": 115.0,
+   "clear_height": 4.1,
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 11.9,
+   "apothem": 11.843,
+   "glass_line_circumradius": 11.85,
+   "bounds_x": [
+    -11.9,
+    11.9
+   ],
+   "bounds_z": [
+    -11.9,
+    11.9
+   ],
+   "gross_area_m2": 442.0,
+   "open_area_m2": 386.0
+  }
+ ]
+}

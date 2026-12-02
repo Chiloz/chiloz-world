@@ -1,0 +1,254 @@
+{
+ "checks": [
+  {
+   "name": "All 60 GLB files parse, are fully self-contained (no external URIs), need no glTF extensions",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Khronos glTF-Validator: 60 files, 0 errors",
+   "passed": true,
+   "detail": "errors=0 warnings=10"
+  },
+  {
+   "name": "All embedded textures decode and have power-of-two dimensions",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Source texture files present in textures/",
+   "passed": true,
+   "detail": "JT_Ceiling_Hex_BaseColor.jpg, JT_Glass_Atlas_BaseColor.jpg, JT_Glass_Atlas_Emissive.jpg, JT_Hex_Screen_BaseColor.jpg, JT_Hex_Screen_Emissive.jpg, JT_Hex_Screen_Normal.png, JT_Stone_Graphite_BaseColor.jpg, JT_Stone_Ivory_BaseColor.jpg"
+  },
+  {
+   "name": "Materials: glass = alphaMode BLEND, nothing else blended; emissive factors <= 1.0 (Three r128-safe)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Floor numbering: exactly 24 occupied floors numbered 1..24 (+ GROUND level 0 + ROOFTOP level 25)",
+   "passed": true,
+   "detail": "levels=26"
+  },
+  {
+   "name": "Floor IDs unique and GLB filenames match numbering",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Floor elevations: ground 0.0, floor 1 = 7.0, then +4.5 m per level (floor 24 = 110.5, roof deck = 115.0)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Each level GLB contains its own named nodes (structure, glazing, ceiling lighting except open-air roof, doors, call panel, level sign)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Interior plan extents in every level GLB match floor_dimensions.json (32-gon circumradius) and slab underside = -0.4 m",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Collision meshes: finite, non-degenerate, walkable surface at y=0, spans the whole floor plate (26 levels)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Exterior collision encloses the whole shell (glass, slabs, terraces) in X/Z/Y",
+   "passed": true,
+   "detail": "collision [-27.2, 0.0, -27.2]..[27.2, 140.0, 33.9] | shell [-27.1, 0.0, -27.1]..[27.1, 115.0, 27.1]"
+  },
+  {
+   "name": "Elevator car centre (x,z) = shaft centre used by every level",
+   "passed": true,
+   "detail": "car at [-1.9, 0.0, -3.1]"
+  },
+  {
+   "name": "Elevator car fits inside shaft with clearance (x: -3.40..-0.40, z: -4.60..-1.57)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Elevator landing doors and stair door sit at identical X/Z on all 26 levels (door height 2.4 m, width 1.8 m)",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Elevator rails/pit span pit (-2.0) to above roof-deck level 115.0",
+   "passed": true,
+   "detail": "rails y -2.0..119.5"
+  },
+  {
+   "name": "Stair storey module rises exactly one floor-to-floor (4.5 m) and fits the stair shaft",
+   "passed": true,
+   "detail": "y max 4.500 x 0.20..3.60"
+  },
+  {
+   "name": "Stair ground module rises exactly 7.0 m (lobby to floor 1)",
+   "passed": true,
+   "detail": "y max 7.000"
+  },
+  {
+   "name": "Environment manifest: 26 independently loadable level environments + separate exterior asset (no level GLB references another GLB)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Exterior glass starts exactly at every level elevation (25 levels) and its radius equals the interior plate radius",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "Exterior total height = building.json total (140.0 m)",
+   "passed": true,
+   "detail": "visual top 140.00"
+  },
+  {
+   "name": "Interior glazing line = exterior plate radius - 0.05 m on floors 1-24 (windows sit flush inside the shell)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Doorways on all 26 levels >= 0.9 x 2.0 m (elevator 1.8x2.4, stairs 1.2x2.2, main entrance 4.4x3.4)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "Editable Blender source included (JOKACHI_TOWER.blend, 2.0 MB)",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "name": "All required deliverables from the brief are present",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "name": "No placeholder GLBs (every GLB has real geometry)",
+   "passed": true,
+   "detail": "[]"
+  }
+ ],
+ "khronos": {
+  "files": 60,
+  "errors": 0,
+  "warnings": 10,
+  "warning_kinds": [
+   "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE"
+  ]
+ },
+ "texture_sizes": {
+  "JT_Stone_Graphite_BaseColor": [
+   [
+    512,
+    512
+   ]
+  ],
+  "JT_Hex_Screen_Emissive": [
+   [
+    512,
+    512
+   ]
+  ],
+  "JT_Hex_Screen_Normal": [
+   [
+    512,
+    512
+   ]
+  ],
+  "JT_Hex_Screen_BaseColor": [
+   [
+    512,
+    512
+   ]
+  ],
+  "JT_Stone_Ivory_BaseColor": [
+   [
+    512,
+    512
+   ]
+  ],
+  "JT_Glass_Atlas_Emissive": [
+   [
+    512,
+    256
+   ]
+  ],
+  "JT_Glass_Atlas_BaseColor": [
+   [
+    512,
+    256
+   ]
+  ],
+  "JT_Ceiling_Hex_BaseColor": [
+   [
+    512,
+    512
+   ]
+  ]
+ },
+ "materials": [
+  "JT_Black_Panel",
+  "JT_Ceiling_Hex",
+  "JT_Ceiling_White",
+  "JT_Collision",
+  "JT_Concrete",
+  "JT_Core_Wall",
+  "JT_Foliage",
+  "JT_Foliage_Dark",
+  "JT_Glass_Interior",
+  "JT_Glass_Sapphire",
+  "JT_Gold_Champagne",
+  "JT_Hex_Screen",
+  "JT_Light_Blue",
+  "JT_Light_Cyan",
+  "JT_Light_Warm",
+  "JT_Light_White",
+  "JT_Neon_Blue",
+  "JT_Neon_Warm",
+  "JT_Stone_Graphite",
+  "JT_Stone_Ivory",
+  "JT_Titanium",
+  "JT_Titanium_Dark",
+  "JT_Trunk",
+  "JT_Wall_Pearl"
+ ],
+ "gross_area_range": [
+  442.0,
+  2275.5
+ ],
+ "collision_tris": {
+  "JT-G": 1360,
+  "JT-F01": 964,
+  "JT-F02": 964,
+  "JT-F03": 1300,
+  "JT-F04": 964,
+  "JT-F05": 964,
+  "JT-F06": 964,
+  "JT-F07": 1300,
+  "JT-F08": 964,
+  "JT-F09": 964,
+  "JT-F10": 964,
+  "JT-F11": 1300,
+  "JT-F12": 964,
+  "JT-F13": 964,
+  "JT-F14": 964,
+  "JT-F15": 1300,
+  "JT-F16": 1300,
+  "JT-F17": 1300,
+  "JT-F18": 1300,
+  "JT-F19": 1300,
+  "JT-F20": 964,
+  "JT-F21": 964,
+  "JT-F22": 964,
+  "JT-F23": 1300,
+  "JT-F24": 964,
+  "JT-ROOF": 772
+ },
+ "summary": {
+  "passed": 26,
+  "total": 26
+ }
+}

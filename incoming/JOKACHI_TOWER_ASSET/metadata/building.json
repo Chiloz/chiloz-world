@@ -1,0 +1,637 @@
+{
+ "id": "JOKACHI_TOWER",
+ "name": "JOKACHI TOWER - African Futuristic Technology Headquarters",
+ "version": "1.0.0",
+ "generator": "Blender 5.0.1 (bpy) + Python generation scripts in source/generation_scripts",
+ "units": "metres (1 unit = 1 m)",
+ "up_axis": "+Y (glTF)",
+ "front_axis": "+Z (main entrance faces +Z)",
+ "origin": "plan centre of the tower at ground level (0,0,0)",
+ "angle_convention": "theta measured from +Z toward +X",
+ "occupied_floors": 24,
+ "numbering": "GROUND (level 0, double-height lobby) + FLOOR_01..FLOOR_24 (24 occupied floors) + ROOFTOP deck (level 25, open air)",
+ "heights": {
+  "ground_floor_to_floor": 7.0,
+  "typical_floor_to_floor": 4.5,
+  "slab_thickness": 0.4,
+  "clear_height_typical": 4.1,
+  "floor_24_elevation": 110.5,
+  "roof_deck_elevation": 115.0,
+  "spire_tip": 140.0,
+  "total_height_m": 140.0
+ },
+ "footprint": {
+  "ground_lobby_circumradius": 27.0,
+  "tower_max_extent_xz": [
+   [
+    -27.25,
+    -0.09,
+    -27.08
+   ],
+   [
+    27.08,
+    140.0,
+    33.98
+   ]
+  ]
+ },
+ "plate_schedule": {
+  "ground": [
+   0.0,
+   0.0,
+   27.0
+  ],
+  "floors_1_4": "R 22.0 -> 19.9 (-0.7/floor)",
+  "floors_5_15": "R 17.0 -> 15.0 (-0.2/floor)",
+  "floors_7_8": "cantilever circle centre (-2.5,1.5) R 19.9",
+  "floors_16_18": "cantilever circle centre (-5,1) R 20.2",
+  "floors_19_24": "R 13.2 -> 11.9",
+  "roof": [
+   0.0,
+   0.0,
+   11.9
+  ]
+ },
+ "core": {
+  "x": [
+   -4,
+   4
+  ],
+  "z": [
+   -8,
+   -1
+  ],
+  "note": "elevator + stair core, identical X/Z on every level"
+ },
+ "exterior_files": {
+  "high": "exterior/JOKACHI_TOWER_EXTERIOR.glb",
+  "lod1": "exterior/JOKACHI_TOWER_LOD1.glb",
+  "lod2": "exterior/JOKACHI_TOWER_LOD2.glb",
+  "collision": "collision/EXTERIOR_COLLISION.glb"
+ },
+ "stats": {
+  "JOKACHI_TOWER_EXTERIOR": {
+   "file": "exterior/JOKACHI_TOWER_EXTERIOR.glb",
+   "bytes": 2090000,
+   "tris": 28632,
+   "nodes": 11,
+   "meshes": 11,
+   "materials": 15,
+   "images": 6
+  },
+  "exterior_bounds": [
+   [
+    -27.25,
+    -0.09,
+    -27.08
+   ],
+   [
+    27.08,
+    140.0,
+    33.98
+   ]
+  ],
+  "JOKACHI_TOWER_LOD1": {
+   "file": "exterior/JOKACHI_TOWER_LOD1.glb",
+   "bytes": 839240,
+   "tris": 10206,
+   "nodes": 7,
+   "meshes": 7,
+   "materials": 11,
+   "images": 6
+  },
+  "JOKACHI_TOWER_LOD2": {
+   "file": "exterior/JOKACHI_TOWER_LOD2.glb",
+   "bytes": 266508,
+   "tris": 3160,
+   "nodes": 5,
+   "meshes": 5,
+   "materials": 7,
+   "images": 3
+  },
+  "EXTERIOR_COLLISION": {
+   "file": "collision/EXTERIOR_COLLISION.glb",
+   "bytes": 137852,
+   "tris": 1636,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "GROUND_FLOOR": {
+   "file": "interiors/GROUND_FLOOR.glb",
+   "bytes": 429960,
+   "tris": 5162,
+   "nodes": 26,
+   "meshes": 15,
+   "materials": 14,
+   "images": 6
+  },
+  "GROUND_FLOOR_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/GROUND_FLOOR_COLLISION.glb",
+   "bytes": 100044,
+   "tris": 1360,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_01": {
+   "file": "interiors/FLOOR_01.glb",
+   "bytes": 274396,
+   "tris": 3654,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_01_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_01_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_02": {
+   "file": "interiors/FLOOR_02.glb",
+   "bytes": 330640,
+   "tris": 3564,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 14,
+   "images": 6
+  },
+  "FLOOR_02_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_02_COLLISION.glb",
+   "bytes": 74564,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_03": {
+   "file": "interiors/FLOOR_03.glb",
+   "bytes": 265732,
+   "tris": 3858,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_03_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_03_COLLISION.glb",
+   "bytes": 95832,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_04": {
+   "file": "interiors/FLOOR_04.glb",
+   "bytes": 274456,
+   "tris": 3656,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_04_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_04_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_05": {
+   "file": "interiors/FLOOR_05.glb",
+   "bytes": 269700,
+   "tris": 3634,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_05_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_05_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_06": {
+   "file": "interiors/FLOOR_06.glb",
+   "bytes": 333564,
+   "tris": 3640,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 14,
+   "images": 6
+  },
+  "FLOOR_06_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_06_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_07": {
+   "file": "interiors/FLOOR_07.glb",
+   "bytes": 253520,
+   "tris": 3610,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_07_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_07_COLLISION.glb",
+   "bytes": 95832,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_08": {
+   "file": "interiors/FLOOR_08.glb",
+   "bytes": 282052,
+   "tris": 3860,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_08_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_08_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_09": {
+   "file": "interiors/FLOOR_09.glb",
+   "bytes": 271800,
+   "tris": 3682,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_09_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_09_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_10": {
+   "file": "interiors/FLOOR_10.glb",
+   "bytes": 323132,
+   "tris": 3420,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 14,
+   "images": 6
+  },
+  "FLOOR_10_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_10_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_11": {
+   "file": "interiors/FLOOR_11.glb",
+   "bytes": 246380,
+   "tris": 3474,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_11_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_11_COLLISION.glb",
+   "bytes": 95836,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_12": {
+   "file": "interiors/FLOOR_12.glb",
+   "bytes": 268740,
+   "tris": 3568,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_12_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_12_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_13": {
+   "file": "interiors/FLOOR_13.glb",
+   "bytes": 264804,
+   "tris": 3542,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_13_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_13_COLLISION.glb",
+   "bytes": 74568,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_14": {
+   "file": "interiors/FLOOR_14.glb",
+   "bytes": 320844,
+   "tris": 3348,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 14,
+   "images": 6
+  },
+  "FLOOR_14_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_14_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_15": {
+   "file": "interiors/FLOOR_15.glb",
+   "bytes": 250640,
+   "tris": 3582,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_15_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_15_COLLISION.glb",
+   "bytes": 95836,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_16": {
+   "file": "interiors/FLOOR_16.glb",
+   "bytes": 252312,
+   "tris": 3630,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_16_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_16_COLLISION.glb",
+   "bytes": 95836,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_17": {
+   "file": "interiors/FLOOR_17.glb",
+   "bytes": 245740,
+   "tris": 3458,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_17_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_17_COLLISION.glb",
+   "bytes": 95836,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_18": {
+   "file": "interiors/FLOOR_18.glb",
+   "bytes": 254936,
+   "tris": 3694,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_18_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_18_COLLISION.glb",
+   "bytes": 95836,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_19": {
+   "file": "interiors/FLOOR_19.glb",
+   "bytes": 246600,
+   "tris": 3550,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_19_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_19_COLLISION.glb",
+   "bytes": 95832,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_20": {
+   "file": "interiors/FLOOR_20.glb",
+   "bytes": 267716,
+   "tris": 3592,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_20_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_20_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_21": {
+   "file": "interiors/FLOOR_21.glb",
+   "bytes": 255944,
+   "tris": 3390,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 13,
+   "images": 2
+  },
+  "FLOOR_21_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_21_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_22": {
+   "file": "interiors/FLOOR_22.glb",
+   "bytes": 324468,
+   "tris": 3476,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 14,
+   "images": 6
+  },
+  "FLOOR_22_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_22_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_23": {
+   "file": "interiors/FLOOR_23.glb",
+   "bytes": 250600,
+   "tris": 3642,
+   "nodes": 22,
+   "meshes": 11,
+   "materials": 11,
+   "images": 1
+  },
+  "FLOOR_23_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_23_COLLISION.glb",
+   "bytes": 95832,
+   "tris": 1300,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 1,
+   "images": 0
+  },
+  "FLOOR_24": {
+   "file": "interiors/FLOOR_24.glb",
+   "bytes": 236916,
+   "tris": 3406,
+   "nodes": 10,
+   "meshes": 10,
+   "materials": 12,
+   "images": 1
+  },
+  "FLOOR_24_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/FLOOR_24_COLLISION.glb",
+   "bytes": 74572,
+   "tris": 964,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "ROOFTOP": {
+   "file": "interiors/ROOFTOP.glb",
+   "bytes": 169300,
+   "tris": 2460,
+   "nodes": 17,
+   "meshes": 10,
+   "materials": 10,
+   "images": 1
+  },
+  "ROOFTOP_COLLISION": {
+   "file": "collision/INTERIOR_COLLISION/ROOFTOP_COLLISION.glb",
+   "bytes": 57416,
+   "tris": 772,
+   "nodes": 1,
+   "meshes": 1,
+   "materials": 1,
+   "images": 0
+  },
+  "ELEVATOR": {
+   "file": "components/ELEVATOR.glb",
+   "bytes": 130256,
+   "tris": 670,
+   "nodes": 4,
+   "meshes": 4,
+   "materials": 10,
+   "images": 4
+  },
+  "STAIRWELL": {
+   "file": "components/STAIRWELL.glb",
+   "bytes": 105604,
+   "tris": 1032,
+   "nodes": 2,
+   "meshes": 2,
+   "materials": 5,
+   "images": 1
+  },
+  "DOORS": {
+   "file": "components/DOORS.glb",
+   "bytes": 33068,
+   "tris": 336,
+   "nodes": 11,
+   "meshes": 8,
+   "materials": 4,
+   "images": 0
+  },
+  "INTERIOR_COMPONENTS": {
+   "file": "components/INTERIOR_COMPONENTS.glb",
+   "bytes": 100572,
+   "tris": 230,
+   "nodes": 8,
+   "meshes": 8,
+   "materials": 9,
+   "images": 4
+  }
+ },
+ "textures": [
+  "JT_Ceiling_Hex_BaseColor.jpg",
+  "JT_Glass_Atlas_BaseColor.jpg",
+  "JT_Glass_Atlas_Emissive.jpg",
+  "JT_Hex_Screen_BaseColor.jpg",
+  "JT_Hex_Screen_Emissive.jpg",
+  "JT_Hex_Screen_Normal.png",
+  "JT_Stone_Graphite_BaseColor.jpg",
+  "JT_Stone_Ivory_BaseColor.jpg"
+ ],
+ "threejs_target": "r128 (no extensions required; alphaMode BLEND for glass; emissive <= 1.0)"
+}

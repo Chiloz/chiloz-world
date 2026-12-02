@@ -1,0 +1,4965 @@
+[
+ {
+  "id": "JT-G",
+  "number": 0,
+  "label": "GROUND",
+  "glb": "interiors/GROUND_FLOOR.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/GROUND_FLOOR_COLLISION.glb",
+  "environment_id": "JT_ENV_G",
+  "style": "reception",
+  "elevation_y": 0.0,
+  "floor_to_floor": 7.0,
+  "clear_height": 6.6,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 27.0,
+   "apothem": 26.87,
+   "glass_line_circumradius": 26.95,
+   "x_range": [
+    -27.0,
+    27.0
+   ],
+   "z_range": [
+    -27.0,
+    27.0
+   ]
+  },
+  "gross_area_m2": 2275.5,
+  "open_area_m2": 2219.5,
+  "interior_bounds_local": {
+   "min": [
+    -27.0,
+    0.0,
+    -27.0
+   ],
+   "max": [
+    27.0,
+    6.6,
+    27.0
+   ]
+  },
+  "entrance": {
+   "kind": "main_entrance",
+   "position": [
+    0.0,
+    0.0,
+    26.87
+   ],
+   "doorway_width": 4.4,
+   "doorway_height": 3.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 0.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 7.0
+  },
+  "main_entrance_interior_spawn": [
+   0.0,
+   0.0,
+   24.37
+  ],
+  "suggested_light_positions": [
+   [
+    4.67,
+    6.3,
+    11.27
+   ],
+   [
+    11.27,
+    6.3,
+    4.67
+   ],
+   [
+    11.27,
+    6.3,
+    -4.67
+   ],
+   [
+    4.67,
+    6.3,
+    -11.27
+   ],
+   [
+    -4.67,
+    6.3,
+    -11.27
+   ],
+   [
+    -11.27,
+    6.3,
+    -4.67
+   ],
+   [
+    -11.27,
+    6.3,
+    4.67
+   ],
+   [
+    -4.67,
+    6.3,
+    11.27
+   ],
+   [
+    6.39,
+    6.3,
+    15.43
+   ],
+   [
+    15.43,
+    6.3,
+    6.39
+   ],
+   [
+    15.43,
+    6.3,
+    -6.39
+   ],
+   [
+    6.39,
+    6.3,
+    -15.43
+   ],
+   [
+    -6.39,
+    6.3,
+    -15.43
+   ],
+   [
+    -15.43,
+    6.3,
+    -6.39
+   ],
+   [
+    -15.43,
+    6.3,
+    6.39
+   ],
+   [
+    -6.39,
+    6.3,
+    15.43
+   ],
+   [
+    9.15,
+    6.3,
+    22.08
+   ],
+   [
+    22.08,
+    6.3,
+    9.15
+   ],
+   [
+    22.08,
+    6.3,
+    -9.15
+   ],
+   [
+    9.15,
+    6.3,
+    -22.08
+   ],
+   [
+    -9.15,
+    6.3,
+    -22.08
+   ],
+   [
+    -22.08,
+    6.3,
+    -9.15
+   ],
+   [
+    -22.08,
+    6.3,
+    9.15
+   ],
+   [
+    -9.15,
+    6.3,
+    22.08
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    5.435,
+    20.284
+   ],
+   [
+    14.849,
+    14.849
+   ],
+   [
+    20.284,
+    5.435
+   ],
+   [
+    20.284,
+    -5.435
+   ],
+   [
+    14.849,
+    -14.849
+   ],
+   [
+    5.435,
+    -20.284
+   ],
+   [
+    -5.435,
+    -20.284
+   ],
+   [
+    -14.849,
+    -14.849
+   ],
+   [
+    -20.284,
+    -5.435
+   ],
+   [
+    -20.284,
+    5.435
+   ],
+   [
+    -14.849,
+    14.849
+   ],
+   [
+    -5.435,
+    20.284
+   ]
+  ],
+  "tris": 5162,
+  "bytes": 429960
+ },
+ {
+  "id": "JT-F01",
+  "number": 1,
+  "label": "FLOOR 01",
+  "glb": "interiors/FLOOR_01.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_01_COLLISION.glb",
+  "environment_id": "JT_ENV_F01",
+  "style": "open_classic",
+  "elevation_y": 7.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 22.0,
+   "apothem": 21.894,
+   "glass_line_circumradius": 21.95,
+   "x_range": [
+    -22.0,
+    22.0
+   ],
+   "z_range": [
+    -22.0,
+    22.0
+   ]
+  },
+  "gross_area_m2": 1510.8,
+  "open_area_m2": 1454.8,
+  "interior_bounds_local": {
+   "min": [
+    -22.0,
+    0.0,
+    -22.0
+   ],
+   "max": [
+    22.0,
+    4.1,
+    22.0
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 7.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    5.2,
+    3.8,
+    12.56
+   ],
+   [
+    12.56,
+    3.8,
+    5.2
+   ],
+   [
+    12.56,
+    3.8,
+    -5.2
+   ],
+   [
+    5.2,
+    3.8,
+    -12.56
+   ],
+   [
+    -5.2,
+    3.8,
+    -12.56
+   ],
+   [
+    -12.56,
+    3.8,
+    -5.2
+   ],
+   [
+    -12.56,
+    3.8,
+    5.2
+   ],
+   [
+    -5.2,
+    3.8,
+    12.56
+   ],
+   [
+    7.23,
+    3.8,
+    17.46
+   ],
+   [
+    17.46,
+    3.8,
+    7.23
+   ],
+   [
+    17.46,
+    3.8,
+    -7.23
+   ],
+   [
+    7.23,
+    3.8,
+    -17.46
+   ],
+   [
+    -7.23,
+    3.8,
+    -17.46
+   ],
+   [
+    -17.46,
+    3.8,
+    -7.23
+   ],
+   [
+    -17.46,
+    3.8,
+    7.23
+   ],
+   [
+    -7.23,
+    3.8,
+    17.46
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3654,
+  "bytes": 274396
+ },
+ {
+  "id": "JT-F02",
+  "number": 2,
+  "label": "FLOOR 02",
+  "glb": "interiors/FLOOR_02.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_02_COLLISION.glb",
+  "environment_id": "JT_ENV_F02",
+  "style": "hex_coffer",
+  "elevation_y": 11.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 21.3,
+   "apothem": 21.197,
+   "glass_line_circumradius": 21.25,
+   "x_range": [
+    -21.3,
+    21.3
+   ],
+   "z_range": [
+    -21.3,
+    21.3
+   ]
+  },
+  "gross_area_m2": 1416.2,
+  "open_area_m2": 1360.2,
+  "interior_bounds_local": {
+   "min": [
+    -21.3,
+    0.0,
+    -21.3
+   ],
+   "max": [
+    21.3,
+    4.1,
+    21.3
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 11.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    5.05,
+    3.8,
+    12.2
+   ],
+   [
+    12.2,
+    3.8,
+    5.05
+   ],
+   [
+    12.2,
+    3.8,
+    -5.05
+   ],
+   [
+    5.05,
+    3.8,
+    -12.2
+   ],
+   [
+    -5.05,
+    3.8,
+    -12.2
+   ],
+   [
+    -12.2,
+    3.8,
+    -5.05
+   ],
+   [
+    -12.2,
+    3.8,
+    5.05
+   ],
+   [
+    -5.05,
+    3.8,
+    12.2
+   ],
+   [
+    6.96,
+    3.8,
+    16.81
+   ],
+   [
+    16.81,
+    3.8,
+    6.96
+   ],
+   [
+    16.81,
+    3.8,
+    -6.96
+   ],
+   [
+    6.96,
+    3.8,
+    -16.81
+   ],
+   [
+    -6.96,
+    3.8,
+    -16.81
+   ],
+   [
+    -16.81,
+    3.8,
+    -6.96
+   ],
+   [
+    -16.81,
+    3.8,
+    6.96
+   ],
+   [
+    -6.96,
+    3.8,
+    16.81
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3564,
+  "bytes": 330640
+ },
+ {
+  "id": "JT-F03",
+  "number": 3,
+  "label": "FLOOR 03",
+  "glb": "interiors/FLOOR_03.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_03_COLLISION.glb",
+  "environment_id": "JT_ENV_F03",
+  "style": "colonnade",
+  "elevation_y": 16.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 20.6,
+   "apothem": 20.501,
+   "glass_line_circumradius": 20.55,
+   "x_range": [
+    -20.6,
+    20.6
+   ],
+   "z_range": [
+    -20.6,
+    20.6
+   ]
+  },
+  "gross_area_m2": 1324.6,
+  "open_area_m2": 1268.6,
+  "interior_bounds_local": {
+   "min": [
+    -20.6,
+    0.0,
+    -20.6
+   ],
+   "max": [
+    20.6,
+    4.1,
+    20.6
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 16.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    4.86,
+    3.8,
+    11.73
+   ],
+   [
+    11.73,
+    3.8,
+    4.86
+   ],
+   [
+    11.73,
+    3.8,
+    -4.86
+   ],
+   [
+    4.86,
+    3.8,
+    -11.73
+   ],
+   [
+    -4.86,
+    3.8,
+    -11.73
+   ],
+   [
+    -11.73,
+    3.8,
+    -4.86
+   ],
+   [
+    -11.73,
+    3.8,
+    4.86
+   ],
+   [
+    -4.86,
+    3.8,
+    11.73
+   ],
+   [
+    6.74,
+    3.8,
+    16.26
+   ],
+   [
+    16.26,
+    3.8,
+    6.74
+   ],
+   [
+    16.26,
+    3.8,
+    -6.74
+   ],
+   [
+    6.74,
+    3.8,
+    -16.26
+   ],
+   [
+    -6.74,
+    3.8,
+    -16.26
+   ],
+   [
+    -16.26,
+    3.8,
+    -6.74
+   ],
+   [
+    -16.26,
+    3.8,
+    6.74
+   ],
+   [
+    -6.74,
+    3.8,
+    16.26
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    4.698,
+    17.532
+   ],
+   [
+    12.834,
+    12.834
+   ],
+   [
+    17.532,
+    4.698
+   ],
+   [
+    17.532,
+    -4.698
+   ],
+   [
+    12.834,
+    -12.834
+   ],
+   [
+    4.698,
+    -17.532
+   ],
+   [
+    -4.698,
+    -17.532
+   ],
+   [
+    -12.834,
+    -12.834
+   ],
+   [
+    -17.532,
+    -4.698
+   ],
+   [
+    -17.532,
+    4.698
+   ],
+   [
+    -12.834,
+    12.834
+   ],
+   [
+    -4.698,
+    17.532
+   ]
+  ],
+  "tris": 3858,
+  "bytes": 265732
+ },
+ {
+  "id": "JT-F04",
+  "number": 4,
+  "label": "FLOOR 04",
+  "glb": "interiors/FLOOR_04.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_04_COLLISION.glb",
+  "environment_id": "JT_ENV_F04",
+  "style": "executive",
+  "elevation_y": 20.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 19.9,
+   "apothem": 19.804,
+   "glass_line_circumradius": 19.85,
+   "x_range": [
+    -19.9,
+    19.9
+   ],
+   "z_range": [
+    -19.9,
+    19.9
+   ]
+  },
+  "gross_area_m2": 1236.1,
+  "open_area_m2": 1180.1,
+  "interior_bounds_local": {
+   "min": [
+    -19.9,
+    0.0,
+    -19.9
+   ],
+   "max": [
+    19.9,
+    4.1,
+    19.9
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 20.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    4.71,
+    3.8,
+    11.36
+   ],
+   [
+    11.36,
+    3.8,
+    4.71
+   ],
+   [
+    11.36,
+    3.8,
+    -4.71
+   ],
+   [
+    4.71,
+    3.8,
+    -11.36
+   ],
+   [
+    -4.71,
+    3.8,
+    -11.36
+   ],
+   [
+    -11.36,
+    3.8,
+    -4.71
+   ],
+   [
+    -11.36,
+    3.8,
+    4.71
+   ],
+   [
+    -4.71,
+    3.8,
+    11.36
+   ],
+   [
+    6.43,
+    3.8,
+    15.52
+   ],
+   [
+    15.52,
+    3.8,
+    6.43
+   ],
+   [
+    15.52,
+    3.8,
+    -6.43
+   ],
+   [
+    6.43,
+    3.8,
+    -15.52
+   ],
+   [
+    -6.43,
+    3.8,
+    -15.52
+   ],
+   [
+    -15.52,
+    3.8,
+    -6.43
+   ],
+   [
+    -15.52,
+    3.8,
+    6.43
+   ],
+   [
+    -6.43,
+    3.8,
+    15.52
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3656,
+  "bytes": 274456
+ },
+ {
+  "id": "JT-F05",
+  "number": 5,
+  "label": "FLOOR 05",
+  "glb": "interiors/FLOOR_05.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_05_COLLISION.glb",
+  "environment_id": "JT_ENV_F05",
+  "style": "open_classic",
+  "elevation_y": 25.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 17.0,
+   "apothem": 16.918,
+   "glass_line_circumradius": 16.95,
+   "x_range": [
+    -17.0,
+    17.0
+   ],
+   "z_range": [
+    -17.0,
+    17.0
+   ]
+  },
+  "gross_area_m2": 902.1,
+  "open_area_m2": 846.1,
+  "interior_bounds_local": {
+   "min": [
+    -17.0,
+    0.0,
+    -17.0
+   ],
+   "max": [
+    17.0,
+    4.1,
+    17.0
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 25.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    5.32,
+    3.8,
+    12.84
+   ],
+   [
+    12.84,
+    3.8,
+    5.32
+   ],
+   [
+    12.84,
+    3.8,
+    -5.32
+   ],
+   [
+    5.32,
+    3.8,
+    -12.84
+   ],
+   [
+    -5.32,
+    3.8,
+    -12.84
+   ],
+   [
+    -12.84,
+    3.8,
+    -5.32
+   ],
+   [
+    -12.84,
+    3.8,
+    5.32
+   ],
+   [
+    -5.32,
+    3.8,
+    12.84
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3634,
+  "bytes": 269700
+ },
+ {
+  "id": "JT-F06",
+  "number": 6,
+  "label": "FLOOR 06",
+  "glb": "interiors/FLOOR_06.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_06_COLLISION.glb",
+  "environment_id": "JT_ENV_F06",
+  "style": "hex_coffer",
+  "elevation_y": 29.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 16.8,
+   "apothem": 16.719,
+   "glass_line_circumradius": 16.75,
+   "x_range": [
+    -16.8,
+    16.8
+   ],
+   "z_range": [
+    -16.8,
+    16.8
+   ]
+  },
+  "gross_area_m2": 881.0,
+  "open_area_m2": 825.0,
+  "interior_bounds_local": {
+   "min": [
+    -16.8,
+    0.0,
+    -16.8
+   ],
+   "max": [
+    16.8,
+    4.1,
+    16.8
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 29.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    5.28,
+    3.8,
+    12.75
+   ],
+   [
+    12.75,
+    3.8,
+    5.28
+   ],
+   [
+    12.75,
+    3.8,
+    -5.28
+   ],
+   [
+    5.28,
+    3.8,
+    -12.75
+   ],
+   [
+    -5.28,
+    3.8,
+    -12.75
+   ],
+   [
+    -12.75,
+    3.8,
+    -5.28
+   ],
+   [
+    -12.75,
+    3.8,
+    5.28
+   ],
+   [
+    -5.28,
+    3.8,
+    12.75
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3640,
+  "bytes": 333564
+ },
+ {
+  "id": "JT-F07",
+  "number": 7,
+  "label": "FLOOR 07",
+  "glb": "interiors/FLOOR_07.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_07_COLLISION.glb",
+  "environment_id": "JT_ENV_F07",
+  "style": "colonnade",
+  "elevation_y": 34.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -2.5,
+    1.5
+   ],
+   "circumradius": 19.9,
+   "apothem": 19.804,
+   "glass_line_circumradius": 19.85,
+   "x_range": [
+    -22.4,
+    17.4
+   ],
+   "z_range": [
+    -18.4,
+    21.4
+   ]
+  },
+  "gross_area_m2": 1236.1,
+  "open_area_m2": 1180.1,
+  "interior_bounds_local": {
+   "min": [
+    -22.4,
+    0.0,
+    -18.4
+   ],
+   "max": [
+    17.4,
+    4.1,
+    21.4
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 34.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    3.16,
+    3.8,
+    15.17
+   ],
+   [
+    11.17,
+    3.8,
+    7.16
+   ],
+   [
+    11.17,
+    3.8,
+    -4.16
+   ],
+   [
+    3.16,
+    3.8,
+    -12.17
+   ],
+   [
+    -8.16,
+    3.8,
+    -12.17
+   ],
+   [
+    -16.17,
+    3.8,
+    -4.16
+   ],
+   [
+    -16.17,
+    3.8,
+    7.16
+   ],
+   [
+    -8.16,
+    3.8,
+    15.17
+   ],
+   [
+    3.93,
+    3.8,
+    17.02
+   ],
+   [
+    13.02,
+    3.8,
+    7.93
+   ],
+   [
+    13.02,
+    3.8,
+    -4.93
+   ],
+   [
+    3.93,
+    3.8,
+    -14.02
+   ],
+   [
+    -8.93,
+    3.8,
+    -14.02
+   ],
+   [
+    -18.02,
+    3.8,
+    -4.93
+   ],
+   [
+    -18.02,
+    3.8,
+    7.93
+   ],
+   [
+    -8.93,
+    3.8,
+    17.02
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    2.016,
+    18.355
+   ],
+   [
+    9.839,
+    13.839
+   ],
+   [
+    14.355,
+    6.016
+   ],
+   [
+    14.355,
+    -3.016
+   ],
+   [
+    9.839,
+    -10.839
+   ],
+   [
+    2.016,
+    -15.355
+   ],
+   [
+    -7.016,
+    -15.355
+   ],
+   [
+    -14.839,
+    -10.839
+   ],
+   [
+    -19.355,
+    -3.016
+   ],
+   [
+    -19.355,
+    6.016
+   ],
+   [
+    -14.839,
+    13.839
+   ],
+   [
+    -7.016,
+    18.355
+   ]
+  ],
+  "tris": 3610,
+  "bytes": 253520
+ },
+ {
+  "id": "JT-F08",
+  "number": 8,
+  "label": "FLOOR 08",
+  "glb": "interiors/FLOOR_08.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_08_COLLISION.glb",
+  "environment_id": "JT_ENV_F08",
+  "style": "executive",
+  "elevation_y": 38.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -2.5,
+    1.5
+   ],
+   "circumradius": 19.9,
+   "apothem": 19.804,
+   "glass_line_circumradius": 19.85,
+   "x_range": [
+    -22.4,
+    17.4
+   ],
+   "z_range": [
+    -18.4,
+    21.4
+   ]
+  },
+  "gross_area_m2": 1236.1,
+  "open_area_m2": 1180.1,
+  "interior_bounds_local": {
+   "min": [
+    -22.4,
+    0.0,
+    -18.4
+   ],
+   "max": [
+    17.4,
+    4.1,
+    21.4
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 38.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    3.16,
+    3.8,
+    15.17
+   ],
+   [
+    11.17,
+    3.8,
+    7.16
+   ],
+   [
+    11.17,
+    3.8,
+    -4.16
+   ],
+   [
+    3.16,
+    3.8,
+    -12.17
+   ],
+   [
+    -8.16,
+    3.8,
+    -12.17
+   ],
+   [
+    -16.17,
+    3.8,
+    -4.16
+   ],
+   [
+    -16.17,
+    3.8,
+    7.16
+   ],
+   [
+    -8.16,
+    3.8,
+    15.17
+   ],
+   [
+    3.93,
+    3.8,
+    17.02
+   ],
+   [
+    13.02,
+    3.8,
+    7.93
+   ],
+   [
+    13.02,
+    3.8,
+    -4.93
+   ],
+   [
+    3.93,
+    3.8,
+    -14.02
+   ],
+   [
+    -8.93,
+    3.8,
+    -14.02
+   ],
+   [
+    -18.02,
+    3.8,
+    -4.93
+   ],
+   [
+    -18.02,
+    3.8,
+    7.93
+   ],
+   [
+    -8.93,
+    3.8,
+    17.02
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3860,
+  "bytes": 282052
+ },
+ {
+  "id": "JT-F09",
+  "number": 9,
+  "label": "FLOOR 09",
+  "glb": "interiors/FLOOR_09.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_09_COLLISION.glb",
+  "environment_id": "JT_ENV_F09",
+  "style": "open_classic",
+  "elevation_y": 43.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 16.2,
+   "apothem": 16.122,
+   "glass_line_circumradius": 16.15,
+   "x_range": [
+    -16.2,
+    16.2
+   ],
+   "z_range": [
+    -16.2,
+    16.2
+   ]
+  },
+  "gross_area_m2": 819.2,
+  "open_area_m2": 763.2,
+  "interior_bounds_local": {
+   "min": [
+    -16.2,
+    0.0,
+    -16.2
+   ],
+   "max": [
+    16.2,
+    4.1,
+    16.2
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 43.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    5.01,
+    3.8,
+    12.1
+   ],
+   [
+    12.1,
+    3.8,
+    5.01
+   ],
+   [
+    12.1,
+    3.8,
+    -5.01
+   ],
+   [
+    5.01,
+    3.8,
+    -12.1
+   ],
+   [
+    -5.01,
+    3.8,
+    -12.1
+   ],
+   [
+    -12.1,
+    3.8,
+    -5.01
+   ],
+   [
+    -12.1,
+    3.8,
+    5.01
+   ],
+   [
+    -5.01,
+    3.8,
+    12.1
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3682,
+  "bytes": 271800
+ },
+ {
+  "id": "JT-F10",
+  "number": 10,
+  "label": "FLOOR 10",
+  "glb": "interiors/FLOOR_10.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_10_COLLISION.glb",
+  "environment_id": "JT_ENV_F10",
+  "style": "hex_coffer",
+  "elevation_y": 47.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 16.0,
+   "apothem": 15.923,
+   "glass_line_circumradius": 15.95,
+   "x_range": [
+    -16.0,
+    16.0
+   ],
+   "z_range": [
+    -16.0,
+    16.0
+   ]
+  },
+  "gross_area_m2": 799.1,
+  "open_area_m2": 743.1,
+  "interior_bounds_local": {
+   "min": [
+    -16.0,
+    0.0,
+    -16.0
+   ],
+   "max": [
+    16.0,
+    4.1,
+    16.0
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 47.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    4.94,
+    3.8,
+    11.92
+   ],
+   [
+    11.92,
+    3.8,
+    4.94
+   ],
+   [
+    11.92,
+    3.8,
+    -4.94
+   ],
+   [
+    4.94,
+    3.8,
+    -11.92
+   ],
+   [
+    -4.94,
+    3.8,
+    -11.92
+   ],
+   [
+    -11.92,
+    3.8,
+    -4.94
+   ],
+   [
+    -11.92,
+    3.8,
+    4.94
+   ],
+   [
+    -4.94,
+    3.8,
+    11.92
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3420,
+  "bytes": 323132
+ },
+ {
+  "id": "JT-F11",
+  "number": 11,
+  "label": "FLOOR 11",
+  "glb": "interiors/FLOOR_11.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_11_COLLISION.glb",
+  "environment_id": "JT_ENV_F11",
+  "style": "colonnade",
+  "elevation_y": 52.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.8,
+   "apothem": 15.724,
+   "glass_line_circumradius": 15.75,
+   "x_range": [
+    -15.8,
+    15.8
+   ],
+   "z_range": [
+    -15.8,
+    15.8
+   ]
+  },
+  "gross_area_m2": 779.2,
+  "open_area_m2": 723.2,
+  "interior_bounds_local": {
+   "min": [
+    -15.8,
+    0.0,
+    -15.8
+   ],
+   "max": [
+    15.8,
+    4.1,
+    15.8
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 52.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    4.9,
+    3.8,
+    11.83
+   ],
+   [
+    11.83,
+    3.8,
+    4.9
+   ],
+   [
+    11.83,
+    3.8,
+    -4.9
+   ],
+   [
+    4.9,
+    3.8,
+    -11.83
+   ],
+   [
+    -4.9,
+    3.8,
+    -11.83
+   ],
+   [
+    -11.83,
+    3.8,
+    -4.9
+   ],
+   [
+    -11.83,
+    3.8,
+    4.9
+   ],
+   [
+    -4.9,
+    3.8,
+    11.83
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    3.455,
+    12.895
+   ],
+   [
+    9.44,
+    9.44
+   ],
+   [
+    12.895,
+    3.455
+   ],
+   [
+    12.895,
+    -3.455
+   ],
+   [
+    9.44,
+    -9.44
+   ],
+   [
+    3.455,
+    -12.895
+   ],
+   [
+    -3.455,
+    -12.895
+   ],
+   [
+    -9.44,
+    -9.44
+   ],
+   [
+    -12.895,
+    -3.455
+   ],
+   [
+    -12.895,
+    3.455
+   ],
+   [
+    -9.44,
+    9.44
+   ],
+   [
+    -3.455,
+    12.895
+   ]
+  ],
+  "tris": 3474,
+  "bytes": 246380
+ },
+ {
+  "id": "JT-F12",
+  "number": 12,
+  "label": "FLOOR 12",
+  "glb": "interiors/FLOOR_12.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_12_COLLISION.glb",
+  "environment_id": "JT_ENV_F12",
+  "style": "executive",
+  "elevation_y": 56.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.6,
+   "apothem": 15.525,
+   "glass_line_circumradius": 15.55,
+   "x_range": [
+    -15.6,
+    15.6
+   ],
+   "z_range": [
+    -15.6,
+    15.6
+   ]
+  },
+  "gross_area_m2": 759.6,
+  "open_area_m2": 703.6,
+  "interior_bounds_local": {
+   "min": [
+    -15.6,
+    0.0,
+    -15.6
+   ],
+   "max": [
+    15.6,
+    4.1,
+    15.6
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 56.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    4.78,
+    3.8,
+    11.55
+   ],
+   [
+    11.55,
+    3.8,
+    4.78
+   ],
+   [
+    11.55,
+    3.8,
+    -4.78
+   ],
+   [
+    4.78,
+    3.8,
+    -11.55
+   ],
+   [
+    -4.78,
+    3.8,
+    -11.55
+   ],
+   [
+    -11.55,
+    3.8,
+    -4.78
+   ],
+   [
+    -11.55,
+    3.8,
+    4.78
+   ],
+   [
+    -4.78,
+    3.8,
+    11.55
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3568,
+  "bytes": 268740
+ },
+ {
+  "id": "JT-F13",
+  "number": 13,
+  "label": "FLOOR 13",
+  "glb": "interiors/FLOOR_13.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_13_COLLISION.glb",
+  "environment_id": "JT_ENV_F13",
+  "style": "open_classic",
+  "elevation_y": 61.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.4,
+   "apothem": 15.326,
+   "glass_line_circumradius": 15.35,
+   "x_range": [
+    -15.4,
+    15.4
+   ],
+   "z_range": [
+    -15.4,
+    15.4
+   ]
+  },
+  "gross_area_m2": 740.3,
+  "open_area_m2": 684.3,
+  "interior_bounds_local": {
+   "min": [
+    -15.4,
+    0.0,
+    -15.4
+   ],
+   "max": [
+    15.4,
+    4.1,
+    15.4
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 61.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ],
+   [
+    4.71,
+    3.8,
+    11.36
+   ],
+   [
+    11.36,
+    3.8,
+    4.71
+   ],
+   [
+    11.36,
+    3.8,
+    -4.71
+   ],
+   [
+    4.71,
+    3.8,
+    -11.36
+   ],
+   [
+    -4.71,
+    3.8,
+    -11.36
+   ],
+   [
+    -11.36,
+    3.8,
+    -4.71
+   ],
+   [
+    -11.36,
+    3.8,
+    4.71
+   ],
+   [
+    -4.71,
+    3.8,
+    11.36
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3542,
+  "bytes": 264804
+ },
+ {
+  "id": "JT-F14",
+  "number": 14,
+  "label": "FLOOR 14",
+  "glb": "interiors/FLOOR_14.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_14_COLLISION.glb",
+  "environment_id": "JT_ENV_F14",
+  "style": "hex_coffer",
+  "elevation_y": 65.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.2,
+   "apothem": 15.127,
+   "glass_line_circumradius": 15.15,
+   "x_range": [
+    -15.2,
+    15.2
+   ],
+   "z_range": [
+    -15.2,
+    15.2
+   ]
+  },
+  "gross_area_m2": 721.2,
+  "open_area_m2": 665.2,
+  "interior_bounds_local": {
+   "min": [
+    -15.2,
+    0.0,
+    -15.2
+   ],
+   "max": [
+    15.2,
+    4.1,
+    15.2
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 65.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.63,
+    3.8,
+    11.18
+   ],
+   [
+    11.18,
+    3.8,
+    4.63
+   ],
+   [
+    11.18,
+    3.8,
+    -4.63
+   ],
+   [
+    4.63,
+    3.8,
+    -11.18
+   ],
+   [
+    -4.63,
+    3.8,
+    -11.18
+   ],
+   [
+    -11.18,
+    3.8,
+    -4.63
+   ],
+   [
+    -11.18,
+    3.8,
+    4.63
+   ],
+   [
+    -4.63,
+    3.8,
+    11.18
+   ],
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ]
+  ],
+  "column_positions_xz": [],
+  "tris": 3348,
+  "bytes": 320844
+ },
+ {
+  "id": "JT-F15",
+  "number": 15,
+  "label": "FLOOR 15",
+  "glb": "interiors/FLOOR_15.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_15_COLLISION.glb",
+  "environment_id": "JT_ENV_F15",
+  "style": "colonnade",
+  "elevation_y": 70.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 15.0,
+   "apothem": 14.928,
+   "glass_line_circumradius": 14.95,
+   "x_range": [
+    -15.0,
+    15.0
+   ],
+   "z_range": [
+    -15.0,
+    15.0
+   ]
+  },
+  "gross_area_m2": 702.3,
+  "open_area_m2": 646.3,
+  "interior_bounds_local": {
+   "min": [
+    -15.0,
+    0.0,
+    -15.0
+   ],
+   "max": [
+    15.0,
+    4.1,
+    15.0
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 70.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    4.55,
+    3.8,
+    10.99
+   ],
+   [
+    10.99,
+    3.8,
+    4.55
+   ],
+   [
+    10.99,
+    3.8,
+    -4.55
+   ],
+   [
+    4.55,
+    3.8,
+    -10.99
+   ],
+   [
+    -4.55,
+    3.8,
+    -10.99
+   ],
+   [
+    -10.99,
+    3.8,
+    -4.55
+   ],
+   [
+    -10.99,
+    3.8,
+    4.55
+   ],
+   [
+    -4.55,
+    3.8,
+    10.99
+   ],
+   [
+    4.67,
+    3.8,
+    11.27
+   ],
+   [
+    11.27,
+    3.8,
+    4.67
+   ],
+   [
+    11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -4.67,
+    3.8,
+    -11.27
+   ],
+   [
+    -11.27,
+    3.8,
+    -4.67
+   ],
+   [
+    -11.27,
+    3.8,
+    4.67
+   ],
+   [
+    -4.67,
+    3.8,
+    11.27
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    3.248,
+    12.122
+   ],
+   [
+    8.874,
+    8.874
+   ],
+   [
+    12.122,
+    3.248
+   ],
+   [
+    12.122,
+    -3.248
+   ],
+   [
+    8.874,
+    -8.874
+   ],
+   [
+    3.248,
+    -12.122
+   ],
+   [
+    -3.248,
+    -12.122
+   ],
+   [
+    -8.874,
+    -8.874
+   ],
+   [
+    -12.122,
+    -3.248
+   ],
+   [
+    -12.122,
+    3.248
+   ],
+   [
+    -8.874,
+    8.874
+   ],
+   [
+    -3.248,
+    12.122
+   ]
+  ],
+  "tris": 3582,
+  "bytes": 250640
+ },
+ {
+  "id": "JT-F16",
+  "number": 16,
+  "label": "FLOOR 16",
+  "glb": "interiors/FLOOR_16.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_16_COLLISION.glb",
+  "environment_id": "JT_ENV_F16",
+  "style": "colonnade",
+  "elevation_y": 74.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -5.0,
+    1.0
+   ],
+   "circumradius": 20.2,
+   "apothem": 20.103,
+   "glass_line_circumradius": 20.15,
+   "x_range": [
+    -25.2,
+    15.2
+   ],
+   "z_range": [
+    -19.2,
+    21.2
+   ]
+  },
+  "gross_area_m2": 1273.7,
+  "open_area_m2": 1217.7,
+  "interior_bounds_local": {
+   "min": [
+    -25.2,
+    0.0,
+    -19.2
+   ],
+   "max": [
+    15.2,
+    4.1,
+    21.2
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 74.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    1.12,
+    3.8,
+    15.78
+   ],
+   [
+    9.78,
+    3.8,
+    7.12
+   ],
+   [
+    9.78,
+    3.8,
+    -5.12
+   ],
+   [
+    1.12,
+    3.8,
+    -13.78
+   ],
+   [
+    -11.12,
+    3.8,
+    -13.78
+   ],
+   [
+    -19.78,
+    3.8,
+    -5.12
+   ],
+   [
+    -19.78,
+    3.8,
+    7.12
+   ],
+   [
+    -11.12,
+    3.8,
+    15.78
+   ],
+   [
+    1.54,
+    3.8,
+    16.8
+   ],
+   [
+    10.8,
+    3.8,
+    7.54
+   ],
+   [
+    10.8,
+    3.8,
+    -5.54
+   ],
+   [
+    1.54,
+    3.8,
+    -14.8
+   ],
+   [
+    -11.54,
+    3.8,
+    -14.8
+   ],
+   [
+    -20.8,
+    3.8,
+    -5.54
+   ],
+   [
+    -20.8,
+    3.8,
+    7.54
+   ],
+   [
+    -11.54,
+    3.8,
+    16.8
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    -0.406,
+    18.145
+   ],
+   [
+    7.551,
+    13.551
+   ],
+   [
+    12.145,
+    5.594
+   ],
+   [
+    12.145,
+    -3.594
+   ],
+   [
+    7.551,
+    -11.551
+   ],
+   [
+    -0.406,
+    -16.145
+   ],
+   [
+    -9.594,
+    -16.145
+   ],
+   [
+    -17.551,
+    -11.551
+   ],
+   [
+    -22.145,
+    -3.594
+   ],
+   [
+    -22.145,
+    5.594
+   ],
+   [
+    -17.551,
+    13.551
+   ],
+   [
+    -9.594,
+    18.145
+   ]
+  ],
+  "tris": 3630,
+  "bytes": 252312
+ },
+ {
+  "id": "JT-F17",
+  "number": 17,
+  "label": "FLOOR 17",
+  "glb": "interiors/FLOOR_17.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_17_COLLISION.glb",
+  "environment_id": "JT_ENV_F17",
+  "style": "colonnade",
+  "elevation_y": 79.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -5.0,
+    1.0
+   ],
+   "circumradius": 20.2,
+   "apothem": 20.103,
+   "glass_line_circumradius": 20.15,
+   "x_range": [
+    -25.2,
+    15.2
+   ],
+   "z_range": [
+    -19.2,
+    21.2
+   ]
+  },
+  "gross_area_m2": 1273.7,
+  "open_area_m2": 1217.7,
+  "interior_bounds_local": {
+   "min": [
+    -25.2,
+    0.0,
+    -19.2
+   ],
+   "max": [
+    15.2,
+    4.1,
+    21.2
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 79.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    1.12,
+    3.8,
+    15.78
+   ],
+   [
+    9.78,
+    3.8,
+    7.12
+   ],
+   [
+    9.78,
+    3.8,
+    -5.12
+   ],
+   [
+    1.12,
+    3.8,
+    -13.78
+   ],
+   [
+    -11.12,
+    3.8,
+    -13.78
+   ],
+   [
+    -19.78,
+    3.8,
+    -5.12
+   ],
+   [
+    -19.78,
+    3.8,
+    7.12
+   ],
+   [
+    -11.12,
+    3.8,
+    15.78
+   ],
+   [
+    1.54,
+    3.8,
+    16.8
+   ],
+   [
+    10.8,
+    3.8,
+    7.54
+   ],
+   [
+    10.8,
+    3.8,
+    -5.54
+   ],
+   [
+    1.54,
+    3.8,
+    -14.8
+   ],
+   [
+    -11.54,
+    3.8,
+    -14.8
+   ],
+   [
+    -20.8,
+    3.8,
+    -5.54
+   ],
+   [
+    -20.8,
+    3.8,
+    7.54
+   ],
+   [
+    -11.54,
+    3.8,
+    16.8
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    -0.406,
+    18.145
+   ],
+   [
+    7.551,
+    13.551
+   ],
+   [
+    12.145,
+    5.594
+   ],
+   [
+    12.145,
+    -3.594
+   ],
+   [
+    7.551,
+    -11.551
+   ],
+   [
+    -0.406,
+    -16.145
+   ],
+   [
+    -9.594,
+    -16.145
+   ],
+   [
+    -17.551,
+    -11.551
+   ],
+   [
+    -22.145,
+    -3.594
+   ],
+   [
+    -22.145,
+    5.594
+   ],
+   [
+    -17.551,
+    13.551
+   ],
+   [
+    -9.594,
+    18.145
+   ]
+  ],
+  "tris": 3458,
+  "bytes": 245740
+ },
+ {
+  "id": "JT-F18",
+  "number": 18,
+  "label": "FLOOR 18",
+  "glb": "interiors/FLOOR_18.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_18_COLLISION.glb",
+  "environment_id": "JT_ENV_F18",
+  "style": "colonnade",
+  "elevation_y": 83.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    -5.0,
+    1.0
+   ],
+   "circumradius": 20.2,
+   "apothem": 20.103,
+   "glass_line_circumradius": 20.15,
+   "x_range": [
+    -25.2,
+    15.2
+   ],
+   "z_range": [
+    -19.2,
+    21.2
+   ]
+  },
+  "gross_area_m2": 1273.7,
+  "open_area_m2": 1217.7,
+  "interior_bounds_local": {
+   "min": [
+    -25.2,
+    0.0,
+    -19.2
+   ],
+   "max": [
+    15.2,
+    4.1,
+    21.2
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 83.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [
+   [
+    1.12,
+    3.8,
+    15.78
+   ],
+   [
+    9.78,
+    3.8,
+    7.12
+   ],
+   [
+    9.78,
+    3.8,
+    -5.12
+   ],
+   [
+    1.12,
+    3.8,
+    -13.78
+   ],
+   [
+    -11.12,
+    3.8,
+    -13.78
+   ],
+   [
+    -19.78,
+    3.8,
+    -5.12
+   ],
+   [
+    -19.78,
+    3.8,
+    7.12
+   ],
+   [
+    -11.12,
+    3.8,
+    15.78
+   ],
+   [
+    1.54,
+    3.8,
+    16.8
+   ],
+   [
+    10.8,
+    3.8,
+    7.54
+   ],
+   [
+    10.8,
+    3.8,
+    -5.54
+   ],
+   [
+    1.54,
+    3.8,
+    -14.8
+   ],
+   [
+    -11.54,
+    3.8,
+    -14.8
+   ],
+   [
+    -20.8,
+    3.8,
+    -5.54
+   ],
+   [
+    -20.8,
+    3.8,
+    7.54
+   ],
+   [
+    -11.54,
+    3.8,
+    16.8
+   ]
+  ],
+  "column_positions_xz": [
+   [
+    -0.406,
+    18.145
+   ],
+   [
+    7.551,
+    13.551
+   ],
+   [
+    12.145,
+    5.594
+   ],
+   [
+    12.145,
+    -3.594
+   ],
+   [
+    7.551,
+    -11.551
+   ],
+   [
+    -0.406,
+    -16.145
+   ],
+   [
+    -9.594,
+    -16.145
+   ],
+   [
+    -17.551,
+    -11.551
+   ],
+   [
+    -22.145,
+    -3.594
+   ],
+   [
+    -22.145,
+    5.594
+   ],
+   [
+    -17.551,
+    13.551
+   ],
+   [
+    -9.594,
+    18.145
+   ]
+  ],
+  "tris": 3694,
+  "bytes": 254936
+ },
+ {
+  "id": "JT-F19",
+  "number": 19,
+  "label": "FLOOR 19",
+  "glb": "interiors/FLOOR_19.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_19_COLLISION.glb",
+  "environment_id": "JT_ENV_F19",
+  "style": "colonnade",
+  "elevation_y": 88.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 13.2,
+   "apothem": 13.136,
+   "glass_line_circumradius": 13.15,
+   "x_range": [
+    -13.2,
+    13.2
+   ],
+   "z_range": [
+    -13.2,
+    13.2
+   ]
+  },
+  "gross_area_m2": 543.9,
+  "open_area_m2": 487.9,
+  "interior_bounds_local": {
+   "min": [
+    -13.2,
+    0.0,
+    -13.2
+   ],
+   "max": [
+    13.2,
+    4.1,
+    13.2
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 88.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [
+   [
+    2.782,
+    10.384
+   ],
+   [
+    7.601,
+    7.601
+   ],
+   [
+    10.384,
+    2.782
+   ],
+   [
+    10.384,
+    -2.782
+   ],
+   [
+    7.601,
+    -7.601
+   ],
+   [
+    2.782,
+    -10.384
+   ],
+   [
+    -2.782,
+    -10.384
+   ],
+   [
+    -7.601,
+    -7.601
+   ],
+   [
+    -10.384,
+    -2.782
+   ],
+   [
+    -10.384,
+    2.782
+   ],
+   [
+    -7.601,
+    7.601
+   ],
+   [
+    -2.782,
+    10.384
+   ]
+  ],
+  "tris": 3550,
+  "bytes": 246600
+ },
+ {
+  "id": "JT-F20",
+  "number": 20,
+  "label": "FLOOR 20",
+  "glb": "interiors/FLOOR_20.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_20_COLLISION.glb",
+  "environment_id": "JT_ENV_F20",
+  "style": "executive",
+  "elevation_y": 92.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.94,
+   "apothem": 12.878,
+   "glass_line_circumradius": 12.89,
+   "x_range": [
+    -12.94,
+    12.94
+   ],
+   "z_range": [
+    -12.94,
+    12.94
+   ]
+  },
+  "gross_area_m2": 522.7,
+  "open_area_m2": 466.7,
+  "interior_bounds_local": {
+   "min": [
+    -12.94,
+    0.0,
+    -12.94
+   ],
+   "max": [
+    12.94,
+    4.1,
+    12.94
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 92.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [],
+  "tris": 3592,
+  "bytes": 267716
+ },
+ {
+  "id": "JT-F21",
+  "number": 21,
+  "label": "FLOOR 21",
+  "glb": "interiors/FLOOR_21.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_21_COLLISION.glb",
+  "environment_id": "JT_ENV_F21",
+  "style": "open_classic",
+  "elevation_y": 97.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.68,
+   "apothem": 12.619,
+   "glass_line_circumradius": 12.63,
+   "x_range": [
+    -12.68,
+    12.68
+   ],
+   "z_range": [
+    -12.68,
+    12.68
+   ]
+  },
+  "gross_area_m2": 501.9,
+  "open_area_m2": 445.9,
+  "interior_bounds_local": {
+   "min": [
+    -12.68,
+    0.0,
+    -12.68
+   ],
+   "max": [
+    12.68,
+    4.1,
+    12.68
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 97.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [],
+  "tris": 3390,
+  "bytes": 255944
+ },
+ {
+  "id": "JT-F22",
+  "number": 22,
+  "label": "FLOOR 22",
+  "glb": "interiors/FLOOR_22.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_22_COLLISION.glb",
+  "environment_id": "JT_ENV_F22",
+  "style": "hex_coffer",
+  "elevation_y": 101.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.42,
+   "apothem": 12.36,
+   "glass_line_circumradius": 12.37,
+   "x_range": [
+    -12.42,
+    12.42
+   ],
+   "z_range": [
+    -12.42,
+    12.42
+   ]
+  },
+  "gross_area_m2": 481.5,
+  "open_area_m2": 425.5,
+  "interior_bounds_local": {
+   "min": [
+    -12.42,
+    0.0,
+    -12.42
+   ],
+   "max": [
+    12.42,
+    4.1,
+    12.42
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 101.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [],
+  "tris": 3476,
+  "bytes": 324468
+ },
+ {
+  "id": "JT-F23",
+  "number": 23,
+  "label": "FLOOR 23",
+  "glb": "interiors/FLOOR_23.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_23_COLLISION.glb",
+  "environment_id": "JT_ENV_F23",
+  "style": "colonnade",
+  "elevation_y": 106.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 12.16,
+   "apothem": 12.101,
+   "glass_line_circumradius": 12.11,
+   "x_range": [
+    -12.16,
+    12.16
+   ],
+   "z_range": [
+    -12.16,
+    12.16
+   ]
+  },
+  "gross_area_m2": 461.6,
+  "open_area_m2": 405.6,
+  "interior_bounds_local": {
+   "min": [
+    -12.16,
+    0.0,
+    -12.16
+   ],
+   "max": [
+    12.16,
+    4.1,
+    12.16
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 106.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [
+   [
+    2.513,
+    9.379
+   ],
+   [
+    6.866,
+    6.866
+   ],
+   [
+    9.379,
+    2.513
+   ],
+   [
+    9.379,
+    -2.513
+   ],
+   [
+    6.866,
+    -6.866
+   ],
+   [
+    2.513,
+    -9.379
+   ],
+   [
+    -2.513,
+    -9.379
+   ],
+   [
+    -6.866,
+    -6.866
+   ],
+   [
+    -9.379,
+    -2.513
+   ],
+   [
+    -9.379,
+    2.513
+   ],
+   [
+    -6.866,
+    6.866
+   ],
+   [
+    -2.513,
+    9.379
+   ]
+  ],
+  "tris": 3642,
+  "bytes": 250600
+ },
+ {
+  "id": "JT-F24",
+  "number": 24,
+  "label": "FLOOR 24",
+  "glb": "interiors/FLOOR_24.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/FLOOR_24_COLLISION.glb",
+  "environment_id": "JT_ENV_F24",
+  "style": "sky_lounge",
+  "elevation_y": 110.5,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 11.899999999999999,
+   "apothem": 11.843,
+   "glass_line_circumradius": 11.85,
+   "x_range": [
+    -11.9,
+    11.9
+   ],
+   "z_range": [
+    -11.9,
+    11.9
+   ]
+  },
+  "gross_area_m2": 442.0,
+  "open_area_m2": 386.0,
+  "interior_bounds_local": {
+   "min": [
+    -11.9,
+    0.0,
+    -11.9
+   ],
+   "max": [
+    11.9,
+    4.1,
+    11.9
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 110.5
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": 4.5
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [],
+  "tris": 3406,
+  "bytes": 236916
+ },
+ {
+  "id": "JT-ROOF",
+  "number": 25,
+  "label": "ROOF",
+  "glb": "interiors/ROOFTOP.glb",
+  "collision_glb": "collision/INTERIOR_COLLISION/ROOFTOP_COLLISION.glb",
+  "environment_id": "JT_ENV_ROOF",
+  "style": "roof",
+  "elevation_y": 115.0,
+  "floor_to_floor": 4.5,
+  "clear_height": 4.1,
+  "slab_thickness": 0.4,
+  "plate": {
+   "shape": "regular_32_gon",
+   "centre_xz": [
+    0.0,
+    0.0
+   ],
+   "circumradius": 11.9,
+   "apothem": 11.843,
+   "glass_line_circumradius": 11.85,
+   "x_range": [
+    -11.9,
+    11.9
+   ],
+   "z_range": [
+    -11.9,
+    11.9
+   ]
+  },
+  "gross_area_m2": 442.0,
+  "open_area_m2": 386.0,
+  "interior_bounds_local": {
+   "min": [
+    -11.9,
+    0.0,
+    -11.9
+   ],
+   "max": [
+    11.9,
+    4.1,
+    11.9
+   ]
+  },
+  "entrance": {
+   "kind": "elevator_or_stairs_roof_access",
+   "position": [
+    -1.9,
+    0.0,
+    -1.0
+   ],
+   "doorway_width": 1.8,
+   "doorway_height": 2.4
+  },
+  "elevator_exit": {
+   "position": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    -1.9,
+    1.2,
+    -1.2
+   ],
+   "door_width": 1.8,
+   "door_height": 2.4,
+   "car_stop_y": 115.0
+  },
+  "stair_exit": {
+   "position": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "facing": [
+    0,
+    0,
+    1
+   ],
+   "door_centre": [
+    1.9,
+    1.1,
+    -1.2
+   ],
+   "door_width": 1.2,
+   "door_height": 2.2,
+   "arrival_inside_shaft": [
+    1.9,
+    0.0,
+    -2.1
+   ],
+   "stair_up_rise": null
+  },
+  "main_entrance_interior_spawn": null,
+  "suggested_light_positions": [],
+  "column_positions_xz": [],
+  "tris": 2460,
+  "bytes": 169300
+ }
+]
