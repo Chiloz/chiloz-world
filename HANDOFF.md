@@ -1,5 +1,19 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-02 STATUS (read this first in a new chat)
+
+**Where we are:** Architecture upgrade (Phase 1 of the quality brief) is done and pushed; Gameplay phases are running in strict order: **1 Universal Interaction Framework (DONE)**, **2 NPC Dialogue and Interactions (IN PROGRESS)**, 3 Inventory and Money, 4 Quests and Exploration. Never jump ahead. Josaphat's rules: push straight to `main`, real values no placeholders, report at the end (what was built, files, how it works, how later phases plug in, tests run and not run). Deadline: ready before 25 Dec 2026.
+
+**Architecture upgrade, done:** FIN TOWER landmark (`fintower.js`, GLB `chiloz-tower/exterior_v1.glb`, south of the city plaza, entrance faces north); 48 houses built from GLB modules (`tools/glb/packhouses.mjs` -> `houses_v1.glb`, `townhouses.js`, `?houses=0` falls back to code-built); city skyscrapers/blocks/shops and Mini Town civic/shop buildings got a code-built detail layer (`citytowers.js`, `DETAIL` in `townbuild.js`). Not done: the 3 kit buildings in `city_v2.glb`, the 12-item final report, brand panels on FIN TOWER (placeholders until art arrives). Hotel and mall only documented. Decisions D-85..D-88 in `DECISIONS.md`, inventory in `ARCH_AUDIT.md`.
+
+**Gameplay Phase 1, done:** `public/interact.js` (framework), `public/interactworld.js` (adapters: hotel/coffee hotspots, residents Talk/Wave, house door Enter/Leave/Knock), `docs/INTERACTION.md` (how it works + how phases 2-4 plug in), D-90. `actions.js` and `talk.js` no longer draw their own prompts (`setExternal`, `setExternalPrompt`). Keys: E/Z first action, Shift+E/Z second, buttons tappable. Test hooks: `window.__interact`, `__quests`, `__actions`, `__npcs`, `__homes`, `__talk`.
+
+**Early Phase 3/4 seed:** `public/quests.js` = Kopala Journal (key Q or coin chip): 72 coins, kwacha wallet, 15 errands, saved per uid in localStorage only (D-89). To be folded into the real inventory/quest systems later (coins become `Pick up` interactables).
+
+**Tests that pass:** talktest 64/64 (now looks for the `.ix` prompt), govtest, wildstest, townaudit, boardcheck, rulescheck, mptest 48/48 (once failed 2/32 under load, passes alone). Test scripts in `tools/`. Not tested on a real phone. Screenshot harness lived in the session scratchpad (not in repo).
+
+**Deploy:** `git pull && firebase deploy` (add `--only hosting,database` if only those changed; DB rules unchanged by gameplay Phase 1).
+
 ## 2026-11-30 (night): MASTER MAP REARRANGEMENT
 
 **Deploy needs the database rules too:** `git pull && firebase deploy --only hosting,database` (the Villa privacy box moved; the old rules also refused positions beyond 320 m).
