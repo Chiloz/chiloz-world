@@ -16,7 +16,8 @@ const pick = a => a[(Math.random() * a.length) | 0];
 const FISH = ['a kapenta (tiny, but it counts)', 'a Bangweulu bream, a beauty', 'a catfish with a serious moustache', 'a tiger fish with more teeth than manners', 'a squeaker catfish, and it is squeaking at you', 'one old flip-flop', 'nothing but vibes'];
 const BOOKING_KEY = 'chilozworld.room.v1';
 
-export function createActions({ stage, controls, avatar, water, hotel, coffeeAt, net, remote, acct, audio, onSplash, renderPhoto, setClock, isShared, whereIs, openChat }) {
+export function createActions({ stage, controls, avatar, water, hotel, coffeeAt, net, remote, acct, audio, onSplash, renderPhoto, setClock, isShared, whereIs, openChat, onCatch: onCatchInit = null }) {
+  let onCatch = onCatchInit;                       // Phase 3: shops.js sets it (setOnCatch) once the bag exists
   let cur = null;                                   // { code, label, anchor: {x,y,z,yaw} | null, at: {x,z}, until, cool }
   let swimming = false, near = null, nearFriend = null, scan = 0, t = 0, roomsCache = {}, offRooms = null;
 
@@ -149,7 +150,7 @@ export function createActions({ stage, controls, avatar, water, hotel, coffeeAt,
   function fish() {
     const w = waterAhead(); if (!w) { toast('Face some water first. Fish don\'t live in the grass.'); return; }
     const p = controls.player;
-    perform(POSE.fish, { anchor: { x: p.x, y: feet(), z: p.z, yaw: w.yaw }, secs: 6 + Math.random() * 6, label: 'Line in. Patience…', then: () => toast('You caught ' + pick(FISH) + '!', 4.5) });
+    perform(POSE.fish, { anchor: { x: p.x, y: feet(), z: p.z, yaw: w.yaw }, secs: 6 + Math.random() * 6, label: 'Line in. Patience…', then: () => { const i = (Math.random() * FISH.length) | 0; toast('You caught ' + FISH[i] + '!', 4.5); if (onCatch) try { onCatch(i, FISH[i]); } catch (e) { console.warn('[catch]', e); } } });
   }
   function stone() {
     const w = waterAhead(); if (!w) { toast('Face some water to throw a stone.'); return; }
@@ -278,7 +279,7 @@ export function createActions({ stage, controls, avatar, water, hotel, coffeeAt,
   }
 
   return {
-    update, pose, perform, stop, jump, interact, toast, openPanel, closePanel, useSpot, spots, setExternal: on => { ext = !!on; useBox.hidden = true; },
+    update, pose, perform, stop, jump, interact, toast, openPanel, closePanel, useSpot, spots, setOnCatch: fn => { onCatch = fn; }, setExternal: on => { ext = !!on; useBox.hidden = true; },
     busy: () => (cur && cur.anchor ? { label: 'Get up', stop } : null), feetY: feet,
     get near() { return near; }, get swimming() { return swimming; }, get current() { return cur ? cur.code : swimming ? POSE.swim : 0; },
     rooms: () => roomsCache, myRoom, book, checkOut, goToRoom, goToFriend: toFriend

@@ -68,6 +68,9 @@ import { createActions } from './actions.js';
 import { createInteractions } from './interact.js';                       // Gameplay Phase 1: the Universal Interaction Framework
 import { wireWorldInteractions } from './interactworld.js';
 import { createDialogue } from './dialogue.js';                          // Gameplay Phase 2: structured dialogue, relationships, social actions
+import { createInventory } from './inventory.js';                       // Gameplay Phase 3: wallet + bag (pure logic)
+import { createEconomy } from './shops.js';                              // Gameplay Phase 3: shops, bag panel, gifts, selling fish
+import { allShopSites } from './shopsites.js';
 import { createQuests } from './quests.js';                               // Phase 7: coins, kwacha and errands (Kopala Journal, key Q)
 import { coffeeToWorld } from './layout.js';
 import { createBillboards } from './billboards.js';
@@ -140,7 +143,7 @@ const audio = createAudio();                                               // ON
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
 let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
-let net, remote, homes, acct, talk, quests, interact, dialogue;                                        // Phase 4 + 5
+let net, remote, homes, acct, talk, quests, interact, dialogue, inventory, economy;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
 const pub = { t: 0, x: 1e9, z: 1e9, yaw: 0, a: -1, keep: 0 };
 const whereEl = $('where');
@@ -432,8 +435,10 @@ async function boot() {
     renderPhoto: () => { renderer.render(under.active ? under.scene : scene, camera); return renderer.domElement.toDataURL('image/png'); },
     openChat: () => acct.openChat()
   });
-  quests = createQuests({ scene, terrainH, controls, host: stage, colliders: house.colliders, getPose: () => { const p = actions.pose(); return p ? p.code : 0; }, getName: () => (acct.profile && acct.profile.name) || '', toast: (t, s) => actions.toast(t, s), getSlot: () => (net.user && net.user.uid) || 'guest' });
-  window.__quests = quests; window.__terrainH = terrainH;
+  inventory = createInventory({ getSlot: () => (net.user && net.user.uid) || 'guest', takeLegacy: slot => quests.takeLegacy(slot) });   // owns the kwacha; the journal pays into it
+  quests = createQuests({ money: inventory.money, scene, terrainH, controls, host: stage, colliders: house.colliders, getPose: () => { const p = actions.pose(); return p ? p.code : 0; }, getName: () => (acct.profile && acct.profile.name) || '', toast: (t, s) => actions.toast(t, s), getSlot: () => (net.user && net.user.uid) || 'guest' });
+  window.__quests = quests; window.__terrainH = terrainH; window.__inventory = inventory;
+  inventory.on('money', () => quests.repaint());
   setInterval(() => { if (document.hidden && acct.online) net.heartbeat(); }, 10000);
 
   /* ---------------- Phase 5: talk to a resident ---------------- */
@@ -451,6 +456,9 @@ async function boot() {
   interact.services.dialogue = dialogue; window.__dialogue = dialogue;
   window.__interact = interact; window.__npcs = npcs; window.__homes = homes; window.__actions = actions; window.__talk = talk;
   wireWorldInteractions({ I: interact, actions, talk, npcs, homes, controls, getYaw: () => controls.yaw, underActive: () => !!(under && under.active) });
+  /* ---------------- Gameplay Phase 3: Inventory and Money ---------------- */
+  economy = createEconomy({ I: interact, inv: inventory, actions, dialogue, controls, host: stage, toast: (t, s) => actions.toast(t, s), worldSpots: allShopSites(terrainH), underActive: () => !!(under && under.active) });
+  actions.setOnCatch(economy.caught); window.__shops = economy;
 
   net.onProfiles(map => { const c = new Map(); map.forEach(p => { if (p && typeof p.house === 'string' && typeof p.name === 'string') c.set(p.house, p.name); }); homes.setClaims(c); });
   net.onWorld(w => { shared.world = cleanWorld(w); });
@@ -499,7 +507,7 @@ async function boot() {
       skyfx.frame(dt, camera.position);
       if ((skyHudT -= dt) <= 0) { skyHudT = 0.5; hud.setSky(skyInfo()); } }
     controls.update(dt);
-    actions.update(dt); if (interact) interact.update(dt); avatar.setPose(actions.pose()); if (quests) quests.update(dt, elapsed);
+    actions.update(dt); if (interact) interact.update(dt); avatar.setPose(actions.pose()); if (quests) quests.update(dt, elapsed); if (inventory) inventory.update(dt);
     avatar.update(dt, elapsed);                      // places the character, then moves the camera for Follow / Eye / Side
     npcs.update(dt, { hours: simT, sph: clock.daySeconds / 24 / Math.max(0.1, hud.speed), paused: hud.paused, player: controls.player });
     homes.update(dt, controls.player);

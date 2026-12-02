@@ -186,3 +186,6 @@ The 5 skyscrapers, 2 blocks and 5 shops in `citytowers.js` get podiums, glazed l
 
 ## D-91 Gameplay Phase 2: NPC dialogue and relationships (2026-12-02)
 `dialogue.js`/`dialoguedata.js` on top of `talk.js` (new hooks: open/close/opening, setChips, playerSays, deliver). Structured topics cost no AI quota; free text still uses the Worker. Affinity per resident with a daily cap of 8. Extension: `dialogue.topics.add`, `dialogue.on`, `services.inventory` (gift), `services.quests.offerFor` (favours). `interact.js` gained `checkGates`. Back-navigation fixed so "Where is…?" returns to Ask. Docs in docs/DIALOGUE.md.
+
+## D-92 Gameplay Phase 3: Inventory and Money (2026-12-02)
+`inventory.js` owns the kwacha and a 24-kind bag per signed-in player (localStorage, rebuilt field by field on load); the Kopala Journal now pays into it and hands over its old balance once. Shops are data (`inventorydata.js`) opened by interactables at mall shop doors and the market, by the hotel/coffee hotspots (`services.shops.useSpot`) and by resident dialogue topics. Fishing fills the bag through `actions.setOnCatch`. `I.gate` enforces `meta.price` and `meta.requires`. The bag opens with Tab because every letter key is taken. Wallet is device-local for now (see docs/INVENTORY.md for why trading must wait for a server-checked ledger).

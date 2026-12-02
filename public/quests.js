@@ -51,7 +51,10 @@ const ERRANDS = [
   { id: 'coins60',  t: 'Collect 60 coins in total', ev: 'coin', n: 60, k: 300 }
 ];
 
-export function createQuests({ scene, terrainH, controls, host, colliders = [], getPose = () => 0, getName = () => '', toast = () => {}, getSlot = () => 'guest' }) {
+export function createQuests({ scene, terrainH, controls, host, colliders = [], getPose = () => 0, getName = () => '', toast = () => {}, getSlot = () => 'guest', money = null }) {
+  /* Phase 3: when `money` (inventory.js) is given it owns the kwacha; the journal only pays into it */
+  const addK = n => { if (money) money.add(n, 'journal'); else S.kwacha += n; };
+  const bal = () => (money ? money.balance() : S.kwacha);
   let S = { v: 1, kwacha: 0, lifetimeCoins: 0, done: {}, prog: {}, day: today(), taken: {} };
   let slot = getSlot() || 'guest'; const storeKey = () => KEY + '.' + slot;
   const fresh = () => ({ v: 1, kwacha: 0, lifetimeCoins: 0, done: {}, prog: {}, day: today(), taken: {} });
@@ -91,7 +94,7 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
     ERRANDS.forEach(e => {
       if (e.ev !== ev || S.done[e.id]) return;
       const p = e.ev === 'coin' ? S.lifetimeCoins : (S.prog[e.id] = Math.min(e.n, (S.prog[e.id] || 0) + by));
-      if (p >= e.n) { S.done[e.id] = 1; S.kwacha += e.k; toast('Errand done: ' + e.t + '  +K' + e.k, 4.5); changed = true; }
+      if (p >= e.n) { S.done[e.id] = 1; addK(e.k); toast('Errand done: ' + e.t + '  +K' + e.k, 4.5); changed = true; }
     });
     return changed;
   };
@@ -110,12 +113,12 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
   const panel = el('div', 'q-panel'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Kopala Journal');
   host.append(chip, panel);
   const coinsToday = () => spots.filter(s => S.taken[s.id]).length;
-  const paintChip = () => { chip.textContent = '🪙 K' + S.kwacha + ' · ' + coinsToday() + '/' + spots.length; };
+  const paintChip = () => { chip.textContent = '🪙 K' + bal() + ' · ' + coinsToday() + '/' + spots.length; };
   function paint() {
     panel.textContent = '';
     const x = el('button', 'q-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = close; panel.appendChild(x);
     panel.appendChild(el('h2', '', 'Kopala Journal' + (getName() ? ' · ' + getName() : '')));
-    panel.appendChild(el('div', 'q-sub', 'K' + S.kwacha + ' in your pocket · coins today ' + coinsToday() + '/' + spots.length + ' (they grow back tomorrow) · ' + S.lifetimeCoins + ' collected ever. Saved on this device.'));
+    panel.appendChild(el('div', 'q-sub', 'K' + bal() + ' in your pocket · coins today ' + coinsToday() + '/' + spots.length + ' (they grow back tomorrow) · ' + S.lifetimeCoins + ' collected ever. Saved on this device.'));
     ERRANDS.forEach(e => {
       const p = e.ev === 'coin' ? Math.min(e.n, S.lifetimeCoins) : (S.prog[e.id] || 0), row = el('div', 'q-row' + (S.done[e.id] ? ' done' : ''));
       const left = el('div'); left.appendChild(el('div', '', (S.done[e.id] ? '✓ ' : '') + e.t));
@@ -137,7 +140,7 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
       const s = spots[i]; if (S.taken[s.id]) continue;
       const dx = s.x - px, dz = s.z - pz;
       if (dx * dx + dz * dz < R * R && Math.abs((p.y !== undefined ? p.y : s.y) - s.y) < 3) {
-        S.taken[s.id] = 1; S.kwacha += COIN_K; S.lifetimeCoins++; bump('coin'); dirty = true; paintChip(); toast('+K' + COIN_K + '  (' + coinsToday() + '/' + spots.length + ' coins today)', 1.6);
+        S.taken[s.id] = 1; addK(COIN_K); S.lifetimeCoins++; bump('coin'); dirty = true; paintChip(); toast('+K' + COIN_K + '  (' + coinsToday() + '/' + spots.length + ' coins today)', 1.6);
         if (!panel.hidden) paint();
       }
     }
@@ -155,6 +158,8 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
     if ((atT -= dt) <= 0) { atT = 1; where(px, pz).forEach(id => { dirty = bump('at:' + id) || dirty; }); }
     if (dirty && (saveT -= dt) <= 0) { saveT = 3; dirty = false; save(); paintChip(); if (!panel.hidden) paint(); }
   }
-  return { update, open, close, state: () => JSON.parse(JSON.stringify(S)), coins: () => spots.length, bump: (ev, n) => { if (bump(ev, n)) { save(); paintChip(); } }, flush: save, spots, why,
+  return { update, open, close, state: () => JSON.parse(JSON.stringify(S)), coins: () => spots.length, bump: (ev, n) => { if (bump(ev, n)) { save(); paintChip(); } }, flush: save, spots, why, repaint: () => { paintChip(); if (!panel.hidden) paint(); },
+    /* hands the old journal kwacha to inventory.js exactly once, only when this is the same player's slot */
+    takeLegacy(forSlot) { if (forSlot !== slot) throw new Error('journal slot differs'); const n = S.kwacha || 0; if (n) { S.kwacha = 0; save(); } return n; },
     nearestCoin(x, z) { let b = null, bd = 1e9; spots.forEach(s => { if (S.taken[s.id]) return; const d = (s.x - x) ** 2 + (s.z - z) ** 2; if (d < bd) { bd = d; b = s; } }); if (!b) return null; const pl = PLACES.filter(p => Math.abs(b.x - p.x) < p.hx && Math.abs(b.z - p.z) < p.hz)[0]; return { x: b.x, z: b.z, place: pl ? pl.name : '' }; } };
 }

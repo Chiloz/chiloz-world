@@ -21,7 +21,7 @@ export function wireWorldInteractions({ I, actions, talk, npcs, homes, controls,
       actions.spots().forEach((s, i) => {
         if (Math.abs(s.x - p.x) > 4 || Math.abs(s.z - p.z) > 4) return;
         out.push({ id: 'spot:' + i, kind: KIND[s.kind] || 'object', name: s.label.replace(/\s*\(.*$/, ''), pos: { x: s.x, y: s.y, z: s.z }, r: s.r, ignoreR: 2.2, enabled: () => !underActive(), meta: { spot: s.kind },
-          actions: [{ id: 'use', label: s.label, run: () => { actions.useSpot(s); return { held: true }; } }] });
+          actions: [{ id: 'use', label: s.label, run: ctx => { if (ctx.services.shops && ctx.services.shops.useSpot(s)) return; actions.useSpot(s); return { held: true }; } }]   /* Phase 3: paid venues open the shop panel first */ });
       });
       return out;
     }
