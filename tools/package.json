@@ -13,7 +13,8 @@
     "test:worker": "node workertest.mjs",
     "test:talk": "node talktest.mjs",
     "test:economy": "node economytest.mjs",
-    "test:inventory": "node inventorytest.mjs"
+    "test:inventory": "node inventorytest.mjs",
+    "test:quests": "node questtest.mjs && node questworldtest.mjs"
   },
   "devDependencies": {
     "playwright": "^1.49.0",

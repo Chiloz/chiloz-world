@@ -89,7 +89,9 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
   };
 
   /* ---------- errands ---------- */
+  const hooks = [];                                                   // Phase 4: questworld.js listens to coin / swim / dance / sit / wave through here
   const bump = (ev, by = 1) => {
+    hooks.forEach(f => { try { f(ev, by); } catch (e) { console.warn('[journal] hook', e); } });
     let changed = false;
     ERRANDS.forEach(e => {
       if (e.ev !== ev || S.done[e.id]) return;
@@ -107,6 +109,8 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
   .q-row{display:flex;gap:10px;align-items:center;margin:7px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}.q-row.done{opacity:.55}
   .q-row b{margin-left:auto;color:#ffe9ae;white-space:nowrap}.q-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:4px}.q-bar i{display:block;height:100%;border-radius:2px;background:#f2b72a}
   .q-x{position:absolute;right:10px;top:8px;min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+  .q-tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.q-tab{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:700 12.5px var(--font-ui);cursor:pointer;min-height:34px}
+  .q-tab[aria-selected=true]{background:#f2b72a;color:#1a1200;border-color:#f2b72a}
   [hidden].q-panel,[hidden].q-chip{display:none}`;
   document.head.appendChild(css);
   const chip = el('button', 'hud q-chip'); chip.type = 'button'; chip.title = 'Kopala Journal (Q)'; chip.setAttribute('aria-label', 'Open the Kopala Journal');
@@ -119,6 +123,13 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
     const x = el('button', 'q-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = close; panel.appendChild(x);
     panel.appendChild(el('h2', '', 'Kopala Journal' + (getName() ? ' · ' + getName() : '')));
     panel.appendChild(el('div', 'q-sub', 'K' + bal() + ' in your pocket · coins today ' + coinsToday() + '/' + spots.length + ' (they grow back tomorrow) · ' + S.lifetimeCoins + ' collected ever. Saved on this device.'));
+    if (tabs.length) {                                              // Phase 4: Quests and Atlas tabs sit next to the errands
+      const bar = el('div', 'q-tabs'); bar.setAttribute('role', 'tablist');
+      [{ id: 'errands', label: 'Errands' }].concat(tabs).forEach(t => { const b = el('button', 'q-tab', t.label + (t.badge && t.badge() ? ' · ' + t.badge() : '')); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(t.id === curTab)); b.onclick = () => { curTab = t.id; paint(); }; bar.appendChild(b); });
+      panel.appendChild(bar);
+      const ext = tabs.find(t => t.id === curTab);
+      if (ext) { const box = el('div'); panel.appendChild(box); try { ext.paint(box); } catch (e) { box.textContent = 'This page could not be drawn.'; console.warn('[journal] tab', e); } return; }
+    }
     ERRANDS.forEach(e => {
       const p = e.ev === 'coin' ? Math.min(e.n, S.lifetimeCoins) : (S.prog[e.id] || 0), row = el('div', 'q-row' + (S.done[e.id] ? ' done' : ''));
       const left = el('div'); left.appendChild(el('div', '', (S.done[e.id] ? '✓ ' : '') + e.t));
@@ -126,7 +137,8 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
       row.append(left, el('b', '', 'K' + e.k)); panel.appendChild(row);
     });
   }
-  function open() { paint(); panel.hidden = false; } function close() { panel.hidden = true; }
+  const tabs = []; let curTab = 'errands';
+  function open(tab) { if (tab && (tab === 'errands' || tabs.some(t => t.id === tab))) curTab = tab; paint(); panel.hidden = false; } function close() { panel.hidden = true; }
   chip.onclick = () => (panel.hidden ? open() : close());
   window.addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return; if (e.code === 'KeyQ') (panel.hidden ? open() : close()); else if (e.code === 'Escape' && !panel.hidden) close(); });
   paintChip(); chip.hidden = false;
@@ -158,7 +170,7 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
     if ((atT -= dt) <= 0) { atT = 1; where(px, pz).forEach(id => { dirty = bump('at:' + id) || dirty; }); }
     if (dirty && (saveT -= dt) <= 0) { saveT = 3; dirty = false; save(); paintChip(); if (!panel.hidden) paint(); }
   }
-  return { update, open, close, state: () => JSON.parse(JSON.stringify(S)), coins: () => spots.length, bump: (ev, n) => { if (bump(ev, n)) { save(); paintChip(); } }, flush: save, spots, why, repaint: () => { paintChip(); if (!panel.hidden) paint(); },
+  return { update, open, close, hooks, addTab: t => { tabs.push(t); }, isOpen: () => !panel.hidden, tab: () => curTab, state: () => JSON.parse(JSON.stringify(S)), coins: () => spots.length, bump: (ev, n) => { if (bump(ev, n)) { save(); paintChip(); } }, flush: save, spots, why, repaint: () => { paintChip(); if (!panel.hidden) paint(); },
     /* hands the old journal kwacha to inventory.js exactly once, only when this is the same player's slot */
     takeLegacy(forSlot) { if (forSlot !== slot) throw new Error('journal slot differs'); const n = S.kwacha || 0; if (n) { S.kwacha = 0; save(); } return n; },
     nearestCoin(x, z) { let b = null, bd = 1e9; spots.forEach(s => { if (S.taken[s.id]) return; const d = (s.x - x) ** 2 + (s.z - z) ** 2; if (d < bd) { bd = d; b = s; } }); if (!b) return null; const pl = PLACES.filter(p => Math.abs(b.x - p.x) < p.hx && Math.abs(b.z - p.z) < p.hz)[0]; return { x: b.x, z: b.z, place: pl ? pl.name : '' }; } };

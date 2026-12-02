@@ -69,6 +69,7 @@ import { createInteractions } from './interact.js';                       // Gam
 import { wireWorldInteractions } from './interactworld.js';
 import { createDialogue } from './dialogue.js';                          // Gameplay Phase 2: structured dialogue, relationships, social actions
 import { createInventory } from './inventory.js';                       // Gameplay Phase 3: wallet + bag (pure logic)
+import { createQuestWorld } from './questworld.js';                      // Gameplay Phase 4: quests, favours, Explorer's Atlas
 import { createEconomy } from './shops.js';                              // Gameplay Phase 3: shops, bag panel, gifts, selling fish
 import { allShopSites } from './shopsites.js';
 import { createQuests } from './quests.js';                               // Phase 7: coins, kwacha and errands (Kopala Journal, key Q)
@@ -143,7 +144,7 @@ const audio = createAudio();                                               // ON
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
 let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
-let net, remote, homes, acct, talk, quests, interact, dialogue, inventory, economy;                                        // Phase 4 + 5
+let net, remote, homes, acct, talk, quests, interact, dialogue, inventory, economy, questWorld;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
 const pub = { t: 0, x: 1e9, z: 1e9, yaw: 0, a: -1, keep: 0 };
 const whereEl = $('where');
@@ -459,6 +460,9 @@ async function boot() {
   /* ---------------- Gameplay Phase 3: Inventory and Money ---------------- */
   economy = createEconomy({ I: interact, inv: inventory, actions, dialogue, controls, host: stage, toast: (t, s) => actions.toast(t, s), worldSpots: allShopSites(terrainH), underActive: () => !!(under && under.active) });
   actions.setOnCatch(economy.caught); window.__shops = economy;
+  /* ---------------- Gameplay Phase 4: Quests and Exploration ---------------- */
+  questWorld = createQuestWorld({ I: interact, journal: quests, dialogue, inventory, controls, under, npcs, host: stage, toast: (t, s) => actions.toast(t, s), getSlot: () => (net.user && net.user.uid) || 'guest' });
+  window.__questlog = questWorld;
 
   net.onProfiles(map => { const c = new Map(); map.forEach(p => { if (p && typeof p.house === 'string' && typeof p.name === 'string') c.set(p.house, p.name); }); homes.setClaims(c); });
   net.onWorld(w => { shared.world = cleanWorld(w); });
@@ -507,7 +511,7 @@ async function boot() {
       skyfx.frame(dt, camera.position);
       if ((skyHudT -= dt) <= 0) { skyHudT = 0.5; hud.setSky(skyInfo()); } }
     controls.update(dt);
-    actions.update(dt); if (interact) interact.update(dt); avatar.setPose(actions.pose()); if (quests) quests.update(dt, elapsed); if (inventory) inventory.update(dt);
+    actions.update(dt); if (interact) interact.update(dt); avatar.setPose(actions.pose()); if (quests) quests.update(dt, elapsed); if (questWorld) questWorld.update(dt); if (inventory) inventory.update(dt);
     avatar.update(dt, elapsed);                      // places the character, then moves the camera for Follow / Eye / Side
     npcs.update(dt, { hours: simT, sph: clock.daySeconds / 24 / Math.max(0.1, hud.speed), paused: hud.paused, player: controls.player });
     homes.update(dt, controls.player);

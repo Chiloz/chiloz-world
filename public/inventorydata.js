@@ -59,7 +59,13 @@ export const ITEMS = {
   catfish: { name: 'Catfish', icon: '🐟', kind: 'fish', buy: 0, sell: 15, note: 'serious moustache' },
   tigerfish: { name: 'Tiger fish', icon: '🐯', kind: 'fish', buy: 0, sell: 32, note: 'more teeth than manners' },
   squeaker: { name: 'Squeaker catfish', icon: '🐟', kind: 'fish', buy: 0, sell: 10, note: 'it squeaks' },
-  flipflop: { name: 'Old flip-flop', icon: '🩴', kind: 'junk', buy: 0, sell: 1, note: 'not fish' }
+  flipflop: { name: 'Old flip-flop', icon: '🩴', kind: 'junk', buy: 0, sell: 1, note: 'not fish' },
+
+  /* Phase 4: rewards for exploring and for quests (not for sale anywhere; residents love them as gifts) */
+  crystal: { name: 'Glow crystal', icon: '💠', kind: 'gift', buy: 0, sell: 0, gift: 4 },
+  old_map: { name: 'Explorer\'s map', icon: '🗺️', kind: 'gift', buy: 0, sell: 0, gift: 3 },
+  summit_pin: { name: 'Summit pin', icon: '📌', kind: 'gift', buy: 0, sell: 0, gift: 3 },
+  lucky_coin: { name: 'Lucky coin', icon: '🪙', kind: 'gift', buy: 0, sell: 0, gift: 2 }
 };
 
 /* actions.js FISH[i] -> item id (null = nothing but vibes) */
