@@ -67,6 +67,7 @@ import { createHotel } from './hotel.js';
 import { createActions } from './actions.js';
 import { createInteractions } from './interact.js';                       // Gameplay Phase 1: the Universal Interaction Framework
 import { wireWorldInteractions } from './interactworld.js';
+import { createDialogue } from './dialogue.js';                          // Gameplay Phase 2: structured dialogue, relationships, social actions
 import { createQuests } from './quests.js';                               // Phase 7: coins, kwacha and errands (Kopala Journal, key Q)
 import { coffeeToWorld } from './layout.js';
 import { createBillboards } from './billboards.js';
@@ -139,7 +140,7 @@ const audio = createAudio();                                               // ON
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
 let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
-let net, remote, homes, acct, talk, quests, interact;                                        // Phase 4 + 5
+let net, remote, homes, acct, talk, quests, interact, dialogue;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
 const pub = { t: 0, x: 1e9, z: 1e9, yaw: 0, a: -1, keep: 0 };
 const whereEl = $('where');
@@ -445,6 +446,9 @@ async function boot() {
   /* ---------------- Gameplay Phase 1: Universal Interaction Framework (interact.js) ---------------- */
   interact = createInteractions({ host: stage, controls, getYaw: () => controls.yaw, audio, toast: (t, s) => actions.toast(t, s),
     isBlocked: () => !acct.ready || acct.busy || !(document.getElementById('charSelect') || { hidden: true }).hidden });
+  interact.services.quests = quests;
+  dialogue = createDialogue({ talk, npcs, I: interact, getWorld: () => talk.world ? talk.world() : {}, getPlayer: () => controls.player, getPlayerName: () => (acct.profile && acct.profile.name) || (net.user && net.user.name) || 'Traveller', uid: () => (net.user && net.user.uid) || 'solo', services: interact.services, toast: (t, s) => actions.toast(t, s) });
+  interact.services.dialogue = dialogue; window.__dialogue = dialogue;
   window.__interact = interact; window.__npcs = npcs; window.__homes = homes; window.__actions = actions; window.__talk = talk;
   wireWorldInteractions({ I: interact, actions, talk, npcs, homes, controls, getYaw: () => controls.yaw, underActive: () => !!(under && under.active) });
 

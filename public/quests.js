@@ -155,5 +155,6 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
     if ((atT -= dt) <= 0) { atT = 1; where(px, pz).forEach(id => { dirty = bump('at:' + id) || dirty; }); }
     if (dirty && (saveT -= dt) <= 0) { saveT = 3; dirty = false; save(); paintChip(); if (!panel.hidden) paint(); }
   }
-  return { update, open, close, state: () => JSON.parse(JSON.stringify(S)), coins: () => spots.length, bump: (ev, n) => { if (bump(ev, n)) { save(); paintChip(); } }, flush: save, spots, why };
+  return { update, open, close, state: () => JSON.parse(JSON.stringify(S)), coins: () => spots.length, bump: (ev, n) => { if (bump(ev, n)) { save(); paintChip(); } }, flush: save, spots, why,
+    nearestCoin(x, z) { let b = null, bd = 1e9; spots.forEach(s => { if (S.taken[s.id]) return; const d = (s.x - x) ** 2 + (s.z - z) ** 2; if (d < bd) { bd = d; b = s; } }); if (!b) return null; const pl = PLACES.filter(p => Math.abs(b.x - p.x) < p.hx && Math.abs(b.z - p.z) < p.hz)[0]; return { x: b.x, z: b.z, place: pl ? pl.name : '' }; } };
 }

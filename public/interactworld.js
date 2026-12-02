@@ -36,6 +36,7 @@ export function wireWorldInteractions({ I, actions, talk, npcs, homes, controls,
       return [{ id: 'npc:' + a.id, kind: 'npc', name: a.name, pos: () => ({ x: a.x, y: a.y, z: a.z }), r: 4.2, ignoreR: 1.2, priority: 0.8, enabled: () => !underActive(), meta: { npc: a.id },
         actions: [
           { id: 'talk', label: 'Talk', run: ctx => { const d = ctx.services.dialogue; if (d && d.start) d.start(a, ctx); else talk.open(a); } },
+          { id: 'greet', label: 'Greet', run: ctx => { const d = ctx.services.dialogue; if (d && d.greet) d.greet(a); else npcs.act(a, 'wave'); } },
           { id: 'wave', label: 'Wave', run: () => { actions.perform(POSE.wave, { secs: 2.5 }); } }
         ] }];
     }

@@ -69,6 +69,7 @@ export function createInteractions({ host, controls, getYaw = () => 0, audio = n
   function dispose(group) { [...items.values()].filter(o => o.group === group).forEach(o => remove(o.id)); [...providers.values()].filter(p => p.group === group).forEach(p => providers.delete(p.id)); last = null; }
   function clear() { cancel('cleared'); items.clear(); providers.clear(); last = null; }
   function provider(p) { providers.set(p.id, Object.assign({ group: 'world' }, p)); return () => providers.delete(p.id); }
+  const checkGates = ctx => { for (const g of gates) { const r = g(ctx); if (r !== true && r !== undefined) return typeof r === 'string' ? r : 'Not right now.'; } return true; };
   const gate = fn => { gates.push(fn); return () => { const i = gates.indexOf(fn); if (i >= 0) gates.splice(i, 1); }; };
 
   /* ---------------- validation ---------------- */
@@ -198,7 +199,7 @@ export function createInteractions({ host, controls, getYaw = () => 0, audio = n
   const refresh = () => { shownKey = ''; scanT = 0; };
 
   const api = {
-    register, remove, dispose, clear, provider, gate, on, off, services, update, run, cancel, refresh,
+    register, remove, dispose, clear, provider, gate, checkGates, on, off, services, update, run, cancel, refresh,
     setBusy(fn) { busy = fn; },
     get active() { return active ? { id: active.obj.id, action: active.action.id } : null; },
     get target() { return current ? { id: current.obj.id, name: current.obj.name, kind: current.obj.kind, actions: current.obj.actions.map(a => a.id), distance: current.d } : null; },

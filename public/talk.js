@@ -32,6 +32,7 @@ export function resolveWorkerUrl(configured, params) {
 export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio = null, isBlocked = () => false, workerUrl = '', params = null, fetchFn = (...a) => fetch(...a) }) {
   const T = { agent: null, info: null, id: null, turns: [], first: true, busy: false, lastCall: 0, restUntil: 0, restStep: 0, authOff: false, calls: 0, aiReplies: 0, canned: 0, notice: '', ownerKey: 'solo', lastReply: null };
   const URL_ = resolveWorkerUrl(workerUrl, params || new URLSearchParams(location.search));
+  const hooks = { open: null, close: null, opening: null };           // dialogue.js (Gameplay Phase 2) plugs in here
   let external = false, typer = 0, lastBlip = 0, saveTimer = 0, pendingAct = null, promptT = 0, nearAgent = null;
 
   /* ---------------------------------------------------------------- the pieces on screen ---------------------------------------------------------------- */
@@ -46,7 +47,9 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
   const live = el('div', 'sr-only'); live.setAttribute('aria-live', 'polite');
   const status = el('p', 'talk-status');
   const chips = el('div', 'talk-chips');
-  ['How are you?', 'What are you up to?', 'Walk with me', 'Tell me about the town', 'Bye!'].forEach(q => { const c = el('button', 'talk-chip', q); c.type = 'button'; c.addEventListener('click', () => send(q)); chips.appendChild(c); });
+  const setChips = list => { chips.replaceChildren(); list.forEach(x => { const c = el('button', 'talk-chip' + (x.cls ? ' ' + x.cls : ''), x.label); c.type = 'button'; if (x.title) c.title = x.title; c.addEventListener('click', () => { if (!T.busy) x.fn(); }); chips.appendChild(c); }); };
+  const defaultChips = () => setChips(['How are you?', 'What are you up to?', 'Walk with me', 'Tell me about the town', 'Bye!'].map(q => ({ label: q, fn: () => send(q) })));
+  defaultChips();
   const form = el('form', 'talk-form'), input = el('input'); input.type = 'text'; input.maxLength = MAX_LEN; input.autocomplete = 'off'; input.placeholder = 'Say something (Enter to send, Esc to leave)'; input.setAttribute('aria-label', 'Your message');
   const sendB = el('button', 'talk-send', 'Send'); sendB.type = 'submit'; form.append(input, sendB);
   sheet.append(head, log, live, status, chips, form); host.append(btn, sheet);
@@ -134,10 +137,10 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
   }
   const getProfileName = () => { try { return (getWorld().playerName) || (net.user && net.user.name) || 'Traveller'; } catch (_) { return 'Traveller'; } };
 
-  function reply(r, ai) {
+  function reply(r, ai, structured) {
     typing(false); T.busy = false; if (!T.agent) return;
     T.lastReply = { say: r.say, mood: r.mood, action: r.action, ai };
-    if (ai) T.aiReplies++; else T.canned++;
+    if (ai) T.aiReplies++; else if (!structured) T.canned++;
     addLine('them', r.say); setMood(r.mood); npcs.speak(T.agent, r.say, r.mood);
     T.turns.push('n:' + r.say.slice(0, 296)); T.turns = T.turns.slice(-MAX_TURNS); memStore(T.id, T.turns);
     setStatus(); input.disabled = false; sendB.disabled = false; if (!matchMedia('(pointer: coarse)').matches) input.focus();
@@ -172,14 +175,17 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
     sheet.hidden = false; btn.hidden = true; setStatus(); input.disabled = false; sendB.disabled = false; input.value = '';
     T.turns = await memLoad(T.id); if (T.agent !== a) return false;
     T.first = T.turns.length === 0;
-    const o = T.info.job ? { say: T.info.hello, mood: 'happy' } : openingLine({ npc: T.info, player: { name: getProfileName() }, world: getWorld(), first: T.first });
+    const custom = hooks.opening ? hooks.opening(T.info, T.first) : null;
+    const o = custom || (T.info.job ? { say: T.info.hello, mood: 'happy' } : openingLine({ npc: T.info, player: { name: getProfileName() }, world: getWorld(), first: T.first }));
     addLine('them', o.say); setMood(o.mood); npcs.speak(a, o.say, o.mood);
     if (!matchMedia('(pointer: coarse)').matches) input.focus();
+    if (hooks.open) hooks.open(a, T.info);
     return true;
   }
   function close() {
     clearInterval(typer); clearTimeout(pendingAct); pendingAct = null; typing(false);
-    const a = T.agent; T.agent = null; T.busy = false; sheet.hidden = true; input.blur();
+    if (T.agent && hooks.close) hooks.close(T.agent, T.info);
+    const a = T.agent; T.agent = null; T.busy = false; sheet.hidden = true; input.blur(); defaultChips();
     if (a) { npcs.endTalk(a); npcs.speak(a, '', null); clearTimeout(saveTimer); if (net && net.user && T.id && net.saveNpcMemory) net.saveNpcMemory(T.id, T.turns).catch(() => {}); }
     const s = document.getElementById('stage'); if (s) s.focus({ preventScroll: true });
   }
@@ -215,7 +221,10 @@ export function createTalk({ net, npcs, host, getPlayer, getYaw, getWorld, audio
   }
 
   return {
-    update, open, send, close, forget: forgetAll, setExternalPrompt(on) { external = !!on; if (external) btn.hidden = true; },
+    update, open, send, close, forget: forgetAll, world: () => getWorld(), hooks, setChips, idOf: info => slug(info.name, info.id), setSub: s => { sub.textContent = s; },
+    playerSays(text) { if (!T.agent) return; const x = cleanText(text); addLine('me', x); T.turns.push('p:' + x.slice(0, 296)); T.turns = T.turns.slice(-MAX_TURNS); memStore(T.id, T.turns); },
+    deliver(r, after) { if (!T.agent || T.busy) return false; T.busy = true; typing(true); const ag = T.agent; setTimeout(() => { if (T.agent !== ag) return; reply({ say: cleanText(r.say, 240), mood: r.mood || 'neutral', action: r.action || 'none' }, false, true); if (after) after(); }, 380 + Math.random() * 420); return true; },
+    setStatus(text) { status.textContent = text; status.dataset.mode = 'social'; clearTimeout(this._st); this._st = setTimeout(setStatus, 4500); }, setExternalPrompt(on) { external = !!on; if (external) btn.hidden = true; },
     state: () => ({ open: !!T.agent, npc: T.info && T.agent ? T.info.name : null, workerUrl: URL_, authOff: T.authOff, resting: Math.max(0, Math.round((T.restUntil - Date.now()) / 1000)), restStep: T.restStep, calls: T.calls, lastCall: T.lastCall, aiReplies: T.aiReplies, canned: T.canned, turns: T.turns.slice(), last: T.lastReply, mode: status.dataset.mode }),
     resetRest() { T.restUntil = 0; T.restStep = 0; T.authOff = false; },
     get el() { return sheet; }

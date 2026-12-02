@@ -183,3 +183,6 @@ The 5 skyscrapers, 2 blocks and 5 shops in `citytowers.js` get podiums, glazed l
 
 ## D-90 Gameplay Phase 1: Universal Interaction Framework (2026-12-02)
 `interact.js` + `interactworld.js`. One scanner, one prompt, validation (reach, floor, facing, wall check), gates and events for later phases. `actions.js` and `talk.js` no longer draw their own prompts (`setExternal`, `setExternalPrompt`); their behaviour is reused through `useSpot` and `open`. Door/chair/NPC demos use existing objects. Details in docs/INTERACTION.md. `talktest.mjs` now looks for the framework prompt instead of the old Talk button.
+
+## D-91 Gameplay Phase 2: NPC dialogue and relationships (2026-12-02)
+`dialogue.js`/`dialoguedata.js` on top of `talk.js` (new hooks: open/close/opening, setChips, playerSays, deliver). Structured topics cost no AI quota; free text still uses the Worker. Affinity per resident with a daily cap of 8. Extension: `dialogue.topics.add`, `dialogue.on`, `services.inventory` (gift), `services.quests.offerFor` (favours). `interact.js` gained `checkGates`. Back-navigation fixed so "Where is…?" returns to Ask. Docs in docs/DIALOGUE.md.
