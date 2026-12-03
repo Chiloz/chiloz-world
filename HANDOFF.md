@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-03 (night): FULL PWA (read docs/PWA.md)
+Installable, offline-capable app: `manifest.webmanifest`, `sw.js`, `pwa.js`, `icons/` (tools/makeicons.py), `tools/stamp.cjs` now also writes `public/precache.js` (not committed). Offline download of the 28 MB world, update toast swaps the waiting worker in, iOS Add-to-Home-Screen guide, home-screen shortcuts `?go=`, wake lock, full screen, `?nosw=1` escape hatch. Tests: `node tools/pwatest.mjs` 38/38. Deploy: `firebase deploy --only hosting`. NOT done: real phone.
+
 ## 2026-12-03: JOKACHI TOWER integrated (read docs/TOWER.md)
 Multi-floor tower in the city centre (24,-155), 26 streamed levels, lift + stairs, owners' floor 24 locked to Josaphat/Corin accounts (client + database rules). City pad enlarged, 5 buildings moved, KOPALA CITY gantry moved south of FIN, spawn at the court (24,-113.5). Tests: `node tools/towertest.mjs` 128/128, `node tools/rulescheck.mjs` 111/111. Deploy needs `--only hosting,database`.
 Follow-up (2026-12-03): FIN TOWER's glass entrance door (one quad in the supplied model) is split into two sliding leaves that open when you walk up; behind it is still the solid podium, the interior is a later task. Minimap labels for both towers, court lamps in lampfill.js.
