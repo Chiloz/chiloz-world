@@ -8,6 +8,8 @@ import { mulberry32 } from './config.js';
 
 const CELL = 3.2;                                   // one window bay / storey, metres
 export const CITY_NAME = 'KOPALA';
+const TOWER_REL = { x: 14, z: 0 };                 // JOKACHI TOWER's plan centre in city-relative metres (world 24, -155)
+const SIGN = { x: 10, z: -56.5 };                  // the KOPALA CITY gantry, world coordinates, just south of the south road and FIN TOWER
 
 const DAY_LIFT = new THREE.Color(0.26, 0.2, 0.13);  // warm self-light so shaded walls keep their colour under the blue sky
 /* facade textures: 4 x 4 windows, plus a matching "which windows are lit" map for the night */
@@ -28,13 +30,15 @@ function facade(wall, glass, frameW, frameH, seed) {
   return mat;
 }
 
-export function createTowers({ group, y }) {
+export function createTowers({ group, y, terrainH = null, origin = { x: 0, z: 0 } }) {
   const styles = {
     blue: facade('#c9d6e2', '#2f6f9f', 2, 3, 1), teal: facade('#dfe8e4', '#1f8a86', 3, 5, 2), sand: facade('#d9b98a', '#3d4a5c', 9, 5, 3),
     bronze: facade('#4a3426', '#b8833f', 2, 2, 4), dark: facade('#23272e', '#46627a', 1, 4, 5), white: facade('#eef0ee', '#33566e', 1, 8, 6),
     brick: facade('#a4553d', '#2c3945', 8, 7, 7), cream: facade('#e8d9b0', '#3c5466', 8, 7, 8)
   };
   const buckets = new Map(), solids = [], plain = new Map(), up = new THREE.Vector3(0, 1, 0);
+  /* a building can be moved as a whole (JOKACHI TOWER took the middle of the city, 2026-12-03): while OX/OZ are set every box, drum and footprint is shifted */
+  let OX = 0, OZ = 0; const moved = (dx, dz, fn) => { OX = dx; OZ = dz; fn(); OX = OZ = 0; };
   /* add a geometry: facade styles get window UVs in metres; '#rrggbb' keys are flat colour */
   function put(key, geo, x, yy, z, rot = 0) {
     geo = geo.index ? geo.toNonIndexed() : geo;
@@ -44,36 +48,36 @@ export function createTowers({ group, y }) {
       if (Math.abs(ny) > 0.7) uv.setXY(i, 0.004, 0.004);
       else uv.setXY(i, (Math.abs(nx) > Math.abs(nz) ? pos.getZ(i) * Math.sign(-nx) : pos.getX(i) * Math.sign(nz || 1)) / (CELL * 4), (yy + pos.getY(i)) / (CELL * 4));
     }
-    geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, yy, z), new THREE.Quaternion().setFromAxisAngle(up, rot), new THREE.Vector3(1, 1, 1)));
+    geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x + OX, yy, z + OZ), new THREE.Quaternion().setFromAxisAngle(up, rot), new THREE.Vector3(1, 1, 1)));
     (buckets.get(key) || buckets.set(key, []).get(key)).push(geo);
   }
   const box = (key, x, z, w, h, d, base = 0, rot = 0) => put(key, new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), x, base, z, rot);
   const drum = (key, x, z, r0, r1, h, base = 0, sides = 20) => put(key, new THREE.CylinderGeometry(r1, r0, h, sides).translate(0, h / 2, 0), x, base, z);
-  const foot = (x, front, w, d) => solids.push({ x0: x - w / 2, x1: x + w / 2, z0: front - d, z1: front });
+  const foot = (x, front, w, d) => solids.push({ x0: x + OX - w / 2, x1: x + OX + w / 2, z0: front + OZ - d, z1: front + OZ });
 
   /* ---- 5 skyscrapers, spread over all three rows ---- */
   { const x = -48, S = -26, z = S - 8;                                     // 1: blue glass with set-backs
     box('blue', x, z, 15, 30, 15); box('blue', x, z, 12, 20, 12, 30); box('blue', x, z, 8, 14, 8, 50); box('#dfe6ee', x, z, 8.6, 0.8, 8.6, 64); drum('#9aa6b2', x, z, 0.35, 0.08, 12, 64.8, 6); foot(x, S, 15, 15); }
-  { const x = 48, S = 2, z = S - 8;                                        // 2: round teal tower with a ringed crown
-    drum('teal', x, z, 8, 8, 58); drum('#eef2f0', x, z, 9, 9, 1.2, 20); drum('#eef2f0', x, z, 9, 9, 1.2, 40); drum('#eef2f0', x, z, 9.2, 9.2, 1.6, 58); drum('#1f8a86', x, z, 6, 0.4, 7, 59.6); foot(x, S, 14, 15); }
+  moved(32, -2, () => { const x = 48, S = 2, z = S - 8;  // 2: round teal tower with a ringed crown
+    drum('teal', x, z, 8, 8, 58); drum('#eef2f0', x, z, 9, 9, 1.2, 20); drum('#eef2f0', x, z, 9, 9, 1.2, 40); drum('#eef2f0', x, z, 9.2, 9.2, 1.6, 58); drum('#1f8a86', x, z, 6, 0.4, 7, 59.6); foot(x, S, 14, 15); });
   { const x = -24, S = 2.5, z = S - 8.5;                                   // 3: stepped sandstone with a spire (the tallest)
     let h = 0; [[17, 28], [13.5, 22], [10, 18], [6.5, 12]].forEach(([w, hh]) => { box('sand', x, z, w, hh, w, h); box('#f3e3bf', x, z, w + 0.6, 0.7, w + 0.6, h + hh); h += hh; });
     drum('#d9a520', x, z, 2.2, 0.15, 14, h + 0.7, 8); foot(x, S, 17, 17); }
   { const x = 24, S = -27, z = S - 8;                                      // 4: twisting bronze tower
     for (let i = 0; i < 18; i++) box('bronze', x, z, 12, 3.2, 12, i * 3.2, i * 0.085);
     box('#d9a520', x, z, 12.4, 0.8, 12.4, 57.6, 17 * 0.085); foot(x, S, 14, 15); }
-  { const x = 0, S = 27, z = S - 8;                                        // 5: twin slabs joined by a sky bridge
-    box('dark', x - 4.8, z, 6.5, 62, 13); box('dark', x + 4.8, z, 6.5, 52, 13); box('white', x, z, 4, 4, 6, 34); box('#5ec8e5', x - 4.8, z, 6.9, 0.9, 13.4, 62); box('#5ec8e5', x + 4.8, z, 6.9, 0.9, 13.4, 52); foot(x, S, 16.1, 14.5); }
+  moved(0, -70, () => { const x = 0, S = 27, z = S - 8;  // 5: twin slabs joined by a sky bridge
+    box('dark', x - 4.8, z, 6.5, 62, 13); box('dark', x + 4.8, z, 6.5, 52, 13); box('white', x, z, 4, 4, 6, 34); box('#5ec8e5', x - 4.8, z, 6.9, 0.9, 13.4, 62); box('#5ec8e5', x + 4.8, z, 6.9, 0.9, 13.4, 52); foot(x, S, 16.1, 14.5); });
 
   /* ---- 2 code-built big blocks (the other 3 big ones are the city-pack buildings) ---- */
   { const x = -24, f = 26;                                                 // terraced block with roof gardens
     [[18, 9.6, 15], [18, 6.4, 11], [18, 6.4, 7]].reduce((h, [w, hh, d]) => { box('white', x, f - d / 2, w, hh, d, h); box('#5c9440', x, f - d / 2, w - 1, 0.6, d - 1, h + hh); return h + hh; }, 0); foot(x, f, 18, 15); }
-  { const x = 24, f = -1, z = f - 8;                                       // office block with a roof frame
-    box('blue', x, z, 18, 24, 15); box('#2b3440', x, z, 19, 1, 16, 24); box('#2b3440', x - 8, z, 0.8, 4, 15, 25); box('#2b3440', x + 8, z, 0.8, 4, 15, 25); box('#2b3440', x, z, 17, 0.8, 15, 29); foot(x, f, 18, 15); }
+  moved(56, 25, () => { const x = 24, f = -1, z = f - 8;  // office block with a roof frame
+    box('blue', x, z, 18, 24, 15); box('#2b3440', x, z, 19, 1, 16, 24); box('#2b3440', x - 8, z, 0.8, 4, 15, 25); box('#2b3440', x + 8, z, 0.8, 4, 15, 25); box('#2b3440', x, z, 17, 0.8, 15, 29); foot(x, f, 18, 15); });
 
   /* ---- 5 normal buildings with shop fronts ---- */
-  const shops = [['CAFE', 'brick', '#d9483b', 3, -24, -25], ['BOOKS', 'cream', '#2f7d5b', 4, -48, 28], ['PHARMACY', 'white', '#2573c2', 3, 0, -3], ['MARKET', 'sand', '#e0922f', 2, 48, -25.5], ['TAILOR', 'brick', '#7a4a9e', 4, 24, 28]];
-  const signs = [];
+  const shops = [['CAFE', 'brick', '#d9483b', 3, -24, -25], ['BOOKS', 'cream', '#2f7d5b', 4, -48, 28], ['PHARMACY', 'white', '#2573c2', 3, 80, -28], ['MARKET', 'sand', '#e0922f', 2, 48, -25.5], ['TAILOR', 'brick', '#7a4a9e', 4, 80, 52]];
+  const signs = []; let gateSign = null;
   shops.forEach(([name, style, accent, floors, x, front]) => {
     const w = 15, d = 11, h = floors * CELL;
     box('#2c3945', x, front - d / 2, w - 0.4, 3.4, d - 0.4); box(style, x, front - d / 2, w, h, d, 3.4);
@@ -110,16 +114,16 @@ export function createTowers({ group, y }) {
   /* 1: blue glass tower with set-backs */
   { const x = -48, z = -34; lobby(x, z, 15, 15); fins(x, z, 15, 15, 4.2, 25.8, 2.5); bands(x, z, 15, 15, 0, 30, 9.6); bands(x, z, 12, 12, 30, 20, 6.4); balconies(x, z, 12, 12, 30, 48, 6.4, 2); roofPlant(x, z, 64.8, 7.6, 7.6, 6); }
   /* 2: round teal tower */
-  { const x = 48, z = -6; drum(CON, x, z, 9.4, 9.4, 4.2); drum(MET, x, z, 10.2, 10.2, 0.28, 4.2); aroundDrum(TRIM, x, z, 8.15, 18, 0.3, 54, 0.5, 4.2); box(GLS, x, z + 8.4, 8, 3.4, 1.4, 0.3); box(MET, x, z + 9.6, 9.2, 0.28, 2.6, 4.2); roofPlant(x, z, 66.6, 5, 5, 4); }
+  moved(32, -2, () => { const x = 48, z = -6; drum(CON, x, z, 9.4, 9.4, 4.2); drum(MET, x, z, 10.2, 10.2, 0.28, 4.2); aroundDrum(TRIM, x, z, 8.15, 18, 0.3, 54, 0.5, 4.2); box(GLS, x, z + 8.4, 8, 3.4, 1.4, 0.3); box(MET, x, z + 9.6, 9.2, 0.28, 2.6, 4.2); roofPlant(x, z, 66.6, 5, 5, 4); });
   /* 3: stepped sandstone tower with a spire: balconies on the lower tiers */
   { const x = -24, z = -6; lobby(x, z, 17, 17, 9, 4.6); balconies(x, z, 17, 17, 5.5, 28, 3.2, 3); balconies(x, z + 1.75, 13.5, 13.5, 28, 50, 3.2, 3); fins(x, z, 17, 17, 4.6, 23.4, 3.4, '#f3e3bf'); roofPlant(x, z, 80.7, 4, 4, 2); }
   /* 4: twisting bronze tower: podium, lobby, crown rail */
   { const x = 24, z = -35; lobby(x, z, 12, 12, 8, 4.2); [-1, 1].forEach(sg => { box('#d9a520', x + sg * 5.8, z, 0.3, 1.2, 12.2, 58.4); box('#d9a520', x, z + sg * 5.8, 12.2, 1.2, 0.3, 58.4); }); roofPlant(x, z, 58.4, 6, 6, 5); }
   /* 5: twin slabs: lobbies at the foot of both, a glazed sky bridge, crown fins */
-  { const z = 19; [-4.8, 4.8].forEach((sx, k) => { lobby(sx, z, 6.5, 13, 5, 4.2); fins(sx, z, 6.5, 13, 4.2, k ? 47.8 : 57.8, 1.6, MET); roofPlant(sx, z, k ? 52.9 : 62.9, 5, 9, 4); }); box(GLS, 0, z, 4.2, 3.2, 6.2, 34.4); box(MET, 0, z, 4.4, 0.3, 6.4, 37.6); }
+  moved(0, -70, () => { const z = 19; [-4.8, 4.8].forEach((sx, k) => { lobby(sx, z, 6.5, 13, 5, 4.2); fins(sx, z, 6.5, 13, 4.2, k ? 47.8 : 57.8, 1.6, MET); roofPlant(sx, z, k ? 52.9 : 62.9, 5, 9, 4); }); box(GLS, 0, z, 4.2, 3.2, 6.2, 34.4); box(MET, 0, z, 4.4, 0.3, 6.4, 37.6); });
   /* blocks */
   { const x = -24; lobby(x, 26 - 7.5, 18, 15, 9, 4); box(MET, x, 26 - 0.05, 16, 0.25, 0.1, 9.6 + 0.9); }
-  { const x = 24, z = -9; lobby(x, z, 18, 15, 10, 4.2); fins(x, z, 18, 15, 4.2, 19.8, 3, TRIM); bands(x, z, 18, 15, 0, 24, 8); roofPlant(x, z, 29.8, 12, 10, 4); }
+  moved(56, 25, () => { const x = 24, z = -9; lobby(x, z, 18, 15, 10, 4.2); fins(x, z, 18, 15, 4.2, 19.8, 3, TRIM); bands(x, z, 18, 15, 0, 24, 8); roofPlant(x, z, 29.8, 12, 10, 4); });
   /* shops: storefront mullions, planters, door frames, small upper balconies, roof AC */
   shops.forEach(([name, style, accent, floors, x, front], i) => {
     const w = 15, d = 11, h = floors * CELL;
@@ -148,17 +152,30 @@ export function createTowers({ group, y }) {
     [-1, 1].forEach(i => [-1, 1].forEach(k => box('#2b3440', x + i * (w / 2 - 0.8), z + k * (d / 2 - 0.1), 0.7, 0.65, 0.3, 0.1)));
     solids.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
   };
-  [[-52, 30.2, '#e9e4da', true], [-18, 33.8, '#d9483b'], [30, 30.2, '#e0922f'], [52, 33.8, '#e9e4da', true],
-   [-44, 9.4, '#2573c2'], [4, 5.6, '#e9e4da', true], [44, 9.4, '#d9483b'],
-   [-29, -19.2, '#e0922f'], [19, -22.8, '#2573c2'], [28, -22.8, '#e9e4da', true]].forEach(v => vehicle(...v));
+  [[-52, 30.2, '#e9e4da', true], [-18, 33.8, '#d9483b'], [52, 33.8, '#e9e4da', true], [-44, 9.4, '#2573c2'], [-29, -19.2, '#e0922f'],
+   [66, 11, '#d9483b'], [66, -17, '#2573c2'], [92, 2, '#e9e4da', true], [-8, -52, '#e0922f']].forEach(v => vehicle(...v));
   placeCars(group, parked, { name: 'cityCars' });
 
   /* ---- streets and the city sign ---- */
-  [32, 7.5, -21].forEach(z => { box('#3a3d42', 0, z, 122, 0.16, 6.4); for (let x = -57; x <= 57; x += 8) box('#e8e4d0', x, z, 3.2, 0.18, 0.22); });
-  [-36, -12, 12, 36].forEach(x => box('#3a3d42', x, 0, 5, 0.15, 80));
-  box('#2b3440', -9, 37, 0.7, 6.2, 0.7); box('#2b3440', 9, 37, 0.7, 6.2, 0.7);
-  signs.push([CITY_NAME, '#12324a', 0, 6.4, 37, 19, 2.6]);
-  solids.push({ x0: -9.4, x1: -8.6, z0: 36.6, z1: 37.4 }, { x0: 8.6, x1: 9.4, z0: 36.6, z1: 37.4 });
+  /* streets: the three cross streets and the two west avenues run up to the JOKACHI court (centre TOWER_REL, drive ring radius 32) and stop there;
+     the east side (x 60..100) is served by two avenues. Nothing is drawn through the tower. */
+  const T0 = TOWER_REL, RING = 32;
+  const hstreet = (x0, x1, z) => { box('#3a3d42', (x0 + x1) / 2, z, x1 - x0, 0.16, 6.4); for (let x = x0 + 4; x <= x1 - 4; x += 8) box('#e8e4d0', x, z, 3.2, 0.18, 0.22); };
+  [32, 7.5, -21].forEach(z => { const half = Math.sqrt(Math.max(0, RING * RING - (z - T0.z) * (z - T0.z))), cut = z === 32 ? 28 : half; hstreet(-61, T0.x - cut, z); hstreet(T0.x + cut, 100, z); });
+  [-36, -12].forEach(x => box('#3a3d42', x, 0, 5, 0.15, 80));
+  box('#3a3d42', 62, 0, 5, 0.15, 90); box('#3a3d42', 98, 0, 5, 0.15, 90);
+  /* the drive ring round the tower: a flat ring of tarmac from just outside the tower's own slab (r 27.3) to r 32, open at the entrance */
+  put('#3a3d42', new THREE.RingGeometry(27.4, RING, 64, 1, (290 * Math.PI) / 180, (320 * Math.PI) / 180).rotateX(-Math.PI / 2), T0.x, 0.16, T0.z);
+  /* the KOPALA CITY gantry moved from the inside of the city (where it faced FIN TOWER across the lawn) to the south entrance of the whole district,
+     on the road side of FIN TOWER, so FIN stands inside the sign */
+  if (terrainH) {
+    const gx = SIGN.x - origin.x, gz = SIGN.z - origin.z, gy = terrainH;
+    const post = new THREE.MeshLambertMaterial({ color: new THREE.Color('#2b3440').convertSRGBToLinear() });
+    [-10, 10].forEach(sx => { const g = gy(SIGN.x + sx, SIGN.z), m = new THREE.Mesh(new THREE.BoxGeometry(0.8, 8.4, 0.8), post); m.position.set(gx + sx, g + 4.2, gz); group.add(m);
+      solids.push({ x0: gx + sx - 0.5, x1: gx + sx + 0.5, z0: gz - 0.5, z1: gz + 0.5 }); });
+    const top = Math.max(gy(SIGN.x - 10, SIGN.z), gy(SIGN.x + 10, SIGN.z)) + 8.4; gateSign = [CITY_NAME + ' CITY', '#12324a', gx, top - 1.6, gz, 19, 2.6];
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(21, 0.5, 0.7), post); bar.position.set(gx, top - 0.25, gz); group.add(bar);
+  }
 
   /* merge each style into one mesh */
   buckets.forEach((list, key) => {
@@ -174,13 +191,14 @@ export function createTowers({ group, y }) {
     if (key === '#3a3d42' || key === '#e8e4d0') Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: key === '#3a3d42' ? -6 : -8, polygonOffsetUnits: key === '#3a3d42' ? -12 : -16 });
     const mesh = new THREE.Mesh(geo, mat); mesh.position.y = y; mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'city:' + key; group.add(mesh);
   });
-  signs.forEach(([text, colour, x, yy, z, w, h]) => {
+  if (gateSign) signs.push(gateSign);
+  signs.forEach(([text, colour, x, yy, z, w, h], si) => {
     const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
     g.fillStyle = colour; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = 'bold ' + Math.round(c.height * 0.68) + 'px system-ui, sans-serif'; g.fillText(text, c.width / 2, c.height / 2 + 2, c.width - 20);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-    m.position.set(x, y + yy, z); group.add(m);
+    m.position.set(x, (gateSign && si === signs.length - 1 ? 0 : y) + yy, z); group.add(m);
   });
   /* the same emissive slot lifts the walls by day and lights the windows by night (no shader rebuild) */
   const setNight = n => Object.values(styles).forEach(m => {

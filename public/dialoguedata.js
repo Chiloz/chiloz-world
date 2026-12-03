@@ -14,7 +14,7 @@ export const DAILY_CAP = 8;                      // most affinity one resident c
 
 /* places residents can point you to: world centre + how they would describe the way */
 export const PLACES = [
-  { id: 'city', name: 'KOPALA city', x: CITY_PAD.x, z: CITY_PAD.z, how: 'Follow the main road north, you cannot miss the towers.' },
+  { id: 'city', name: 'KOPALA city', x: 10, z: -160, how: 'Follow the main road north, you cannot miss the towers. JOKACHI TOWER, the round one, is in the middle, right in front of FIN TOWER.' },
   { id: 'tower', name: 'FIN TOWER', x: FIN_TOWER.x, z: FIN_TOWER.z, how: 'It stands at the south edge of the city plaza, the tallest thing around.' },
   { id: 'town', name: 'Mini Town', x: TOWN_PAD.x, z: TOWN_PAD.z, how: 'School, clinic, bank, market: everything is on the grid of streets.' },
   { id: 'mall', name: 'Riverdale Mall', x: MALL.x, z: MALL.z, how: 'Big building with the dome, and a cinema inside.' },

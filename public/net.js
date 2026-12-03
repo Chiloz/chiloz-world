@@ -137,7 +137,7 @@ export function createNet({ sdk, cfg = FIREBASE_CONFIG }) {
   net.stopPresence = async function () { await removePresence(); stopPresence(); };
   net.publish = function (s) {
     if (!net.user || !presenceOn) return;
-    const v = { x: Math.round(clampN(s.x, -499, 499) * 10), z: Math.round(clampN(s.z, -499, 499) * 10), y: Math.round(clampN(s.y, -9, 39) * 10), yaw: Math.round(clampN(wrapPi(s.yaw), -3.2, 3.2) * 100), a: clampN(s.a | 0, 0, 31), t: null };
+    const v = { x: Math.round(clampN(s.x, -499, 499) * 10), z: Math.round(clampN(s.z, -499, 499) * 10), y: Math.round(clampN(s.y, -9, 159) * 10), yaw: Math.round(clampN(wrapPi(s.yaw), -3.2, 3.2) * 100), a: clampN(s.a | 0, 0, 31), t: null };
     lastPresence = v;
     S.set(R('presence/' + net.user.uid), Object.assign({}, v, { t: S.serverTimestamp() })).catch(e => {
       note('presence', e);

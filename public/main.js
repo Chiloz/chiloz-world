@@ -37,6 +37,8 @@ import { createHud } from './hud.js';
 import { createTrees } from './trees.js';
 import { loadModels, glbStatus } from './models.js';                      // Phase 6: GLB packs (?glb=1)
 import { createGroundCover } from './groundcover.js';
+import { createJokachiTower } from './jokachitower.js';                           // JOKACHI TOWER: 26 streamed levels, lift, stairs, owners' floor
+import { playerActor, guestActor } from './toweraccess.js';
 import { createCity, CITY } from './city.js';                                  // Phase 8: city block
 import { createWildlife } from './wildlife.js';                          // Phase 7: animals + statue
 import { createLeaves } from './leaves.js';
@@ -142,7 +144,7 @@ const audio = createAudio();                                               // ON
 
 /* ---------- state ---------- */
 let simT = clock.hour;                              // civil hours since midnight in Lusaka
-let npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
+let tower, npcs, avatar, minimap, house, controls, hud, trees, leaves, park, nature, water, fx, world, roads, coffee, mall, cabins, villa, quality, town, lamps, parkPlay, caves, mountain, peaks, hollow, under, beach, boards, hotel, actions;
 let elapsed = 0, lastWhere = null, npcUser = 99;
 let net, remote, homes, acct, talk, quests, interact, dialogue, inventory, economy, questWorld;                                        // Phase 4 + 5
 const shared = { on: false, world: DEFAULT_WORLD, wxT: 0, localDay: null, localMin: null };
@@ -199,6 +201,7 @@ function syncNight(force) {                          // lamps, windows and signs
     if (hollow) hollow.setNight(night);
     if (beach) beach.setNight(night);
     if (hotel) hotel.setNight(night);
+    if (tower) tower.setNight(night);
     if (boards) boards.setNight(night);
     villa.setNight(night);                                // pool, aquarium, LEDs, downlights and windows
     mall.setNight(night);                                 // the big RIVERDALE MALL sign, shop signs and car-park lamps light up
@@ -288,6 +291,7 @@ async function boot() {
     hollow = createHollow({ scene, terrainH, colliders: house.colliders, audio });
     beach = createBeach({ scene, terrainH, colliders: house.colliders });
     hotel = createHotel({ scene, terrainH });
+    tower = createJokachiTower({ scene, terrainH, eye: EYE, getActor: () => (net && net.user && net.user.uid ? playerActor(net.user) : guestActor()), toast: (t, s) => actions && actions.toast(t, s) });
     house.colliders.push(...hotel.solids);
     boards = createBillboards({ scene, terrainH, colliders: house.colliders });
   });
@@ -310,10 +314,11 @@ async function boot() {
   world = {
     colliders: house.colliders, spawn: villa.spawn, deckAt: (x, z) => park.deckAt(x, z) || roads.deckAt(x, z),
     tooSteep: (x0, z0, x1, z1) => tooSteep((x, z) => walkHeight(terrainH(x, z), x, z), x0, z0, x1, z1),
-    blockedAt: (x, z, fy) => hotel.blockedAt(x, z, fy) || mall.blockedAt(x, z, fy) || villa.blockedAt(x, z, fy), drift: (x, z, fy, dt) => mall.drift(x, z, fy, dt),
+    blockedAt: (x, z, fy) => hotel.blockedAt(x, z, fy) || tower.blockedAt(x, z, fy) || mall.blockedAt(x, z, fy) || villa.blockedAt(x, z, fy), drift: (x, z, fy, dt) => mall.drift(x, z, fy, dt),
     floorAt: (x, z, fy) => {
       if (under && under.active) return under.layer.floorAt(x, z);                // under the mountain
       const ho = hotel.floorAt(x, z, fy); if (ho !== null) return ho;           // hotel: 4 floors, stairs, lift, pool
+      const jt = tower.floorAt(x, z, fy); if (jt !== null) return jt;           // JOKACHI TOWER: 26 levels, stairs, lift
       if (lakeFQ(x, z) < 1) return walkHeight(terrainH(x, z), x, z);                // the mountain lake: wade, then float
       const m = mall.floorAt(x, z, fy); if (m !== null) return m;                // the mall (several floors, escalators)
       const vi = villa.floorAt(x, z, fy); if (vi !== null) return vi;              // the villa (two floors, stair, deck)
@@ -397,7 +402,8 @@ async function boot() {
   function goVilla(inside) { if (homes.villaLocked) { if (acct) acct.addChatLine('·', 'The Villa is private. Its gate is shut to everyone but its owners.'); return; } const sp = inside ? villa.spawnInside : villa.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goTown() { const sp = town.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goCoffee() { controls.teleport(coffee.spawn.x, coffee.spawn.z); controls.setLook(coffee.spawn.yaw, coffee.spawn.pitch); }
-  function goCity() { controls.teleport(CITY.x, CITY.z + 55); controls.setLook(0, 0.3); }
+  /* the court in front of JOKACHI TOWER, between its canopy and FIN TOWER's podium, facing the door (it used to drop you inside FIN TOWER's footprint) */
+  function goCity() { controls.teleport(24, -113.5); controls.setLook(0, 0.08); }
   function goMountain() { const sp = mountain.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goHollow() { const sp = hollow.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goBeach() { controls.teleport(beach.spawn.x, beach.spawn.z); controls.setLook(beach.spawn.yaw, beach.spawn.pitch); }
@@ -453,6 +459,7 @@ async function boot() {
   interact = createInteractions({ host: stage, controls, getYaw: () => controls.yaw, audio, toast: (t, s) => actions.toast(t, s),
     isBlocked: () => !acct.ready || acct.busy || !(document.getElementById('charSelect') || { hidden: true }).hidden });
   interact.services.quests = quests;
+  tower.attach(interact);
   dialogue = createDialogue({ talk, npcs, I: interact, getWorld: () => talk.world ? talk.world() : {}, getPlayer: () => controls.player, getPlayerName: () => (acct.profile && acct.profile.name) || (net.user && net.user.name) || 'Traveller', uid: () => (net.user && net.user.uid) || 'solo', services: interact.services, toast: (t, s) => actions.toast(t, s) });
   interact.services.dialogue = dialogue; window.__dialogue = dialogue;
   window.__interact = interact; window.__npcs = npcs; window.__homes = homes; window.__actions = actions; window.__talk = talk;
@@ -510,6 +517,7 @@ async function boot() {
       rain.set(w.rain, indoor, 1 - 0.8 * env.state.night); rain.update(camera.position);
       skyfx.frame(dt, camera.position);
       if ((skyHudT -= dt) <= 0) { skyHudT = 0.5; hud.setSky(skyInfo()); } }
+    tower.update(dt, elapsed, controls.player, camera.position);   // before the controls: the lift car carries the player, the doors answer to where they stand
     controls.update(dt);
     actions.update(dt); if (interact) interact.update(dt); avatar.setPose(actions.pose()); if (quests) quests.update(dt, elapsed); if (questWorld) questWorld.update(dt); if (inventory) inventory.update(dt);
     avatar.update(dt, elapsed);                      // places the character, then moves the camera for Follow / Eye / Side
@@ -535,7 +543,7 @@ async function boot() {
     house.update(elapsed);
     villa.update(elapsed, dt, controls.player);
     mall.update(dt, elapsed, controls.player);
-    { const pl = controls.player, fy = pl.y - EYE, wh = mall.where(pl.x, pl.z, fy), vh = wh ? '' : villa.where(pl.x, pl.z, fy), ht = hotel.where(pl.x, pl.z, fy), he = wh || vh || ht ? null : homes.whereIs(pl.x, pl.z), hn = he ? homes.name(he) : ht ? hotel.name + ' · ' + ht : '', key = wh ? 'm' + wh : vh ? 'v' + vh : hn ? 'h' + hn : '';
+    { const pl = controls.player, fy = pl.y - EYE, wh = mall.where(pl.x, pl.z, fy), vh = wh ? '' : villa.where(pl.x, pl.z, fy), tw = tower.where(pl.x, pl.z, fy), ht = tw ? '' : hotel.where(pl.x, pl.z, fy), he = wh || vh || ht || tw ? null : homes.whereIs(pl.x, pl.z), hn = he ? homes.name(he) : tw ? tower.name + ' · ' + tw : ht ? hotel.name + ' · ' + ht : '', key = wh ? 'm' + wh : vh ? 'v' + vh : hn ? 'h' + hn : '';
       if (key !== lastWhere) { lastWhere = key; whereEl.textContent = wh ? MALL_NAME + ' · ' + wh : vh ? (acct.online && !(net.user && net.user.owner) ? 'THE VILLA · ' : 'YOUR HOUSE · ') + vh : hn; whereEl.classList.toggle('on', !!key); } }
     park.update(elapsed, dt);
     nature.update(elapsed);
@@ -601,7 +609,7 @@ async function boot() {
   };
   window.penguin = window.chiloz = window.meadow;
   if (window.__city) window.meadow.city = () => window.__city.stats();
-  window.meadow.falls = () => { controls.teleport(peaks.spawn.x, peaks.spawn.z); controls.setLook(peaks.spawn.yaw, peaks.spawn.pitch); }; window.meadow.peaks = peaks; window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach(); window.meadow.hotel = () => goHotel(); window.meadow.hotelApi = hotel; window.meadow.actions = actions;
+  window.meadow.falls = () => { controls.teleport(peaks.spawn.x, peaks.spawn.z); controls.setLook(peaks.spawn.yaw, peaks.spawn.pitch); }; window.meadow.peaks = peaks; window.meadow.caves = under; window.meadow.mountain = () => goMountain(); window.meadow.hollow = () => goHollow(); window.meadow.newCity = () => goCity(); window.meadow.beach = () => goBeach(); window.meadow.hotel = () => goHotel(); window.meadow.hotelApi = hotel; window.meadow.tower = tower; window.meadow.controls = controls; window.meadow.actions = actions;
   /* animals arrive after the world is playable, so they never slow the start */
   if (new URLSearchParams(location.search).get('animals') !== '0') {
     try {

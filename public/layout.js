@@ -70,8 +70,10 @@ export const TERRAIN_HOLES = [Object.assign({}, HOTEL_POOL), (() => { const t = 
 /* ---------- Phase 2: the town pad and the football-ground pad (flat terrain, JS + GLSL twins) ---------- */
 export const TOWN_PAD = { x: -201, z: 110, hx: 90, hz: 100, blend: 22 };   // MINI TOWN (south-west)
 export const TOWN_Y = (() => { let s = 0, n = 0; for (let x = -281; x <= -121; x += 20) for (let z = 20; z <= 200; z += 20) { s += baseH(x, z); n++; } return s / n; })();   // mean of the hills under it
-export const CITY_PAD = { x: 10, z: -160, hx: 66, hz: 46, blend: 12 };      // KOPALA City (centre of the map)
+export const CITY_PAD = { x: 20, z: -144, hx: 84, hz: 78, blend: 12 };      // KOPALA City: the downtown blocks, JOKACHI TOWER and the lawn-free apron FIN TOWER stands on (2026-12-03: grown from 66x46 so the whole centre is one paved district)
 export const CITY_Y = baseH(10, -160);
+/* JOKACHI TOWER (incoming/JOKACHI_TOWER_ASSET, baked to assets/models/jokachi-tower/): plan centre on the city's middle row, entrance (+Z) facing south onto the court and FIN TOWER. */
+export const JOKACHI_TOWER = { x: 24, z: -155, rot: 0, name: 'JOKACHI TOWER', radius: 27.2 };
 /* FIN TOWER (fintower.js): origin = centre of the podium at ground level, turned half a circle so the entrance faces NORTH onto the city plaza.
    It sits on the free land between the plaza (pad edge z -114) and the south city road (z -60). FIN_FOOT = its footprint plus 2.5 m, kept clear of trees, grass and scatter. */
 export const FIN_TOWER = { x: 10, z: -86, rot: Math.PI, name: 'FIN TOWER' };

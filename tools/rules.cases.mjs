@@ -87,7 +87,18 @@ t('presence: signed out cannot publish', 'anon', 'set', `/presence/${UID}`, pres
 t("presence: cannot publish as somebody else", 'other', 'set', `/presence/${UID}`, pres(), 'deny');
 t('presence: x beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 5100 }), 'deny');
 t('presence: z beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ z: -5100 }), 'deny');
-t('presence: sky-high y refused', 'guest', 'set', `/presence/${UID}`, pres({ y: 900 }), 'deny');
+t('presence: sky-high y refused', 'guest', 'set', `/presence/${UID}`, pres({ y: 2000 }), 'deny');
+/* JOKACHI TOWER, floor 24 (the owners' floor): feet y 109.33 m = 1093 dm, tower centre (24, -155) m. Bounds are guarded by tools/towertest.mjs against layout.js. */
+const OWN24 = { x: 240, z: -1550, y: 1093 };
+t('presence: a guest on the owners\' floor is refused', 'guest', 'set', `/presence/${UID}`, pres(OWN24), 'deny');
+t('presence: a signed-in stranger on the owners\' floor is refused', 'google', 'set', `/presence/${UID}`, pres(OWN24), 'deny');
+t('presence: an owner with an unverified e-mail on the owners\' floor is refused', 'penguinNoVerify', 'set', `/presence/${UID}`, pres(OWN24), 'deny');
+t('presence: Josaphat may be on the owners\' floor', 'penguin', 'set', `/presence/${UID}`, pres(OWN24), 'allow');
+t('presence: Corin may be on the owners\' floor', 'bunny', 'set', `/presence/${UID}`, pres(OWN24), 'allow');
+t('presence: a guest on floor 23 is fine', 'guest', 'set', `/presence/${UID}`, pres({ x: 240, z: -1550, y: 1048 }), 'allow');
+t('presence: a guest on the rooftop is fine', 'guest', 'set', `/presence/${UID}`, pres({ x: 240, z: -1550, y: 1138 }), 'allow');
+t('presence: a guest riding the lift past floor 24 is fine (shaft)', 'guest', 'set', `/presence/${UID}`, pres({ x: 220, z: -1580, y: 1093 }), 'allow');
+t('presence: a guest high on the tower is accepted (y up to 160 m)', 'guest', 'set', `/presence/${UID}`, pres({ x: 240, z: -1550, y: 1500 }), 'allow');
 t('presence: yaw out of range refused', 'guest', 'set', `/presence/${UID}`, pres({ yaw: 400 }), 'deny');
 t('presence: action code 29 allowed', 'guest', 'set', `/presence/${UID}`, pres({ a: 29 }), 'allow');
 t('presence: animation code 32 refused', 'guest', 'set', `/presence/${UID}`, pres({ a: 32 }), 'deny');

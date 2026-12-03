@@ -111,7 +111,7 @@ const PLAZAS = [
   { x: -46, z: 17, hx: 8.5, hz: 10.5, tex: 'plaza' },           // fuel forecourt
   { x: -188, z: -122, hx: 17, hz: 8, tex: 'yard' },             // school yard
   { x: -85, z: -90.5, hx: 9, hz: 2.2, tex: 'plaza' },           // church forecourt strip
-  { x: 10, z: -160, hx: 64, hz: 44, tex: 'plaza', fixed: true }  // KOPALA CITY (city.js), final coordinates
+  { x: 20, z: -144, hx: 82, hz: 76, tex: 'plaza', fixed: true }  // KOPALA CITY (city.js), final coordinates
 ];
 
 /* ---------------- the plan ---------------- */

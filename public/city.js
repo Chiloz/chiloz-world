@@ -14,7 +14,7 @@ export function createCity({ scene, terrainH, colliders }) {
   const status = { loaded: false, error: '', buildings: 0 };
   /* the code-built towers and shops need no download, so they are there from the first frame */
   const towerGroup = new THREE.Group(); towerGroup.position.set(CITY.x, 0, CITY.z); group.add(towerGroup);
-  const towers = createTowers({ group: towerGroup, y: terrainH(CITY.x, CITY.z) + 0.04 });
+  const towers = createTowers({ group: towerGroup, y: terrainH(CITY.x, CITY.z) + 0.04, terrainH, origin: CITY });
   towers.solids.forEach(s => colliders.push({ x0: CITY.x + s.x0, x1: CITY.x + s.x1, z0: CITY.z + s.z0, z1: CITY.z + s.z1 }));
   status.buildings = 12;
   /* FIN TOWER: its own group (the city group is hidden beyond 460 m, the tower is a landmark) and its own lazy load */

@@ -528,7 +528,7 @@ export function createNpcs({ scene, camera, stage, terrainH, world, water, cabin
     clock.h = ctx.hours; clock.sph = ctx.sph; clock.t += dt;
     if (!ready) {
       if (!building) {
-        building = nav.build({ colliders: world.colliders, mallCols: mall.cols, mallY: MALL_Y + 0.12, villa: Object.assign({}, villa, { plot: VILLA.plot }), villaY: VILLA_Y, holes: TERRAIN_HOLES.concat([HOTEL_B]), noWalk: wildNoWalk, water,
+        building = nav.build({ colliders: world.colliders, mallCols: mall.cols, mallY: MALL_Y + 0.12, villa: Object.assign({}, villa, { plot: VILLA.plot }), villaY: VILLA_Y, holes: TERRAIN_HOLES.concat([HOTEL_B, { x0: 24 - 29, x1: 24 + 29, z0: -155 - 29, z1: -155 + 36 }]), noWalk: wildNoWalk, water,
           deckAt: world.deckAt, roads: ROAD_NAMES.map(n => ROADS[n]).concat(townLines()), roadHalfW: ROAD.halfW, seed: { x: -4, z: 58 } });
       }
       const t0 = performance.now(); let r;

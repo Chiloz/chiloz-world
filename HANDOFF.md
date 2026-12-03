@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-03: JOKACHI TOWER integrated (read docs/TOWER.md)
+Multi-floor tower in the city centre (24,-155), 26 streamed levels, lift + stairs, owners' floor 24 locked to Josaphat/Corin accounts (client + database rules). City pad enlarged, 5 buildings moved, KOPALA CITY gantry moved south of FIN, spawn at the court (24,-113.5). Tests: `node tools/towertest.mjs` 128/128, `node tools/rulescheck.mjs` 111/111. Deploy needs `--only hosting,database`.
+
 ## 2026-12-02 STATUS (read this first in a new chat)
 
 **Where we are:** Architecture upgrade (Phase 1 of the quality brief) is done and pushed; Gameplay phases are running in strict order: **1 Universal Interaction Framework (DONE)**, **2 NPC Dialogue and Interactions (DONE, docs/DIALOGUE.md)**, 3 Inventory and Money (DONE), **4 Quests and Exploration (DONE, docs/QUESTS.md)**. All four gameplay phases are delivered; what is left is the real-phone pass, polish and whatever Josaphat asks for next. Never jump ahead. Josaphat's rules: push straight to `main`, real values no placeholders, report at the end (what was built, files, how it works, how later phases plug in, tests run and not run). Deadline: ready before 25 Dec 2026.
