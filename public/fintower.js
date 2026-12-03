@@ -67,6 +67,22 @@ export function createFinTower({ scene, terrainH, colliders }) {
     });
   }
 
+  /* the glass entrance door: the supplied model has it as ONE quad (M_GLASS_DOOR, 4.8 m wide, z 18.12). It is split here into two sliding leaves, meshes and
+     materials untouched, so the door opens when somebody walks up to it. The geometry and the bronze frame stay exactly as supplied. */
+  const leaves = []; let doorOpen = 0, lastT = 0;
+  function splitDoor() {
+    let quad = null; tower.traverse(o => { if (o.isMesh && o.material.name === 'M_GLASS_DOOR') quad = o; });
+    if (!quad || !quad.parent) return;
+    const parent = quad.parent;
+    [-1, 1].forEach(side => {
+      const m = new THREE.Mesh(quad.geometry, quad.material); m.name = 'ENTRANCE_DOOR_' + (side < 0 ? 'L' : 'R');
+      m.scale.x = 0.5; m.position.copy(quad.position); m.position.x += side * 1.2; m.userData.baseX = m.position.x; m.userData.side = side;
+      m.castShadow = m.receiveShadow = false; parent.add(m); leaves.push(m);
+    });
+    parent.remove(quad);
+  }
+  const door = toWorld(0, 18.12);
+
   async function load() {
     if (!THREE.GLTFLoader) await script('vendor/GLTFLoader.js');
     const gltf = await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), 30000); new THREE.GLTFLoader().load(URL, g => { clearTimeout(t); res(g); }, undefined, e => { clearTimeout(t); rej(e); }); });
@@ -79,6 +95,7 @@ export function createFinTower({ scene, terrainH, colliders }) {
     }
     if (anchors) anchors.visible = false;
     convert(tower);
+    splitDoor();
     group.add(tower); status.loaded = true;
     setNight(night);
   }
@@ -91,7 +108,14 @@ export function createFinTower({ scene, terrainH, colliders }) {
     anchor(name) { const n = tower && tower.getObjectByName(name); if (!n) return null; const v = new THREE.Vector3(); n.getWorldPosition(v); return { x: v.x, y: v.y, z: v.z, yaw: T.rot, data: n.userData }; },
     /* swap the artwork of a brand panel: name BRAND_CHILOZ | BRAND_JOKACHI | BRAND_SILENT | BRAND_BUNNY, texture ratio 4:1 (1024 x 256) */
     setBrandTexture(name, tex) { const o = tower && tower.getObjectByName(name); if (!o) return false; o.material.map = o.material.emissiveMap = tex; o.material.needsUpdate = true; return true; },
-    update(cam) { group.visible = Math.hypot(cam.x - T.x, cam.z - T.z) < FAR; },
+    update(cam) {
+      group.visible = Math.hypot(cam.x - T.x, cam.z - T.z) < FAR;
+      if (!leaves.length || !group.visible) return;
+      const now = performance.now(), dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now;
+      const want = Math.hypot(cam.x - door[0], cam.z - door[1]) < 11 ? 1 : 0;           // the camera trails the player by a few metres
+      doorOpen += Math.max(-dt * 1.4, Math.min(dt * 1.4, want - doorOpen));
+      leaves.forEach(m => { m.position.x = m.userData.baseX + m.userData.side * doorOpen * 1.0; });
+    },
     footprint: () => mine.map(m => Object.assign({}, m))
   };
 }

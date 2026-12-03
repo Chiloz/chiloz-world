@@ -19,6 +19,9 @@ export function extraLamps(existing) {
       add(a.x - dz / l * 3.6 * side, a.z + dx / l * 3.6 * side, 22);
     }
   });
+  /* the court of JOKACHI TOWER: lamps along the drive ring (not across the entrance), and two flanking the walk up from FIN TOWER's podium */
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (Math.sin(a) > 0.82) continue; add(24 + Math.cos(a) * 36, -155 + Math.sin(a) * 36, 8); }
+  add(14, -114, 6); add(34, -114, 6);
   CABINS.forEach(c => { const w = cabinToWorld(c, 3.4, 9.5); add(w.x, w.z, 9); });                          // one by every cabin's steps
   for (let z = -300; z <= -30; z += 27) add(seaX(z) - 24, z, 18);                                            // along Samfya Beach
   for (let x = MOUNTAIN.x - 90; x <= MOUNTAIN.x + 90; x += 30) add(x, MOUNTAIN.z + MOUNTAIN.rz + 6, 14);     // along the foot of the mountain
