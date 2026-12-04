@@ -53,12 +53,12 @@ try {
 
   console.log('wiring');
   ok(await M(() => !!window.__inventory && !!window.__shops && !!window.__interact.services.money && !!window.__interact.services.inventory && !!window.__interact.services.shops), 'inventory, money and shops services are registered');
-  ok(await M(() => !!document.querySelector('.sh-chip') && !document.querySelector('.sh-chip').hidden && /K\d/.test(document.querySelector('.sh-chip').textContent)), 'the bag chip shows your kwacha');
+  ok(await M(() => !!document.querySelector('.sh-chip') && !document.querySelector('.sh-chip').hidden && /K\d/.test(document.querySelector('.sh-chip').getAttribute('aria-label') || '')), 'the bag icon announces your kwacha');
   ok(await M(() => window.__interact.count() >= 28 && window.__interact.groups().includes('shops')), 'mall shops and the market are registered interactables (' + await M(() => window.__interact.count()) + ')');
   const startK = await M(() => window.__inventory.money.balance());
   await M(() => window.__quests.bump('wave')); const afterErrand = await M(() => window.__inventory.money.balance());
   ok(afterErrand === startK + 15, 'a journal errand pays into the new wallet (K' + startK + ' -> K' + afterErrand + ')');
-  ok(await M(() => /K\d+/.test(document.querySelector('.q-chip').textContent) && document.querySelector('.q-chip').textContent.includes('K' + window.__inventory.money.balance())), 'the journal chip and the bag chip agree on the balance');
+  ok(await M(() => document.getElementById('moneyAmt').textContent.replace(/,/g, '') === 'K' + window.__inventory.money.balance() && document.querySelector('.sh-chip').getAttribute('aria-label').replace(/,/g, '').includes('K' + window.__inventory.money.balance())), 'the clock-card money and the bag icon agree on the balance');
   await M(() => window.__inventory.money.add(200, 'test'));
 
   console.log('a mall shop');

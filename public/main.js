@@ -27,7 +27,10 @@ import { createSkyFx, loadSkyData } from './skyfx.js';                  // Phase
 import { createSkyWeather } from './skyweather.js';                     // Phase 3: clouds, rain, thunderstorms
 import { createRain } from './rain.js';
 import { createEnvironment, terrainH, wind, PAD_Y, SKYU } from './environment.js';
-import { createQuality, detectDevice } from './quality.js';
+import { createQuality, detectDevice, wantAntialias } from './quality.js';
+import { createStability, saveSession, loadSession } from './stability.js';   // how the last visit ended (killed? memory?), and where you stood
+import { createUiPrefs, frameGapMs } from './uiprefs.js';                       // interface / accessibility / performance options
+import { createSettings } from './settings.js';                                  // the categorised Settings menu
 import { createDetail } from './detail.js';
 import { createAudio } from './audio.js';
 import { createAmbience } from './ambience.js';
@@ -98,9 +101,18 @@ const $ = id => document.getElementById(id);
 const stage = $('stage'), canvas = $('gl');
 
 /* ---------- renderer / scene / camera ---------- */
+/* How did the last visit end? A phone that keeps getting its page killed settles on lighter graphics (and starts without multisampling) instead of
+   reloading in a loop. This runs before anything heavy is allocated. */
+const coarse0 = matchMedia('(pointer: coarse)').matches;
+const nav0 = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+const stability = createStability({ touch: coarse0, navType: nav0 ? nav0.type : 'navigate' });
+const stab = stability.begin();
+window.__stability = stability;
+const prefs = createUiPrefs({ root: document.documentElement });
+window.__uiprefs = prefs;
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: wantAntialias({ lowMemory: stability.lowMemory }), powerPreference: 'high-performance' });
 } catch (err) {
   $('loadLabel').textContent = 'This scene needs WebGL, which your browser has turned off.';
   throw err;
@@ -160,6 +172,66 @@ function resize() {
   if (fx) { fx.setView(renderer.domElement.height, camera.fov); fx.resize(); }
 }
 window.addEventListener('resize', resize);
+
+/* ---------- lifecycle: pause reasons, memory while hidden, lost graphics, saved spot ---------- */
+const suspendedBy = new Set();                       // 'orient' (phone held upright), 'gl' (graphics context lost); the loop idles while this is not empty
+let needResync = false;
+function setSuspended(why, on) {
+  const had = suspendedBy.size > 0; on ? suspendedBy.add(why) : suspendedBy.delete(why);
+  const now = suspendedBy.size > 0; if (now === had) return;
+  try { audio.setPaused(now); } catch (_) { /* audio not ready yet */ }
+  if (now) window.dispatchEvent(new Event('blur'));  // lets go of held keys and the joystick
+  else { needResync = true; resize(); }               // the stage may have changed shape while we were away; the clock does not jump
+}
+window.addEventListener('cw:orient', e => setSuspended('orient', !!(e.detail && e.detail.blocked)));
+if (window.__orient && window.__orient.blocked()) setSuspended('orient', true);
+
+/* While the page is hidden, give back the biggest allocations that are cheap to rebuild: the canvas back buffer (and its multisample buffers) and the shadow map.
+   iOS ends the pages that look heaviest when it needs memory, so a hidden game that is small survives much more often. Textures and models are kept. */
+const trimOnHide = () => coarse0 || stability.lowMemory;
+function trimMemory() {
+  if (!trimOnHide()) return;
+  try { renderer.setSize(1, 1, false); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } catch (_) { /* best effort */ }
+}
+function restoreAfterHidden() { try { if (trimOnHide()) resize(); needResync = true; } catch (_) { /* best effort */ } }
+
+/* the phone can take the graphics context away (memory / GPU pressure) and give it back: keep still, and rebuild what was drawn into a texture */
+let glLost = 0;
+const glReloaded = (() => { try { const t = Number(sessionStorage.getItem('cw.glreload')); sessionStorage.removeItem('cw.glreload'); return Number.isFinite(t) && Date.now() - t < 60e3; } catch (_) { return false; } })();
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); glLost++; setSuspended('gl', true);
+  try { stability.noteLoss(quality ? quality.level : undefined); } catch (_) { /* optional */ }
+});
+/* Three.js keeps no CPU copy of the tree meshes (trees.js frees them after upload: tens of MB on a phone), so a context that comes back cannot be refilled in place.
+   The honest recovery is a controlled restart: save the spot, mark it as a resume (no welcome card), and reload. stability.noteLoss() already lowered the graphics cap. */
+canvas.addEventListener('webglcontextrestored', () => {
+  try { saveSpot(); sessionStorage.setItem('cw.glreload', String(Date.now())); } catch (_) { /* optional */ }
+  try { actions.toast('The phone paused the graphics. Restarting them where you stood, a little lighter.', 4); } catch (_) { /* before the HUD exists */ }
+  setTimeout(() => { try { stability.intentionalReload(); } catch (_) { /* optional */ } location.reload(); }, 700);
+});
+
+/* where you stood: saved every few seconds and when the page is hidden; a page the system threw away starts you back there */
+let restoredSpot = false;
+function saveSpot() {
+  try {
+    if (!prefs.get('resume') || !controls || !acct || !acct.ready || acct.online) return;          // online players are placed by the server
+    if (lastWhere || (under && under.active) || !avatar.character) return;                       // not inside a building or a cave: keep the last outdoor spot
+    const p = controls.player; if (!(Math.abs(p.x) < 499 && Math.abs(p.z) < 499)) return;
+    saveSession({ x: +p.x.toFixed(2), z: +p.z.toFixed(2), yaw: +controls.yaw.toFixed(3), pitch: +controls.pitch.toFixed(3), char: avatar.character, cam: avatar.cam, uid: 'guest' });
+  } catch (_) { /* optional */ }
+}
+function restoreSpot() {
+  if (restoredSpot || !prefs.get('resume') || window.__cwShortcut) return; restoredSpot = true;      // an app shortcut (?go=hotel ...) wins over the saved spot
+  const s = loadSession(12 * 3600e3); if (!s || s.uid !== 'guest') return;
+  if (controls.blockedXZ(s.x, s.z)) return;                                                          // never put the player inside a wall or a tree
+  controls.teleport(s.x, s.z); controls.setLook(s.yaw, s.pitch);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { saveSpot(); stability.hidden(); trimMemory(); }
+  else { stability.visible(); restoreAfterHidden(); }
+});
+window.addEventListener('pagehide', () => { saveSpot(); stability.hidden(); });
+window.addEventListener('pageshow', e => { if (e.persisted) { stability.visible(); restoreAfterHidden(); } });
 
 /* one place that hands the tier's numbers to every system (quality.js calls this; `prev` = the settings before, or null) */
 function applyQuality(s, prev) {
@@ -347,7 +419,7 @@ async function boot() {
     if (controls.coarse) hud.setHint('Drag anywhere to look &middot; use the stick (left) to walk &middot; gear = settings, sound and places');
     else hud.setHint('Click once, then slide your finger on the trackpad to look &middot; W A S D to walk &middot; Shift runs &middot; H = your home (Shift+H inside) &middot; F = wave &middot; Enter = chat &middot; B = log cabins &middot; T = the town &middot; N = KOPALA City &middot; O = Samfya Beach &middot; I = the hotel &middot; Z = use what is next to you &middot; L = actions &middot; Space = jump &middot; U = the mountain &middot; Y = The Hollow &middot; 1 / 2 / 3 = Follow / Eye / Side camera &middot; X = change character &middot; J = on-screen joystick &middot; Esc frees the cursor &middot; gear = settings');
 
-    quality = createQuality({ renderer, apply: applyQuality });
+    quality = createQuality({ renderer, apply: applyQuality, cap: () => stability.cap, onChange: st => stability.beat(st.level, 0) });
     avatar = createAvatar({ scene, camera, stage, controls, hud, detail: quality.TIERS[Math.max(0, Math.floor(quality.level / 3))].chars, deferSelect: true, onMore: () => { if (acct && acct.online) acct.openProfile(); } });   // Bunny / Penguin characters + Follow / Eye / Side camera
     /* the residents: 30 penguins + 30 rabbits from the Cast file (how many get a 3D body at once comes from the quality tier, capped by the setting; all 60 are always simulated) */
     const NPC_KEY = 'penguinsworld.npc.v1', npcSel = $('npcMode');
@@ -425,8 +497,9 @@ async function boot() {
   const ownerBox = $('ownerClock');
   let offChat = null;
   acct = createAccounts({
-    net, avatar, homes, host: stage, getPlayer: () => controls.player,
-    onSolo: () => { stage.dataset.online = '0'; goOffline(); },
+    net, avatar, homes, host: stage, chipHost: $('setAccount'), getPlayer: () => controls.player,
+    shouldResumeSolo: () => stability.crashedNow || glReloaded,
+    onSolo: () => { stage.dataset.online = '0'; goOffline(); restoreSpot(); },
     onOnline: (prof, isNew) => goOnline(prof, isNew),
     onSignedOut: () => goOffline(),
     onHome: prof => { const at = under.surfaceSpot() || controls.player; net.savePosition(at.x, at.z, true); acct.addChatLine('·', 'Saved. Press H to walk home.'); },
@@ -446,6 +519,22 @@ async function boot() {
   quests = createQuests({ money: inventory.money, scene, terrainH, controls, host: stage, colliders: house.colliders, getPose: () => { const p = actions.pose(); return p ? p.code : 0; }, getName: () => (acct.profile && acct.profile.name) || '', toast: (t, s) => actions.toast(t, s), getSlot: () => (net.user && net.user.uid) || 'guest' });
   window.__quests = quests; window.__terrainH = terrainH; window.__inventory = inventory;
   inventory.on('money', () => quests.repaint());
+  /* the kwacha on the clock card: what you hold now, and (in the details) everything you have ever earned */
+  const paintMoney = () => { const m = inventory.money; hud.setMoney(m.balance(), m.stats().earned); };
+  inventory.on('money', paintMoney); inventory.on('slot', paintMoney); paintMoney();
+  let fpsEma = 0;
+  const perfInfo = () => {
+    const d = quality.describe(), cs = quality.settings || {}, inf = renderer.info; let aa = false; try { aa = !!renderer.getContextAttributes().antialias; } catch (_) { /* optional */ }
+    return {
+      device: d.device.why + ' · ' + (d.device.cores || '?') + ' cores', fps: Math.round(fpsEma), fpsCap: prefs.get('fps') === '30', capped: stability.cap !== null,
+      graphics: (cs.name || '?') + ' (level ' + quality.level + ') · ' + renderer.getPixelRatio().toFixed(2) + '× · shadows ' + (cs.shadow > 0 ? 'on' : 'off') + ' · edges ' + (aa ? 'smoothed' : 'standard'),
+      calls: inf.render.calls, tris: inf.render.triangles, textures: inf.memory.textures, geometries: inf.memory.geometries,
+      heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0, stability: stability.describe(),
+      standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+    };
+  };
+  const settings = createSettings({ stage, hud, quality, prefs, stability, audio, getInfo: perfInfo, toast: (t, secs) => actions.toast(t, secs) });
+  window.__cw = { setSuspended, suspended: () => Array.from(suspendedBy), settings, prefs, stability, saveSpot, restoreSpot, trimMemory, restoreAfterHidden, perfInfo, glLost: () => glLost, fps: () => fpsEma };
   setInterval(() => { if (document.hidden && acct.online) net.heartbeat(); }, 10000);
 
   /* ---------------- Phase 5: talk to a resident ---------------- */
@@ -502,9 +591,15 @@ async function boot() {
   await step('Painting the far trees', 4, () => { trees.bakeImpostors(renderer, quality.tier === 0 ? 64 : 128); trees.update(1, 0, camera.position); });
   await step('Opening your eyes', 4, () => { avatar.update(0, 0); detail.update(1, camera.position); env.update(0, camera.position, 0); renderer.compile(scene, camera); });
 
-  let last = performance.now(), frames = 0;
+  let last = performance.now(), frames = 0, lastRender = 0;
   function frame(now) {
+    if (suspendedBy.size) { last = now; needResync = true; requestAnimationFrame(frame); return; }           // phone held upright / graphics lost: nothing moves, nothing draws
+    const gap = frameGapMs(prefs.get('fps'));
+    if (gap && now - lastRender < gap) { requestAnimationFrame(frame); return; }                          // Settings > Display > Frame rate: 30
+    lastRender = now;
+    if (needResync) { last = now; needResync = false; }                                                    // coming back from a pause: no time jump
     const raw = (now - last) / 1000, dt = Math.min(0.1, raw); last = now; elapsed += dt;
+    if (raw > 0 && raw < 1) fpsEma = fpsEma ? fpsEma * 0.94 + (1 / raw) * 0.06 : 1 / raw;
     if (shared.on) {                                  // online: one clock, one date, one sky for everybody (the server's time, not mine)
       const sv = net.serverNow(), wt = worldTime(shared.world, sv);
       clock.dayMinutes = shared.world.dayMinutes; clock.day = wt.day; setTime(wt.hour);
@@ -567,11 +662,17 @@ async function boot() {
       sun.target.position.set(sx, sy, sz); sun.position.set(sx + sd.x * 200, sy + sd.y * 200, sz + sd.z * 200); }
     renderer.render(under.active ? under.scene : scene, camera);
     debug.frame(dt);
-    if (frames > 4) quality.frame(raw);              // the governor watches real frame times (not while the first frames compile)
-    if (++frames === 2) { hud.ready(); window.__meadowReady = true; }
+    /* with the 30 fps cap an on-time frame is "60 fps worth" of headroom to the governor; a late frame counts by how late it was */
+    if (frames > 4) quality.frame(gap ? (raw * 1000 <= gap * 1.25 ? 1 / 60 : raw - gap / 1000 + 1 / 60) : raw);              // the governor watches real frame times (not while the first frames compile)
+    if (++frames === 2) {
+      hud.ready(); window.__meadowReady = true;
+      if (stab.crashedNow) { try { actions.toast('The phone closed the game to free memory. It is lighter now, and picks up where you were.', 5); } catch (_) { /* optional */ } }
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  setInterval(() => { if (!document.hidden) { stability.beat(quality.level, 4); quality.enforceCap(); } }, 4000);
+  setInterval(() => { if (!document.hidden && !suspendedBy.size) saveSpot(); }, 5000);
   acct.start();                                                    // the welcome card (Google / guest / just me); the world is already running behind it
 
   /* small console API: meadow.setTime(19.2), meadow.setQuality(2), meadow.pause(true), meadow.wind(90, 1.5), meadow.weather('windy'), meadow.sound(false) */

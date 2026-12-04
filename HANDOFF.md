@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-04: HUD, SETTINGS, LANDSCAPE, IPHONE STABILITY (read docs/INTERFACE.md and docs/STABILITY.md)
+New dock HUD (smaller clock + money, icon bag/journal), Settings as 7 category cards, landscape-only rotate screen for phones, and the iPhone "refresh" fix: the page was being killed by iOS under memory pressure, so the game now remembers kills, lowers graphics, skips anti-aliasing, trims memory while hidden, restarts in place after a context loss, and resumes your position. New: `orient.js`, `settings.js`, `stability.js`, `uiprefs.js`. Tests: `hudtest` 54, `stabilitytest` 24, `uiprefstest` 21, `govtest`, `economytest` 36, `pwatest` 38 (one timing flake seen once, passes on rerun). NOT done: a real iPhone. Deploy: `firebase deploy --only hosting` (rules unchanged).
+
 ## 2026-12-03 (night): FULL PWA (read docs/PWA.md)
 Installable, offline-capable app: `manifest.webmanifest`, `sw.js`, `pwa.js`, `icons/` (tools/makeicons.py), `tools/stamp.cjs` now also writes `public/precache.js` (not committed). Offline download of the 28 MB world, update toast swaps the waiting worker in, iOS Add-to-Home-Screen guide, home-screen shortcuts `?go=`, wake lock, full screen, `?nosw=1` escape hatch. Tests: `node tools/pwatest.mjs` 38/38. Deploy: `firebase deploy --only hosting`. NOT done: real phone.
 

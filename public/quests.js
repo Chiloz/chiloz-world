@@ -103,7 +103,7 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
 
   /* ---------- the panel ---------- */
   const css = el('style'); css.textContent = `
-  .q-chip{position:absolute;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:6;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,14,26,.78);color:#ffe9ae;font:700 13px var(--font-ui);cursor:pointer;min-height:36px}
+  .q-chip{border:1px solid var(--line);background:rgba(10,14,26,.78);color:#ffe9ae}
   .q-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:42;width:min(420px,calc(100% - 24px));max-height:min(78vh,560px);overflow:auto;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,26,.94);color:var(--ink);font:500 14px var(--font-ui)}
   .q-panel h2{margin:0 0 4px;font-size:18px}.q-panel .q-sub{opacity:.7;margin-bottom:10px;font-size:12.5px}
   .q-row{display:flex;gap:10px;align-items:center;margin:7px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}.q-row.done{opacity:.55}
@@ -113,11 +113,12 @@ export function createQuests({ scene, terrainH, controls, host, colliders = [], 
   .q-tab[aria-selected=true]{background:#f2b72a;color:#1a1200;border-color:#f2b72a}
   [hidden].q-panel,[hidden].q-chip{display:none}`;
   document.head.appendChild(css);
-  const chip = el('button', 'hud q-chip'); chip.type = 'button'; chip.title = 'Kopala Journal (Q)'; chip.setAttribute('aria-label', 'Open the Kopala Journal');
+  const chip = el('button', 'hud dock-btn q-chip'); chip.type = 'button'; chip.title = 'Kopala Journal (Q)'; chip.setAttribute('aria-label', 'Open the Kopala Journal');
+  chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H18a1 1 0 0 1 1 1V20H7.5a2.5 2.5 0 0 1-2.5-2.5V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19"/><path d="M9.5 8h6M9.5 11h4"/></svg>';
   const panel = el('div', 'q-panel'); panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Kopala Journal');
-  host.append(chip, panel);
+  (document.getElementById('dock') || host).appendChild(chip); host.appendChild(panel);
   const coinsToday = () => spots.filter(s => S.taken[s.id]).length;
-  const paintChip = () => { chip.textContent = '🪙 K' + bal() + ' · ' + coinsToday() + '/' + spots.length; };
+  const paintChip = () => { const t = 'Kopala Journal (Q) · K' + bal() + ' · coins today ' + coinsToday() + '/' + spots.length; chip.title = t; chip.setAttribute('aria-label', 'Open the ' + t); };
   function paint() {
     panel.textContent = '';
     const x = el('button', 'q-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = close; panel.appendChild(x);

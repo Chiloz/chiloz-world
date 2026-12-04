@@ -24,6 +24,8 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
 let reg = null, deferred = null, waiting = false, last = null, dl = { running: false };
+/* a reload the player asked for (the Update button): tell stability.js first so it is never counted as the phone killing the page */
+const reloadNow = () => { try { if (window.__stability) window.__stability.intentionalReload(); } catch (_) { /* optional */ } location.reload(); };
 const listeners = new Set();
 const emit = () => listeners.forEach(f => { try { f(); } catch (_) { /* a UI listener must never break the others */ } });
 
@@ -65,27 +67,30 @@ async function register() {
   watch(reg.installing);
   navigator.serviceWorker.addEventListener('message', onMessage);
   navigator.serviceWorker.ready.then(() => { post({ type: 'GET_STATUS' }); persist(); });
-  const again = () => { if (!document.hidden) reg.update().catch(() => {}); };
-  document.addEventListener('visibilitychange', again);
-  setInterval(again, 30 * 60 * 1000);
+  /* reg.update() can pull a whole new ~130-file shell: on a small phone that is a memory spike at exactly the moment the app has just
+     been woken up. So: not on every resume, only when the last check is 20+ minutes old, plus the 30-minute timer. */
+  let lastCheck = Date.now();
+  const again = (force) => { if (document.hidden) return; if (force !== true && Date.now() - lastCheck < 20 * 60 * 1000) return; lastCheck = Date.now(); reg.update().catch(() => {}); };
+  document.addEventListener('visibilitychange', () => again());
+  setInterval(() => again(true), 30 * 60 * 1000);
   return reg;
 }
 
 function updateReady() { waiting = true; emit(); window.dispatchEvent(new CustomEvent('cw:update-ready')); }
 
 async function applyUpdate() {
-  if (!reg) return location.reload();
+  if (!reg) return reloadNow();
   try { await reg.update(); } catch (_) { /* offline: use whatever is waiting */ }
   let w = reg.waiting;
   if (!w && reg.installing) {
     const i = reg.installing;
     w = await new Promise(res => { i.addEventListener('statechange', () => { if (i.state === 'installed') res(reg.waiting); else if (i.state === 'redundant') res(null); }); setTimeout(() => res(reg.waiting), 12000); });
   }
-  if (!w) return location.reload();
+  if (!w) return reloadNow();
   let went = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!went) { went = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!went) { went = true; reloadNow(); } });
   w.postMessage({ type: 'SKIP_WAITING' });
-  setTimeout(() => { if (!went) location.reload(); }, 4000);
+  setTimeout(() => { if (!went) reloadNow(); }, 4000);
 }
 
 function onMessage(e) {
@@ -194,6 +199,7 @@ function followSky() {
 const GO = { city: 'goCity', beach: 'goBeach', town: 'goTown', mountain: 'goMountain', hotel: 'goHotel', mall: 'goMall', home: 'goHouse', house: 'goHouse', park: 'goPark', coffee: 'goCoffee', hollow: 'goHollow', cabins: 'goCabin' };
 function handleShortcut() {
   const to = params.get('go');
+  if (to) window.__cwShortcut = to;                                       // main.js: an explicit shortcut wins over the saved spot
   if (!to && !params.get('source')) return;
   const clean = new URL(location.href); clean.searchParams.delete('go'); clean.searchParams.delete('source');
   try { history.replaceState(null, '', clean.pathname + (clean.search || '') + clean.hash); } catch (_) { /* cosmetic */ }
@@ -208,7 +214,7 @@ function handleShortcut() {
 
 /* ---------- settings section ---------- */
 function buildPanel() {
-  const panel = $('#panel');
+  const panel = $('#appHost') || $('#panel');                              // Settings > System has a slot for it
   if (!panel || $('#appBox')) return;
   const box = document.createElement('fieldset');
   box.className = 'snd'; box.id = 'appBox';

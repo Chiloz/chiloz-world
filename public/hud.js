@@ -1,5 +1,6 @@
 /* ==========================================================================
-   hud.js — clock card, settings panel (play/pause, time scrubber, speed, graphics tier, sound volumes).
+   hud.js — clock + money card, settings panel hooks (play/pause, time scrubber, speed, graphics tier, sound volumes).
+   The settings layout (categories, new options) is settings.js; this file binds the controls by id, so they keep working wherever they sit.
    It only touches the DOM; main.js decides what the callbacks do.
    ========================================================================== */
 export function createHud({ phaseName, onScrub, onQuality, audio = null, sky = null }) {
@@ -24,6 +25,28 @@ export function createHud({ phaseName, onScrub, onQuality, audio = null, sky = n
     if (!scrubbing) elTod.value = simT.toFixed(2);
   };
   hud.refresh = () => { lastShown = ''; };
+  /* the kwacha next to the time. `balance` is what you hold now; `earned` is everything you have ever earned (shown in the details). */
+  const elMoney = $('money'), elAmt = $('moneyAmt'), elEarned = $('earnedInfo');
+  const fmtK = n => 'K' + Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
+  let lastBal = null;
+  hud.setMoney = (balance, earned) => {
+    if (!elAmt) return;
+    const b = Math.max(0, Math.floor(Number(balance) || 0));
+    elAmt.textContent = fmtK(b); elAmt.setAttribute('aria-label', fmtK(b) + ' kwacha');
+    if (elMoney) elMoney.title = 'You have ' + fmtK(b) + (earned !== undefined ? ' · earned in total ' + fmtK(earned) : '');
+    if (elEarned && earned !== undefined) elEarned.textContent = 'Earned in total: ' + fmtK(earned) + ' · in pocket: ' + fmtK(b);
+    if (elMoney && lastBal !== null && b > lastBal) { elMoney.classList.remove('pop'); void elMoney.offsetWidth; elMoney.classList.add('pop'); }
+    lastBal = b;
+  };
+  /* tap the card: sun, date, weather, moon, earnings. A tap anywhere else puts it away (unless Settings > Interface keeps it open). */
+  const card = $('clockCard'), more = $('clockMore');
+  if (card && more) {
+    const setMore = open => { more.hidden = !open; card.setAttribute('aria-expanded', String(open)); };
+    card.addEventListener('click', e => { e.stopPropagation(); setMore(more.hidden); });
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setMore(more.hidden); } });
+    document.addEventListener('pointerdown', e => { if (!more.hidden && !e.target.closest('#clockCard') && !e.target.closest('#clockMore')) setMore(false); }, true);
+    hud.setClockMore = setMore;
+  }
   /* Phase 3: date, season, weather, moon on the clock card; day length / calendar / weather / guides in settings */
   const elDate = $('dateInfo'), elWx = $('wxInfo'), elMoon = $('moonInfo'), elDay = $('dayLen'), elCal = $('calendar'), elSkyWx = $('skyWx'), elGuides = $('guides');
   hud.setSky = i => {
@@ -62,6 +85,7 @@ export function createHud({ phaseName, onScrub, onQuality, audio = null, sky = n
   window.addEventListener('keydown', e => { if (e.code === 'Escape') setPanel(false); });
   new MutationObserver(() => gear.setAttribute('aria-expanded', String(stage.classList.contains('panel-open')))).observe(stage, { attributes: true, attributeFilter: ['class'] });
   hud.setPanel = setPanel;
+  const closeBtn = $('setClose'); if (closeBtn) closeBtn.addEventListener('click', e => { e.stopPropagation(); setPanel(false); stage.focus({ preventScroll: true }); });
   /* walk / run toggle button */
   const runBtn = $('runBtn');
   hud.setRun = on => { runBtn.setAttribute('aria-pressed', String(on)); $('icoWalk').hidden = on; $('icoRun').hidden = !on; $('runLabel').textContent = on ? 'Run' : 'Walk'; };

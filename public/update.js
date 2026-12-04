@@ -14,12 +14,12 @@ export function watchForUpdates({ every = 180000 } = {}) {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.textContent = 'Reload';
     btn.style.cssText = 'border:0;border-radius:999px;padding:8px 16px;background:#f2b84b;color:#231a08;font:700 14px system-ui,sans-serif;cursor:pointer';
-    btn.addEventListener('click', () => { btn.disabled = true; btn.textContent = 'Updating…'; if (window.__pwa && window.__pwa.applyUpdate) window.__pwa.applyUpdate(); else location.reload(); });
+    btn.addEventListener('click', () => { btn.disabled = true; btn.textContent = 'Updating…'; if (window.__pwa && window.__pwa.applyUpdate) window.__pwa.applyUpdate(); else { try { if (window.__stability) window.__stability.intentionalReload(); } catch (_) { /* optional */ } location.reload(); } });
     ['pointerdown', 'pointerup', 'click', 'touchstart'].forEach(ev => bar.addEventListener(ev, e => e.stopPropagation()));
     bar.appendChild(btn); document.body.appendChild(bar);
   };
   const check = async () => {
-    if (shown || document.hidden || Date.now() - last < 5000) return;
+    if (shown || document.hidden || Date.now() - last < 60000) return;
     last = Date.now();
     const v = await read();
     if (!v) return;                          // local serving or offline: nothing to compare with

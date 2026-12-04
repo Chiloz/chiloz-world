@@ -213,17 +213,22 @@ export function createAudio({ context = null, sync = false, manifest = 'assets/a
     ['pointerdown', 'keydown', 'touchend'].forEach(ev => window.addEventListener(ev, first, { passive: true }));
     /* an interrupted context (phone call, iOS tab switch) comes back on the next gesture */
     window.addEventListener('pointerdown', () => { if (G && audible() && ctx.state !== 'running' && ctx.resume) ctx.resume(); }, { passive: true });
-    document.addEventListener('visibilitychange', () => {
-      if (!G) return; clearTimeout(hiddenTimer);
-      if (document.hidden) { applyMaster(0.05); hiddenTimer = setTimeout(() => { if (document.hidden && ctx.state === 'running' && ctx.suspend) ctx.suspend(); }, 300); }
-      else if (!vol.muted) { if (ctx.resume) ctx.resume(); G.master.gain._aim = undefined; applyMaster(0.4); }
-    });
+    document.addEventListener('visibilitychange', () => syncAway());
+  }
+  /* away = the page is hidden OR the game asked for silence (the rotate screen on a phone held upright). Both ways use the same fade + suspend. */
+  let extAway = false;
+  const isAway = () => (typeof document !== 'undefined' && document.hidden) || extAway;
+  function syncAway() {
+    if (!G) return; clearTimeout(hiddenTimer);
+    if (isAway()) { applyMaster(0.05); hiddenTimer = setTimeout(() => { if (isAway() && ctx.state === 'running' && ctx.suspend) ctx.suspend(); }, 300); }
+    else if (!vol.muted) { if (ctx.resume) ctx.resume(); G.master.gain._aim = undefined; applyMaster(0.4); }
   }
   const state = () => ({ ready: !!G, running: !!G && ctx.state === 'running', muted: vol.muted, volumes: Object.assign({}, vol), nodes, budget: NODE_BUDGET, emitters: Object.values(emitters).filter(e => e.live).length, loops: Object.keys(buffers).length + '/' + ORDER.length });
 
   return {
     unlock, bed, bedGain, bedFreq, bedPan, emitter, place, setLevel, updateEmitters, setIndoor, duck,
     setMuted, toggleMute: () => setMuted(!vol.muted), setVolume,
+    setPaused(on) { extAway = !!on; syncAway(); },                // main.js: silence while the game is paused for orientation / context loss
     listener(x, y, z, fx, fz) { const l = Math.hypot(fx, fz) || 1; L.x = x; L.y = y; L.z = z; L.fx = fx / l; L.fz = fz / l; },
     setQuality(q) { maxEmitters = q.sources || 8; const h = q.tier >= 2; if (h !== hrtf) { hrtf = h; Object.values(emitters).forEach(e => { if (e.live) e.live.pan.panningModel = hrtf ? 'HRTF' : 'equalpower'; }); } },
     /* a one-shot: fn(ctx, destination, buffers, startTime) builds its own short-lived nodes */

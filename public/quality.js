@@ -63,8 +63,13 @@ export function detectDevice(renderer) {
   const software = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
   const weakGpu = /Mali-(4|T|G3|G5[0-2]|G31)|Adreno \(TM\) [3-5]\d\d|PowerVR|Intel.*(HD Graphics [2-5]\d{3}|GMA|UHD Graphics 6[0-1]\d)/i.test(gpu);
   const strongGpu = /RTX|GTX|Radeon RX|Apple M\d|Apple GPU|Arc\b/i.test(gpu);
+  const ua = nav.userAgent || '', ios = /iPhone|iPad|iPod/i.test(ua) || (nav.platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1);
+  /* Safari reports 2 cores for the A9 / A10 phones (6s, SE, 7, 7 Plus) and 6 from the A11 (8, X) on: that is the cleanest way to spot the old ones.
+     They have 2 GB (3 GB on the Plus) shared between the page, Safari and the system, and WebKit ends pages that grow past about half of it. */
+  const legacyIOS = ios && touch && cores > 0 && cores <= 2;
   let start, ceiling, why;
   if (software) { start = 0; ceiling = 2; why = 'software renderer'; }
+  else if (legacyIOS) { start = 0; ceiling = 2; why = 'older iPhone (memory-safe)'; }                   // no shadow pass, 0.7x resolution, thinner grass: the governor may climb to Low
   else if (touch) {
     const weak = weakGpu || (mem && mem <= 3) || (cores && cores <= 4);
     start = weak ? 1 : 2; ceiling = weak ? 2 : 5; why = weak ? 'phone (modest)' : 'phone';           // phones start on Low; good ones may climb to Medium
@@ -72,28 +77,43 @@ export function detectDevice(renderer) {
     const weak = weakGpu || (mem && mem <= 4) || (cores && cores <= 2);
     start = weak ? 2 : strongGpu ? 6 : 5; ceiling = weak ? 5 : TOP; why = weak ? 'modest laptop' : strongGpu ? 'strong GPU' : 'laptop';
   }
-  return { touch, mem, cores, gpu, software, start, ceiling, why };
+  return { touch, mem, cores, gpu, software, ios, legacyIOS, start, ceiling, why };
+}
+
+/* Multisampling (antialias) allocates 4x colour + depth buffers for the whole canvas. Cheap on a desktop GPU, the single biggest allocation on a small phone.
+   Decided before the renderer exists: phones with few cores, any phone whose last visit was killed, and software renderers go without. */
+export function wantAntialias({ lowMemory = false } = {}) {
+  const nav = navigator, touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (nav.maxTouchPoints || 0) > 1 && /Android|iPhone|iPad|Mobile/i.test(nav.userAgent || '');
+  const cores = nav.hardwareConcurrency || 0, mem = nav.deviceMemory || 0;
+  if (lowMemory) return false;
+  if (touch && ((cores && cores <= 4) || (mem && mem <= 3))) return false;
+  return true;
 }
 
 /* ---------- the governor ---------- */
 const KEY = 'chilozworld.quality.v1';
-export function createQuality({ renderer, apply, onChange = () => {} }) {
+export function createQuality({ renderer, apply, onChange = () => {}, cap = () => null }) {
   const dev = detectDevice(renderer);
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
   const url = new URLSearchParams(location.search);
   let pick = saved.pick === 0 || saved.pick === 1 || saved.pick === 2 ? saved.pick : -1;      // -1 = Auto, else the tier the player chose
   if (url.has('q')) pick = Math.max(-1, Math.min(2, parseInt(url.get('q'), 10)));
   let adaptive = saved.adaptive !== false && url.get('gov') !== '0';
-  const ceilingOf = () => pick < 0 ? dev.ceiling : pick * STEPS + STEPS - 1;
-  let level = pick < 0 ? dev.start : Math.min(ceilingOf(), TOP);
+  const SCALES = { lighter: 0.75, auto: 1, sharper: 1.25 };
+  let scale = SCALES[saved.scale] ? saved.scale : 'auto', shadows = saved.shadows === 'off' ? 'off' : 'auto';       // player options (Settings > Display)
+  const userCeiling = () => pick < 0 ? dev.ceiling : pick * STEPS + STEPS - 1;
+  const ceilingOf = () => { const c = cap(); return c === null || c === undefined ? userCeiling() : Math.max(POTATO, Math.min(userCeiling(), c)); };   // stability.js: a phone that keeps getting killed stays under its cap
+  let level = pick < 0 ? Math.min(dev.start, ceilingOf()) : Math.min(ceilingOf(), TOP);
   let cur = null;
   const fails = {};                                             // level -> { until (s), wait (s) }
   let clock = 0, hold = 3, stuck = 0, winT = 0, winN = 0, worst = 0, slow = 0, mid = 0, good = 0, lastFps = 0;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ pick, adaptive })); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ pick, adaptive, scale, shadows })); } catch (_) {} };
 
   function set(l, why) {
     l = Math.max(POTATO, Math.min(TOP, l)); const prev = cur;
     level = l; cur = levelSettings(l, dev.touch);
+    if (scale !== 'auto') { cur.dpr = cur.dpr * SCALES[scale]; if (dev.touch) cur.dpr = Math.min(cur.dpr, 1.5); cur.dpr = Math.max(0.5, Math.min(2.5, cur.dpr)); }
+    if (shadows === 'off') cur.shadow = 0;
     apply(cur, prev); hold = 1.5; winT = winN = worst = 0; slow = mid = good = 0;
     onChange(cur, why || '');
   }
@@ -134,7 +154,12 @@ export function createQuality({ renderer, apply, onChange = () => {} }) {
       set(pick < 0 ? Math.min(dev.start, dev.ceiling) : ceilingOf(), 'picked'); if (remember) save();
     },
     setAdaptive(on, { remember = true } = {}) { adaptive = on !== false; if (remember) save(); },
+    get scale() { return scale; }, get shadows() { return shadows; },
+    setScale(k, { remember = true } = {}) { if (!SCALES[k] || k === scale) return; scale = k; if (remember) save(); if (cur) set(level, 'scale'); },
+    setShadows(k, { remember = true } = {}) { k = k === 'off' ? 'off' : 'auto'; if (k === shadows) return; shadows = k; if (remember) save(); if (cur) set(level, 'shadows'); },
+    /* stability.js lowered the cap while the game is running (never happens today, but the governor must obey it if it does) */
+    enforceCap() { if (cur && level > ceilingOf()) set(ceilingOf(), 'cap'); },
     setLevel(l) { set(l, 'manual'); },                            // console / harness
-    describe() { return { level, tier: cur && cur.name, sub: cur && cur.sub, dpr: cur && +cur.dpr.toFixed(2), pick, adaptive, ceiling: ceilingOf(), fps: +lastFps.toFixed(1), device: dev }; }
+    describe() { return { level, tier: cur && cur.name, sub: cur && cur.sub, dpr: cur && +cur.dpr.toFixed(2), pick, adaptive, scale, shadows, ceiling: ceilingOf(), cap: cap(), fps: +lastFps.toFixed(1), device: dev }; }
   };
 }

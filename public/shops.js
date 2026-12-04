@@ -21,7 +21,7 @@ const KIND_LABEL = { meal: 'Meal', drink: 'Drink', snack: 'Snack', gift: 'Gift',
 export function createEconomy({ I, inv, actions, dialogue, controls, host, toast = () => {}, worldSpots = [], underActive = () => false }) {
   const { money, bag } = inv;
   const css = el('style'); css.textContent = `
-  .sh-chip{position:absolute;left:12px;bottom:calc(196px + env(safe-area-inset-bottom,0px));z-index:6;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,14,26,.78);color:#ffe9ae;font:700 13px var(--font-ui);cursor:pointer;min-height:36px}
+  .sh-chip{border:1px solid var(--line);background:rgba(10,14,26,.78);color:#ffe9ae}
   .sh-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:44;width:min(440px,calc(100% - 24px));max-height:min(80vh,600px);overflow:auto;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(10,14,26,.95);color:var(--ink);font:500 14px var(--font-ui)}
   .sh-panel h2{margin:0 0 2px;font-size:18px;padding-right:40px}.sh-panel h3{margin:14px 0 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
   .sh-sub{opacity:.75;font-size:12.5px;margin-bottom:8px}
@@ -33,12 +33,16 @@ export function createEconomy({ I, inv, actions, dialogue, controls, host, toast
   .sh-foot{display:flex;gap:8px;margin-top:10px}.sh-empty{opacity:.6;padding:6px 2px}
   [hidden].sh-panel,[hidden].sh-chip{display:none}`;
   document.head.appendChild(css);
-  const chip = el('button', 'hud sh-chip'); chip.type = 'button'; chip.title = 'Bag (Tab)'; chip.setAttribute('aria-label', 'Open your bag');
+  const chip = el('button', 'hud dock-btn sh-chip'); chip.type = 'button'; chip.title = 'Bag (Tab)'; chip.setAttribute('aria-label', 'Open your bag');
+  chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6V5a3 3 0 0 1 6 0v1"/><rect x="4.5" y="6" width="15" height="15" rx="4.5"/><path d="M4.5 11.5h15"/><rect x="8.5" y="14.5" width="7" height="4" rx="1.5"/></svg><span class="dock-badge"></span>';          // an icon, not a label; the badge counts the kinds of item you carry
   const panel = el('div', 'sh-panel'); panel.hidden = true; panel.setAttribute('role', 'dialog');
   ['pointerdown', 'click', 'wheel', 'touchstart'].forEach(ev => panel.addEventListener(ev, x => x.stopPropagation(), { passive: true }));
-  host.append(chip, panel);
+  (document.getElementById('dock') || host).appendChild(chip); host.appendChild(panel);
   let mode = null;                                                  // { type: 'bag' } | { type: 'shop', shop, title, venue }
-  const paintChip = () => { chip.textContent = '🎒 K' + money.balance() + (bag.kinds() ? ' · ' + bag.kinds() : ''); };
+  const paintChip = () => {
+    const n = bag.kinds(); chip.querySelector('.dock-badge').textContent = n ? String(n) : '';
+    chip.setAttribute('aria-label', 'Open your bag: K' + money.balance() + ', ' + n + (n === 1 ? ' kind of item' : ' kinds of item')); chip.title = 'Bag (Tab) · K' + money.balance();
+  };
   paintChip(); money.balance();
   const release = () => { try { controls.releaseLock && controls.releaseLock(); } catch (_) { /* optional */ } };
   const close = () => { panel.hidden = true; mode = null; };

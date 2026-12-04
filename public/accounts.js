@@ -13,11 +13,13 @@ import { describeError } from './net.js';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const MODE_KEY = 'chilozworld.mode.v1';                                   // 'solo' remembered so a returning solo player is not nagged
 
-export function createAccounts({ net, avatar, homes, host, getPlayer, onSolo, onOnline, onSignedOut, onHome, onWorldEdit = null }) {
+export function createAccounts({ net, avatar, homes, host, chipHost = null, shouldResumeSolo = null, getPlayer, onSolo, onOnline, onSignedOut, onHome, onWorldEdit = null }) {
   const A = { online: false, profile: null, ready: false };
   const sheet = el('div', 'acct-sheet'); sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
   host.appendChild(sheet);
-  const chip = el('div', 'hud acct-chip'); chip.hidden = true; host.appendChild(chip);
+  const chip = el('div', 'hud acct-chip'); chip.hidden = true; (chipHost || host).appendChild(chip);
+  /* when the chip lives in Settings, its strip appears and disappears with it */
+  new MutationObserver(() => { if (chipHost) chipHost.hidden = chip.hidden; }).observe(chip, { attributes: true, attributeFilter: ['hidden'] });
   const chat = el('div', 'acct-chat'); chat.hidden = true;
   const chatLog = el('div', 'acct-log'); chatLog.setAttribute('aria-live', 'polite');
   const chatForm = el('form', 'acct-form'); chatForm.hidden = true;
@@ -185,6 +187,8 @@ export function createAccounts({ net, avatar, homes, host, getPlayer, onSolo, on
     const u = await net.init();
     if (u) return;                                                    // net.onUser fires afterSignIn
     let solo = false; try { solo = localStorage.getItem(MODE_KEY) === 'solo'; } catch (_) {}
+    /* a solo player whose page the system just threw away did not choose to leave: carry on without asking again */
+    if (solo && net.mode !== 'failed' && shouldResumeSolo && shouldResumeSolo()) { startSolo(); return; }
     if (solo && net.mode !== 'failed') { showWelcome(); return; }     // returning solo players still see the card once per visit: one click, and it is clear that nobody sees them
     showWelcome();
   }

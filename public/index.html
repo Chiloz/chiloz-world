@@ -44,11 +44,19 @@
   <canvas id="gl"></canvas>
   <canvas id="lens" aria-hidden="true"></canvas>
 
-  <div class="hud clock">
-    <div class="time" id="clock">16:30</div>
-    <div class="phase" id="phase">Golden hour</div>
+  <!-- top-left dock: one compact card (time + sky phase + your kwacha), then icon buttons (bag, journal, character, camera).
+       shops.js / quests.js / avatar.js put their buttons in #dock. Tap the card for sun, date, weather and moon. Nothing here sits over the joystick. -->
+  <div id="dock">
+    <div class="hud clock" id="clockCard" role="button" tabindex="0" aria-expanded="false" aria-controls="clockMore" title="Time and your money. Tap for the sky details.">
+      <div class="cl-t"><div class="time" id="clock">16:30</div><div class="phase" id="phase">Golden hour</div></div>
+      <span class="cl-sep" aria-hidden="true"></span>
+      <div class="money" id="money" title="Your kwacha"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg><span id="moneyAmt" aria-label="Kwacha">K0</span></div>
+    </div>
+  </div>
+  <div class="hud clock-more" id="clockMore" hidden>
     <div class="meta"><span id="sunInfo">Sun +12&deg;</span><span id="dateInfo">15.4&deg;S</span></div>
     <div class="meta sky2"><span id="wxInfo"></span><span id="moonInfo"></span></div>
+    <div class="meta" id="earnedInfo">Earned in total: K0</div>
   </div>
 
   <div id="where" class="hud" aria-live="polite"></div>
@@ -73,110 +81,179 @@
   </button>
 
   <div class="hud bar" id="panel" role="region" aria-label="Settings">
-    <button id="play" type="button" aria-label="Pause time">
-      <svg id="icoPause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-      <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
-    </button>
-    <button id="sound" type="button" aria-pressed="true" aria-label="Mute sound" title="Sound on / off">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="soundIcon" d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
-    </button>
-    <div class="scrub">
-      <label for="tod">Time of day</label>
-      <input id="tod" type="range" min="0" max="24" step="0.01" value="16.5">
-      <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <header class="set-head">
+      <button type="button" id="setBack" hidden aria-label="Back to all settings">&#8249;</button>
+      <h2 id="setTitle">Settings</h2>
+      <button type="button" id="setClose" aria-label="Close settings">&times;</button>
+    </header>
+    <div class="set-body" id="setBody">
+
+    <!-- HOME: quick controls, the account strip, then the category cards -->
+    <div id="setHome">
+      <div class="set-quick" id="setQuick" role="group" aria-label="Quick settings">
+        <div class="qb"><button id="play" type="button" aria-label="Pause time">
+          <svg id="icoPause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
+        </button><span>Time</span></div>
+        <div class="qb"><button id="sound" type="button" aria-pressed="true" aria-label="Mute sound" title="Sound on / off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="soundIcon" d="M3 9v6h4l5 5V4L7 9H3z"/></svg>
+        </button><span>Sound</span></div>
+        <div class="qb"><button id="qStick" type="button" aria-pressed="false" title="Show / hide the on-screen joystick (J)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
+        </button><span>Stick</span></div>
+        <div class="qb"><button id="qHide" type="button" aria-pressed="false" title="Hide the interface for a clean view (the gear stays)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button><span>Clean view</span></div>
+      </div>
+      <div id="setAccount" class="set-account" hidden></div>
+      <nav class="set-cats" id="setCats" aria-label="Settings categories">
+      <button type="button" class="set-cat" data-cat="display" aria-controls="sec-display"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>Display &amp; Graphics</b><small id="sum-display"></small></button>
+      <button type="button" class="set-cat" data-cat="audio" aria-controls="sec-audio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><b>Audio</b><small id="sum-audio"></small></button>
+      <button type="button" class="set-cat" data-cat="controls" aria-controls="sec-controls"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg><b>Controls</b><small id="sum-controls"></small></button>
+      <button type="button" class="set-cat" data-cat="gameplay" aria-controls="sec-gameplay"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><b>Gameplay</b><small id="sum-gameplay"></small></button>
+      <button type="button" class="set-cat" data-cat="interface" aria-controls="sec-interface"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M9 9.5V20"/></svg><b>Interface</b><small id="sum-interface"></small></button>
+      <button type="button" class="set-cat" data-cat="access" aria-controls="sec-access"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.8" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M9 21l3-6.5 3 6.5"/></svg><b>Accessibility</b><small id="sum-access"></small></button>
+      <button type="button" class="set-cat" data-cat="system" aria-controls="sec-system"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg><b>System</b><small id="sum-system"></small></button>
+      </nav>
     </div>
-    <div class="tele" role="group" aria-label="Go to">
-      <button type="button" class="chip" id="goHouse" title="Go to YOUR house, the Expensive House (H) - Shift+H goes inside">My house</button>
-      <button type="button" class="chip" id="goPark" title="Go to the park and lake (P)">Park &amp; lake</button>
-      <button type="button" class="chip" id="goTown" title="Go to the town centre (T)">Town</button>
-      <button type="button" class="chip" id="goCity" title="Go to KOPALA city, the skyscrapers (N)">KOPALA City</button>
-      <button type="button" class="chip" id="goBeach" title="Go to Samfya Beach (O)">Samfya Beach</button>
-      <button type="button" class="chip" id="goHotel" title="Go to the JOKACHI Grand hotel (I)">Hotel</button>
-      <button type="button" class="chip" id="goMountain" title="Go to the foot of the mountain trail (U)">Mountain</button>
-      <button type="button" class="chip" id="goHollow" title="Go to the haunted woods, if you dare (Y)">The Hollow</button>
-      <button type="button" class="chip" id="goMall" title="Go to Riverdale Mall (K)">Mall</button>
-      <button type="button" class="chip" id="goCabin" title="Visit the log cabins in the woods (B) - press again for the next one">Cabins</button>
-      <button type="button" class="chip" id="goCoffee" title="Go to the coffee shop (C)">Coffee shop</button>
+
+    <!-- DISPLAY & GRAPHICS -->
+    <section class="set-sec" id="sec-display" data-cat="display" hidden>
+      <label class="set-row"><span>Graphics quality</span>
+        <select id="quality">
+          <option value="-1" selected>Auto (adapts to this device)</option>
+          <option value="0">Low (phones)</option>
+          <option value="1">Medium</option>
+          <option value="2">High</option>
+        </select></label>
+      <label class="set-row"><span>Resolution<small>Lighter saves battery and heat</small></span>
+        <select id="resScale"><option value="lighter">Lighter</option><option value="auto" selected>Auto</option><option value="sharper">Sharper</option></select></label>
+      <label class="set-row"><span>Shadows</span>
+        <select id="shadowMode"><option value="auto" selected>Auto</option><option value="off">Off</option></select></label>
+      <label class="set-row"><span>Frame rate<small>30 runs cooler on older phones</small></span>
+        <select id="fpsCap"><option value="auto" selected>Smooth (screen rate)</option><option value="30">Battery saver (30)</option></select></label>
+      <label class="set-row"><span>Residents shown nearby</span>
+        <select id="npcMode">
+          <option value="0">Off</option>
+          <option value="8">Few</option>
+          <option value="16">Normal</option>
+          <option value="99" selected>Auto (as many as runs smoothly)</option>
+        </select></label>
+      <label class="set-row check"><span>Constellations &amp; star names</span><input type="checkbox" id="guides" role="switch"></label>
+    </section>
+
+    <!-- AUDIO -->
+    <section class="set-sec" id="sec-audio" data-cat="audio" hidden>
+      <fieldset class="snd" id="soundBox">
+        <legend>Volume</legend>
+        <label>Master <input id="volMaster" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Master volume"></label>
+        <label>Nature <input id="volAmbience" type="range" min="0" max="1" step="0.01" value="1" aria-label="Ambience volume: wind, water, birds"></label>
+        <label>Effects <input id="volSfx" type="range" min="0" max="1" step="0.01" value="1" aria-label="Effects volume: footsteps, splashes"></label>
+        <label>Voices <input id="volVoice" type="range" min="0" max="1" step="0.01" value="1" aria-label="Voices volume"></label>
+      </fieldset>
+      <p class="set-note">The speaker button on the main settings page mutes everything.</p>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="set-sec" id="sec-controls" data-cat="controls" hidden>
+      <label class="set-row"><span>On-screen joystick<small>Left side</small></span>
+        <select id="stickMode"><option value="0" selected>Off</option><option value="1">On</option></select></label>
+      <label class="set-row"><span>Joystick size</span>
+        <select id="stickSize"><option value="s">Small</option><option value="m" selected>Medium</option><option value="l">Large</option></select></label>
+      <label class="set-row"><span>Look (trackpad / mouse)</span>
+        <select id="lookMode"><option value="move" selected>Move your finger (click once)</option><option value="drag">Click &amp; drag</option></select></label>
+      <label class="set-row"><span>Look speed</span><input id="lookSens" type="range" min="0.3" max="2.5" step="0.05" value="1" aria-label="Look speed"></label>
+    </section>
+
+    <!-- GAMEPLAY -->
+    <section class="set-sec" id="sec-gameplay" data-cat="gameplay" hidden>
+      <h3 class="set-h">Travel</h3>
+      <div class="tele" role="group" aria-label="Go to">
+        <button type="button" class="chip" id="goHouse" title="Go to YOUR house, the Expensive House (H) - Shift+H goes inside">My house</button>
+        <button type="button" class="chip" id="goPark" title="Go to the park and lake (P)">Park &amp; lake</button>
+        <button type="button" class="chip" id="goTown" title="Go to the town centre (T)">Town</button>
+        <button type="button" class="chip" id="goCity" title="Go to KOPALA city, the skyscrapers (N)">KOPALA City</button>
+        <button type="button" class="chip" id="goBeach" title="Go to Samfya Beach (O)">Samfya Beach</button>
+        <button type="button" class="chip" id="goHotel" title="Go to the JOKACHI Grand hotel (I)">Hotel</button>
+        <button type="button" class="chip" id="goMountain" title="Go to the foot of the mountain trail (U)">Mountain</button>
+        <button type="button" class="chip" id="goHollow" title="Go to the haunted woods, if you dare (Y)">The Hollow</button>
+        <button type="button" class="chip" id="goMall" title="Go to Riverdale Mall (K)">Mall</button>
+        <button type="button" class="chip" id="goCabin" title="Visit the log cabins in the woods (B) - press again for the next one">Cabins</button>
+        <button type="button" class="chip" id="goCoffee" title="Go to the coffee shop (C)">Coffee shop</button>
+      </div>
+      <h3 class="set-h">Time &amp; sky</h3>
+      <div class="scrub">
+        <label for="tod">Time of day</label>
+        <input id="tod" type="range" min="0" max="24" step="0.01" value="16.5">
+        <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      </div>
+      <label class="set-row"><span>Day length</span>
+        <select id="dayLen">
+          <option value="5">5 min = 24 h (fast)</option>
+          <option value="12">12 min = 24 h</option>
+          <option value="24" selected>24 min = 24 h</option>
+          <option value="48">48 min = 24 h (slow)</option>
+        </select></label>
+      <label class="set-row"><span>Time speed</span>
+        <select id="speed"><option value="0.5">0.5&times;</option><option value="1" selected>1&times;</option><option value="2">2&times;</option><option value="5">5&times;</option></select></label>
+      <label class="set-row"><span>Date &amp; season</span>
+        <select id="calendar">
+          <option value="real" selected>Today's real date</option>
+          <option value="fixed:01-15">Mid rains (15 Jan)</option>
+          <option value="fixed:07-15">Cool dry (15 Jul)</option>
+          <option value="fixed:10-08">Hot dry (8 Oct)</option>
+        </select></label>
+      <label class="set-row"><span>Sky weather</span>
+        <select id="skyWx">
+          <option value="auto" selected>Automatic (follows the season)</option>
+          <option value="clear">Clear</option>
+          <option value="cloudy">Cloudy</option>
+          <option value="rain">Rain</option>
+          <option value="storm">Thunderstorm</option>
+        </select></label>
+      <fieldset class="snd" id="ownerClock" hidden>
+        <legend>Shared clock (owners)</legend>
+        <label>Day length <select aria-label="Real minutes per game day for everyone online"><option value="5">5 min</option><option value="12">12 min</option><option value="24" selected>24 min</option><option value="48">48 min</option></select></label>
+        <label>Set the hour to <input type="number" min="0" max="23.99" step="0.25" placeholder="now" aria-label="Hour of the day for everyone, 0 to 24"></label>
+        <button type="button" class="chip">Apply for everyone</button><span class="msg" role="status"></span>
+      </fieldset>
+      <h3 class="set-h">Saving</h3>
+      <label class="set-row check"><span>Start where I left off<small>After a restart or when the phone reloads the page</small></span><input type="checkbox" id="uiResume" role="switch"></label>
+    </section>
+
+    <!-- INTERFACE -->
+    <section class="set-sec" id="sec-interface" data-cat="interface" hidden>
+      <label class="set-row"><span>Minimap</span>
+        <select id="uiMap"><option value="on">Normal</option><option value="small">Small</option><option value="off">Off</option></select></label>
+      <label class="set-row check"><span>Sky details on the clock<small>Sun, date, weather and moon, always open</small></span><input type="checkbox" id="uiClockMore" role="switch"></label>
+      <label class="set-row check"><span>Control hints</span><input type="checkbox" id="uiHints" role="switch"></label>
+      <label class="set-row check"><span>Names above residents</span><input type="checkbox" id="uiTags" role="switch"></label>
+    </section>
+
+    <!-- ACCESSIBILITY -->
+    <section class="set-sec" id="sec-access" data-cat="access" hidden>
+      <label class="set-row"><span>Interface size<small>Buttons, text and menus</small></span>
+        <select id="uiScale"><option value="1">Normal</option><option value="1.15">Large</option><option value="1.3">Extra large</option></select></label>
+      <label class="set-row check"><span>High contrast<small>Solid panels, brighter outlines</small></span><input type="checkbox" id="uiContrast" role="switch"></label>
+      <label class="set-row"><span>Motion</span>
+        <select id="uiMotion"><option value="auto">Follow my device</option><option value="reduce">Reduce motion</option></select></label>
+    </section>
+
+    <!-- SYSTEM -->
+    <section class="set-sec" id="sec-system" data-cat="system" hidden>
+      <h3 class="set-h">Performance</h3>
+      <dl class="perf" id="perfList" aria-live="off"></dl>
+      <div id="appHost"></div>
+      <h3 class="set-h">Troubleshooting</h3>
+      <div class="set-actions">
+        <button type="button" class="chip" id="sysRepair" title="Removes the saved app files and reloads. Your progress and settings stay.">Repair app files</button>
+        <button type="button" class="chip" id="sysReset" title="Puts graphics, controls, interface and accessibility settings back to their defaults">Reset these settings</button>
+      </div>
+      <p class="set-note" id="sysMsg" role="status"></p>
+      <p class="set-note credit">River and city wind recordings: klankbeeld (freesound.org)</p>
+    </section>
+
     </div>
-    <p style="margin:6px 0;font-size:11px;opacity:.6">River and city wind recordings: klankbeeld (freesound.org)</p>
-    <label class="sel">Day length
-      <select id="dayLen">
-        <option value="5">5 min = 24 h (fast)</option>
-        <option value="12">12 min = 24 h</option>
-        <option value="24" selected>24 min = 24 h</option>
-        <option value="48">48 min = 24 h (slow)</option>
-      </select>
-    </label>
-    <label class="sel">Date &amp; season
-      <select id="calendar">
-        <option value="real" selected>Today's real date</option>
-        <option value="fixed:01-15">Mid rains (15 Jan)</option>
-        <option value="fixed:07-15">Cool dry (15 Jul)</option>
-        <option value="fixed:10-08">Hot dry (8 Oct)</option>
-      </select>
-    </label>
-    <label class="sel">Sky weather
-      <select id="skyWx">
-        <option value="auto" selected>Automatic (follows the season)</option>
-        <option value="clear">Clear</option>
-        <option value="cloudy">Cloudy</option>
-        <option value="rain">Rain</option>
-        <option value="storm">Thunderstorm</option>
-      </select>
-    </label>
-    <label class="sel row"><input type="checkbox" id="guides"> Show constellations &amp; star names</label>
-    <label class="sel">Time speed
-      <select id="speed">
-        <option value="0.5">0.5&times;</option>
-        <option value="1" selected>1&times;</option>
-        <option value="2">2&times;</option>
-        <option value="5">5&times;</option>
-      </select>
-    </label>
-    <label class="sel">Look (trackpad / mouse)
-      <select id="lookMode">
-        <option value="move" selected>Just move your finger (click once to start)</option>
-        <option value="drag">Click &amp; drag</option>
-      </select>
-    </label>
-    <label class="sel">Look speed
-      <input id="lookSens" type="range" min="0.3" max="2.5" step="0.05" value="1" aria-label="Look speed">
-    </label>
-    <label class="sel">On-screen joystick (left side)
-      <select id="stickMode">
-        <option value="0" selected>Off</option>
-        <option value="1">On</option>
-      </select>
-    </label>
-    <label class="sel">Residents (NPCs) shown nearby
-      <select id="npcMode">
-        <option value="0">Off</option>
-        <option value="8">Few</option>
-        <option value="16">Normal</option>
-        <option value="99" selected>Auto (as many as runs smoothly)</option>
-      </select>
-    </label>
-    <label class="sel">Graphics
-      <select id="quality">
-        <option value="-1" selected>Auto (adapts to this device)</option>
-        <option value="0">Low (phones)</option>
-        <option value="1">Medium</option>
-        <option value="2">High</option>
-      </select>
-    </label>
-    <fieldset class="snd" id="ownerClock" hidden>
-      <legend>Shared clock (owners)</legend>
-      <label>Day length <select aria-label="Real minutes per game day for everyone online"><option value="5">5 min</option><option value="12">12 min</option><option value="24" selected>24 min</option><option value="48">48 min</option></select></label>
-      <label>Set the hour to <input type="number" min="0" max="23.99" step="0.25" placeholder="now" aria-label="Hour of the day for everyone, 0 to 24"></label>
-      <button type="button" class="chip">Apply for everyone</button><span class="msg" role="status"></span>
-    </fieldset>
-    <fieldset class="snd" id="soundBox">
-      <legend>Sound</legend>
-      <label>Volume <input id="volMaster" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Master volume"></label>
-      <label>Nature <input id="volAmbience" type="range" min="0" max="1" step="0.01" value="1" aria-label="Ambience volume: wind, water, birds"></label>
-      <label>Effects <input id="volSfx" type="range" min="0" max="1" step="0.01" value="1" aria-label="Effects volume: footsteps, splashes"></label>
-      <label>Voices <input id="volVoice" type="range" min="0" max="1" step="0.01" value="1" aria-label="Voices volume"></label>
-    </fieldset>
   </div>
 
   <div id="loading" role="status" aria-live="polite">
@@ -189,10 +266,34 @@
   </div>
 </div>
 
+
+<!-- Phones are landscape-only. In portrait this covers everything and the game is paused underneath (orient.js + main.js);
+     turning the phone back resumes exactly where you were. Desktops and tablets never see it. -->
+<div id="rotate" role="alertdialog" aria-modal="true" aria-labelledby="rotTitle" aria-describedby="rotText" hidden>
+  <div class="rot-card">
+    <svg class="rot-art" viewBox="0 0 160 130" aria-hidden="true" focusable="false">
+      <path class="rot-arc" d="M118 24a56 56 0 0 1 22 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path class="rot-arc" d="M140 64l-8-8m8 8l8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="rot-phone">
+        <rect x="53" y="12" width="54" height="106" rx="11" fill="#0d1a14" stroke="#f2b84b" stroke-width="3"/>
+        <rect x="59" y="24" width="42" height="82" rx="4" fill="#1d3a2c"/>
+        <path d="M59 86l13-17 9 11 7-8 13 14v10H59z" fill="#2f6b4a"/>
+        <circle cx="87" cy="42" r="6" fill="#f2b84b"/>
+        <rect x="71" y="17" width="18" height="3" rx="1.5" fill="#f2b84b" opacity=".6"/>
+      </g>
+    </svg>
+    <h2 id="rotTitle">Turn your phone sideways</h2>
+    <p id="rotText">Chiloz World is a landscape game. Rotate your phone and it carries on right where you were.</p>
+    <button type="button" id="rotLock" class="rot-btn" hidden>Go full screen and lock landscape</button>
+    <p class="rot-tip" id="rotTip" hidden>Nothing happens? Open Control Center and switch off <b>Portrait Orientation Lock</b>.</p>
+  </div>
+</div>
+
 <!-- Three.js r128 as a global (CDN, with a local copy as fallback). Modules read it as `THREE`.
      Modules need to be served over http(s):  python3 -m http.server  /  npx serve -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
+<script type="module" src="orient.js"></script>
 <script type="module" src="main.js"></script>
 <script type="module" src="pwa.js"></script>
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;background:#04060c;color:#eaf0ff;font:16px system-ui">Chiloz World needs JavaScript.</p></noscript>

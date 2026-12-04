@@ -42,8 +42,9 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
   /* ---------------- selection / HUD ---------------- */
   const bar = document.createElement('div'); bar.id = 'camBar'; bar.className = 'hud';
   bar.innerHTML = '<button type="button" id="charBtn" title="Change character (X)"><span id="charIco">&#9679;</span><span id="charName">Character</span></button>' +
+    '<button type="button" id="camToggle" aria-expanded="false" aria-controls="camSeg" title="Camera view (1 / 2 / 3)" aria-label="Camera view"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
     '<div class="seg" id="camSeg" role="group" aria-label="Camera view"><button type="button" data-cam="follow" title="Follow camera (1)">Follow</button><button type="button" data-cam="eye" title="Eye view (2)">Eye</button><button type="button" data-cam="side" title="Side view (3)">Side</button></div>';
-  stage.appendChild(bar);
+  bar.style.order = '4'; (document.getElementById('dock') || stage).appendChild(bar);
   const sel = document.createElement('div'); sel.id = 'charSelect'; sel.className = 'hud'; sel.hidden = true;
   sel.setAttribute('role', 'dialog'); sel.setAttribute('aria-label', 'Choose your character');
   sel.innerHTML = '<div class="cs-in"><h2>Who are you today?</h2><p>Pick a character to walk around as, or keep the plain camera. You can change any time with <kbd>X</kbd>.</p>' +
@@ -90,7 +91,10 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
     else if (e.code === 'Escape' && S.char) closeSelect(); e.stopPropagation();
   });
   $('charBtn').addEventListener('click', e => { e.stopPropagation(); openSelect(); });
-  bar.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setCam(b.dataset.cam); stage.focus({ preventScroll: true }); }));
+  const camToggle = $('camToggle'), setCamOpen = o => { bar.classList.toggle('open', o); camToggle.setAttribute('aria-expanded', String(o)); };
+  camToggle.addEventListener('click', e => { e.stopPropagation(); setCamOpen(!bar.classList.contains('open')); });
+  document.addEventListener('pointerdown', e => { if (bar.classList.contains('open') && !e.target.closest('#camBar')) setCamOpen(false); }, true);
+  bar.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setCam(b.dataset.cam); setCamOpen(false); stage.focus({ preventScroll: true }); }));
 
   function syncUi() {
     const has = S.char && S.char !== 'camera';
@@ -98,7 +102,7 @@ export function createAvatar({ scene, camera, stage, controls, hud, detail: deta
     $('charName').textContent = has ? dsc.name : 'Camera';
     $('charIco').textContent = !has ? '\u{1F441}' : dsc.species === 'bunny' ? '\u{1F430}' : '\u{1F427}';
     sel.querySelectorAll('.cs-card[data-char]').forEach(b => { const k = b.dataset.char; b.hidden = k === 'camera' ? !rules.camera : !rules.main.includes(k); });
-    $('camSeg').hidden = !has;
+    $('camSeg').hidden = !has; camToggle.hidden = !has; if (!has) setCamOpen(false);
     bar.querySelectorAll('[data-cam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === S.cam)));
     stage.dataset.cam = has ? S.cam : 'camera';
   }
