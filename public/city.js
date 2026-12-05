@@ -1,8 +1,10 @@
-/* city.js: NEW CITY, 15 buildings: 3 from the Downtown City MegaKit and 12 built in citytowers.js (Phase 8). Packed by tools/glb/packcity.mjs.
+/* city.js: KOPALA City, 15 buildings: 3 from the Downtown City MegaKit and 12 built in citytowers.js (Phase 8). Packed by tools/glb/packcity.mjs.
+   2026-12-05: the whole layout is in cityplan.js; CITY is the centre of the ring road and everything here is relative to it.
    .glb files are cached immutable for a year: any change to the model needs a NEW file name (v3, v4...).
    Loads after the world is playable; if it fails there is just an empty paved square. ?city=0 turns it off. */
-export const CITY = { x: 10, z: -155 };             // front line of the middle row, facing south; the plaza is in townplan.js
+import { CITY_C } from './cityplan.js';
 import { createTowers } from './citytowers.js';
+export const CITY = CITY_C;                          // centre of the ring road; positions below are relative to it
 import { createFinTower } from './fintower.js';
 
 const BASE = 'assets/models/city/';
@@ -24,7 +26,7 @@ export function createCity({ scene, terrainH, colliders }) {
     if (!THREE.GLTFLoader) await script('vendor/GLTFLoader.js');
     const [info, gltf] = await Promise.all([
       fetch(BASE + 'city.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('city.json ' + r.status); return r.json(); }),
-      new Promise((res, rej) => new THREE.GLTFLoader().load(BASE + 'city_v2.glb', res, undefined, rej))
+      new Promise((res, rej) => new THREE.GLTFLoader().load(BASE + 'city_v3.glb', res, undefined, rej))
     ]);
     const y = terrainH(CITY.x, CITY.z) + 0.04;
     gltf.scene.traverse(o => {

@@ -22,7 +22,7 @@ const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967
 /* named places: centre + half size of the area that counts as "being there" */
 const PLACES = [
   { id: 'city',   name: 'KOPALA city centre',  x: CITY_PAD.x, z: CITY_PAD.z, hx: CITY_PAD.hx, hz: CITY_PAD.hz, coins: 12 },
-  { id: 'tower',  name: 'FIN TOWER plaza',     x: FIN_TOWER.x, z: FIN_TOWER.z + 24, hx: 40, hz: 18, coins: 6 },
+  { id: 'tower',  name: 'FIN TOWER plaza',     x: FIN_TOWER.x, z: FIN_TOWER.z - 24, hx: 40, hz: 18, coins: 6 },   // the court in front of FIN's entrance (it faces north)
   { id: 'town',   name: 'Mini Town',           x: TOWN_PAD.x, z: TOWN_PAD.z, hx: TOWN_PAD.hx, hz: TOWN_PAD.hz, coins: 14 },
   { id: 'mall',   name: 'the Mall',            x: MALL.land.x, z: MALL.land.z, hx: MALL.land.hx, hz: MALL.land.hz, coins: 8 },
   { id: 'coffee', name: 'the Coffee Shop',     x: COFFEE.site.x, z: COFFEE.site.z, hx: COFFEE.site.hx, hz: COFFEE.site.hz, coins: 5 },

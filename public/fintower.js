@@ -12,7 +12,7 @@ const URL = 'assets/models/buildings/chiloz-tower/exterior_v1.glb';
 const script = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
 
 /* collider boxes in model space (centre, size), copied from the GLB `Colliders` group; the GLB is read again once loaded and wins if it differs */
-const COLS = [
+export const FIN_COLS = [
   ['COL_PODIUM', 0, 3.6, 0, 56, 7.2, 36], ['COL_WING_L', -36, 1.8, 6, 16, 3.6, 24], ['COL_WING_R', 35, 3.6, 1, 14, 7.2, 22], ['COL_CORE', 0, 9, -3, 15, 3.6, 13],
   ['COL_SHAFT', 0, 36, -3, 29, 50.4, 26], ['COL_CROWN', 0, 65, -3, 30.8, 7.2, 27.8], ['COL_CANOPY_COLUMN_L', -6.4, 1.95, 24.8, 0.7, 3.9, 0.7], ['COL_CANOPY_COLUMN_R', 6.4, 1.95, 24.8, 0.7, 3.9, 0.7]
 ];
@@ -28,11 +28,11 @@ export function createFinTower({ scene, terrainH, colliders }) {
   const status = { loaded: false, fallback: false, error: '', tris: 0, colliders: 0 };
   let mine = [], tower = null, night = 0;
   const addCols = list => { mine.forEach(m => { const i = colliders.indexOf(m); if (i >= 0) colliders.splice(i, 1); }); mine = list; list.forEach(m => colliders.push(m)); status.colliders = list.length; };
-  addCols(COLS.map(([, cx, , cz, sx, , sz]) => box(cx, cz, sx, sz)));            // solid from the first frame, whether or not the model arrives
+  addCols(FIN_COLS.map(([, cx, , cz, sx, , sz]) => box(cx, cz, sx, sz)));            // solid from the first frame, whether or not the model arrives
 
   function fallbackMassing() {
     const m = new THREE.MeshLambertMaterial({ color: 0x8a96a2 }), g = new THREE.Group(); g.name = 'FIN_TOWER_fallback';
-    COLS.slice(0, 6).forEach(([, cx, cy, cz, sx, sy, sz]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(cx, cy, cz); g.add(b); });
+    FIN_COLS.slice(0, 6).forEach(([, cx, cy, cz, sx, sy, sz]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); b.position.set(cx, cy, cz); g.add(b); });
     group.add(g); status.fallback = true;
   }
 
@@ -90,7 +90,7 @@ export function createFinTower({ scene, terrainH, colliders }) {
     const cols = tower.getObjectByName('Colliders'), anchors = tower.getObjectByName('Anchors');
     if (cols) {                                            // the model's own boxes are the truth
       const list = []; cols.children.forEach(n => { const z = n.userData && n.userData.size; if (z && n.userData.type === 'box') list.push(box(n.position.x, n.position.z, z[0], z[2])); });
-      if (list.length === COLS.length) addCols(list);
+      if (list.length === FIN_COLS.length) addCols(list);
       cols.visible = false;
     }
     if (anchors) anchors.visible = false;

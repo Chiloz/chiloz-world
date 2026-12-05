@@ -14,6 +14,7 @@ import { mulberry32, clamp } from './config.js';
 import { baseH, parkHeight } from './parkfield.js';
 import { HOUSES } from './housedata.js';
 import * as L from './layout.js';
+import * as CP from './cityplan.js';
 
 export const STREET = { halfW: 3.6, walk: 1.8 };          // tarmac half width + pavement width
 export const LANE = { halfW: 2.2 };                        // dirt ("murram") lanes
@@ -111,7 +112,7 @@ const PLAZAS = [
   { x: -46, z: 17, hx: 8.5, hz: 10.5, tex: 'plaza' },           // fuel forecourt
   { x: -188, z: -122, hx: 17, hz: 8, tex: 'yard' },             // school yard
   { x: -85, z: -90.5, hx: 9, hz: 2.2, tex: 'plaza' },           // church forecourt strip
-  { x: 20, z: -144, hx: 82, hz: 76, tex: 'plaza', fixed: true }  // KOPALA CITY (city.js), final coordinates
+  { x: CP.PLAZA.x, z: CP.PLAZA.z, hx: CP.PLAZA.hx, hz: CP.PLAZA.hz, tex: 'plaza', fixed: true }  // KOPALA CITY: the whole district inside the ring road (cityplan.js)
 ];
 
 /* ---------------- the plan ---------------- */

@@ -145,9 +145,9 @@ ok(/josaphatkychiloz@gmail\.com/.test(rules) && /spikesam019@gmail\.com/.test(ru
 {
   const L = await import('../public/layout.js'); const { JOKACHI_TOWER: T, CITY_Y } = L, TY = CITY_Y + 0.04, dm = v => Math.round(v * 10);
   const f24 = TY + A.elevOf(24);
-  ok(dm(T.x - 13.5) === 105 && dm(T.x + 13.5) === 375 && dm(T.z - 13.5) === -1685 && dm(T.z + 13.5) === -1415, 'rules: x/z box is the tower centre +-13.5 m');
+  ok(dm(T.x - 13.5) === 65 && dm(T.x + 13.5) === 335 && dm(T.z - 13.5) === -1855 && dm(T.z + 13.5) === -1585, 'rules: x/z box is the tower centre +-13.5 m');
   ok(1085 <= dm(f24 - 0.2) && 1135 < dm(TY + A.elevOf(25)) && 1135 > dm(f24 + 4), 'rules: y band covers floor 24 feet (' + f24.toFixed(2) + ' m) up to just under the roof');
-  for (const n of ['105', '375', '-1685', '-1415', '1085', '1135']) ok(rules.includes(' ' + n + ' ') || rules.includes(' ' + n + ')') || rules.includes('< ' + n) || rules.includes('> ' + n), 'rules contain ' + n);
+  for (const n of ['65', '335', '-1855', '-1585', '1085', '1135']) ok(rules.includes(' ' + n + ' ') || rules.includes(' ' + n + ')') || rules.includes('< ' + n) || rules.includes('> ' + n), 'rules contain ' + n);
 }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

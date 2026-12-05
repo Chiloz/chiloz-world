@@ -2,7 +2,7 @@
 
 Package: `incoming/JOKACHI_TOWER_ASSET/` (kept as supplied). Baked for the game by `python3 tools/towerbake.py` into `public/assets/models/jokachi-tower/` (immutable `_v1` names).
 
-**Where:** world (24, -155), entrance faces south onto the court in front of FIN TOWER (FIN's entrance faces north: the two doors face each other). City pad grown to x -64..104, z -222..-66 (`layout.js` CITY_PAD, JOKACHI_TOWER), paved by townplan. Moved to make room (citytowers.js `moved()`): teal tower, blue office block, twin slabs, pharmacy, tailor. The KOPALA CITY gantry now stands south of FIN on the south road. Teleport (N / Go city) lands on the court at (24, -113.5) facing the door, clear of FIN's footprint.
+**Where (moved 2026-12-05, see docs/CITY.md): world (20, -172); originally (24, -155).**   entrance faces south onto the court in front of FIN TOWER (FIN's entrance faces north: the two doors face each other). City pad grown to x -64..104, z -222..-66 (`layout.js` CITY_PAD, JOKACHI_TOWER), paved by townplan. Moved to make room (citytowers.js `moved()`): teal tower, blue office block, twin slabs, pharmacy, tailor. The KOPALA CITY gantry now stands south of FIN on the south road. Teleport (N / Go city) lands on the court at (24, -113.5) facing the door, clear of FIN's footprint.
 
 **Code:** `jokachitower.js` (runtime), `towercol.js` (pure collision), `toweraccess.js` (pure access rules), `tools/towertest.mjs` (128 checks), rules in `database.rules.json` (+ cases in `tools/rules.cases.mjs`).
 

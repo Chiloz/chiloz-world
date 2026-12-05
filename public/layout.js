@@ -17,6 +17,7 @@ import { baseH, parkHeight, streamNearest, LC } from './parkfield.js';
 import { POOL } from './villaplan.js';
 import * as TP from './townplan.js';
 import { inWilds, wildNoTree, glslWildClear } from './wilds.js';
+import * as CP from './cityplan.js';
 
 /* ---------- the coffee shop site ---------- */
 /* Local frame of the shop (like the house): +Z = front (street side), +X = right seen from the front.
@@ -70,14 +71,16 @@ export const TERRAIN_HOLES = [Object.assign({}, HOTEL_POOL), (() => { const t = 
 /* ---------- Phase 2: the town pad and the football-ground pad (flat terrain, JS + GLSL twins) ---------- */
 export const TOWN_PAD = { x: -201, z: 110, hx: 90, hz: 100, blend: 22 };   // MINI TOWN (south-west)
 export const TOWN_Y = (() => { let s = 0, n = 0; for (let x = -281; x <= -121; x += 20) for (let z = 20; z <= 200; z += 20) { s += baseH(x, z); n++; } return s / n; })();   // mean of the hills under it
-export const CITY_PAD = { x: 20, z: -144, hx: 84, hz: 78, blend: 12 };      // KOPALA City: the downtown blocks, JOKACHI TOWER and the lawn-free apron FIN TOWER stands on (2026-12-03: grown from 66x46 so the whole centre is one paved district)
+/* KOPALA City: everything below comes from cityplan.js (the 2026-12-05 reorganisation): the pad is the whole district inside the ring road, JOKACHI TOWER and FIN TOWER
+   stand on one north-south axis (x 20) with their entrances facing each other across the court. CITY_Y stays the old sample so floor heights (and the database rules' y band) do not move. */
+export const CITY_PAD = CP.PAD;
 export const CITY_Y = baseH(10, -160);
-/* JOKACHI TOWER (incoming/JOKACHI_TOWER_ASSET, baked to assets/models/jokachi-tower/): plan centre on the city's middle row, entrance (+Z) facing south onto the court and FIN TOWER. */
-export const JOKACHI_TOWER = { x: 24, z: -155, rot: 0, name: 'JOKACHI TOWER', radius: 27.2 };
-/* FIN TOWER (fintower.js): origin = centre of the podium at ground level, turned half a circle so the entrance faces NORTH onto the city plaza.
-   It sits on the free land between the plaza (pad edge z -114) and the south city road (z -60). FIN_FOOT = its footprint plus 2.5 m, kept clear of trees, grass and scatter. */
-export const FIN_TOWER = { x: 10, z: -86, rot: Math.PI, name: 'FIN TOWER' };
-export const FIN_FOOT = { x: 11, z: -88.75, hx: 45.5, hz: 25.25 };
+/* JOKACHI TOWER (incoming/JOKACHI_TOWER_ASSET, baked to assets/models/jokachi-tower/): plan centre in the north of the civic block, entrance (+Z) facing south onto the court and FIN TOWER. */
+export const JOKACHI_TOWER = { x: CP.TOWER.x, z: CP.TOWER.z, rot: 0, name: 'JOKACHI TOWER', radius: CP.TOWER.radius };
+/* FIN TOWER (fintower.js): origin = centre of the podium at ground level, turned half a circle so the entrance faces NORTH onto the court.
+   FIN_FOOT = its footprint plus 2.5 m, kept clear of trees, grass and scatter. */
+export const FIN_TOWER = { x: CP.FIN.x, z: CP.FIN.z, rot: CP.FIN.rot, name: 'FIN TOWER' };
+export const FIN_FOOT = CP.FIN_FOOT;
 export const SPORT_PAD = { x: -200, z: -110, hx: 58, hz: 44, blend: 16 };
 export const SPORT_Y = baseH(-200, -110);
 const boxMask = (P, x, z) => { const dx = Math.max(Math.abs(x - P.x) - P.hx, 0), dz = Math.max(Math.abs(z - P.z) - P.hz, 0); return 1 - smooth(0, P.blend, Math.hypot(dx, dz)); };

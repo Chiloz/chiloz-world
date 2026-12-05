@@ -43,6 +43,7 @@ import { createGroundCover } from './groundcover.js';
 import { createJokachiTower } from './jokachitower.js';                           // JOKACHI TOWER: 26 streamed levels, lift, stairs, owners' floor
 import { playerActor, guestActor } from './toweraccess.js';
 import { createCity, CITY } from './city.js';                                  // Phase 8: city block
+import { SPAWN as CITY_SPAWN } from './cityplan.js';
 import { createWildlife } from './wildlife.js';                          // Phase 7: animals + statue
 import { createLeaves } from './leaves.js';
 import { createWeather } from './weather.js';
@@ -475,7 +476,7 @@ async function boot() {
   function goTown() { const sp = town.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goCoffee() { controls.teleport(coffee.spawn.x, coffee.spawn.z); controls.setLook(coffee.spawn.yaw, coffee.spawn.pitch); }
   /* the court in front of JOKACHI TOWER, between its canopy and FIN TOWER's podium, facing the door (it used to drop you inside FIN TOWER's footprint) */
-  function goCity() { controls.teleport(24, -113.5); controls.setLook(0, 0.08); }
+  function goCity() { controls.teleport(CITY_SPAWN.x, CITY_SPAWN.z); controls.setLook(0, 0.08); }   // mid-court, facing JOKACHI's door (cityplan.js)
   function goMountain() { const sp = mountain.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goHollow() { const sp = hollow.spawn; controls.teleport(sp.x, sp.z); controls.setLook(sp.yaw, sp.pitch); }
   function goBeach() { controls.teleport(beach.spawn.x, beach.spawn.z); controls.setLook(beach.spawn.yaw, beach.spawn.pitch); }
@@ -569,7 +570,7 @@ async function boot() {
     homes.setVillaLocked(!net.user.owner); net.startPresence(); refreshOwner();
     const ok = v => Number.isFinite(v) && Math.abs(v) <= 499;
     /* the whole map was rearranged: a spot saved before that could be inside a building now, so start those players at home */
-    const MAP_MOVED = Date.UTC(2026, 11, 2), fresh = Number(prof.updatedAt) > MAP_MOVED;
+    const MAP_MOVED = Date.UTC(2026, 11, 5), fresh = Number(prof.updatedAt) > MAP_MOVED;
     let sp = null;
     if (!isNew && fresh && ok(prof.lastX) && ok(prof.lastZ) && (net.user.owner || !homes.insideVilla(prof.lastX, prof.lastZ))) sp = { x: prof.lastX, z: prof.lastZ, yaw: controls.yaw, pitch: 0 };
     if (!sp) goHouse(false); else { controls.teleport(sp.x, sp.z); }
