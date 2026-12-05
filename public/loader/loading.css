@@ -1,0 +1,115 @@
+/* Chiloz World loading screen. Everything is scoped to #loading and uses the ld- prefix so it cannot touch the game's own styles. */
+#loading{--ld-glow:#38c8ff;--ld-gold:#ffc83d;position:absolute;inset:0;z-index:20;overflow:hidden;background:linear-gradient(#1f7fe0,#0b2a5b);color:#fff;font-family:ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+#loading *{box-sizing:border-box}
+#loading.ld-live{opacity:1;pointer-events:auto;transition:opacity .9s ease,transform .9s ease}
+#loading.ld-live.ld-out{opacity:0;transform:scale(1.04);pointer-events:none}
+#loading .ld-par{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.7,.2,1);will-change:transform;pointer-events:none}
+
+/* scenery */
+#loading .ld-scene{position:absolute;inset:0;overflow:hidden}
+#loading .ld-scene>.ld-par:first-child{inset:-3%}
+#loading .ld-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 35%;opacity:0;transition:opacity 1s ease;transform-origin:35% 55%;animation:ld-drift 28s ease-in-out infinite alternate;will-change:transform}
+#loading.ld-loaded .ld-bg{opacity:1}
+@keyframes ld-drift{from{transform:scale(1.02)}to{transform:scale(1.08) translate3d(-.8%,.4%,0)}}
+#loading .ld-sun{position:absolute;right:-24vmax;top:calc(28% - 23vmax);width:46vmax;height:46vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.5),rgba(255,200,90,.16) 40%,transparent 68%);mix-blend-mode:screen;animation:ld-pulse 6s ease-in-out infinite;pointer-events:none}
+@keyframes ld-pulse{50%{opacity:.55;transform:scale(1.08)}}
+#loading .ld-shimmer{position:absolute;left:46%;right:0;bottom:14%;height:26%;background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(255,255,255,.07) 48px 50px,transparent 52px 110px);mix-blend-mode:overlay;-webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent);animation:ld-shim 9s linear infinite;pointer-events:none}
+@keyframes ld-shim{to{background-position:220px 0}}
+#loading .ld-vignette{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,22,56,.9) 0,rgba(4,22,56,.5) 20%,transparent 42%),linear-gradient(to bottom,rgba(4,22,56,.28),transparent 30%),radial-gradient(120% 90% at 50% 40%,transparent 62%,rgba(4,22,56,.35));pointer-events:none}
+#loading #ldMotes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#loading .ld-sparkles{position:absolute;left:52%;right:0;top:64%;height:22%;pointer-events:none}
+#loading .ld-sparkles i{position:absolute;width:var(--s);height:var(--s);background:radial-gradient(circle,#fff 0,rgba(255,255,255,.9) 18%,transparent 60%);border-radius:50%;opacity:0;animation:ld-twinkle var(--t) ease-in-out var(--dl) infinite}
+@keyframes ld-twinkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
+
+/* seagulls + airship */
+#loading .ld-sky{overflow:visible}
+#loading .ld-gull{position:absolute;left:-60px;fill:#fff;opacity:.92;animation:ld-fly var(--ft) linear var(--fd) infinite,ld-flap .5s ease-in-out infinite alternate;transform-origin:50% 60%}
+#loading .ld-g1{top:19%;--ft:26s;--fd:-4s}#loading .ld-g2{top:11%;--ft:34s;--fd:-17s}#loading .ld-g3{top:27%;--ft:41s;--fd:-29s}
+@keyframes ld-fly{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(100vw + 140px),-40px,0)}}
+@keyframes ld-flap{from{scale:1 1}to{scale:1 .5}}
+#loading .ld-airship{position:absolute;right:3.2%;top:6.5%;width:clamp(96px,17vw,400px);animation:ld-cruise 16s ease-in-out infinite alternate}
+#loading .ld-airship img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(5,30,80,.35));animation:ld-bob 5s ease-in-out infinite alternate}
+#loading .ld-thrust{position:absolute;right:-1%;top:34%;width:14%;height:30%;border-radius:50%;background:radial-gradient(circle,rgba(120,230,255,.9),rgba(40,160,255,.35) 50%,transparent 72%);mix-blend-mode:screen;filter:blur(3px);animation:ld-thr 1.2s ease-in-out infinite alternate}
+@keyframes ld-cruise{from{transform:translate3d(-2.6vw,0,0)}to{transform:translate3d(1.8vw,-1vh,0)}}
+@keyframes ld-bob{from{transform:translateY(-1.2%) rotate(-1.1deg)}to{transform:translateY(1.4%) rotate(1.2deg)}}
+@keyframes ld-thr{from{opacity:.55;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+
+/* logo */
+#loading .ld-brand{inset:auto;left:0;right:0;top:max(2.2vh,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:1.2vh}
+#loading .ld-logo{position:relative;width:min(40vw,60vh,780px);animation:ld-logoin 1.1s cubic-bezier(.2,1.3,.3,1) .15s both}
+#loading .ld-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 16px rgba(2,19,53,.5));animation:ld-float 6s ease-in-out 1.3s infinite alternate}
+@keyframes ld-logoin{from{opacity:0;transform:translateY(-8vh) scale(.55)}to{opacity:1;transform:none}}
+@keyframes ld-float{from{transform:translateY(-.8%) rotate(-.4deg)}to{transform:translateY(1%) rotate(.4deg)}}
+#loading .ld-shine{position:absolute;inset:0;pointer-events:none;display:none}
+@supports ((-webkit-mask-image:url(x)) or (mask-image:url(x))){
+ #loading .ld-shine{display:block;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:130% 0;-webkit-mask:url(logo.webp) center/100% 100% no-repeat;mask:url(logo.webp) center/100% 100% no-repeat;animation:ld-shine 4.5s ease-in-out 2s infinite;mix-blend-mode:soft-light}
+}
+@keyframes ld-shine{0%{background-position:130% 0}45%,100%{background-position:-30% 0}}
+#loading .ld-tw{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0,rgba(255,240,170,.8) 20%,transparent 60%);animation:ld-star 2.8s ease-in-out infinite}
+#loading .ld-tw::before,#loading .ld-tw::after{content:"";position:absolute;left:50%;top:50%;background:linear-gradient(90deg,transparent,#fff,transparent);transform:translate(-50%,-50%)}
+#loading .ld-tw::before{width:240%;height:7%}#loading .ld-tw::after{width:7%;height:240%;background:linear-gradient(0deg,transparent,#fff,transparent)}
+#loading .ld-t1{left:20.6%;top:25.5%;animation-delay:.2s}#loading .ld-t2{left:29.1%;top:14%;animation-delay:1.1s}#loading .ld-t3{left:37%;top:12.8%;animation-delay:.6s}#loading .ld-t4{left:41.7%;top:19%;animation-delay:1.7s}
+@keyframes ld-star{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}45%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(45deg)}70%{opacity:0}}
+#loading .ld-tagline{display:flex;align-items:center;gap:1.2em;font-weight:800;font-size:clamp(13px,2.5vmin + 2px,28px);letter-spacing:.3px;text-shadow:0 2px 10px #021335,0 0 3px #021335;animation:ld-fadeup .9s ease 1s both;position:relative;padding:0 3.2em}
+#loading .ld-tagline b{color:var(--ld-gold);font-weight:900}
+#loading .ld-tagline::before,#loading .ld-tagline::after{content:"";position:absolute;top:50%;width:2.4em;height:2px;background:linear-gradient(90deg,transparent,#fff);opacity:.85}
+#loading .ld-tagline::before{left:0}#loading .ld-tagline::after{right:0;transform:scaleX(-1)}
+@keyframes ld-fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* progress */
+#loading .ld-hud{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,86vw);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-bottom:4px}
+#loading .ld-msg{font-weight:800;font-size:clamp(17px,2.6vmin + 6px,28px);letter-spacing:.2px;text-shadow:0 2px 10px #021335,0 0 2px #021335;transition:opacity .35s ease;min-height:1.3em}
+#loading .ld-msg.ld-sw{opacity:0}
+#loading .ld-barrow{display:flex;align-items:center;gap:14px;width:100%}
+#loading .ld-track{flex:1;height:clamp(16px,3vmin,24px);border-radius:99px;background:rgba(2,12,36,.78);border:2px solid rgba(120,200,255,.75);box-shadow:0 0 18px rgba(56,200,255,.45),inset 0 2px 6px rgba(0,0,0,.6);overflow:hidden;padding:2px}
+#loading .ld-fill{position:relative;height:100%;width:0;border-radius:99px;background:linear-gradient(to bottom,#8be7ff,#1fa8ff 55%,#0a6fe0);box-shadow:0 0 14px var(--ld-glow);transition:width .25s linear;overflow:hidden}
+#loading .ld-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:ld-sweep 1.8s ease-in-out infinite}
+#loading .ld-glow{position:absolute;right:0;top:0;bottom:0;width:22px;background:radial-gradient(ellipse at right,#fff,rgba(160,235,255,.7) 40%,transparent 75%)}
+@keyframes ld-sweep{to{transform:translateX(100%)}}
+#loading .ld-pct{min-width:3.4em;text-align:left;font-weight:900;font-size:clamp(18px,3vmin + 4px,28px);font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #021335}
+#loading .ld-tip{display:flex;align-items:center;gap:8px;font-weight:600;font-size:clamp(13px,1.9vmin + 4px,19px);text-shadow:0 2px 8px #021335;min-height:1.4em}
+#loading .ld-tip span:last-child{transition:opacity .45s ease,transform .45s ease}
+#loading .ld-tip.ld-sw span:last-child{opacity:0;transform:translateY(6px)}
+#loading .ld-enter{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 44px;border:0;border-radius:99px;font-family:inherit;font-weight:900;font-size:clamp(18px,3vmin + 6px,26px);line-height:1;color:#3a2300;cursor:pointer;background:linear-gradient(#ffe27a,#ffb423);box-shadow:0 6px 0 #b36a00,0 10px 30px rgba(255,190,50,.6);animation:ld-hop 1.6s ease-in-out infinite;touch-action:manipulation}
+#loading .ld-enter[hidden]{display:none}
+#loading .ld-enter:active{transform:translateX(-50%) translateY(3px)}
+@keyframes ld-hop{50%{margin-bottom:6px}}
+#loading.ld-ready .ld-hud{opacity:0;pointer-events:none;transition:opacity .4s}
+
+/* portrait on tablets and narrow desktop windows (phones in portrait get the game's rotate screen instead) */
+@media (orientation:portrait){
+ #loading .ld-bg{object-position:30% 50%}
+ #loading .ld-brand{top:max(28px,calc(env(safe-area-inset-top) + 20px))}
+ #loading .ld-logo{width:min(82vw,52vh)}
+ #loading .ld-airship{width:34vw;top:35%;right:2%}
+ #loading .ld-hud{width:92vw}
+ #loading .ld-sparkles{display:none}
+}
+/* short landscape screens = phones */
+@media (max-height:430px){
+ #loading .ld-hud{gap:5px;bottom:max(6px,env(safe-area-inset-bottom));width:min(560px,70vw)}
+ #loading .ld-tip{display:none}#loading .ld-msg{font-size:15px}#loading .ld-track{height:14px}
+ #loading .ld-logo{width:min(40vw,50vh)}
+ #loading .ld-tagline{font-size:12px}
+}
+/* touch devices: drop the expensive blend modes and filters so loading the world stays smooth on older phones */
+@media (pointer:coarse){
+ #loading .ld-shimmer{display:none}
+ #loading .ld-sun{mix-blend-mode:normal;animation:none;opacity:.45}
+ #loading .ld-thrust{mix-blend-mode:normal;filter:none}
+ #loading .ld-logo img,#loading .ld-airship img{filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+ #loading .ld-bg,#loading .ld-sun,#loading .ld-shimmer,#loading .ld-fill::after,#loading .ld-enter,#loading .ld-gull,#loading .ld-airship,#loading .ld-airship img,#loading .ld-thrust,#loading .ld-logo,#loading .ld-logo img,#loading .ld-shine,#loading .ld-tw,#loading .ld-sparkles i,#loading .ld-tagline{animation:none}
+ #loading .ld-tw,#loading .ld-sparkles i,#loading .ld-gull{display:none}
+ #loading .ld-logo,#loading .ld-tagline{opacity:1}
+ #loading.ld-live,#loading .ld-fill,#loading .ld-par,#loading .ld-bg{transition:none}
+ #loading #ldMotes{display:none}
+}
+
+/* the game's "turn your phone sideways" screen wears the same look (it only loads this picture when it is actually shown) */
+#rotate{background:linear-gradient(rgba(4,22,56,.45),rgba(4,22,56,.85)),url(bg-1280.webp) 30% 50%/cover #0b2a5b;overflow:hidden}
+#rotate::before{content:"";position:absolute;left:50%;top:max(5vh,env(safe-area-inset-top));transform:translateX(-50%);width:min(78vw,60vh);aspect-ratio:1140/650;background:url(logo.webp) center/contain no-repeat;pointer-events:none}
+#rotate .rot-card{position:relative;margin-top:14vh}
+#rotate h2{text-shadow:0 2px 10px #021335}
+#rotate p{color:#e7f1ff;text-shadow:0 2px 8px #021335}

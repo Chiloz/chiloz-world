@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-05 (later): NEW LOADING SCREEN (read docs/LOADER.md)
+Artwork loader replaces the old plain one: `public/loader/` (css, js, webp art), new `#loading` markup in index.html, old `.ld*` rules removed from styles.css, `hud.fail` routed to the loader. Landscape-only phones unchanged; the rotate screen now matches. Tests: `hudtest` 54/54, `pwatest` 38/38. NOT done: a real phone. Deploy: `firebase deploy --only hosting`.
+
 ## 2026-12-05: KOPALA CITY REORGANISED (read docs/CITY.md)
 Whole district re-planned as one unit: `public/cityplan.js` is the single plan (centre (20,-144), two avenues x -40 / 80, JOKACHI TOWER (20,-172) and FIN TOWER (20,-92) on one axis with a 28 m court, 15 buildings on a 31 m pitch facing the avenues, zebra crossings, minibus rank). Kit buildings re-baked to `city_v3.glb`; database-rules tower box moved; `MAP_MOVED` = 2026-12-05. Tests: `node tools/cityaudit.mjs`, `node tools/citywalktest.mjs`, `towertest`, `rulescheck`. Deploy needs `firebase deploy --only hosting,database`. Old coordinates quoted below (tower (24,-155), spawn (24,-113.5)) are out of date.
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chiloz World</title>
 <meta name="description" content="Chiloz World: a cozy 3D small town to walk around with friends.">
-<meta name="theme-color" content="#12241a">
+<meta name="theme-color" content="#0b2a5b">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -37,6 +37,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Caveat:wght@500;700&family=Playfair+Display:wght@600&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="loader/loading.css">
+<link rel="preload" as="image" href="loader/logo.webp" type="image/webp">
 </head>
 <body>
 <!-- Main stage: WebGL canvas + HUD containers. All behaviour lives in the ES modules (see main.js). -->
@@ -256,13 +258,41 @@
     </div>
   </div>
 
-  <div id="loading" role="status" aria-live="polite">
-    <div class="ld">
-      <img class="ld-logo" src="icons/icon-192.png" width="84" height="84" alt="" decoding="async">
-      <div class="ld-title">Chiloz World</div>
-      <div class="ld-track"><div class="ld-bar" id="loadBar"></div></div>
-      <div class="ld-label" id="loadLabel">Waking up&hellip;</div>
+  <div id="loading" role="status" aria-live="polite" aria-label="Loading Chiloz World">
+    <div class="ld-scene" aria-hidden="true">
+      <div class="ld-par" data-d="7">
+        <img class="ld-bg" id="ldBg" src="loader/bg-1920.webp" srcset="loader/bg-1280.webp 1280w, loader/bg-1920.webp 1920w" sizes="100vw" alt="" decoding="async" fetchpriority="high">
+      </div>
+      <div class="ld-sun"></div>
+      <div class="ld-shimmer"></div>
+      <div class="ld-sparkles" id="ldSparkles"></div>
+      <div class="ld-par ld-sky" data-d="14">
+        <svg class="ld-gull ld-g1" viewBox="0 0 40 16" width="34" height="14"><path d="M1 12 Q10 -1 20 10 Q30 -1 39 12 Q30 5 20 13 Q10 5 1 12Z"/></svg>
+        <svg class="ld-gull ld-g2" viewBox="0 0 40 16" width="26" height="11"><path d="M1 12 Q10 -1 20 10 Q30 -1 39 12 Q30 5 20 13 Q10 5 1 12Z"/></svg>
+        <svg class="ld-gull ld-g3" viewBox="0 0 40 16" width="20" height="8"><path d="M1 12 Q10 -1 20 10 Q30 -1 39 12 Q30 5 20 13 Q10 5 1 12Z"/></svg>
+        <div class="ld-airship"><img src="loader/airship.webp" alt="" decoding="async"><i class="ld-thrust"></i></div>
+      </div>
+      <canvas id="ldMotes"></canvas>
+      <div class="ld-vignette"></div>
     </div>
+    <div class="ld-par ld-brand" data-d="-6">
+      <div class="ld-logo">
+        <img src="loader/logo.webp" alt="Chiloz World" decoding="async" fetchpriority="high">
+        <i class="ld-shine"></i><i class="ld-tw ld-t1"></i><i class="ld-tw ld-t2"></i><i class="ld-tw ld-t3"></i><i class="ld-tw ld-t4"></i>
+      </div>
+      <div class="ld-tagline"><span>Play</span><b>&bull;</b><span>Explore</span><b>&bull;</b><span>Connect</span></div>
+    </div>
+    <div class="ld-hud">
+      <div class="ld-msg" id="ldMsg">Loading World&hellip;</div>
+      <div class="ld-barrow">
+        <div class="ld-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ldTrack"><div class="ld-fill" id="ldFill"><i class="ld-glow"></i></div></div>
+        <div class="ld-pct" id="ldPct">0%</div>
+      </div>
+      <div class="ld-tip"><span aria-hidden="true">&#128161;</span><span id="ldTip">Tip: Make friends, explore together and enjoy the adventure!</span></div>
+    </div>
+    <button id="ldEnter" class="ld-enter" type="button" hidden>Enter World</button>
+    <!-- main.js drives these two with its real step names and progress; loader/loading.js reads them -->
+    <span id="loadBar" hidden></span><span id="loadLabel" hidden>Waking up&hellip;</span>
   </div>
 </div>
 
@@ -291,6 +321,7 @@
 
 <!-- Three.js r128 as a global (CDN, with a local copy as fallback). Modules read it as `THREE`.
      Modules need to be served over http(s):  python3 -m http.server  /  npx serve -->
+<script src="loader/loading.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>');</script>
 <script type="module" src="orient.js"></script>

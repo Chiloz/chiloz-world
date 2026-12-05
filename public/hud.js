@@ -76,7 +76,7 @@ export function createHud({ phaseName, onScrub, onQuality, audio = null, sky = n
   hud.setQualityUI = (pick, now) => { elQuality.value = String(pick); const o = elQuality.options[0]; if (o && now) o.textContent = pick < 0 ? 'Auto (now ' + now + ')' : 'Auto (adapts to this device)'; };
   hud.setHint = html => { $('hint').innerHTML = html; };
   hud.ready = () => $('loading').classList.add('done');
-  hud.fail = msg => { $('loading').textContent = msg; };
+  hud.fail = msg => { if (window.ChilozLoader && $('ldMsg')) window.ChilozLoader.fail(msg); else $('loading').textContent = msg; };
 
   /* gear: the settings panel is hidden until you ask for it, so the controls never cover the view */
   const stage = $('stage'), gear = $('gear');
