@@ -8,7 +8,7 @@ Added 2026-12-03. The game installs to a phone, tablet or desktop like a real ap
 | `public/manifest.webmanifest` | name, icons (any + maskable), colours, `standalone`/`fullscreen`, 4 home-screen shortcuts (City, Beach, Town, Mountain) |
 | `public/sw.js` | the service worker (caching, offline, update hand-over) |
 | `public/pwa.js` | the page side: registers the worker, install button + iOS guide, offline download, update, wake lock, shortcuts |
-| `public/icons/` | made by `python3 tools/makeicons.py` from the JKC logo: 192/512, maskable, apple-touch, favicons, shortcut icons, 13 iOS launch images |
+| `public/icons/` | made by `python3 tools/makeicons.py` from the CHILOZ WORLD game logo (`tools/brand/chiloz-world-logo.png`; JOKACHI/JKC is a separate brand, not the app icon): 192/512, maskable, apple-touch, favicons, shortcut icons, 13 iOS launch images, `og-image.png` (1200x630 link-share preview). `public/favicon.ico` (16/32/48) is for search engines and old browsers. index.html carries absolute `og:image` / `twitter:image` URLs on https://chiloz-world.web.app |
 | `tools/stamp.cjs` | predeploy: writes `version.json` (as before) and `precache.js` (file list + hashes, **not committed**) |
 | `tools/pwatest.mjs` | 38 checks in headless Chromium (`node tools/pwatest.mjs`) |
 

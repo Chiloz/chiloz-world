@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-06: APP LOGO = CHILOZ WORLD GAME LOGO (docs/PWA.md)
+Favicon, home-screen icons, iOS launch images and link-share preview (`icons/og-image.png`, og/twitter tags with absolute URLs) now come from `tools/brand/chiloz-world-logo.png` via `tools/makeicons.py`; `public/favicon.ico` added. Not the JOKACHI logo. pwatest 38/38. Needs `firebase deploy --only hosting`. Link previews in WhatsApp/Facebook cache old images; re-scrape with the Facebook Sharing Debugger if the old one shows.
+
 ## 2026-12-05 (later): NEW LOADING SCREEN (read docs/LOADER.md)
 Artwork loader replaces the old plain one: `public/loader/` (css, js, webp art), new `#loading` markup in index.html, old `.ld*` rules removed from styles.css, `hud.fail` routed to the loader. Landscape-only phones unchanged; the rotate screen now matches. Tests: `hudtest` 54/54, `pwatest` 38/38. NOT done: a real phone. Deploy: `firebase deploy --only hosting`.
 
