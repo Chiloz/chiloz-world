@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.5: G3 interiors)
+# Chiloz World — Godot app (test build 0.6: G4 gameplay)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -7,8 +7,8 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 ![overview](docs/overview.png)
 
 ## Open it
-1. Pull the repo (`git pull` in `~/Documents/chiloz-world`).
-2. Godot → Project Manager → **Import** → pick `~/Documents/chiloz-world/godot/project.godot` → Import & Edit.
+1. Pull the repo (`git pull` in `~/Documents/02_Personal_Projects/Chiloz World/chiloz-world`).
+2. Godot → Project Manager → **Import** → pick `~/Documents/02_Personal_Projects/Chiloz World/chiloz-world/godot/project.godot` → Import & Edit.
 3. The first open imports the world (about 130 MB of models and textures). On a slow laptop this takes a few minutes, once.
 4. Press **F5** (or ▶ top right).
 
@@ -31,6 +31,39 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+
+## Gameplay (0.6, phase G4): the web game's four gameplay phases, ported and joined up
+![talk](docs/g4_talk.png)
+
+One loop, the same rules and numbers as the web: **interact → talk → earn and spend kwacha → quests that count all of it.**
+
+- **Press E for everything** (`main.gd _interactions`): an offer is a name plus actions. **E** = the first action, **Shift+E** = the second,
+  and every action is a tappable pill (phones show no key letters). Residents: **Talk** / **Greet**. Shops: **Shop**. Water: **Cast a line**.
+  ![prompt](docs/g4_prompt.png)
+- **Dialogue and relationships** (`game/gameplay.gd`, `game/relations.gd`): Ask… (the town, news, work, **Where is…?** with real
+  compass/metres/walking time, **Anything worth seeing?**, **Seen anything shiny?** for friends), Chat… (compliment, joke, **Walk with me**:
+  they follow you, give a gift, see you around), Favour…, Shop…. Stranger → Acquaintance (10) → Friend (30) → Close friend (60),
+  at most 8 points per resident a day. Friends remember you.
+- **The 13 hotel staff are on shift** at their posts (Receptionist, Doorman, Bartender, Head chef, Waiter, Spa therapist, Gym trainer,
+  2 Housekeepers, Butler, Lifeguard, Pool waiter, Gardener), walking their rounds, on every floor of the Samfya Grand.
+- **Kwacha and the bag** (`game/inventory.gd`): 24 kinds, 99 per stack. **72 gold coins** (K5) around the city, FIN plaza, Mini Town, mall,
+  Daily Cup, hotel, sports ground and Villa, back every day. **Fishing**: face the sea, lake or river and press E; stay still; walking off
+  loses the fish. **30 mall shops + the Mini Town market** (it buys your fish, mangoes, corn), the hotel **gift shop, bar, restaurant** and
+  **Daily Cup** (bar/restaurant/café: you eat or drink it on the spot), residents with jobs sell through Shop… (the Head chef buys fish +25 %).
+- **Quests and the Atlas** (`game/questlog.gd`): favours from every resident (5 kinds, the same favour for the same resident as on the web),
+  **hotel stories** (Welcome to Samfya → The Kopala Tour, People Person → The Grand Tour, Chef's Catch, Mangoes for the Mulch, Tea for the
+  Tired, Peak Performance), up to 6 active, Track / Drop, a **tracker** (top left: next step, direction, distance), hand-in pays kwacha,
+  items and friendship. **Explorer's Atlas**: 21 landmarks found by walking up to them (the summit needs real height), Explorer ranks with rewards.
+- **Kopala Journal** (the **Journal** button or **Q**; the **K** wallet button or **Tab** for the bag): Bag (eat, drink, drop), Quests, Atlas.
+  ![quests](docs/g4_quests.png)
+- One change from the web: a newcomer can ask the Receptionist for "Welcome to Samfya" straight away (the web needs Acquaintance first,
+  which the daily cap turned into a two-day wait for the very first quest). Handing in a quest is never blocked by the friendship level.
+- **Content comes from the web**: `node tools/godot/exportgameplay.mjs` writes `data/gameplay.json` from `public/inventorydata.js`,
+  `dialoguedata.js`, `questdata.js`, `hoteljobs.js`, `shopsites.js`. Change a price or a line on the web, re-run it, both versions agree.
+- **Saves**: `user://chiloz/guest/` (`inventory.json`, `relations.json`, `quests.json`, `coins.json`), same shape as the web's
+  localStorage records. Sign-in (G5) switches the slot to the account and can sync them.
+- **Not yet in the app** (so their stories are not offered, nothing gets stuck): swimming (the Lifeguard's "Deep Water Check"), the caves
+  (13 cave rooms of the Atlas, the Butler's and Pool waiter's stories), emotes (sit, dance, wave counters), eat/drink poses (a line is shown).
 
 ## Interiors (0.5, phase G3)
 ![tower lobby](docs/tower_lobby.png)
@@ -106,6 +139,12 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `scripts/lifts.gd` | lifts and stairs of baked buildings (Samfya Grand) |
 | `scripts/residents.gd` | residents: wandering, day/night, talk on E |
 | `tools/character_import.gd` | runs on import: merges character parts, builds the FAR model |
+| `scripts/game/gamedata.gd` | autoload `GameData`: data/gameplay.json, shared helpers (compass, directions, slug, saves) |
+| `scripts/game/gameplay.gd` | G4 hub: dialogue topics, favours/stories, Atlas, coins, fishing, shops and venues (interaction provider) |
+| `scripts/game/gameui.gd` | G4 screens: conversation sheet, shop, Journal (Bag/Quests/Atlas), tracker, wallet, discovery card |
+| `scripts/game/inventory.gd`, `relations.gd`, `questlog.gd` | wallet + bag, relationships, quest log + Atlas (pure logic, saved per player) |
+| `data/gameplay.json` | generated by `tools/godot/exportgameplay.mjs` from the web modules |
+| `tools/gameplay_test.gd` | `--g4test`: 35 checks in the real world, its own save slot |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
 | `tools/world_import.gd` | runs on import: merges pieces, collisions, water material |
 | `shaders/water.gdshader` | water |
@@ -113,10 +152,13 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 ## Test hooks
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
 `--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel, `--talktest` has a resident walk up and talk, `--tower=N` starts on tower level N, `--at=x,y,z --yaw=r` starts indoors at a point.
+**G4:** `godot --headless --path godot -- --g4test` runs the gameplay test (35 checks: parity of favours with the web, wallet and bag,
+daily cap, the Receptionist's quest end to end with the real staff, favours, coins, the Atlas, fishing at Samfya Beach; exit code 0 = all
+passed). `--g4demo=talk|shop|prompt|bag|quests|atlas|counter` sets up a screen for a screenshot; `--shotframes=N` takes it sooner.
 
 ## Not done yet (next steps, in a sensible order)
 3. Firebase login + the two-email "meet yourself" multiplayer, using the same database as the web.
-4. The gameplay systems: interactions (E), dialogue, inventory and kwacha, quests and the Atlas (port of the JS modules).
+4. ~~The gameplay systems~~ done in 0.6 (G4). Left for later: swimming, caves, emotes and poses (their counters and stories are ready).
 5. Street lights at night, sounds from `public/assets/audio`, swimming.
 6. Export presets: Linux AppImage, Windows .exe, Android APK, Web; the in-game updater (.pck patches + version.json).
 7. More performance if needed: smaller textures on Low, tree LOD models, occlusion for the city.

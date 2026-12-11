@@ -17,6 +17,9 @@ var toast_l: Label
 var help_l: Label
 var hint_l: Label
 var talk_b: Button
+var top: HBoxContainer          # the top bar (gameui.gd adds the wallet and journal buttons)
+var modals: Array = []          # gameplay panels: while one is open, E does nothing and touches on it do not steer
+var prompt_row: HBoxContainer
 var _toast_t := 0.0
 var _stick_id := -1
 var _stick_origin := Vector2.ZERO
@@ -35,7 +38,7 @@ func setup(m: Node, p: Node) -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	var top := HBoxContainer.new()
+	top = HBoxContainer.new()
 	top.position = Vector2(14, 12)
 	top.add_theme_constant_override("separation", 8)
 	root.add_child(top)
@@ -81,7 +84,9 @@ func setup(m: Node, p: Node) -> void:
 
 	hint_l = _chip("", Color.WHITE)
 	hint_l.visible = false
-	_centered_row(root, hint_l, false, 70.0)
+	prompt_row = _centered_row(root, hint_l, false, 70.0)
+	prompt_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_row.add_theme_constant_override("separation", 8)
 
 	help_l = Label.new()
 	help_l.text = "Click to look around · WASD move · Shift run · Space jump · Wheel zoom · hold T fast time · Esc mouse · F1 hide" if not _touch else "Left thumb: walk (push far to run) · Right side: look · JUMP button"
@@ -144,14 +149,35 @@ func toast(t: String, secs := 2.2) -> void:
 
 
 func hint(t: String) -> void:
+	prompt(t, [])
+
+
+## The "press E" prompt (interact.js): the name of the thing, then one pill per action. E runs the first, Shift+E the
+## second, and every pill can be tapped or clicked (phones show no key hints). Empty name and actions hides it.
+func prompt(name: String, actions: Array) -> void:
 	if hint_l == null:
 		return
-	if _touch:
-		t = t.replace("E · ", "")
-	hint_l.text = "  " + t + "  "
-	hint_l.visible = t != ""
+	for c in prompt_row.get_children():
+		if c != hint_l:
+			c.queue_free()
+	hint_l.text = "  " + name + "  "
+	hint_l.visible = name != ""
+	for i in actions.size():
+		var a: Dictionary = actions[i]
+		var b := Button.new()
+		var key := "" if _touch else ("E  " if i == 0 else ("Shift+E  " if i == 1 else ""))
+		b.text = key + String(a.label)
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 52 if _touch else 34)
+		b.add_theme_font_size_override("font_size", 18 if _touch else 15)
+		b.add_theme_color_override("font_color", Color(0.1, 0.07, 0.02) if i == 0 else Color.WHITE)
+		b.add_theme_color_override("font_hover_color", Color(0.1, 0.07, 0.02) if i == 0 else Color.WHITE)
+		b.add_theme_stylebox_override("normal", _box(Color(1.0, 0.7, 0.36, 0.95) if i == 0 else INK, 18))
+		b.add_theme_stylebox_override("hover", _box(Color(1.0, 0.8, 0.5, 1.0) if i == 0 else Color(0.12, 0.2, 0.38, 0.9), 18))
+		b.pressed.connect(a.run)
+		prompt_row.add_child(b)
 	if talk_b:
-		talk_b.visible = t != ""
+		talk_b.visible = false          # the pills are the buttons now
 
 
 func fps_visible(on: bool) -> void:
@@ -178,7 +204,21 @@ func fade(mid: Callable, hold := 0.25) -> void:
 
 
 func panel_open() -> bool:
-	return (_choice and _choice.visible) or (_panel and _panel.visible)
+	return (_choice and _choice.visible) or (_panel and _panel.visible) or modal_open()
+
+
+func modal_open() -> bool:
+	for m in modals:
+		if is_instance_valid(m) and m.visible:
+			return true
+	return false
+
+
+func _on_modal(pos: Vector2) -> bool:
+	for m in modals + [_choice, _panel, top] + prompt_row.get_children():
+		if is_instance_valid(m) and m.visible and (m as Control).get_global_rect().has_point(pos):
+			return true
+	return false
 
 
 func open_panel(title: String, items: Array, columns := 4) -> void:
@@ -376,6 +416,8 @@ func _input(event: InputEvent) -> void:
 		return
 	var half := get_viewport().get_visible_rect().size.x * 0.5
 	if event is InputEventScreenTouch:
+		if event.pressed and _on_modal(event.position):
+			return                      # a tap on a panel or a pill is for the button, not the joystick
 		if event.pressed:
 			if event.position.x < half and _stick_id < 0:
 				_stick_id = event.index
@@ -404,12 +446,12 @@ func _input(event: InputEvent) -> void:
 
 
 ## A full-width row that keeps its label centred (toasts at the top, prompts at the bottom).
-func _centered_row(root: Control, l: Control, top: bool, from_edge: float) -> void:
+func _centered_row(root: Control, l: Control, at_top: bool, from_edge: float) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
-	if top:
+	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if at_top else Control.PRESET_BOTTOM_WIDE)
+	if at_top:
 		row.offset_top = from_edge
 		row.offset_bottom = from_edge + 34.0
 	else:
@@ -417,6 +459,7 @@ func _centered_row(root: Control, l: Control, top: bool, from_edge: float) -> vo
 		row.offset_bottom = -from_edge
 	row.add_child(l)
 	root.add_child(row)
+	return row
 
 
 func _chip(t: String, col: Color) -> Label:

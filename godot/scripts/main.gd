@@ -22,6 +22,7 @@ var hud: CanvasLayer
 var residents: Node3D
 var tower: Node3D
 var lifts: Node3D
+var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
 var _args := {}
 var _frames := 0
@@ -40,6 +41,8 @@ func _enter_tree() -> void:
 	_bind("fast_time", [KEY_T])
 	_bind("map", [KEY_M])
 	_bind("toggle_hud", [KEY_F1])
+	_bind("bag", [KEY_TAB])
+	_bind("journal", [KEY_Q, KEY_J])
 
 
 func _ready() -> void:
@@ -68,6 +71,9 @@ func _ready() -> void:
 	tower = preload("res://scripts/tower.gd").new()
 	tower.name = "Tower"
 	add_child(tower)
+	game = preload("res://scripts/game/gameplay.gd").new()
+	game.name = "Gameplay"
+	add_child(game)
 	Settings.changed.connect(apply_settings)
 	apply_settings()
 
@@ -107,6 +113,15 @@ func _physics_process(_delta: float) -> void:
 			residents.setup(self, player)
 			tower.setup(self, player)
 			lifts.setup(self, player)
+			game.setup(self, player, residents)
+			if _args.has("g4demo"):          # test hook: --g4demo=talk|shop|bag|quests|atlas sets up that screen for a screenshot
+				var d: Node = preload("res://tools/gameplay_test.gd").new()
+				add_child(d)
+				d.demo(self, String(_args.g4demo))
+			if _args.has("g4test"):
+				var t: Node = preload("res://tools/gameplay_test.gd").new()
+				add_child(t)
+				t.run(self)
 			if _args.has("tower"):       # test hook: --tower=N walks into JOKACHI TOWER and rides to level N
 				var n := int(_args.tower)
 				tower.level = n
@@ -143,24 +158,34 @@ func _physics_process(_delta: float) -> void:
 				cam.current = true
 
 
-## One "press E" for everything: each provider offers its nearest thing, the closest offer wins.
+## One "press E" for everything (interact.js): each provider offers its nearest thing, the closest offer wins.
+## An offer is {d, name, actions: [{label, run}]} (or the older {d, text, action}). E runs action 1, Shift+E action 2,
+## and the prompt pills can be tapped.
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open():
-		for prov in [tower, lifts, residents]:
+		for prov in [tower, lifts, residents, game]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o
-	if best.get("text", "") != _offer.get("text", ""):
-		hud.hint(("E · " + String(best.text)) if not best.is_empty() else "")
+	if not best.is_empty() and not best.has("actions"):
+		best = {"d": best.d, "name": "", "actions": [{"label": best.text, "run": best.action}]}
+	var sig := ""
+	if not best.is_empty():
+		sig = String(best.name) + "|" + "|".join(best.actions.map(func(a): return String(a.label)))
+	if sig != _offer.get("sig", ""):
+		hud.prompt(best.get("name", ""), best.get("actions", []))
 	_offer = best
-	if not best.is_empty() and Input.is_action_just_pressed("interact"):
-		best.action.call()
+	if not best.is_empty():
+		_offer.sig = sig
+		if Input.is_action_just_pressed("interact"):
+			var k := 1 if Input.is_key_pressed(KEY_SHIFT) and best.actions.size() > 1 else 0
+			best.actions[k].run.call()
 
 
 func interact_now() -> void:        # the TALK / USE button on phones
 	if not _offer.is_empty():
-		_offer.action.call()
+		_offer.actions[0].run.call()
 
 
 func _process(delta: float) -> void:
@@ -173,7 +198,7 @@ func _process(delta: float) -> void:
 	_update_sky()
 	if _args.has("shot") and _spawned:
 		_frames += 1
-		if _frames == 150:
+		if _frames == int(_args.get("shotframes", "150")):
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(_args.shot)
