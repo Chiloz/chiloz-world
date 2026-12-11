@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.1)
+# Chiloz World — Godot app (test build 0.2)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -32,6 +32,21 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
 
+## Performance (0.2)
+The web world arrives as thousands of small pieces. `tools/world_import.gd` now merges pieces that share a material
+(identical-looking materials count as one) inside 64 m cells for small props and 192 m cells for buildings/terrain/roads,
+so the GPU gets a few hundred big meshes instead of thousands of tiny ones.
+
+| Draw calls per frame (city spawn) | before | after |
+|---|---|---|
+| High | 5,009 | ~670 |
+| Low | – | ~200 |
+
+**Settings** (button top left, saved per device in `user://settings.cfg`, autoload `scripts/settings.gd`):
+Low / Medium / High presets plus Resolution (render scale, the HUD stays sharp), View distance, Small details distance,
+Trees distance, Shadows (off / soft near / sharp far), Frame limit (30/60/unlimited), Show FPS.
+**Auto quality:** the first launch starts on Medium, measures 6 seconds of play and drops to Low by itself under 24 fps.
+
 ## How the world gets here (keep both versions the same Kopala)
 The web world is built mostly in code, so it is **baked**: `node tools/godot/exportworld.mjs` opens the web game headless and
 writes `godot/world/world_*.glb` (one per district), `trees.json` and `spots.json`. Re-run it whenever the web map changes,
@@ -43,14 +58,15 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `scenes/main.tscn` | the world chunks + trees + player |
 | `scenes/player.tscn`, `scripts/player.gd` | the player and camera |
 | `scripts/main.gd` | input map, sky, sun/moon, day cycle, spawn, teleports, test hooks |
-| `scripts/hud.gd` | interface and touch controls |
+| `scripts/hud.gd` | interface, settings panel and touch controls |
+| `scripts/settings.gd` | quality presets, saving, auto quality (autoload `Settings`) |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
-| `tools/world_import.gd` | runs on import: collisions + water material |
+| `tools/world_import.gd` | runs on import: merges pieces, collisions, water material |
 | `shaders/water.gdshader` | water |
 
 ## Test hooks
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
-`--eye=x,y,z --at=x,y,z` adds a free camera for overview shots.
+`--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel.
 
 ## Not done yet (next steps, in a sensible order)
 1. Real characters (the web residents/avatar) instead of the stand-in body, with walk/run animations.
@@ -59,4 +75,4 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 4. The gameplay systems: interactions (E), dialogue, inventory and kwacha, quests and the Atlas (port of the JS modules).
 5. Street lights at night, sounds from `public/assets/audio`, swimming.
 6. Export presets: Linux AppImage, Windows .exe, Android APK, Web; the in-game updater (.pck patches + version.json).
-7. Performance pass for weak laptops/phones (settings menu, smaller textures, fewer trees on Low).
+7. More performance if needed: smaller textures on Low, tree LOD models, occlusion for the city.

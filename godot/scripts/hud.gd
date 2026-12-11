@@ -42,6 +42,14 @@ func setup(m: Node, p: Node) -> void:
 	top.add_child(clock_l)
 	fps_l = _chip("60 fps", Color(0.7, 0.85, 1.0))
 	top.add_child(fps_l)
+	var gear := Button.new()
+	gear.text = "Settings"
+	gear.focus_mode = Control.FOCUS_NONE
+	gear.add_theme_stylebox_override("normal", _box(INK))
+	gear.add_theme_stylebox_override("hover", _box(Color(0.12, 0.2, 0.38, 0.9)))
+	gear.pressed.connect(toggle_settings)
+	top.add_child(gear)
+	_build_settings(root)
 
 	var places := VBoxContainer.new()
 	places.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -108,10 +116,124 @@ func set_clock(h: float) -> void:
 		clock_l.text = ("Night  " if h < 6.0 or h >= 19.0 else "") + "%02d:%02d" % [hh, mm]
 
 
-func toast(t: String) -> void:
+func toast(t: String, secs := 2.2) -> void:
 	toast_l.text = "  " + t + "  "
 	toast_l.visible = true
-	_toast_t = 2.2
+	toast_l.position.x = -toast_l.get_minimum_size().x * 0.5
+	_toast_t = secs
+
+
+func fps_visible(on: bool) -> void:
+	if fps_l:
+		fps_l.visible = on
+
+
+# ------------------------------------------------------------------ settings panel
+var _panel: PanelContainer
+var _preset_btns := {}
+var _rows := {}
+
+
+func toggle_settings() -> void:
+	_panel.visible = not _panel.visible
+	if _panel.visible:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_refresh()
+
+
+func _build_settings(root: Control) -> void:
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", _box(Color(0.04, 0.07, 0.14, 0.94), 16))
+	_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_panel.custom_minimum_size = Vector2(430, 0)
+	_panel.position = Vector2(-215, -230)
+	_panel.visible = false
+	root.add_child(_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	_panel.add_child(v)
+	var title := Label.new()
+	title.text = "Settings"
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", GOLD)
+	v.add_child(title)
+	var q := HBoxContainer.new()
+	q.add_theme_constant_override("separation", 6)
+	v.add_child(_labeled("Quality", q))
+	for name in ["low", "medium", "high"]:
+		var b := Button.new()
+		b.text = name.capitalize()
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(84, 32)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func(): Settings.use(name); _refresh())
+		q.add_child(b)
+		_preset_btns[name] = b
+	_slider(v, "scale", "Resolution", 0.5, 1.0, 0.05, func(x): return "%d%%" % int(x * 100))
+	_slider(v, "view", "View distance", 250.0, 1500.0, 50.0, func(x): return "%d m" % int(x))
+	_slider(v, "props", "Small details", 60.0, 400.0, 10.0, func(x): return "%d m" % int(x))
+	_slider(v, "trees", "Trees", 120.0, 600.0, 20.0, func(x): return "%d m" % int(x))
+	var sh := OptionButton.new()
+	for t in ["Off", "Soft (near)", "Sharp (far)"]:
+		sh.add_item(t)
+	sh.item_selected.connect(func(i): Settings.set_value("shadows", i); _refresh())
+	_rows["shadows"] = sh
+	v.add_child(_labeled("Shadows", sh))
+	var fps := OptionButton.new()
+	for t in ["30", "60", "Unlimited"]:
+		fps.add_item(t)
+	fps.item_selected.connect(func(i): Settings.set_value("max_fps", [30, 60, 0][i]); _refresh())
+	_rows["max_fps"] = fps
+	v.add_child(_labeled("Frame limit", fps))
+	var show := CheckBox.new()
+	show.text = "Show FPS"
+	show.toggled.connect(func(on): Settings.set_value("show_fps", on))
+	_rows["show_fps"] = show
+	v.add_child(show)
+	var close := Button.new()
+	close.text = "Done"
+	close.custom_minimum_size = Vector2(0, 36)
+	close.pressed.connect(toggle_settings)
+	v.add_child(close)
+
+
+func _slider(parent: Control, key: String, label: String, lo: float, hi: float, step: float, fmt: Callable) -> void:
+	var h := HBoxContainer.new()
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.custom_minimum_size = Vector2(170, 24)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var val := Label.new()
+	val.custom_minimum_size = Vector2(60, 0)
+	s.value_changed.connect(func(x): val.text = fmt.call(x))
+	s.drag_ended.connect(func(_c): Settings.set_value(key, s.value); _refresh())
+	h.add_child(s)
+	h.add_child(val)
+	_rows[key] = s
+	parent.add_child(_labeled(label, h))
+
+
+func _labeled(text: String, c: Control) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	var l := Label.new()
+	l.text = text
+	l.custom_minimum_size = Vector2(130, 0)
+	h.add_child(l)
+	h.add_child(c)
+	return h
+
+
+func _refresh() -> void:
+	for n in _preset_btns:
+		_preset_btns[n].set_pressed_no_signal(Settings.preset == n)
+	for k in ["scale", "view", "props", "trees"]:
+		_rows[k].set_value_no_signal(Settings.get(k))
+		_rows[k].value_changed.emit(Settings.get(k))
+	_rows.shadows.select(Settings.shadows)
+	_rows.max_fps.select({30: 0, 60: 1, 0: 2}.get(Settings.max_fps, 1))
+	_rows.show_fps.set_pressed_no_signal(Settings.show_fps)
 
 
 func _process(delta: float) -> void:

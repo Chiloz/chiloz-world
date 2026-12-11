@@ -1,44 +1,142 @@
 @tool
 extends EditorScenePostImport
-## Runs when Godot imports a baked world chunk (world/world_*.glb).
-## Gives every solid mesh a trimesh collision body, so the player can walk on the ground,
-## up stairs and into walls, and gives water meshes the Chiloz water shader.
-## Collisions are built once at import time and cached, so the game does no work for them at start.
+## Runs when Godot imports a baked world chunk (world/world_*.glb). Three jobs:
+##
+## 1. MERGE. The web world arrives as thousands of small pieces (5,000+ draw calls a frame, which
+##    is what made weak laptops crawl). Pieces in the same 64 m cell that share a material, a vertex
+##    format and a size class are merged into one mesh. Same look, a fraction of the draw calls.
+## 2. COLLIDE. Every solid merged mesh gets one trimesh collision body (floors, stairs, walls).
+## 3. WATER. Meshes tagged WATER_* keep their own node and get the Chiloz water shader.
+##
+## Small props (benches, signs, lamps, cars) are kept apart from big ones (buildings, terrain,
+## roads) and put in the "world_small" group, so the quality setting can hide them at a distance.
+## All of this happens once at import and is cached; the game does no work for it at start.
 
 const WATER_SHADER := preload("res://shaders/water.gdshader")
+const CELL := 64.0          # merge cell for small props
+const BIG_CELL := 192.0     # merge cell for buildings, terrain and roads (bigger = fewer draw calls)
+const SMALL := 14.0          # a piece whose bounding box is smaller than this (m) is a "small prop"
+const SMALL_RANGE := 220.0   # default view range of small props (settings.gd changes it at runtime)
 
 ## Meshes whose names contain one of these never block the player.
 const NO_COLLIDE := ["WATER_", "leaf", "Leaf", "foliage", "glass_light", "beam", "halo", "glow", "sky"]
+const FORMAT_MASK := Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2
 
 
 func _post_import(scene: Node) -> Object:
-	var solid := 0
+	var groups := {}
+	var keep := {}
+	var before := 0
 	var water := 0
-	for node in _meshes(scene):
-		var mi := node as MeshInstance3D
+	for mi: MeshInstance3D in _meshes(scene):
 		if mi.mesh == null:
 			continue
+		before += 1
 		if mi.name.begins_with("WATER_"):
 			mi.material_override = _water_material(String(mi.name))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			keep[mi] = true
 			water += 1
 			continue
-		if _skip(String(mi.name)):
+		var xf: Transform3D = _to_scene(mi, scene)
+		var box: AABB = xf * mi.mesh.get_aabb()
+		var small: bool = box.size.length() < SMALL
+		var c: Vector3 = box.get_center()
+		var cs_: float = CELL if small else BIG_CELL
+		var cell: String = "%d,%d" % [floori(c.x / cs_), floori(c.z / cs_)]
+		var solid: bool = not _skip(String(mi.name))
+		var mergeable := true
+		for s in mi.mesh.get_surface_count():
+			if mi.mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+				mergeable = false
+		if not mergeable:
+			keep[mi] = true
 			continue
-		var shape := mi.mesh.create_trimesh_shape()
-		if shape == null:
+		for s in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_surface_override_material(s)
+			if mat == null:
+				mat = mi.material_override
+			if mat == null:
+				mat = mi.mesh.surface_get_material(s)
+			var fmt: int = mi.mesh.surface_get_format(s) & FORMAT_MASK
+			var key: String = "%s|%d|%d|%s|%d" % [cell, int(small), int(solid), _sig(mat), fmt]
+			if not groups.has(key):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				groups[key] = {"st": st, "mat": mat, "small": small, "solid": solid, "n": 0}
+			groups[key].st.append_from(mi.mesh, s, xf)
+			groups[key].n += 1
+
+	# build the merged world
+	var merged := Node3D.new()
+	merged.name = "Merged"
+	scene.add_child(merged)
+	merged.owner = scene
+	var i := 0
+	var solids := 0
+	for key in groups:
+		var g: Dictionary = groups[key]
+		var mesh: ArrayMesh = g.st.commit()
+		if mesh == null or mesh.get_surface_count() == 0:
 			continue
-		var body := StaticBody3D.new()
-		body.name = "col"
-		var cs := CollisionShape3D.new()
-		cs.shape = shape
-		body.add_child(cs)
-		mi.add_child(body)
-		body.owner = scene
-		cs.owner = scene
-		solid += 1
-	print("[world import] %s: %d solid meshes, %d water" % [scene.name, solid, water])
+		mesh.surface_set_material(0, g.mat)
+		var mi := MeshInstance3D.new()
+		mi.name = "m%d_%s" % [i, "small" if g.small else "big"]
+		mi.mesh = mesh
+		if g.small:
+			mi.visibility_range_end = SMALL_RANGE
+			mi.visibility_range_end_margin = 15.0
+			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			mi.add_to_group("world_small", true)
+		else:
+			mi.add_to_group("world_big", true)
+		merged.add_child(mi)
+		mi.owner = scene
+		if g.solid:
+			var shape := mesh.create_trimesh_shape()
+			if shape:
+				var body := StaticBody3D.new()
+				body.name = "col"
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				body.add_child(cs)
+				mi.add_child(body)
+				body.owner = scene
+				cs.owner = scene
+				solids += 1
+		i += 1
+
+	# drop the original pieces (keep water and anything that could not be merged)
+	for child in scene.get_children():
+		if child != merged:
+			_prune(child, keep)
+	print("[world import] %s: %d pieces -> %d merged meshes (%d solid), %d water, %d kept" % [scene.name, before, i, solids, water, keep.size() - water])
 	return scene
+
+
+## Removes every node under n that is not in keep and has nothing in keep below it. Returns true if n stays.
+func _prune(n: Node, keep: Dictionary) -> bool:
+	var stays := keep.has(n)
+	for c in n.get_children():
+		if _prune(c, keep):
+			stays = true
+	if not stays:
+		n.get_parent().remove_child(n)
+		n.free()
+		return false
+	if n is MeshInstance3D and not keep.has(n):
+		(n as MeshInstance3D).mesh = null   # a holder of kept children, its own piece was merged
+	return true
+
+
+func _to_scene(n: Node3D, scene: Node) -> Transform3D:
+	var xf := n.transform
+	var p := n.get_parent()
+	while p != null and p != scene:
+		if p is Node3D:
+			xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	return xf
 
 
 func _meshes(n: Node) -> Array:
@@ -48,6 +146,24 @@ func _meshes(n: Node) -> Array:
 	for c in n.get_children():
 		out.append_array(_meshes(c))
 	return out
+
+
+## Identical-looking materials count as one (the web exporter writes a copy per object).
+var _sigs := {}
+func _sig(m: Material) -> String:
+	if m == null:
+		return "none"
+	if _sigs.has(m):
+		return _sigs[m]
+	var s := str(m.get_instance_id())
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		var tex := func(t: Texture2D) -> String: return "" if t == null else (t.resource_path if t.resource_path != "" else str(t.get_rid().get_id()))
+		s = "|".join([b.albedo_color.to_html(), tex.call(b.albedo_texture), tex.call(b.normal_texture), tex.call(b.emission_texture),
+			b.transparency, b.cull_mode, b.shading_mode, int(b.vertex_color_use_as_albedo), snappedf(b.roughness, 0.05), snappedf(b.metallic, 0.05),
+			int(b.emission_enabled), b.emission.to_html(), b.uv1_scale, b.uv1_offset, b.alpha_scissor_threshold, int(b.texture_repeat)])
+	_sigs[m] = s
+	return s
 
 
 func _skip(n: String) -> bool:

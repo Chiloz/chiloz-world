@@ -4,7 +4,7 @@ extends Node3D
 ## and cells far from the camera switch off (visibility range).
 
 const MODELS := preload("res://world/trees_v1.glb")
-const CELL := 120.0
+const CELL := 160.0
 
 ## web species -> model in trees_v1.glb, and its height in metres (manifest.json uses the same numbers)
 const SPECIES := {
@@ -79,6 +79,7 @@ func _ready() -> void:
 		mmi.multimesh = mm
 		mmi.visibility_range_end = view_distance
 		mmi.visibility_range_end_margin = 20.0
+		mmi.add_to_group("trees")
 		add_child(mmi)
 	lib.queue_free()
 	print("[trees] %d trees in %d groups" % [count, cells.size()])

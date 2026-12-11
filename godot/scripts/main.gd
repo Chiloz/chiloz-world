@@ -44,6 +44,8 @@ func _ready() -> void:
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	if _args.has("hour"):
 		hour = float(_args.hour)
+	if _args.has("quality"):
+		Settings.use(_args.quality)
 	var f := FileAccess.open("res://world/spots.json", FileAccess.READ)
 	if f:
 		spots = JSON.parse_string(f.get_as_text())
@@ -52,6 +54,14 @@ func _ready() -> void:
 	hud.name = "HUD"
 	add_child(hud)
 	hud.setup(self, player)
+	Settings.changed.connect(apply_settings)
+	apply_settings()
+
+
+func apply_settings() -> void:
+	Settings.apply(self, sun, env, player.camera)
+	if hud:
+		hud.fps_visible(Settings.show_fps)
 
 
 func _bind(action: String, keys: Array) -> void:
@@ -85,6 +95,8 @@ func _physics_process(_delta: float) -> void:
 				player.pitch = float(_args.pitch)
 			if _args.has("yaw"):
 				player.yaw = float(_args.yaw)
+			if _args.has("settings"):
+				hud.toggle_settings()
 			if _args.has("eye"):            # test camera: --eye=x,y,z --at=x,y,z
 				var e: PackedFloat64Array = str_to_var("PackedFloat64Array(" + _args.eye + ")")
 				var t: PackedFloat64Array = str_to_var("PackedFloat64Array(" + _args.get("at", "20,0,-140") + ")")
@@ -96,6 +108,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _spawned and not _args.has("shot"):
+		var msg: String = Settings.watch(delta)
+		if msg != "":
+			hud.toast(msg, 5.0)
 	var fast := Input.is_action_pressed("fast_time")
 	hour = fmod(hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale), 24.0)
 	_update_sky()
@@ -105,6 +121,9 @@ func _process(delta: float) -> void:
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
 			img.save_png(_args.shot)
+			if _args.has("stats"):
+				print("[stats] preset=%s scale=%.2f shadows=%d" % [Settings.preset, Settings.scale, Settings.shadows])
+				print("[stats] draw_calls=%d objects=%d primitives=%d nodes=%d" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 			print("[shot] saved ", _args.shot)
 			get_tree().quit()
 
@@ -124,7 +143,6 @@ func _build_sky() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.7, 0.78, 0.86)
-	env.fog_density = 0.0012
 	env.fog_sky_affect = 0.4
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -132,7 +150,6 @@ func _build_sky() -> void:
 	sun = DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 90.0
 	sun.shadow_blur = 1.5
 	add_child(sun)
 	moon = DirectionalLight3D.new()
