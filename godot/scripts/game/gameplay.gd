@@ -736,7 +736,31 @@ func _topic_gift(c: Dictionary) -> Dictionary:
 
 
 func player_name() -> String:
+	if Net.signed_in() and String(Net.profile.get("name", "")) != "":
+		return String(Net.profile.name)           # online: residents call you by your profile name
 	return String(ChilozCharacter.roster().get(Settings.character, {}).get("name", "Traveller"))
+
+
+## G5: a different account signed in (or out): its own wallet, bag, friendships, quests and coins
+func switch_slot() -> void:
+	if inv == null:
+		return
+	if not cur.is_empty():
+		ui.close_talk()
+	stop_fishing()
+	inv.load_slot()
+	rel.load_slot()
+	quests.load_slot()
+	coin_state = {"day": GameData.today(), "taken": {}, "lifetime": 0}
+	var j = GameData.load_save("coins")
+	if typeof(j) == TYPE_DICTIONARY and GameData.clampi_safe(j.get("day"), 0, 99999999) == GameData.today() and typeof(j.get("taken")) == TYPE_DICTIONARY:
+		coin_state.taken = j.taken
+		coin_state.lifetime = GameData.clampi_safe(j.get("lifetime"), 0, 999999)
+	_inside = {}
+	sync_bag()
+	friends_now()
+	ui.close_sheet()
+	ui.refresh()
 
 
 func ctx_for(person: Dictionary) -> Dictionary:

@@ -56,9 +56,12 @@ func look(delta: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
-	if Input.is_action_just_pressed("run_toggle"):
+	if Input.is_action_just_pressed("run_toggle") and not get_viewport().gui_get_focus_owner() is LineEdit:
 		running = not running
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var typing: bool = get_viewport().gui_get_focus_owner() is LineEdit     # chatting or typing a name: the keys are letters
+	if typing:
+		input = Vector2.ZERO
 	if touch_move.length() > 0.05:
 		input = touch_move
 	var dir := (Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y))
@@ -72,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target.z, accel * speed * delta)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	elif Input.is_action_just_pressed("jump") or touch_jump:
+	elif (Input.is_action_just_pressed("jump") and not typing) or touch_jump:
 		velocity.y = jump_speed
 	touch_jump = false
 	_step_up(delta)

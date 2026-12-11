@@ -22,6 +22,11 @@ var hud: CanvasLayer
 var residents: Node3D
 var tower: Node3D
 var lifts: Node3D
+var remote: Node3D        # G5: the other players online (scripts/net/remote.gd)
+var netui: Control
+var _pub := {"t": 0.0, "pos": Vector3(1e9, 0, 1e9), "yaw": 0.0, "a": -1}
+var _went_online := ""
+var _char_t := 0.0
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
 var _args := {}
@@ -114,6 +119,26 @@ func _physics_process(_delta: float) -> void:
 			tower.setup(self, player)
 			lifts.setup(self, player)
 			game.setup(self, player, residents)
+			remote = preload("res://scripts/net/remote.gd").new()
+			remote.name = "Remote"
+			add_child(remote)
+			remote.setup(self, player)
+			netui = preload("res://scripts/net/netui.gd").new()
+			netui.name = "NetUI"
+			hud.add_child(netui)
+			netui.setup(self, hud)
+			Net.user_changed.connect(_on_user)
+			Net.profiles_changed.connect(_on_profile)
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("offline"):
+				Net.init_session()
+			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
+				var d5: Node = preload("res://tools/net_test.gd").new()
+				add_child(d5)
+				d5.demo(self, String(_args.g5demo))
+			if _args.has("g5test"):
+				var t5: Node = preload("res://tools/net_test.gd").new()
+				add_child(t5)
+				t5.run(self)
 			if _args.has("g4demo"):          # test hook: --g4demo=talk|shop|bag|quests|atlas sets up that screen for a screenshot
 				var d: Node = preload("res://tools/gameplay_test.gd").new()
 				add_child(d)
@@ -163,7 +188,7 @@ func _physics_process(_delta: float) -> void:
 ## and the prompt pills can be tapped.
 func _interactions() -> void:
 	var best := {}
-	if not hud.panel_open():
+	if not hud.panel_open() and not typing():
 		for prov in [tower, lifts, residents, game]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
@@ -183,6 +208,85 @@ func _interactions() -> void:
 			best.actions[k].run.call()
 
 
+func typing() -> bool:
+	return netui != null and netui.typing()
+
+
+# ================================================================== G5: online
+## signed in, signed out or switched account: saves follow the account, owners get their floor and the Villa
+func _on_user() -> void:
+	var uid: String = Net.user.get("uid", "")
+	GameData.slot = uid if uid != "" else "guest"
+	game.switch_slot()
+	tower.owner_access = Net.user.get("owner", "") != ""
+	_went_online = ""
+	_pub.a = -1
+	if uid == "":
+		hud.toast("Signed out. Playing on your own.", 3.0)
+
+
+## the first time this account's profile is there: wear its character, start where you left off
+func _on_profile() -> void:
+	var uid: String = Net.user.get("uid", "")
+	if uid == "" or _went_online == uid or not Net.profile_valid(Net.profile):
+		return
+	_went_online = uid
+	var p: Dictionary = Net.profile
+	var ch := Net.local_id(String(p.char))
+	if ch != Settings.character:
+		Settings.character = ch
+		Settings.save()
+		player.set_character(ch)
+	var MAP_MOVED := 1796428800000.0          # 2026-12-05: spots saved before the map was rearranged may be inside a building
+	var x := float(p.get("lastX", 0))
+	var z := float(p.get("lastZ", 0))
+	if float(p.get("updatedAt", 0)) > MAP_MOVED and absf(x) <= 499 and absf(z) <= 499 and (Net.user.owner != "" or not _in_villa(x, z)) and Vector2(x, z).length() > 1.0:
+		player.teleport(Vector3(x, 0, z), player.yaw)
+	hud.toast("Welcome back, %s! You are online." % p.name, 3.5)
+
+
+func _in_villa(x: float, z: float) -> bool:        # database.rules.json: only the two owners may stand on the Villa plot
+	return x >= 160.0 and x <= 214.0 and z >= 321.0 and z <= 355.0
+
+
+func _online_tick(delta: float) -> void:
+	if not Net.online or Net.profile.is_empty() or not Net.profile_valid(Net.profile):
+		return
+	var pos := player.global_position
+	if Net.user.owner == "" and _in_villa(pos.x, pos.z):
+		player.teleport(Vector3(187.0, 0.0, 316.0), PI)
+		hud.toast("The Villa is private: only its two owners can go in.", 3.5)
+		return
+	# my position for everybody: often while moving, every 2 s standing still (web main.js rhythm)
+	_pub.t += delta
+	var flat: Vector2 = Vector2(player.velocity.x, player.velocity.z)
+	var a := 0 if flat.length() < 0.3 else (2 if flat.length() > player.walk_speed + 0.5 else 1)
+	var yaw: float = player.body.rotation.y - PI
+	if (_pub.t > 0.1 and (Vector2(pos.x - _pub.pos.x, pos.z - _pub.pos.z).length() > 0.12 or absf(angle_difference(yaw, _pub.yaw)) > 0.06 or a != _pub.a)) or _pub.t > 2.0:
+		_pub.t = 0.0
+		_pub.pos = pos
+		_pub.yaw = yaw
+		_pub.a = a
+		Net.publish(pos.x, pos.z, pos.y, yaw, a)
+	Net.save_position(pos.x, pos.z)
+	# a character change in Settings goes to everybody (if this account may wear it)
+	_char_t -= delta
+	if _char_t <= 0.0:
+		_char_t = 1.0
+		if Net.wire_id(Settings.character) != String(Net.profile.char):
+			if Net.char_ok(Settings.character):
+				var np: Dictionary = Net.profile.duplicate()
+				np.char = Settings.character
+				np.lastX = pos.x
+				np.lastZ = pos.z
+				Net.save_profile(np)
+			else:
+				hud.toast("Online, only its owner can be %s." % ChilozCharacter.roster()[Settings.character].name, 3.5)
+				Settings.character = Net.local_id(String(Net.profile.char))
+				Settings.save()
+				player.set_character(Settings.character)
+
+
 func interact_now() -> void:        # the TALK / USE button on phones
 	if not _offer.is_empty():
 		_offer.actions[0].run.call()
@@ -193,8 +297,13 @@ func _process(delta: float) -> void:
 		var msg: String = Settings.watch(delta)
 		if msg != "":
 			hud.toast(msg, 5.0)
-	var fast := Input.is_action_pressed("fast_time")
-	hour = fmod(hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale), 24.0)
+	if _spawned:
+		_online_tick(delta)
+	if Net.online and not Net.profile.is_empty():
+		hour = Net.world_hour()             # online: one clock for everybody (the server's time, /world)
+	else:
+		var fast := Input.is_action_pressed("fast_time") and not typing()
+		hour = fmod(hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale), 24.0)
 	_update_sky()
 	if _args.has("shot") and _spawned:
 		_frames += 1

@@ -658,6 +658,8 @@ func _paint_tracker() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
 	if event.is_action_pressed("bag"):
 		toggle_journal("bag")
 		get_viewport().set_input_as_handled()

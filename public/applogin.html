@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign in · Chiloz World app</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&display=swap">
+<!--
+  applogin.html — Google sign-in for the Chiloz World APP (godot/). The app opens this page in the browser with
+  ?port=<n>&state=<nonce>; after Google sign-in the page sends the Firebase session back to the app on THIS device only
+  (http://127.0.0.1:<port>, never anywhere else), or shows a one-tap code to paste into the app (phones).
+  Auth persistence is in-memory, so signing in here never changes who is signed in to the web game in this browser.
+-->
+<style>
+  :root{--ink:#eaf0ff;--gold:#ffc94a;--line:rgba(255,255,255,.14)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(1200px 600px at 50% -10%,#1d3a6e 0%,#0a1224 55%,#04060c 100%);color:var(--ink);font:500 16px "Bricolage Grotesque",system-ui,sans-serif}
+  .card{width:min(440px,calc(100% - 32px));padding:28px 26px 24px;border-radius:22px;border:1px solid var(--line);background:rgba(10,14,26,.82);box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:center;animation:rise .5s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  img{width:96px;height:96px;border-radius:22px;margin-bottom:8px}
+  h1{margin:6px 0 4px;font-size:24px;font-weight:800;letter-spacing:.01em}
+  h1 b{color:var(--gold)}
+  p{margin:8px 0;opacity:.82;line-height:1.45}
+  button{display:block;width:100%;min-height:52px;margin:14px 0 0;border-radius:999px;border:0;font:800 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer}
+  .go{background:linear-gradient(180deg,#ffd36b,#f2a93b);color:#1a1208}
+  .ghost{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line)}
+  .ok{color:#7df0a0;font-weight:700}.err{color:#ff9b9b}
+  .who{margin-top:10px;font-size:14px;opacity:.75}
+  [hidden]{display:none!important}
+  small{display:block;margin-top:18px;opacity:.45;font-size:12px}
+</style>
+</head>
+<body>
+<main class="card">
+  <img src="/icons/icon-192.png" alt="" onerror="this.remove()">
+  <h1>Sign in to <b>Chiloz World</b></h1>
+  <p id="msg">Use the same Google account you play with on the web, and your friends see you in Kopala.</p>
+  <button id="go" class="go" type="button">Continue with Google</button>
+  <button id="copy" class="ghost" type="button" hidden>Copy sign-in code for the app</button>
+  <button id="back" class="go" type="button" hidden>Back to the app</button>
+  <div id="who" class="who"></div>
+  <small>Josaphat · JOKACHI</small>
+</main>
+<script type="module">
+import { FIREBASE_CONFIG, SDK_VERSION } from './firebase-config.js';
+const base = 'https://www.gstatic.com/firebasejs/' + SDK_VERSION + '/';
+const { initializeApp } = await import(base + 'firebase-app.js');
+const { getAuth, setPersistence, inMemoryPersistence, GoogleAuthProvider, signInWithPopup } = await import(base + 'firebase-auth.js');
+
+const q = new URLSearchParams(location.search);
+const port = Number(q.get('port'));
+const state = String(q.get('state') || '');
+const hasApp = Number.isInteger(port) && port >= 1024 && port <= 65535 && /^[A-Za-z0-9]{8,64}$/.test(state);
+const $ = id => document.getElementById(id);
+const say = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
+
+const auth = getAuth(initializeApp(FIREBASE_CONFIG, 'applogin'));
+await setPersistence(auth, inMemoryPersistence);          // never touches the web game's own sign-in in this browser
+
+let code = '';
+$('go').onclick = async () => {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });   // so a second account ("meet yourself") is one tap away
+  $('go').disabled = true; say('Opening Google…');
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    const u = cred.user;
+    code = 'CW1.' + u.refreshToken;
+    $('who').textContent = 'Signed in as ' + (u.displayName || '') + ' · ' + (u.email || '');
+    $('go').hidden = true; $('copy').hidden = false;
+    if (hasApp) {
+      $('back').hidden = false;
+      say('Done! Taking you back to the app…', 'ok');
+      setTimeout(sendBack, 600);
+    } else say('Done! Copy the sign-in code, then in the app tap Account → Paste code.', 'ok');
+  } catch (e) {
+    $('go').disabled = false;
+    say(/popup/.test(e && e.code || '') ? 'The Google window was closed or blocked. Try again.' : 'Could not sign in: ' + (e && e.message || e), 'err');
+  }
+};
+function sendBack() {
+  if (!hasApp || !code) return;
+  location.href = 'http://127.0.0.1:' + port + '/done?state=' + encodeURIComponent(state) + '&code=' + encodeURIComponent(code);
+}
+$('back').onclick = sendBack;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(code); say('Code copied. In the app: Account → Paste code.', 'ok'); }
+  catch (_) { prompt('Copy this code into the app:', code); }
+};
+</script>
+</body>
+</html>
