@@ -1,0 +1,42 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="main"]
+[ext_resource type="Script" path="res://scripts/trees.gd" id="trees"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://world/world_terrain.glb" id="terrain"]
+[ext_resource type="PackedScene" path="res://world/world_city.glb" id="city"]
+[ext_resource type="PackedScene" path="res://world/world_town.glb" id="town"]
+[ext_resource type="PackedScene" path="res://world/world_mall.glb" id="mall"]
+[ext_resource type="PackedScene" path="res://world/world_park.glb" id="park"]
+[ext_resource type="PackedScene" path="res://world/world_hotel.glb" id="hotel"]
+[ext_resource type="PackedScene" path="res://world/world_villa.glb" id="villa"]
+[ext_resource type="PackedScene" path="res://world/world_mountain.glb" id="mountain"]
+[ext_resource type="PackedScene" path="res://world/world_water.glb" id="water"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("main")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Terrain" parent="World" instance=ExtResource("terrain")]
+
+[node name="City" parent="World" instance=ExtResource("city")]
+
+[node name="Town" parent="World" instance=ExtResource("town")]
+
+[node name="Mall" parent="World" instance=ExtResource("mall")]
+
+[node name="Park" parent="World" instance=ExtResource("park")]
+
+[node name="Hotel" parent="World" instance=ExtResource("hotel")]
+
+[node name="Villa" parent="World" instance=ExtResource("villa")]
+
+[node name="Mountain" parent="World" instance=ExtResource("mountain")]
+
+[node name="Water" parent="World" instance=ExtResource("water")]
+
+[node name="Trees" type="Node3D" parent="World"]
+script = ExtResource("trees")
+
+[node name="Player" parent="." instance=ExtResource("player")]

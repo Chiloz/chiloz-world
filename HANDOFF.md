@@ -1,5 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-11: GODOT APP STARTED (read godot/README.md)
+New folder `godot/` = the downloadable app version (Godot 4.8, GDScript, GL Compatibility). Web game in `public/` untouched; Firebase only deploys `public/`. The world is BAKED from the web game by `tools/godot/exportworld.mjs` (headless Chromium + GLTFExporter r128) into `godot/world/world_*.glb` + `trees.json` + `spots.json`; re-run it when the web map changes. Slice 0.1: whole world walkable (trimesh collisions added at import by `godot/tools/world_import.gd`), 560 trees via MultiMesh, water shader, third-person player with a stand-in animated body, day/night, HUD with district teleports, touch joystick. Verified in llvmpipe screenshots (godot/docs/*.png). NOT done: real characters, interiors, Firebase/multiplayer, gameplay systems, sounds, export presets, real-laptop performance. Josaphat opens it via Project Manager -> Import -> godot/project.godot.
+
 ## 2026-12-06: APP LOGO = CHILOZ WORLD GAME LOGO (docs/PWA.md)
 Favicon, home-screen icons, iOS launch images and link-share preview (`icons/og-image.png`, og/twitter tags with absolute URLs) now come from `tools/brand/chiloz-world-logo.png` via `tools/makeicons.py`; `public/favicon.ico` added. Not the JOKACHI logo. pwatest 38/38. Needs `firebase deploy --only hosting`. Link previews in WhatsApp/Facebook cache old images; re-scrape with the Facebook Sharing Debugger if the old one shows.
 
