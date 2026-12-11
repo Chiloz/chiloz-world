@@ -1,0 +1,932 @@
+{
+ "version": 1,
+ "source": "JOKACHI_TOWER_ASSET 1.0.0",
+ "height": 140.0,
+ "radius": 27.2,
+ "levels": [
+  {
+   "n": 0,
+   "id": "JT-G",
+   "label": "GROUND",
+   "style": "reception",
+   "elev": 0.0,
+   "h": 6.6,
+   "r": 27.0,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl00_v1.glb",
+   "col": "col/lvl00_v1.json",
+   "tris": 5162,
+   "bytes": 429960,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 1,
+   "id": "JT-F01",
+   "label": "FLOOR 01",
+   "style": "open_classic",
+   "elev": 7.0,
+   "h": 4.1,
+   "r": 22.0,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl01_v1.glb",
+   "col": "col/lvl01_v1.json",
+   "tris": 3654,
+   "bytes": 274396,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 2,
+   "id": "JT-F02",
+   "label": "FLOOR 02",
+   "style": "hex_coffer",
+   "elev": 11.5,
+   "h": 4.1,
+   "r": 21.3,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl02_v1.glb",
+   "col": "col/lvl02_v1.json",
+   "tris": 3564,
+   "bytes": 330640,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 3,
+   "id": "JT-F03",
+   "label": "FLOOR 03",
+   "style": "colonnade",
+   "elev": 16.0,
+   "h": 4.1,
+   "r": 20.6,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl03_v1.glb",
+   "col": "col/lvl03_v1.json",
+   "tris": 3858,
+   "bytes": 265732,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 4,
+   "id": "JT-F04",
+   "label": "FLOOR 04",
+   "style": "executive",
+   "elev": 20.5,
+   "h": 4.1,
+   "r": 19.9,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl04_v1.glb",
+   "col": "col/lvl04_v1.json",
+   "tris": 3656,
+   "bytes": 274456,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 5,
+   "id": "JT-F05",
+   "label": "FLOOR 05",
+   "style": "open_classic",
+   "elev": 25.0,
+   "h": 4.1,
+   "r": 17.0,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl05_v1.glb",
+   "col": "col/lvl05_v1.json",
+   "tris": 3634,
+   "bytes": 269700,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 6,
+   "id": "JT-F06",
+   "label": "FLOOR 06",
+   "style": "hex_coffer",
+   "elev": 29.5,
+   "h": 4.1,
+   "r": 16.8,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl06_v1.glb",
+   "col": "col/lvl06_v1.json",
+   "tris": 3640,
+   "bytes": 333564,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 7,
+   "id": "JT-F07",
+   "label": "FLOOR 07",
+   "style": "colonnade",
+   "elev": 34.0,
+   "h": 4.1,
+   "r": 19.9,
+   "c": [
+    -2.5,
+    1.5
+   ],
+   "glb": "lvl07_v1.glb",
+   "col": "col/lvl07_v1.json",
+   "tris": 3610,
+   "bytes": 253520,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 8,
+   "id": "JT-F08",
+   "label": "FLOOR 08",
+   "style": "executive",
+   "elev": 38.5,
+   "h": 4.1,
+   "r": 19.9,
+   "c": [
+    -2.5,
+    1.5
+   ],
+   "glb": "lvl08_v1.glb",
+   "col": "col/lvl08_v1.json",
+   "tris": 3860,
+   "bytes": 282052,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 9,
+   "id": "JT-F09",
+   "label": "FLOOR 09",
+   "style": "open_classic",
+   "elev": 43.0,
+   "h": 4.1,
+   "r": 16.2,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl09_v1.glb",
+   "col": "col/lvl09_v1.json",
+   "tris": 3682,
+   "bytes": 271800,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 10,
+   "id": "JT-F10",
+   "label": "FLOOR 10",
+   "style": "hex_coffer",
+   "elev": 47.5,
+   "h": 4.1,
+   "r": 16.0,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl10_v1.glb",
+   "col": "col/lvl10_v1.json",
+   "tris": 3420,
+   "bytes": 323132,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 11,
+   "id": "JT-F11",
+   "label": "FLOOR 11",
+   "style": "colonnade",
+   "elev": 52.0,
+   "h": 4.1,
+   "r": 15.8,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl11_v1.glb",
+   "col": "col/lvl11_v1.json",
+   "tris": 3474,
+   "bytes": 246380,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 12,
+   "id": "JT-F12",
+   "label": "FLOOR 12",
+   "style": "executive",
+   "elev": 56.5,
+   "h": 4.1,
+   "r": 15.6,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl12_v1.glb",
+   "col": "col/lvl12_v1.json",
+   "tris": 3568,
+   "bytes": 268740,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 13,
+   "id": "JT-F13",
+   "label": "FLOOR 13",
+   "style": "open_classic",
+   "elev": 61.0,
+   "h": 4.1,
+   "r": 15.4,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl13_v1.glb",
+   "col": "col/lvl13_v1.json",
+   "tris": 3542,
+   "bytes": 264804,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 14,
+   "id": "JT-F14",
+   "label": "FLOOR 14",
+   "style": "hex_coffer",
+   "elev": 65.5,
+   "h": 4.1,
+   "r": 15.2,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl14_v1.glb",
+   "col": "col/lvl14_v1.json",
+   "tris": 3348,
+   "bytes": 320844,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 15,
+   "id": "JT-F15",
+   "label": "FLOOR 15",
+   "style": "colonnade",
+   "elev": 70.0,
+   "h": 4.1,
+   "r": 15.0,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl15_v1.glb",
+   "col": "col/lvl15_v1.json",
+   "tris": 3582,
+   "bytes": 250640,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 16,
+   "id": "JT-F16",
+   "label": "FLOOR 16",
+   "style": "colonnade",
+   "elev": 74.5,
+   "h": 4.1,
+   "r": 20.2,
+   "c": [
+    -5.0,
+    1.0
+   ],
+   "glb": "lvl16_v1.glb",
+   "col": "col/lvl16_v1.json",
+   "tris": 3630,
+   "bytes": 252312,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 17,
+   "id": "JT-F17",
+   "label": "FLOOR 17",
+   "style": "colonnade",
+   "elev": 79.0,
+   "h": 4.1,
+   "r": 20.2,
+   "c": [
+    -5.0,
+    1.0
+   ],
+   "glb": "lvl17_v1.glb",
+   "col": "col/lvl17_v1.json",
+   "tris": 3458,
+   "bytes": 245740,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 18,
+   "id": "JT-F18",
+   "label": "FLOOR 18",
+   "style": "colonnade",
+   "elev": 83.5,
+   "h": 4.1,
+   "r": 20.2,
+   "c": [
+    -5.0,
+    1.0
+   ],
+   "glb": "lvl18_v1.glb",
+   "col": "col/lvl18_v1.json",
+   "tris": 3694,
+   "bytes": 254936,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 19,
+   "id": "JT-F19",
+   "label": "FLOOR 19",
+   "style": "colonnade",
+   "elev": 88.0,
+   "h": 4.1,
+   "r": 13.2,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl19_v1.glb",
+   "col": "col/lvl19_v1.json",
+   "tris": 3550,
+   "bytes": 246600,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 20,
+   "id": "JT-F20",
+   "label": "FLOOR 20",
+   "style": "executive",
+   "elev": 92.5,
+   "h": 4.1,
+   "r": 12.94,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl20_v1.glb",
+   "col": "col/lvl20_v1.json",
+   "tris": 3592,
+   "bytes": 267716,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 21,
+   "id": "JT-F21",
+   "label": "FLOOR 21",
+   "style": "open_classic",
+   "elev": 97.0,
+   "h": 4.1,
+   "r": 12.68,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl21_v1.glb",
+   "col": "col/lvl21_v1.json",
+   "tris": 3390,
+   "bytes": 255944,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 22,
+   "id": "JT-F22",
+   "label": "FLOOR 22",
+   "style": "hex_coffer",
+   "elev": 101.5,
+   "h": 4.1,
+   "r": 12.42,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl22_v1.glb",
+   "col": "col/lvl22_v1.json",
+   "tris": 3476,
+   "bytes": 324468,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 23,
+   "id": "JT-F23",
+   "label": "FLOOR 23",
+   "style": "colonnade",
+   "elev": 106.0,
+   "h": 4.1,
+   "r": 12.16,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl23_v1.glb",
+   "col": "col/lvl23_v1.json",
+   "tris": 3642,
+   "bytes": 250600,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 24,
+   "id": "JT-F24",
+   "label": "FLOOR 24",
+   "style": "sky_lounge",
+   "elev": 110.5,
+   "h": 4.1,
+   "r": 11.899999999999999,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl24_v1.glb",
+   "col": "col/lvl24_v1.json",
+   "tris": 3406,
+   "bytes": 236916,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  },
+  {
+   "n": 25,
+   "id": "JT-ROOF",
+   "label": "ROOF",
+   "style": "roof",
+   "elev": 115.0,
+   "h": 4.1,
+   "r": 11.9,
+   "c": [
+    0.0,
+    0.0
+   ],
+   "glb": "lvl25_v1.glb",
+   "col": "col/lvl25_v1.json",
+   "tris": 2460,
+   "bytes": 169300,
+   "elevator_exit": [
+    -1.9,
+    0.0,
+    0.4
+   ],
+   "stair_exit": [
+    1.9,
+    0.0,
+    0.4
+   ],
+   "stair_inside": [
+    1.9,
+    0.0,
+    -2.1
+   ]
+  }
+ ],
+ "elevator": {
+  "door_centre_local": [
+   -1.9,
+   1.2,
+   -1.2
+  ],
+  "door_width": 1.8,
+  "door_height": 2.4,
+  "car_centre_xz": [
+   -1.9,
+   -3.1
+  ],
+  "car_size": [
+   3.0,
+   2.6,
+   3.0
+  ],
+  "shaft_interior": {
+   "x0": -3.6,
+   "x1": -0.2,
+   "z0": -4.8,
+   "z1": -1.4
+  },
+  "call_button_local": [
+   -0.65,
+   1.1,
+   -0.985
+  ],
+  "exit_spawn_local": [
+   -1.9,
+   0.0,
+   0.4
+  ]
+ },
+ "stairs": {
+  "door_centre_local": [
+   1.9,
+   1.1,
+   -1.2
+  ],
+  "door_width": 1.2,
+  "door_height": 2.2,
+  "exit_spawn_local": [
+   1.9,
+   0.0,
+   0.4
+  ],
+  "arrival_inside_shaft_local": [
+   1.9,
+   0.0,
+   -2.1
+  ],
+  "flight_x_ranges": [
+   [
+    0.3,
+    1.75
+   ],
+   [
+    2.05,
+    3.5
+   ]
+  ],
+  "hinge_node_note": "<LEVEL>_STAIR_DOOR origin is on the hinge edge (rotate about Y)"
+ },
+ "exterior": {
+  "main_entrance_trigger_world": [
+   0.0,
+   0.0,
+   29.87
+  ],
+  "main_entrance_door_world": [
+   0.0,
+   1.7,
+   26.87
+  ],
+  "doorway_width": 4.4,
+  "doorway_height": 3.4,
+  "note": "Exterior collision stops the player at the glass line; place the load trigger ~3 m in front of the door (cave-style)."
+ },
+ "files": {
+  "exterior": "exterior_v1.glb",
+  "lod1": "lod1_v1.glb",
+  "lod2": "lod2_v1.glb",
+  "elevator": "elevator_v1.glb",
+  "doors": "doors_v1.glb",
+  "ext_col": "col/ext_v1.json"
+ },
+ "lod_switch_m": [
+  0,
+  160,
+  380
+ ]
+}

@@ -17,6 +17,7 @@ var people: Array = []
 var _water: Array = []        # AABBs of water so nobody strolls into the sea
 var _tick := 0
 var _near = null
+var _near_d := 99.0
 
 
 func setup(m: Node, p: Node3D) -> void:
@@ -112,7 +113,7 @@ func _random_point(p: Dictionary) -> Vector3:
 		var x: float = p.center.x + cos(a) * r
 		var z: float = p.center.z + sin(a) * r
 		var g = _ground(x, z, p.center.y + 25.0, p.center.y - 25.0)
-		if g != null and absf(g - p.center.y) < 6.0:
+		if g != null and absf(g - p.center.y) < 1.5:   # street level only (no strolling on canopy roofs)
 			var v := Vector3(x, g, z)
 			if not _in_water(v) and (player == null or v.distance_to(player.global_position) > 4.0):
 				return v
@@ -182,18 +183,16 @@ func _physics_process(dt: float) -> void:
 		n.global_position.y = lerpf(n.global_position.y, float(p.ground), 1.0 - exp(-12.0 * dt))
 		if not far:
 			c.animate(dt, float(p.speed))
-	# talk prompt
-	if nearest != _near:
-		_near = nearest
-		if main.hud:
-			main.hud.hint(("E · Say hi to " + String(nearest.info.name)) if nearest else "")
-	if nearest and Input.is_action_just_pressed("interact"):
-		talk(nearest)
+	_near = nearest
+	_near_d = nearest_d
 
 
-func talk_nearest() -> void:
-	if _near:
-		talk(_near)
+## Interaction provider (main.gd): the resident you are standing next to.
+func best(_p: Vector3) -> Dictionary:
+	if _near == null:
+		return {}
+	var who: Dictionary = _near
+	return {"d": _near_d, "text": "Say hi to " + String(who.info.name), "action": func(): talk(who)}
 
 
 func talk(p: Dictionary) -> void:

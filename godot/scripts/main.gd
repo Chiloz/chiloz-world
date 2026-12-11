@@ -20,6 +20,9 @@ var env: Environment
 var sky_mat: ProceduralSkyMaterial
 var hud: CanvasLayer
 var residents: Node3D
+var tower: Node3D
+var lifts: Node3D
+var _offer := {}          # the "press E" offer on screen right now
 var _args := {}
 var _frames := 0
 var _spawned := false
@@ -59,6 +62,12 @@ func _ready() -> void:
 	res.name = "Residents"
 	add_child(res)
 	residents = res
+	lifts = preload("res://scripts/lifts.gd").new()
+	lifts.name = "Lifts"
+	add_child(lifts)
+	tower = preload("res://scripts/tower.gd").new()
+	tower.name = "Tower"
+	add_child(tower)
 	Settings.changed.connect(apply_settings)
 	apply_settings()
 
@@ -88,12 +97,27 @@ func go(spot: String) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _spawned:
+		_interactions()
 	if not _spawned:
 		_frames += 1
 		if _frames >= 3:            # physics bodies from the imported world are in the space now
 			_spawned = true
 			go(_args.get("spot", "city"))
 			residents.setup(self, player)
+			tower.setup(self, player)
+			lifts.setup(self, player)
+			if _args.has("tower"):       # test hook: --tower=N walks into JOKACHI TOWER and rides to level N
+				var n := int(_args.tower)
+				tower.level = n
+				tower._want(n)
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+				var spot: Array = tower.meta.elevator.exit_spawn_local if n > 0 else [0, 0.3, 22.9]
+				player.teleport(tower.at(n, spot), PI if n > 0 else 0.0, true)
+			if _args.has("at"):            # test hook: --at=x,y,z puts the player there (indoors)
+				var a: PackedFloat64Array = str_to_var("PackedFloat64Array(" + _args.at + ")")
+				player.teleport(Vector3(a[0], a[1], a[2]), float(_args.get("yaw", "0")), true)
 			if _args.has("talktest") and residents.people.size() > 0:   # test hook: a resident walks up and says hi
 				var r: Dictionary = residents.people[0]
 				r.node.global_position = player.global_position + Vector3(0.4, 0.0, -2.4)
@@ -117,6 +141,26 @@ func _physics_process(_delta: float) -> void:
 				add_child(cam)
 				cam.look_at_from_position(Vector3(e[0], e[1], e[2]), Vector3(t[0], t[1], t[2]), Vector3.UP)
 				cam.current = true
+
+
+## One "press E" for everything: each provider offers its nearest thing, the closest offer wins.
+func _interactions() -> void:
+	var best := {}
+	if not hud.panel_open():
+		for prov in [tower, lifts, residents]:
+			var o: Dictionary = prov.best(player.global_position)
+			if not o.is_empty() and (best.is_empty() or o.d < best.d):
+				best = o
+	if best.get("text", "") != _offer.get("text", ""):
+		hud.hint(("E · " + String(best.text)) if not best.is_empty() else "")
+	_offer = best
+	if not best.is_empty() and Input.is_action_just_pressed("interact"):
+		best.action.call()
+
+
+func interact_now() -> void:        # the TALK / USE button on phones
+	if not _offer.is_empty():
+		_offer.action.call()
 
 
 func _process(delta: float) -> void:

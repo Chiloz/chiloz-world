@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.4: G2 characters)
+# Chiloz World — Godot app (test build 0.5: G3 interiors)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -31,6 +31,24 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+
+## Interiors (0.5, phase G3)
+![tower lobby](docs/tower_lobby.png)
+
+- **One "press E" system** (`main.gd _interactions`): the tower, building lifts and residents each offer their nearest
+  thing; the closest offer shows as the prompt (E on keyboard, **USE** button on phones).
+- **JOKACHI TOWER** (`scripts/tower.gd`, models in `tower/` = the same package the web streams): E at the main doors ->
+  ground lobby; **lift** panel (G, 1..23, R) with ride time by distance; **stairs** one floor up/down; only the current floor
+  and its neighbours are loaded; warm ceiling lights per floor; leave through the lobby doors.
+  **Floor 24 (owners' floor)** has no button and the stairs skip it for everybody until sign-in exists (G5); then only
+  Josaphat's and Corin's accounts get it, the same rule as the web (`toweraccess.js`).
+- **Samfya Grand hotel**: its floors (ground + 3, room doors with numbers, staircase) are now baked (the web hides them while
+  you are outside, the exporter forces them in). `scripts/lifts.gd`: E at the lift (any floor) -> floor panel; E at the stairs ->
+  up/down. Data-driven, so more buildings can be added to `BUILDINGS`.
+- **Steps**: the player climbs stairs and kerbs up to 38 cm (`player.gd _step_up`).
+- Residents only pick spots at street level now (no more strolling on canopy roofs).
+- Tested here: tower lobby, floor 4, hotel ground floor and floor 2 (screenshots in docs/). Not yet tested here: walking in
+  through the hotel door, the mall, Daily Cup, cabins and Villa insides (they are in the baked world; tell me what is missing).
 
 ## Characters (0.4, phase G2)
 ![residents](docs/residents.png)
@@ -84,6 +102,8 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `scripts/hud.gd` | interface, settings panel and touch controls |
 | `scripts/settings.gd` | quality presets, saving, auto quality (autoload `Settings`) |
 | `scripts/character.gd` | ChilozCharacter: loads a baked character and animates it |
+| `scripts/tower.gd` | JOKACHI TOWER: enter/leave, lift, stairs, floor streaming, owners' floor rule |
+| `scripts/lifts.gd` | lifts and stairs of baked buildings (Samfya Grand) |
 | `scripts/residents.gd` | residents: wandering, day/night, talk on E |
 | `tools/character_import.gd` | runs on import: merges character parts, builds the FAR model |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
@@ -92,10 +112,9 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 
 ## Test hooks
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
-`--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel, `--talktest` has a resident walk up and talk.
+`--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel, `--talktest` has a resident walk up and talk, `--tower=N` starts on tower level N, `--at=x,y,z --yaw=r` starts indoors at a point.
 
 ## Not done yet (next steps, in a sensible order)
-2. Interiors that stream in (JOKACHI Tower floors, hotel rooms, mall) and doors, lift, stairs logic.
 3. Firebase login + the two-email "meet yourself" multiplayer, using the same database as the web.
 4. The gameplay systems: interactions (E), dialogue, inventory and kwacha, quests and the Atlas (port of the JS modules).
 5. Street lights at night, sounds from `public/assets/audio`, swimming.

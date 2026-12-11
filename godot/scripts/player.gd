@@ -75,6 +75,7 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("jump") or touch_jump:
 		velocity.y = jump_speed
 	touch_jump = false
+	_step_up(delta)
 	move_and_slide()
 	if is_on_floor():
 		_last_safe = global_position
@@ -84,10 +85,31 @@ func _physics_process(delta: float) -> void:
 	moved.emit(global_position)
 
 
-## Puts the player on the ground at (x, z), looking along yaw.
-func teleport(p: Vector3, face_yaw: float) -> void:
+## Climbs stairs and kerbs: if walking into something no taller than STEP, lift the body onto it.
+const STEP := 0.38
+func _step_up(delta: float) -> void:
+	if not is_on_floor():
+		return
+	var h := Vector3(velocity.x, 0.0, velocity.z) * delta
+	if h.length() < 0.0005:
+		return
+	h = h.normalized() * maxf(h.length(), 0.12)
+	if not test_move(global_transform, h):
+		return                                     # nothing in the way
+	if test_move(global_transform, Vector3.UP * STEP):
+		return                                     # no head room
+	var raised := global_transform.translated(Vector3.UP * STEP)
+	if test_move(raised, h):
+		return                                     # a wall, not a step
+	global_position.y += STEP * 0.5 + 0.02         # half now; floor snap and gravity settle the rest smoothly
+
+
+## Puts the player on the ground at (x, z), looking along yaw. With a y (inside buildings) it looks for the
+## floor just below that height instead of the first thing under the sky (which would be the roof).
+func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 	var space := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, 400.0, p.z), Vector3(p.x, -50.0, p.z), 1)
+	var top := (p.y + 1.6) if indoor else 400.0
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, p.y - 6.0 if indoor else -50.0, p.z), 1)
 	var hit := space.intersect_ray(q)
 	global_position = (hit.position + Vector3.UP * 0.1) if hit else Vector3(p.x, p.y + 2.0, p.z)
 	velocity = Vector3.ZERO

@@ -52,6 +52,12 @@ func setup(m: Node, p: Node) -> void:
 	gear.pressed.connect(toggle_settings)
 	top.add_child(gear)
 	_build_settings(root)
+	_build_choice(root)
+	_fader = ColorRect.new()
+	_fader.color = Color(0.02, 0.03, 0.06, 0.0)
+	_fader.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fader)
 
 	var places := VBoxContainer.new()
 	places.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -112,14 +118,14 @@ func setup(m: Node, p: Node) -> void:
 		jump.pressed.connect(func(): player.touch_jump = true)
 		root.add_child(jump)
 		talk_b = Button.new()
-		talk_b.text = "TALK"
+		talk_b.text = "USE"
 		talk_b.add_theme_font_size_override("font_size", 18)
 		talk_b.custom_minimum_size = Vector2(84, 84)
 		talk_b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		talk_b.position = Vector2(-210, -120)
 		talk_b.focus_mode = Control.FOCUS_NONE
 		talk_b.add_theme_stylebox_override("normal", _box(Color(0.35, 0.27, 0.06, 0.6), 42))
-		talk_b.pressed.connect(func(): main.residents.talk_nearest())
+		talk_b.pressed.connect(func(): main.interact_now())
 		talk_b.visible = false
 		root.add_child(talk_b)
 
@@ -151,6 +157,79 @@ func hint(t: String) -> void:
 func fps_visible(on: bool) -> void:
 	if fps_l:
 		fps_l.visible = on
+
+
+# ------------------------------------------------------------------ fade + choice panel (lift, stairs, doors)
+var _fader: ColorRect
+var _choice: PanelContainer
+var _choice_title: Label
+var _choice_grid: GridContainer
+
+
+## Fades to black, runs `mid` (teleport, load a floor), waits `hold` seconds, fades back.
+func fade(mid: Callable, hold := 0.25) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fader, "color:a", 1.0, 0.25)
+	await tw.finished
+	await mid.call()
+	await get_tree().create_timer(hold).timeout
+	var tw2 := create_tween()
+	tw2.tween_property(_fader, "color:a", 0.0, 0.35)
+
+
+func panel_open() -> bool:
+	return (_choice and _choice.visible) or (_panel and _panel.visible)
+
+
+func open_panel(title: String, items: Array, columns := 4) -> void:
+	_choice_title.text = title
+	_choice_grid.columns = columns
+	for c in _choice_grid.get_children():
+		c.queue_free()
+	for it in items:
+		var b := Button.new()
+		b.text = it.label
+		b.tooltip_text = it.get("tip", "")
+		b.custom_minimum_size = Vector2(64, 48) if columns > 3 else Vector2(150, 48)
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", 18)
+		if it.get("current", false):
+			b.disabled = true
+		b.pressed.connect(it.action)
+		_choice_grid.add_child(b)
+	_choice.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_panel() -> void:
+	if _choice:
+		_choice.visible = false
+
+
+func _build_choice(root: Control) -> void:
+	_choice = PanelContainer.new()
+	_choice.add_theme_stylebox_override("panel", _box(Color(0.04, 0.07, 0.14, 0.95), 16))
+	_choice.set_anchors_preset(Control.PRESET_CENTER)
+	_choice.position = Vector2(-230, -220)
+	_choice.custom_minimum_size = Vector2(460, 0)
+	_choice.visible = false
+	root.add_child(_choice)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	_choice.add_child(v)
+	_choice_title = Label.new()
+	_choice_title.add_theme_font_size_override("font_size", 20)
+	_choice_title.add_theme_color_override("font_color", GOLD)
+	v.add_child(_choice_title)
+	_choice_grid = GridContainer.new()
+	_choice_grid.add_theme_constant_override("h_separation", 6)
+	_choice_grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(_choice_grid)
+	var close := Button.new()
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(0, 36)
+	close.pressed.connect(close_panel)
+	v.add_child(close)
 
 
 # ------------------------------------------------------------------ settings panel

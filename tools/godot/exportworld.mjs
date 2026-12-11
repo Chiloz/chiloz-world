@@ -91,8 +91,10 @@ const report = await page.evaluate(async (only) => {
     const m = new THREE.Matrix4(), im = new THREE.Matrix4();
     src.updateMatrixWorld(true);
     let n = 0;
+    /* interiors the web hides while you are outside (hotel floors 'int0'.., their labels, the lift car and doors) are baked too */
+    const hiddenInterior = o => /^(hotel-)?int\d+$/.test(o.name) || (o.userData && o.userData.k !== undefined) || /^(car|liftCar|liftDoor)/i.test(o.name);
     const visit = (o, forced) => {
-      if (!forced && !o.visible) return;
+      if (!forced && !o.visible && !hiddenInterior(o)) return;
       if (o.isLOD) { if (o.levels.length) visit(o.levels[0].object, true); return; }
       if (o.isPoints || o.isLine || o.isSprite || o.isSkinnedMesh || o.isLight || o.isCamera) return;
       if (o.isMesh && o.geometry && o.geometry.attributes.position) {
@@ -145,6 +147,9 @@ const report = await page.evaluate(async (only) => {
   for (const k of ['city', 'beach', 'mountain', 'hollow', 'mall', 'town', 'park', 'villa', 'coffee', 'oldHouse']) {
     try { if (typeof M[k] !== 'function') continue; M[k](); await sleep(300); const p = M.player; sp[k] = { x: +p.x.toFixed(2), y: +(p.y || 0).toFixed(2), z: +p.z.toFixed(2), yaw: +(ctl.yaw || 0).toFixed(3) }; } catch (e) { sp[k] = String(e); }
   }
+  sp.city = { x: 20, y: 0, z: -128, yaw: 0 };          // KOPALA court, in front of JOKACHI Tower (meadow.city is not a teleport)
+  sp.hotel = { x: 174, y: 0, z: -108, yaw: -1.5708 };  // Samfya Grand forecourt
+  try { sp.tower = { x: 20, z: -172, y: +(window.__terrainH(20, -172) + 0.04).toFixed(3) }; } catch (_) {}
   await window.__save('spots.json', btoa(JSON.stringify(sp)));
   return out;
 }, process.env.ONLY || '');
