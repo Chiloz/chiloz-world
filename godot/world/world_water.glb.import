@@ -14,7 +14,7 @@ dest_files=["res://.godot/imported/world_water.glb-3c81c48ace9e1ad4d05d0d9cb9d3e
 [params]
 
 nodes/root_type=""
-nodes/root_name="world_water"
+nodes/root_name="world_water_v3"
 nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false

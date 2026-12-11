@@ -4,7 +4,7 @@ extends Node3D
 ## and cells far from the camera switch off (visibility range).
 
 const MODELS := preload("res://world/trees_v1.glb")
-const CELL := 160.0
+const CELL := 80.0     # small cells so far groves switch to simpler models and switch off sooner
 
 ## web species -> model in trees_v1.glb, and its height in metres (manifest.json uses the same numbers)
 const SPECIES := {

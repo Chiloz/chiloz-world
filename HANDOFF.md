@@ -1,5 +1,7 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-11 (later): GODOT 0.3 PERF ROUND 2: LODs for merged meshes, per-vertex lighting on Low, mesh_lod_threshold per preset, 80 m tree cells. 0.2 measured on penguin-Linux: Low 17-34 fps, High 7-11 (from editor). .import root_name bumped to *_v3 to force re-import.
+
 ## 2026-12-11 (afternoon): GODOT 0.2 PERFORMANCE (Josaphat measured 6-9 fps on penguin-Linux with 0.1)
 Godot app is now the main track; target 25 December (web stays live as is). Cause: 5,009 draw calls. Fix: `godot/tools/world_import.gd` merges pieces per cell + material signature (High ~670, Low ~200 draw calls). New `scripts/settings.gd` autoload (Low/Medium/High, resolution scale, view/props/trees distance, shadows, frame limit, auto drop to Low under 24 fps on first launch) with a Settings panel in the HUD. The .import files got `nodes/root_name` set so his machine re-imports the merged world on next open. Next after his new FPS number: G2 real characters, then interiors, gameplay port, Firebase/multiplayer, sound/life, export + updater (plan in godot/README.md).
 

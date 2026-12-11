@@ -79,7 +79,7 @@ func _post_import(scene: Node) -> Object:
 		var mesh: ArrayMesh = g.st.commit()
 		if mesh == null or mesh.get_surface_count() == 0:
 			continue
-		mesh.surface_set_material(0, g.mat)
+		mesh = _with_lods(mesh, g.mat)
 		var mi := MeshInstance3D.new()
 		mi.name = "m%d_%s" % [i, "small" if g.small else "big"]
 		mi.mesh = mesh
@@ -112,6 +112,23 @@ func _post_import(scene: Node) -> Object:
 			_prune(child, keep)
 	print("[world import] %s: %d pieces -> %d merged meshes (%d solid), %d water, %d kept" % [scene.name, before, i, solids, water, keep.size() - water])
 	return scene
+
+
+## Gives a merged mesh simpler versions for distance (Godot switches automatically; the quality
+## setting decides how early). Tiny meshes are not worth it.
+const LOD_MIN_TRIS := 600
+func _with_lods(mesh: ArrayMesh, mat: Material) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var tris := (idx.size() if idx.size() > 0 else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+	if tris < LOD_MIN_TRIS:
+		mesh.surface_set_material(0, mat)
+		return mesh
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mat)
+	im.generate_lods(60.0, 25.0, [])
+	var out := im.get_mesh()
+	return out if out != null and out.get_surface_count() > 0 else mesh
 
 
 ## Removes every node under n that is not in keep and has nothing in keep below it. Returns true if n stays.

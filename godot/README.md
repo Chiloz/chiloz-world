@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.2)
+# Chiloz World — Godot app (test build 0.3)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -45,6 +45,12 @@ so the GPU gets a few hundred big meshes instead of thousands of tiny ones.
 **Settings** (button top left, saved per device in `user://settings.cfg`, autoload `scripts/settings.gd`):
 Low / Medium / High presets plus Resolution (render scale, the HUD stays sharp), View distance, Small details distance,
 Trees distance, Shadows (off / soft near / sharp far), Frame limit (30/60/unlimited), Show FPS.
+**0.3:** merged meshes get automatic LOD models at import (`ImporterMesh.generate_lods`), the preset sets how early they
+switch (`mesh_lod_threshold` 6 / 2.5 / 1), Low uses per-vertex lighting (much cheaper on weak GPUs), and trees are grouped
+in 80 m cells so far groves simplify and switch off sooner. Low in the city: 344k -> 162k triangles, ~195 draw calls.
+Josaphat's penguin-Linux with 0.2: Low 17-34 fps, High 7-11 fps (run from the editor, debug). Run from the Project
+Manager (editor closed) for the real number.
+
 **Auto quality:** the first launch starts on Medium, measures 6 seconds of play and drops to Low by itself under 24 fps.
 
 ## How the world gets here (keep both versions the same Kopala)

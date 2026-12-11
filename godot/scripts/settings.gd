@@ -9,13 +9,15 @@ signal changed
 
 const FILE := "user://settings.cfg"
 const PRESETS := {
-	"low":    {"scale": 0.6,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
-	"medium": {"scale": 0.8,  "shadows": 1, "view": 750.0,  "props": 200.0, "trees": 320.0, "msaa": 0, "density": 0.0015},
-	"high":   {"scale": 1.0,  "shadows": 2, "view": 1500.0, "props": 380.0, "trees": 520.0, "msaa": 2, "density": 0.0009},
+	"low":    {"scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
+	"medium": {"scale": 0.8,  "lod": 2.5, "vertex": false, "shadows": 1, "view": 750.0,  "props": 200.0, "trees": 320.0, "msaa": 0, "density": 0.0015},
+	"high":   {"scale": 1.0,  "lod": 1.0, "vertex": false, "shadows": 2, "view": 1500.0, "props": 380.0, "trees": 520.0, "msaa": 2, "density": 0.0009},
 }
 
 var preset := "medium"
 var scale := 0.8          # 3D render resolution (the HUD always stays sharp)
+var lod := 2.5            # how early far objects switch to simpler models (higher = earlier = faster)
+var vertex := false       # simple per-vertex lighting (much cheaper on weak GPUs, slightly flatter look)
 var shadows := 1          # 0 off, 1 near and soft, 2 far and sharp
 var view := 750.0         # how far the camera sees (m)
 var props := 200.0        # how far small props (benches, lamps, cars, signs) stay visible
@@ -34,7 +36,7 @@ var _watch := 0.0
 func _ready() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(FILE) == OK:
-		for k in ["preset", "scale", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
+		for k in ["preset", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
 			if cf.has_section_key("q", k):
 				set(k, cf.get_value("q", k))
 	Engine.max_fps = max_fps
@@ -58,7 +60,7 @@ func set_value(k: String, v) -> void:
 
 func save() -> void:
 	var cf := ConfigFile.new()
-	for k in ["preset", "scale", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
+	for k in ["preset", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
 		cf.set_value("q", k, get(k))
 	cf.save(FILE)
 	Engine.max_fps = max_fps
@@ -69,6 +71,8 @@ func apply(world: Node, sun: DirectionalLight3D, env: Environment, camera: Camer
 	var vp := world.get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = scale
+	vp.mesh_lod_threshold = lod
+	_set_shading(world, BaseMaterial3D.SHADING_MODE_PER_VERTEX if vertex else BaseMaterial3D.SHADING_MODE_PER_PIXEL)
 	vp.msaa_3d = Viewport.MSAA_4X if msaa >= 4 else (Viewport.MSAA_2X if msaa >= 2 else Viewport.MSAA_DISABLED)
 	sun.shadow_enabled = shadows > 0
 	sun.directional_shadow_max_distance = 45.0 if shadows == 1 else 120.0
@@ -80,6 +84,31 @@ func apply(world: Node, sun: DirectionalLight3D, env: Environment, camera: Camer
 		(n as GeometryInstance3D).visibility_range_end = props
 	for n in world.get_tree().get_nodes_in_group("trees"):
 		(n as GeometryInstance3D).visibility_range_end = trees
+
+
+var _shading := -1
+func _set_shading(world: Node, mode: int) -> void:
+	if mode == _shading:
+		return
+	_shading = mode
+	var seen := {}
+	var stack: Array = [world]
+	while stack.size() > 0:
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		var mats: Array = []
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh:
+			var m: Mesh = (n as MeshInstance3D).mesh
+			for i in m.get_surface_count():
+				mats.append(m.surface_get_material(i))
+		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh and (n as MultiMeshInstance3D).multimesh.mesh:
+			var m2: Mesh = (n as MultiMeshInstance3D).multimesh.mesh
+			for i in m2.get_surface_count():
+				mats.append(m2.surface_get_material(i))
+		for mat in mats:
+			if mat is BaseMaterial3D and not seen.has(mat) and (mat as BaseMaterial3D).shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+				seen[mat] = true
+				(mat as BaseMaterial3D).shading_mode = mode
 
 
 ## Auto quality: first launch only. Watches 6 seconds of play; if it runs under 24 fps it drops to LOW.
