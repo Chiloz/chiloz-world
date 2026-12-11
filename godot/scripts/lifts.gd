@@ -74,4 +74,6 @@ func _go(b: Dictionary, n: int, via: String) -> void:
 	var yaw: float = b.lift_yaw if via == "lift" else b.stairs_yaw
 	main.hud.fade(func():
 		player.teleport(Vector3(spot[0], float(b.floors[n]) + 0.3, spot[1]), yaw, true)
-		main.hud.toast(("Ding · " if via == "lift" else "") + String(b.names[n])), 0.9 if via == "lift" else 0.6)
+		main.hud.toast(("Ding · " if via == "lift" else "") + String(b.names[n]))
+		if via == "lift" and main.sound:
+			main.sound.ui("ding"), 0.9 if via == "lift" else 0.6)

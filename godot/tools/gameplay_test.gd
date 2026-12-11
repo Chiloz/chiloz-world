@@ -137,8 +137,8 @@ func run(m: Node) -> void:
 		ok(game.quests.rec("fav:%s:0" % someone.npc.id) != null, "an acquaintance asks a favour")
 		game.ui.close_talk()
 
-	# ---- 6. stories the app cannot count yet are not offered (swimming, caves)
-	ok(game.story_for("Lifeguard", 3).is_empty() and game.story_for("Butler", 3).is_empty(), "swim and cave stories wait for those features")
+	# ---- 6. stories the app cannot count yet are not offered (caves); swimming counts since G6
+	ok(not game.story_for("Lifeguard", 3).is_empty() and game.story_for("Butler", 3).is_empty(), "the Lifeguard's swim story is offered (G6); cave stories still wait")
 	ok(not game.story_for("Head chef", 3).is_empty(), "the Head chef's fish story is offered")
 
 	# ---- 7. coins

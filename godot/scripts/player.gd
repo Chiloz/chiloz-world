@@ -26,6 +26,20 @@ var _phase := 0.0
 var character: ChilozCharacter
 var _last_safe := Vector3.ZERO
 
+# G6 swimming (water.gd tells us where the water is)
+@export var swim_speed := 2.6
+@export var swim_fast := 4.4
+var water: Node = null
+var swimming := false          # in water deeper than about chest height
+var submerged := false         # the head is under the surface
+var wading := false            # feet in water, still standing
+var water_y := NAN             # the surface above / around us
+var touch_rise := false        # held on phones (the UP button while swimming)
+var touch_dive := false        # held on phones (DIVE)
+var _climb := 0.0              # a moment of hauling out at a pool edge or bank
+var _lie := 0.0                # 0 upright (treading water) .. 1 lying flat, swimming
+var _height := 1.6
+
 
 func _ready() -> void:
 	collision_layer = 2
@@ -66,6 +80,11 @@ func _physics_process(delta: float) -> void:
 		input = touch_move
 	var dir := (Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y))
 	var fast := running or Input.is_action_pressed("run") or touch_move.length() > 0.92
+	_water_state()
+	if swimming and _climb <= 0.0:
+		_swim(delta, input, fast, typing)
+		return
+	_climb = maxf(0.0, _climb - delta)
 	var speed := run_speed if fast else walk_speed
 	if dir.length() > 1.0:
 		dir = dir.normalized()
@@ -85,6 +104,65 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -30.0:
 		teleport(_last_safe if _last_safe != Vector3.ZERO else Vector3(20, 0, -128), yaw)
 	_animate(delta, Vector2(velocity.x, velocity.z))
+	moved.emit(global_position)
+
+
+## G6: am I swimming? Floating = the feet about 0.78 of my height under the surface (head and shoulders out).
+## Goes in deeper than 0.72 x height, comes out when it is shallower than 0.55 x height and there is ground.
+func _water_state() -> void:
+	water_y = water.surface_at(global_position) if water else NAN
+	var depth := (water_y - global_position.y) if not is_nan(water_y) else -1.0
+	if swimming:
+		if is_nan(water_y) or (depth < _height * 0.55 and is_on_floor()):
+			swimming = false
+	elif depth > _height * 0.72:
+		swimming = true
+		_climb = 0.0
+	wading = not swimming and depth > 0.05
+	submerged = swimming and depth > _height * 0.98
+
+
+## Free swimming in every direction: WASD along the view (look down and swim forward to dive, look up to come up),
+## Space rises, C / Ctrl dives. Let go and you float back up to the surface. Shift swims faster.
+func _swim(delta: float, input: Vector2, fast: bool, typing: bool) -> void:
+	var rise := (Input.is_action_pressed("jump") and not typing) or touch_rise
+	var dive := (Input.is_action_pressed("dive") and not typing) or touch_dive
+	var floating := water_y - _height * 0.78          # where the feet sit when floating
+	var under := global_position.y < floating - 0.4
+	var b := Basis(Vector3.UP, yaw)
+	if under or dive:
+		b = b * Basis(Vector3.RIGHT, clampf(pitch, -1.2, 0.9))    # under water you swim where you look
+	var dir := b * Vector3(input.x, 0.0, input.y)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+	var target := dir * (swim_fast if fast else swim_speed)
+	if rise:
+		target.y = 2.6
+	elif dive:
+		target.y = -2.6
+	elif input.length() < 0.1 or not under:
+		target.y = clampf((floating - global_position.y) * 2.2, -2.0, 1.4)   # buoyancy: back to the surface
+	if global_position.y > floating + 0.05 and target.y > 0.0 and not rise:
+		target.y = 0.0
+	if global_position.y > floating + 0.35 and target.y > 0.0:
+		target.y = 0.0                                                         # do not jump out of the water
+	velocity = velocity.lerp(target, 1.0 - exp(-delta * 4.0))
+	# haul out: pushing into a pool wall or a bank near the surface lifts you onto it
+	if is_on_wall() and input.y < -0.3 and global_position.y > floating - 0.6:
+		velocity.y = 5.2
+		_climb = 0.45
+	move_and_slide()
+	_last_safe = global_position if global_position.y > -25.0 else _last_safe
+	var flat := Vector2(velocity.x, velocity.z)
+	var sp := Vector3(velocity).length()
+	if flat.length() > 0.2:
+		body.rotation.y = lerp_angle(body.rotation.y, atan2(-flat.x, -flat.y), 1.0 - exp(-8.0 * delta))
+	_lie = lerpf(_lie, clampf(sp / swim_speed, 0.0, 1.0), 1.0 - exp(-4.0 * delta))
+	var dip := clampf(-velocity.y / 2.6, -1.0, 1.0) if under else 0.0
+	body.rotation.x = -(0.25 + 1.05 * _lie) - dip * 0.35 * _lie
+	body.position.y = _height * 0.5 * _lie + 0.18
+	if character:
+		character.animate(delta, 1.2 + sp * 1.3, fast, false)
 	moved.emit(global_position)
 
 
@@ -116,6 +194,8 @@ func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 	var hit := space.intersect_ray(q)
 	global_position = (hit.position + Vector3.UP * 0.1) if hit else Vector3(p.x, p.y + 2.0, p.z)
 	velocity = Vector3.ZERO
+	swimming = false
+	_climb = 0.0
 	yaw = face_yaw
 	body.rotation.y = face_yaw
 	pitch = -0.15
@@ -123,6 +203,13 @@ func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 
 func _animate(delta: float, flat: Vector2) -> void:
 	var sp := flat.length()
+	if body.rotation.x != 0.0 or body.position.y != 0.0:
+		_lie = 0.0
+		body.rotation.x = lerpf(body.rotation.x, 0.0, 1.0 - exp(-10.0 * delta))
+		body.position.y = lerpf(body.position.y, 0.0, 1.0 - exp(-10.0 * delta))
+		if absf(body.rotation.x) < 0.01:
+			body.rotation.x = 0.0
+			body.position.y = 0.0
 	if sp > 0.2:
 		var face := atan2(-flat.x, -flat.y)
 		body.rotation.y = lerp_angle(body.rotation.y, face, 1.0 - exp(-12.0 * delta))
@@ -139,6 +226,7 @@ func set_character(char_id: String) -> void:
 		body.add_child(character)
 	character.setup(char_id, true)
 	var h := clampf(character.height, 1.1, 2.0)
+	_height = h
 	var cap := $Collision.shape as CapsuleShape3D
 	cap.height = h
 	cap.radius = 0.3 if h < 1.6 else 0.34

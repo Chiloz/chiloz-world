@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.7: G5 online)
+# Chiloz World — Godot app (test build 0.8: G6 life and sound)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -18,6 +18,7 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 | Click the game to look around, **Esc** frees the mouse | Left thumb anywhere on the left half = joystick (push far = run) |
 | **WASD** / arrows walk, **Shift** run, **Caps Lock** run toggle | Drag on the right half = look |
 | **Space** jump, **mouse wheel** zoom | **JUMP** button |
+| In water: **Space** swim up, **C** / **Ctrl** dive, look down + **W** to swim down | **UP** (hold) and **DIVE** (hold) |
 | Hold **T** = fast time (watch sunset/night), **F1** hides the HUD | |
 | Buttons on the right teleport to every district | same |
 
@@ -31,6 +32,48 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+
+## Life and sound (0.8, phase G6)
+![swimming](docs/g6_swim.png)
+
+**Water you can swim in, everywhere.** The sea, the park lake, the stream, the mountain lake, the hotel and Villa pools and the
+fountains are all real water now (`scripts/life/water.gd`). Two baking problems were fixed at import (`tools/world_import.gd`):
+the web draws pools, the mountain lake and its falls with its own shaders, which arrived as **grey solid slabs** (you walked on
+the hotel pool), and the flat ground sheet lay **over** the hotel pool, the Villa pool and the mountain lake. Grey slabs are now
+recognised and turned into water (the falls into a white pouring curtain you can swim through), and the ground is cut away over
+those three (`HOLES`).
+- **Swimming** (`player.gd`): you float with head and shoulders out; WASD swims, **Shift** faster; under water you swim where you
+  look (look down + W = dive), **Space** rises, **C / Ctrl** dives; let go and you float back up. Push into a pool wall or a bank
+  to haul yourself out; shallow ends you just walk out of. Phones get **UP** and **DIVE** buttons while swimming.
+- **Under water** the screen turns green-blue, fog closes in (darker the deeper you go), and every sound is muffled.
+![diving](docs/g6_dive.png)
+
+**Sound** (`scripts/sound/sound.gd`), on three buses (Ambience, Effects, UI) with volumes in **Settings → Sound**:
+- Your recordings carry the world: **citywind** only between the buildings of KOPALA and Mini Town (no more wind everywhere),
+  **forest** only near trees, **nature** birds by day (fullest at dawn and dusk), **river** for the sea surf, lake lapping,
+  the stream, the pools and the great waterfall. The water sounds sit on the nearest bit of shore and move with you.
+- Night: **crickets** outdoors, **frogs** by the lakes. Inside buildings the outside is muffled (a roof + walls check).
+- **Footsteps** by surface (grass, road, floor, wood, wading), splashes in and out, swim strokes, button clicks, a coin
+  when you earn kwacha, the lift **ding**. These short sounds are made by `tools/godot/makesfx.py` (you had no recordings
+  for them); drop real recordings with the same names into `audio/sfx/` to replace them.
+
+**Street lights** (`scripts/life/lamps.gd`): all 256 lamps of the web (`world/lamps.json`, read out of the baked town by
+`tools/godot/exportlamps.py`) glow at dusk: glowing bulbs, soft halos, warm pools of light on the ground (3 draw calls for
+all of them), plus real lights lent to the lamps nearest you (High 6, Medium 3, Low 0).
+![night](docs/g6_night.png)
+
+**Life**:
+- **Animals** (`scripts/life/animals.gd`, port of `wildlife.js`): 6 cows and a bull at the cabins and the old house, 4 donkeys,
+  5 dogs. They graze and wander; cattle step away from you; dogs trot up to say hello (**E: Pat the dog**). Nearest 14 / 8 / 4 shown.
+- **SILENT GOLDY**, the golden tortoise statue, on Mini Town's civic square.
+- **Birds** (`scripts/life/critters.gd`): flocks over the woods, park, Mini Town, the mountain; gulls over Samfya Beach.
+- **Fish** schools in the park lake and the mountain lake that dart away from a swimmer; **butterflies** in the park and gardens
+  by day; **fireflies** at night (not in the city).
+![animals](docs/g6_animals.png)
+
+Test: `godot --headless --path godot -- --g6test` (32 checks: water bodies, no grey slab, swim/dive/float/walk out, the mountain
+lake and the view under water, fish, lamps at noon and at night, animals + Goldy, a dog greeting, buses, city by day vs park at
+night, footsteps, muffled indoors, the volume slider). Screenshots: `--g6demo=swim|dive|falls|city_night|animals|goldy|park`.
 
 ## Online (0.7, phase G5): sign in, see everybody, meet yourself
 ![meet yourself](docs/g5_meet.png)
@@ -183,6 +226,13 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `scripts/net/fbstream.gd`, `fbwriter.gd` | Realtime Database live listener (SSE) and kept-alive writer |
 | `scripts/net/remote.gd`, `netui.gd` | other players in the world; Account panel, Who are you?, chat |
 | `tools/net_test.gd` + `../tools/godot/mockfirebase.mjs` | `--g5test`: 35 online checks against a local stand-in for Firebase |
+| `scripts/life/water.gd` | G6: water surfaces (physics layer 5), shore points, the view under water |
+| `scripts/life/lamps.gd`, `animals.gd`, `critters.gd` | G6: street lights; animals + Goldy; birds, fish, butterflies, fireflies |
+| `scripts/sound/sound.gd` | G6: buses, ambience beds, water sounds, footsteps, splashes, interface sounds |
+| `audio/beds/*.mp3`, `audio/sfx/*.wav` | his recordings (copied from `public/assets/audio`); made effects (`tools/godot/makesfx.py`) |
+| `life/*.glb` | the web's animals and Goldy (copied from `public/assets/models/life`) |
+| `world/lamps.json` | lamp bulbs, from `tools/godot/exportlamps.py` |
+| `tools/life_test.gd` | `--g6test` |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
 | `tools/world_import.gd` | runs on import: merges pieces, collisions, water material |
 | `shaders/water.gdshader` | water |
@@ -199,6 +249,7 @@ passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headle
 ## Not done yet (next steps, in a sensible order)
 3. ~~Firebase login + meet-yourself multiplayer~~ done in 0.7 (G5). Not yet: syncing wallet/quests to the database (needs new rules), Android sign-in tested on a phone.
 4. ~~The gameplay systems~~ done in 0.6 (G4). Left for later: swimming, caves, emotes and poses (their counters and stories are ready).
-5. Street lights at night, sounds from `public/assets/audio`, swimming.
+5. ~~Street lights at night, sounds from `public/assets/audio`, swimming~~ done in 0.8 (G6), plus animals, birds, fish, fireflies.
+   Left: caves (with their cave sounds), the hidden cave behind the falls, rain/thunder, residents' voices.
 6. Export presets: Linux AppImage, Windows .exe, Android APK, Web; the in-game updater (.pck patches + version.json).
 7. More performance if needed: smaller textures on Low, tree LOD models, occlusion for the city.

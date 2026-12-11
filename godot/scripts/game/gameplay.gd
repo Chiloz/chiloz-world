@@ -15,10 +15,12 @@ const SIGHTS := ["tower", "town", "mall", "pitch", "park", "coffee", "hotel", "o
 const ASK := ["Could you do me a small favour?", "I could use a hand, if you have a minute.", "Since you ask, there is one thing.", "Funny you should ask!"]
 const THANKS := ["Natotela! That is a weight off.", "You are a star. Thank you!", "Perfect. I owe you one.", "Bwino! Just what I needed."]
 const GIFT_LINES := {1: "That is thoughtful. Natotela!", 2: "You really did not have to. I love it.", 3: "Oh! This is wonderful. You are too kind.", 4: "I... wow. I do not know what to say. Thank you!"}
-# what the app cannot count yet (no swimming, emotes or caves until a later phase): stories that need them are not offered
-const NOT_YET := {"count": ["swim", "dance", "sit", "wave"], "discover": ["cave"], "visit_prefix": "cave:"}
+# what the app cannot count yet (emotes and caves come in a later phase): stories that need them are not offered.
+# Swimming counts since G6 (one "swim" per second in deep water, like quests.js), so the Lifeguard's "Deep Water Check" is on.
+const NOT_YET := {"count": ["dance", "sit", "wave"], "discover": ["cave"], "visit_prefix": "cave:"}
 
 var main: Node
+var _swim_t := 0.0
 var player: CharacterBody3D
 var residents: Node
 var ui: Control
@@ -348,6 +350,13 @@ func _physics_process(dt: float) -> void:
 	_t += dt
 	_fish_tick(dt)
 	_coin_tick()
+	if player.get("swimming"):
+		_swim_t += dt
+		if _swim_t >= 1.0:
+			_swim_t -= 1.0
+			quests.event("count", {"ev": "swim", "n": 1})
+	else:
+		_swim_t = 0.0
 	_scan_t -= dt
 	if _scan_t <= 0.0:
 		_scan_t = SCAN_EVERY

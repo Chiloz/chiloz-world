@@ -20,6 +20,14 @@ const SMALL_RANGE := 220.0   # default view range of small props (settings.gd ch
 
 ## Meshes whose names contain one of these never block the player.
 const NO_COLLIDE := ["WATER_", "leaf", "Leaf", "foliage", "glass_light", "beam", "halo", "glow", "sky"]
+## G6: the ground sheet is baked flat right over three bodies of water (the web hides it there with its shader), so it
+## covered the hotel pool, the Villa pool and the mountain lake and you stood on top of them. Ground triangles inside
+## these outlines and not higher than "top" are dropped at import. [kind, x0/cx, x1/cz, z0/a, z1/b, top]
+const HOLES := [
+	["box", 228.0, 240.0, -126.0, -96.0, 0.9],         # JOKACHI Grand Samfya pool (config.js HOTEL_POOL)
+	["box", 179.8, 192.6, 329.2, 333.4, 0.5],          # the Villa pool (villaplan.js POOL)
+	["ellipse", 28.0, -321.0, 30.0, 18.0, 1.2],        # the mountain lake (config.js LAKE_F)
+]
 const FORMAT_MASK := Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2
 
 
@@ -32,10 +40,14 @@ func _post_import(scene: Node) -> Object:
 		if mi.mesh == null:
 			continue
 		before += 1
+		var conv := _converted_water(mi, scene)
+		if conv != "":
+			mi.name = conv          # G6: pools, the mountain lake and the falls were baked grey and solid
 		if mi.name.begins_with("WATER_"):
 			mi.material_override = _water_material(String(mi.name))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.add_to_group("water_body", true)
+			if not mi.name.begins_with("WATER_fall"):
+				mi.add_to_group("water_body", true)    # a surface you can swim under (falls are only a curtain)
 			keep[mi] = true
 			water += 1
 			continue
@@ -65,7 +77,12 @@ func _post_import(scene: Node) -> Object:
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				groups[key] = {"st": st, "mat": mat, "small": small, "solid": solid, "n": 0}
-			groups[key].st.append_from(mi.mesh, s, xf)
+			if String(scene.name).begins_with("world_terrain"):
+				var holed := _holed(mi.mesh, s, xf)
+				if holed.get_surface_count() > 0:
+					groups[key].st.append_from(holed, 0, xf)
+			else:
+				groups[key].st.append_from(mi.mesh, s, xf)
 			groups[key].n += 1
 
 	# build the merged world
@@ -166,6 +183,45 @@ func _meshes(n: Node) -> Array:
 	return out
 
 
+## One surface of a ground mesh without the triangles that lie over a HOLE (see HOLES).
+func _holed(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(s)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		for i in v.size():
+			idx.append(i)
+	var keep := PackedInt32Array()
+	var dropped := 0
+	for t in range(0, idx.size() - 2, 3):
+		var p0: Vector3 = xf * v[idx[t]]
+		var p1: Vector3 = xf * v[idx[t + 1]]
+		var p2: Vector3 = xf * v[idx[t + 2]]
+		var c := (p0 + p1 + p2) / 3.0
+		var top := maxf(p0.y, maxf(p1.y, p2.y))
+		var inside := false
+		for h in HOLES:
+			if h[0] == "box":
+				inside = c.x > h[1] and c.x < h[2] and c.z > h[3] and c.z < h[4] and top < h[5]
+			else:
+				var qx: float = (c.x - h[1]) / h[3]
+				var qz: float = (c.z - h[2]) / h[4]
+				inside = qx * qx + qz * qz < 1.0 and top < h[5]
+			if inside:
+				break
+		if inside:
+			dropped += 1
+		else:
+			keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	a[Mesh.ARRAY_INDEX] = keep
+	var out := ArrayMesh.new()
+	if keep.size() > 0:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	if dropped > 0:
+		print("[world import]   holes: dropped %d ground triangles over water" % dropped)
+	return out
+
+
 ## Identical-looking materials count as one (the web exporter writes a copy per object).
 var _sigs := {}
 func _sig(m: Material) -> String:
@@ -184,6 +240,36 @@ func _sig(m: Material) -> String:
 	return s
 
 
+## G6: the web draws pools, fountains, the mountain lake and its falls with its own water shaders, which the baker could
+## only write as a plain grey material, so they came in as grey, SOLID slabs (you walked on the hotel pool). They are
+## recognised by that exact grey, no texture and no vertex colours: flat ones become swimmable water, the mountain's
+## upright ones become the falls (a curtain you can swim through). Returns the new name, or "" for anything else.
+var _conv_n := 0
+func _converted_water(mi: MeshInstance3D, scene: Node) -> String:
+	if mi.mesh.get_surface_count() != 1:
+		return ""
+	var m: Material = mi.get_surface_override_material(0)
+	if m == null:
+		m = mi.material_override if mi.material_override else mi.mesh.surface_get_material(0)
+	if not m is StandardMaterial3D:
+		return ""
+	var b := m as StandardMaterial3D
+	var c := b.albedo_color
+	if b.albedo_texture != null or b.vertex_color_use_as_albedo or absf(c.r - c.g) > 0.01 or absf(c.g - c.b) > 0.01:
+		return ""
+	if absf(c.r - 0.5333) > 0.02 and absf(c.r - 0.7567) > 0.02:
+		return ""
+	if mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR:
+		return ""
+	var box: AABB = _to_scene(mi, scene) * mi.mesh.get_aabb()
+	_conv_n += 1
+	if box.size.y < 0.12 and box.size.x * box.size.z > 4.0:
+		return ("WATER_lake_mtn%d" if box.size.x > 30.0 else "WATER_pool_%d") % _conv_n
+	if String(mi.name).begins_with("peaks") and box.size.y > 3.0:
+		return "WATER_fall_%d" % _conv_n
+	return ""
+
+
 func _skip(n: String) -> bool:
 	for k in NO_COLLIDE:
 		if n.contains(k):
@@ -194,7 +280,9 @@ func _skip(n: String) -> bool:
 func _water_material(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WATER_SHADER
-	if n.contains("sea"):
+	if n.contains("fall"):
+		m.set_shader_parameter("fall", 1.0)
+	elif n.contains("sea"):
 		m.set_shader_parameter("shallow", Color(0.16, 0.62, 0.66))
 		m.set_shader_parameter("deep", Color(0.03, 0.2, 0.36))
 		m.set_shader_parameter("wave_height", 0.18)

@@ -9,6 +9,8 @@ signal changed
 
 const FILE := "user://settings.cfg"
 const VERSION := 2      # bump to reset everyone's saved settings to the new defaults
+const KEYS := ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked",
+	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute"]
 const PRESETS := {
 	"low":    {"residents": 6,  "scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
 	"medium": {"residents": 12, "scale": 0.8,  "lod": 2.5, "vertex": false, "shadows": 1, "view": 750.0,  "props": 200.0, "trees": 320.0, "msaa": 0, "density": 0.0015},
@@ -29,6 +31,11 @@ var msaa := 2
 var density := 0.0009     # fog that hides where the view ends
 var show_fps := true
 var max_fps := 60
+var vol_master := 0.9      # G6 sound (0..1)
+var vol_ambience := 0.8
+var vol_effects := 0.85
+var vol_ui := 0.7
+var mute := false
 var auto_checked := true   # High by default (Josaphat, 2026-12-11); Low stays in Settings for weak phones
 
 var _fps_sum := 0.0
@@ -39,7 +46,7 @@ var _watch := 0.0
 func _ready() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(FILE) == OK and int(cf.get_value("q", "v", 1)) >= VERSION:
-		for k in ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
+		for k in KEYS:
 			if cf.has_section_key("q", k):
 				set(k, cf.get_value("q", k))
 	Engine.max_fps = max_fps
@@ -61,9 +68,16 @@ func set_value(k: String, v) -> void:
 	changed.emit()
 
 
+## sound volumes: saved, applied, but not a graphics change (the preset stays)
+func set_sound(k: String, v) -> void:
+	set(k, v)
+	save()
+	changed.emit()
+
+
 func save() -> void:
 	var cf := ConfigFile.new()
-	for k in ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
+	for k in KEYS:
 		cf.set_value("q", k, get(k))
 	cf.set_value("q", "v", VERSION)
 	cf.save(FILE)

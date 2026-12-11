@@ -133,7 +133,9 @@ func ride_to(n: int) -> void:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		player.teleport(at(n, meta.elevator.exit_spawn_local), PI, true)
-		main.hud.toast("Ding · " + name_of(n)), trip)
+		main.hud.toast("Ding · " + name_of(n))
+		if main.sound:
+			main.sound.ui("ding"), trip)
 
 
 func stairs(dir: int) -> void:

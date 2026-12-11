@@ -27,6 +27,12 @@ var netui: Control
 var _pub := {"t": 0.0, "pos": Vector3(1e9, 0, 1e9), "yaw": 0.0, "a": -1}
 var _went_online := ""
 var _char_t := 0.0
+var water: Node3D         # G6: water surfaces, swimming, the view under water (scripts/life/water.gd)
+var sound: Node           # G6: ambience, footsteps, splashes, interface sounds (scripts/sound/sound.gd)
+var lamps: Node3D         # G6: street lights at night (scripts/life/lamps.gd)
+var life: Node3D          # G6: animals, birds, fish, fireflies, the Goldy statue (scripts/life/animals.gd, critters.gd)
+var critters: Node3D
+var night := 0.0          # 0 day .. 1 full night (lamps, crickets, fireflies)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
 var _args := {}
@@ -40,6 +46,7 @@ func _enter_tree() -> void:
 	_bind("move_left", [KEY_A, KEY_LEFT])
 	_bind("move_right", [KEY_D, KEY_RIGHT])
 	_bind("jump", [KEY_SPACE])
+	_bind("dive", [KEY_C, KEY_CTRL])
 	_bind("run", [KEY_SHIFT])
 	_bind("run_toggle", [KEY_CAPSLOCK])
 	_bind("interact", [KEY_E])
@@ -115,6 +122,27 @@ func _physics_process(_delta: float) -> void:
 		if _frames >= 3:            # physics bodies from the imported world are in the space now
 			_spawned = true
 			go(_args.get("spot", "city"))
+			water = preload("res://scripts/life/water.gd").new()
+			water.name = "Water"
+			add_child(water)
+			water.setup(self)
+			player.water = water
+			lamps = preload("res://scripts/life/lamps.gd").new()
+			lamps.name = "Lamps"
+			add_child(lamps)
+			lamps.setup(self, player)
+			life = preload("res://scripts/life/animals.gd").new()
+			life.name = "Animals"
+			add_child(life)
+			life.setup(self, player)
+			critters = preload("res://scripts/life/critters.gd").new()
+			critters.name = "Critters"
+			add_child(critters)
+			critters.setup(self, player)
+			sound = preload("res://scripts/sound/sound.gd").new()
+			sound.name = "Sound"
+			add_child(sound)
+			sound.setup(self, player)
 			residents.setup(self, player)
 			tower.setup(self, player)
 			lifts.setup(self, player)
@@ -129,7 +157,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("offline"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -143,6 +171,13 @@ func _physics_process(_delta: float) -> void:
 				var d: Node = preload("res://tools/gameplay_test.gd").new()
 				add_child(d)
 				d.demo(self, String(_args.g4demo))
+			if _args.has("g6test") or _args.has("g6demo"):
+				var t6: Node = preload("res://tools/life_test.gd").new()
+				add_child(t6)
+				if _args.has("g6demo"):
+					t6.demo(self, String(_args.g6demo))
+				else:
+					t6.run(self)
 			if _args.has("g4test"):
 				var t: Node = preload("res://tools/gameplay_test.gd").new()
 				add_child(t)
@@ -189,7 +224,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game]:
+		for prov in [tower, lifts, residents, game, life]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o
@@ -374,6 +409,7 @@ func _update_sky() -> void:
 	sky_mat.ground_bottom_color = Color(0.1, 0.12, 0.1).lerp(Color(0.3, 0.32, 0.28), day)
 	sky_mat.sun_curve = 0.08
 	env.ambient_light_energy = lerpf(0.2, 0.62, day)
+	night = clampf((0.12 - elev) / 0.2, 0.0, 1.0)      # lamps come on as the sun touches the horizon
 	env.fog_light_color = sky_mat.sky_horizon_color
 	if hud:
 		hud.set_clock(hour)

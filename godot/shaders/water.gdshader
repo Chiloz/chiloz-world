@@ -11,6 +11,7 @@ uniform float wave_height = 0.12;
 uniform float wave_scale = 0.08;
 uniform float speed = 0.6;
 uniform float alpha = 0.86;
+uniform float fall = 0.0;        // G6: 1 = a waterfall curtain (white streaks pouring down)
 
 varying vec3 wpos;
 
@@ -22,7 +23,7 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float t = TIME * speed;
 	vec2 p = wpos.xz * wave_scale;
-	VERTEX.y += wave(p, t) * wave_height;
+	VERTEX.y += wave(p, t) * wave_height * (1.0 - fall);
 }
 
 void fragment() {
@@ -43,4 +44,13 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.9;
 	ALPHA = mix(alpha, 1.0, fres);
+	if (fall > 0.5) {
+		float col = floor((wpos.x * 0.8 + wpos.z * 0.6) * 5.0);          // thin vertical ropes of water, each its own speed
+		float h = fract(sin(col * 12.9898) * 43758.5453);
+		float streak = fract(wpos.y * (0.22 + h * 0.18) + TIME * (1.5 + h * 1.1) + h * 7.0);
+		float foam = smoothstep(0.15, 1.0, streak) * (0.55 + 0.45 * h) + 0.2;
+		ALBEDO = mix(vec3(0.62, 0.78, 0.82), vec3(0.95, 0.98, 1.0), foam);
+		ROUGHNESS = 0.3;
+		ALPHA = clamp(0.5 + 0.4 * foam, 0.0, 0.95);
+	}
 }

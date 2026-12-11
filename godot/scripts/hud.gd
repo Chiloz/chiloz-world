@@ -17,6 +17,8 @@ var toast_l: Label
 var help_l: Label
 var hint_l: Label
 var talk_b: Button
+var dive_b: Button           # G6: phones, while swimming
+var _jump_b: Button
 var top: HBoxContainer          # the top bar (gameui.gd adds the wallet and journal buttons)
 var modals: Array = []          # gameplay panels: while one is open, E does nothing and touches on it do not steer
 var prompt_row: HBoxContainer
@@ -89,7 +91,7 @@ func setup(m: Node, p: Node) -> void:
 	prompt_row.add_theme_constant_override("separation", 8)
 
 	help_l = Label.new()
-	help_l.text = "Click to look around · WASD move · Shift run · Space jump · Wheel zoom · hold T fast time · Esc mouse · F1 hide" if not _touch else "Left thumb: walk (push far to run) · Right side: look · JUMP button"
+	help_l.text = "Click to look around · WASD move · Shift run · Space jump / swim up · C dive · Wheel zoom · hold T fast time · Esc mouse · F1 hide" if not _touch else "Left thumb: walk (push far to run) · Right side: look · JUMP button"
 	help_l.add_theme_color_override("font_color", Color(1, 1, 1, 0.8))
 	help_l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	help_l.add_theme_font_size_override("font_size", 13)
@@ -121,7 +123,22 @@ func setup(m: Node, p: Node) -> void:
 		jump.focus_mode = Control.FOCUS_NONE
 		jump.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.3), 42))
 		jump.pressed.connect(func(): player.touch_jump = true)
+		jump.button_down.connect(func(): player.touch_rise = true)      # G6: held = swim up
+		jump.button_up.connect(func(): player.touch_rise = false)
 		root.add_child(jump)
+		_jump_b = jump
+		dive_b = Button.new()
+		dive_b.text = "DIVE"
+		dive_b.add_theme_font_size_override("font_size", 16)
+		dive_b.custom_minimum_size = Vector2(72, 72)
+		dive_b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		dive_b.position = Vector2(-104, -212)
+		dive_b.focus_mode = Control.FOCUS_NONE
+		dive_b.add_theme_stylebox_override("normal", _box(Color(0.04, 0.3, 0.42, 0.55), 36))
+		dive_b.button_down.connect(func(): player.touch_dive = true)
+		dive_b.button_up.connect(func(): player.touch_dive = false)
+		dive_b.visible = false
+		root.add_child(dive_b)
 		talk_b = Button.new()
 		talk_b.text = "USE"
 		talk_b.add_theme_font_size_override("font_size", 18)
@@ -293,9 +310,14 @@ func _build_settings(root: Control) -> void:
 	_panel.position = Vector2(-215, -300)
 	_panel.visible = false
 	root.add_child(_panel)
+	var scroll := ScrollContainer.new()               # G6: the Sound card made it taller than a phone screen
+	scroll.custom_minimum_size = Vector2(430, 560)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_panel.add_child(scroll)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	_panel.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
 	var title := Label.new()
 	title.text = "Settings"
 	title.add_theme_font_size_override("font_size", 22)
@@ -344,6 +366,21 @@ func _build_settings(root: Control) -> void:
 	fps.item_selected.connect(func(i): Settings.set_value("max_fps", [30, 60, 0][i]); _refresh())
 	_rows["max_fps"] = fps
 	v.add_child(_labeled("Frame limit", fps))
+	var snd := Label.new()
+	snd.text = "Sound"
+	snd.add_theme_font_size_override("font_size", 17)
+	snd.add_theme_color_override("font_color", GOLD)
+	v.add_child(snd)
+	var pct := func(x): return "%d%%" % int(x * 100)
+	_slider(v, "vol_master", "Volume", 0.0, 1.0, 0.05, pct, true)
+	_slider(v, "vol_ambience", "Nature & city", 0.0, 1.0, 0.05, pct, true)
+	_slider(v, "vol_effects", "Steps & water", 0.0, 1.0, 0.05, pct, true)
+	_slider(v, "vol_ui", "Buttons & coins", 0.0, 1.0, 0.05, pct, true)
+	var mute := CheckBox.new()
+	mute.text = "Mute all sound"
+	mute.toggled.connect(func(on): Settings.set_sound("mute", on))
+	_rows["mute"] = mute
+	v.add_child(mute)
 	var show := CheckBox.new()
 	show.text = "Show FPS"
 	show.toggled.connect(func(on): Settings.set_value("show_fps", on))
@@ -356,7 +393,7 @@ func _build_settings(root: Control) -> void:
 	v.add_child(close)
 
 
-func _slider(parent: Control, key: String, label: String, lo: float, hi: float, step: float, fmt: Callable) -> void:
+func _slider(parent: Control, key: String, label: String, lo: float, hi: float, step: float, fmt: Callable, sound := false) -> void:
 	var h := HBoxContainer.new()
 	var s := HSlider.new()
 	s.min_value = lo
@@ -367,7 +404,11 @@ func _slider(parent: Control, key: String, label: String, lo: float, hi: float, 
 	var val := Label.new()
 	val.custom_minimum_size = Vector2(60, 0)
 	s.value_changed.connect(func(x): val.text = fmt.call(x))
-	s.drag_ended.connect(func(_c): Settings.set_value(key, s.value); _refresh())
+	_rows[key + "_fmt"] = func(x): val.text = fmt.call(x)
+	if sound:
+		s.value_changed.connect(func(x): Settings.set_sound(key, x))
+	else:
+		s.drag_ended.connect(func(_c): Settings.set_value(key, s.value); _refresh())
 	h.add_child(s)
 	h.add_child(val)
 	_rows[key] = s
@@ -391,6 +432,10 @@ func _refresh() -> void:
 	for i in who.item_count:
 		if who.get_item_metadata(i) == Settings.character:
 			who.select(i)
+	_rows.mute.set_pressed_no_signal(Settings.mute)
+	for k in ["vol_master", "vol_ambience", "vol_effects", "vol_ui"]:
+		_rows[k].set_value_no_signal(Settings.get(k))
+		_rows[k + "_fmt"].call(Settings.get(k))
 	for k in ["residents", "scale", "view", "props", "trees"]:
 		_rows[k].set_value_no_signal(Settings.get(k))
 		_rows[k].value_changed.emit(Settings.get(k))
@@ -402,6 +447,13 @@ func _refresh() -> void:
 func _process(delta: float) -> void:
 	if fps_l:
 		fps_l.text = "%d fps" % Engine.get_frames_per_second()
+	if dive_b and player:
+		var sw: bool = player.swimming
+		if dive_b.visible != sw:
+			dive_b.visible = sw
+			_jump_b.text = "UP" if sw else "JUMP"
+			if not sw:
+				player.touch_dive = false
 	if _toast_t > 0.0:
 		_toast_t -= delta
 		if _toast_t <= 0.0:
