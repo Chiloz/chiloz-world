@@ -1,5 +1,7 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-11 (evening): GODOT 0.4 = PHASE G2 CHARACTERS. Josaphat chose HIGH as default (13-23 fps on High felt smooth to him; Low kept in Settings for phones, auto-drop off; settings VERSION 2 resets saved settings). 62 characters baked by tools/godot/exportcharacters.mjs -> godot/characters/*.glb + roster.json; godot/tools/character_import.gd merges parts + FAR model; scripts/character.gd animates (web rhythm); player wears Settings.character (Penguin default); scripts/residents.gd = 20 residents wandering districts, night home, E/TALK greeting lines. Next: G3 interiors (JOKACHI Tower floors, floor 24 private, hotel lift/stairs, mall, Daily Cup).
+
 ## 2026-12-11 (later): GODOT 0.3 PERF ROUND 2: LODs for merged meshes, per-vertex lighting on Low, mesh_lod_threshold per preset, 80 m tree cells. 0.2 measured on penguin-Linux: Low 17-34 fps, High 7-11 (from editor). .import root_name bumped to *_v3 to force re-import.
 
 ## 2026-12-11 (afternoon): GODOT 0.2 PERFORMANCE (Josaphat measured 6-9 fps on penguin-Linux with 0.1)

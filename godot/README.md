@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.3)
+# Chiloz World — Godot app (test build 0.4: G2 characters)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -31,6 +31,23 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+
+## Characters (0.4, phase G2)
+![residents](docs/residents.png)
+
+- **All 62 web characters baked** by `tools/godot/exportcharacters.mjs` into `characters/*.glb` + `characters/roster.json`:
+  the main **Penguin** and **Bunny** and the 60 Cast residents (same bodies, colours and outfits as the web game).
+- `tools/character_import.gd` merges each moving part (body, head, arms, feet, ears, eyes) into one mesh per material
+  and builds a merged **FAR** model; residents swap to it beyond 26 m and vanish beyond 110 m, so 20 residents cost ~100 draw calls.
+- `scripts/character.gd` (`ChilozCharacter`) animates them with the web's rhythm: breathing, head sway, blinking, ear
+  wiggles, penguin waddle, bunny hop, leaning into a run, waving.
+- **You play your character**: Settings → Character (Penguin by default, Bunny, or any resident). The collision capsule and
+  camera fit their height.
+- **Residents** (`scripts/residents.gd`): 20 on High (6 Low / 12 Medium, slider in Settings) living around the city, Mini Town,
+  park, beach, mall, Daily Cup, hotel and Villa. They stroll, stop, look around, avoid walls and water, mostly go home
+  21:30–05:30. Walk up and press **E** (or **TALK** on a phone): they turn to you, wave and say something (Muli shani, Bwino,
+  Natotela, Tukamonana, local tips). Full conversations come with the dialogue port (G4).
+- Settings now default to **High** (settings version 2 resets old saved settings once). Low/Medium stay for weak phones.
 
 ## Performance (0.2)
 The web world arrives as thousands of small pieces. `tools/world_import.gd` now merges pieces that share a material
@@ -66,16 +83,18 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `scripts/main.gd` | input map, sky, sun/moon, day cycle, spawn, teleports, test hooks |
 | `scripts/hud.gd` | interface, settings panel and touch controls |
 | `scripts/settings.gd` | quality presets, saving, auto quality (autoload `Settings`) |
+| `scripts/character.gd` | ChilozCharacter: loads a baked character and animates it |
+| `scripts/residents.gd` | residents: wandering, day/night, talk on E |
+| `tools/character_import.gd` | runs on import: merges character parts, builds the FAR model |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
 | `tools/world_import.gd` | runs on import: merges pieces, collisions, water material |
 | `shaders/water.gdshader` | water |
 
 ## Test hooks
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
-`--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel.
+`--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel, `--talktest` has a resident walk up and talk.
 
 ## Not done yet (next steps, in a sensible order)
-1. Real characters (the web residents/avatar) instead of the stand-in body, with walk/run animations.
 2. Interiors that stream in (JOKACHI Tower floors, hotel rooms, mall) and doors, lift, stairs logic.
 3. Firebase login + the two-email "meet yourself" multiplayer, using the same database as the web.
 4. The gameplay systems: interactions (E), dialogue, inventory and kwacha, quests and the Atlas (port of the JS modules).

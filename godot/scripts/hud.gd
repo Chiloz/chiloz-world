@@ -15,6 +15,8 @@ var clock_l: Label
 var fps_l: Label
 var toast_l: Label
 var help_l: Label
+var hint_l: Label
+var talk_b: Button
 var _toast_t := 0.0
 var _stick_id := -1
 var _stick_origin := Vector2.ZERO
@@ -68,10 +70,12 @@ func setup(m: Node, p: Node) -> void:
 		places.add_child(b)
 
 	toast_l = _chip("", GOLD)
-	toast_l.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	toast_l.position = Vector2(-90, 64)
 	toast_l.visible = false
-	root.add_child(toast_l)
+	_centered_row(root, toast_l, true, 62.0)
+
+	hint_l = _chip("", Color.WHITE)
+	hint_l.visible = false
+	_centered_row(root, hint_l, false, 70.0)
 
 	help_l = Label.new()
 	help_l.text = "Click to look around · WASD move · Shift run · Space jump · Wheel zoom · hold T fast time · Esc mouse · F1 hide" if not _touch else "Left thumb: walk (push far to run) · Right side: look · JUMP button"
@@ -107,6 +111,17 @@ func setup(m: Node, p: Node) -> void:
 		jump.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.3), 42))
 		jump.pressed.connect(func(): player.touch_jump = true)
 		root.add_child(jump)
+		talk_b = Button.new()
+		talk_b.text = "TALK"
+		talk_b.add_theme_font_size_override("font_size", 18)
+		talk_b.custom_minimum_size = Vector2(84, 84)
+		talk_b.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		talk_b.position = Vector2(-210, -120)
+		talk_b.focus_mode = Control.FOCUS_NONE
+		talk_b.add_theme_stylebox_override("normal", _box(Color(0.35, 0.27, 0.06, 0.6), 42))
+		talk_b.pressed.connect(func(): main.residents.talk_nearest())
+		talk_b.visible = false
+		root.add_child(talk_b)
 
 
 func set_clock(h: float) -> void:
@@ -119,8 +134,18 @@ func set_clock(h: float) -> void:
 func toast(t: String, secs := 2.2) -> void:
 	toast_l.text = "  " + t + "  "
 	toast_l.visible = true
-	toast_l.position.x = -toast_l.get_minimum_size().x * 0.5
 	_toast_t = secs
+
+
+func hint(t: String) -> void:
+	if hint_l == null:
+		return
+	if _touch:
+		t = t.replace("E · ", "")
+	hint_l.text = "  " + t + "  "
+	hint_l.visible = t != ""
+	if talk_b:
+		talk_b.visible = t != ""
 
 
 func fps_visible(on: bool) -> void:
@@ -146,7 +171,7 @@ func _build_settings(root: Control) -> void:
 	_panel.add_theme_stylebox_override("panel", _box(Color(0.04, 0.07, 0.14, 0.94), 16))
 	_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_panel.custom_minimum_size = Vector2(430, 0)
-	_panel.position = Vector2(-215, -230)
+	_panel.position = Vector2(-215, -300)
 	_panel.visible = false
 	root.add_child(_panel)
 	var v := VBoxContainer.new()
@@ -169,6 +194,21 @@ func _build_settings(root: Control) -> void:
 		b.pressed.connect(func(): Settings.use(name); _refresh())
 		q.add_child(b)
 		_preset_btns[name] = b
+	var who := OptionButton.new()
+	who.custom_minimum_size = Vector2(240, 0)
+	var ids: Array = ChilozCharacter.roster().keys()
+	for i in ids.size():
+		var r: Dictionary = ChilozCharacter.roster()[ids[i]]
+		who.add_item(("%s (main)" % r.name) if r.get("main", false) else "%s · %s" % [r.name, String(r.species).capitalize()])
+		who.set_item_metadata(i, ids[i])
+	who.item_selected.connect(func(i):
+		Settings.character = who.get_item_metadata(i)
+		Settings.save()
+		player.set_character(Settings.character)
+		toast("You are now " + String(ChilozCharacter.roster()[Settings.character].name)))
+	_rows["character"] = who
+	v.add_child(_labeled("Character", who))
+	_slider(v, "residents", "Residents", 0.0, 40.0, 2.0, func(x): return "%d" % int(x))
 	_slider(v, "scale", "Resolution", 0.5, 1.0, 0.05, func(x): return "%d%%" % int(x * 100))
 	_slider(v, "view", "View distance", 250.0, 1500.0, 50.0, func(x): return "%d m" % int(x))
 	_slider(v, "props", "Small details", 60.0, 400.0, 10.0, func(x): return "%d m" % int(x))
@@ -228,7 +268,11 @@ func _labeled(text: String, c: Control) -> HBoxContainer:
 func _refresh() -> void:
 	for n in _preset_btns:
 		_preset_btns[n].set_pressed_no_signal(Settings.preset == n)
-	for k in ["scale", "view", "props", "trees"]:
+	var who: OptionButton = _rows.character
+	for i in who.item_count:
+		if who.get_item_metadata(i) == Settings.character:
+			who.select(i)
+	for k in ["residents", "scale", "view", "props", "trees"]:
 		_rows[k].set_value_no_signal(Settings.get(k))
 		_rows[k].value_changed.emit(Settings.get(k))
 	_rows.shadows.select(Settings.shadows)
@@ -278,6 +322,22 @@ func _input(event: InputEvent) -> void:
 			player.touch_move = d / 60.0
 		elif event.index == _look_id:
 			player.look(event.relative * player.touch_sensitivity)
+
+
+## A full-width row that keeps its label centred (toasts at the top, prompts at the bottom).
+func _centered_row(root: Control, l: Control, top: bool, from_edge: float) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+	if top:
+		row.offset_top = from_edge
+		row.offset_bottom = from_edge + 34.0
+	else:
+		row.offset_top = -from_edge - 34.0
+		row.offset_bottom = -from_edge
+	row.add_child(l)
+	root.add_child(row)
 
 
 func _chip(t: String, col: Color) -> Label:

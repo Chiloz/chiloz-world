@@ -2,31 +2,34 @@ extends Node
 ## Quality settings (autoload "Settings"). Saved to user://settings.cfg, so every device keeps its own.
 ##
 ## Presets: LOW for weak laptops and older phones, MEDIUM, HIGH for strong machines.
-## On the very first launch the game starts on MEDIUM, measures the frame rate for a few seconds
-## and drops to LOW by itself if it struggles (Auto), then remembers the choice.
+## The game starts on HIGH (Josaphat's call: it feels smooth at 13-23 fps on his laptop). LOW and
+## MEDIUM stay available in Settings for weak phones; the automatic drop to LOW is switched off.
 
 signal changed
 
 const FILE := "user://settings.cfg"
+const VERSION := 2      # bump to reset everyone's saved settings to the new defaults
 const PRESETS := {
-	"low":    {"scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
-	"medium": {"scale": 0.8,  "lod": 2.5, "vertex": false, "shadows": 1, "view": 750.0,  "props": 200.0, "trees": 320.0, "msaa": 0, "density": 0.0015},
-	"high":   {"scale": 1.0,  "lod": 1.0, "vertex": false, "shadows": 2, "view": 1500.0, "props": 380.0, "trees": 520.0, "msaa": 2, "density": 0.0009},
+	"low":    {"residents": 6,  "scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
+	"medium": {"residents": 12, "scale": 0.8,  "lod": 2.5, "vertex": false, "shadows": 1, "view": 750.0,  "props": 200.0, "trees": 320.0, "msaa": 0, "density": 0.0015},
+	"high":   {"residents": 20, "scale": 1.0,  "lod": 1.0, "vertex": false, "shadows": 2, "view": 1500.0, "props": 380.0, "trees": 520.0, "msaa": 2, "density": 0.0009},
 }
 
-var preset := "medium"
-var scale := 0.8          # 3D render resolution (the HUD always stays sharp)
-var lod := 2.5            # how early far objects switch to simpler models (higher = earlier = faster)
+var preset := "high"
+var character := "penguin"   # who you play (characters/roster.json)
+var residents := 20        # how many Kopala residents walk around
+var scale := 1.0          # 3D render resolution (the HUD always stays sharp)
+var lod := 1.0            # how early far objects switch to simpler models (higher = earlier = faster)
 var vertex := false       # simple per-vertex lighting (much cheaper on weak GPUs, slightly flatter look)
-var shadows := 1          # 0 off, 1 near and soft, 2 far and sharp
-var view := 750.0         # how far the camera sees (m)
-var props := 200.0        # how far small props (benches, lamps, cars, signs) stay visible
-var trees := 320.0        # how far trees are drawn
-var msaa := 0
-var density := 0.0015     # fog that hides where the view ends
+var shadows := 2          # 0 off, 1 near and soft, 2 far and sharp
+var view := 1500.0         # how far the camera sees (m)
+var props := 380.0        # how far small props (benches, lamps, cars, signs) stay visible
+var trees := 520.0        # how far trees are drawn
+var msaa := 2
+var density := 0.0009     # fog that hides where the view ends
 var show_fps := true
 var max_fps := 60
-var auto_checked := false
+var auto_checked := true   # High by default (Josaphat, 2026-12-11); Low stays in Settings for weak phones
 
 var _fps_sum := 0.0
 var _fps_n := 0
@@ -35,8 +38,8 @@ var _watch := 0.0
 
 func _ready() -> void:
 	var cf := ConfigFile.new()
-	if cf.load(FILE) == OK:
-		for k in ["preset", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
+	if cf.load(FILE) == OK and int(cf.get_value("q", "v", 1)) >= VERSION:
+		for k in ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
 			if cf.has_section_key("q", k):
 				set(k, cf.get_value("q", k))
 	Engine.max_fps = max_fps
@@ -60,8 +63,9 @@ func set_value(k: String, v) -> void:
 
 func save() -> void:
 	var cf := ConfigFile.new()
-	for k in ["preset", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
+	for k in ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked"]:
 		cf.set_value("q", k, get(k))
+	cf.set_value("q", "v", VERSION)
 	cf.save(FILE)
 	Engine.max_fps = max_fps
 

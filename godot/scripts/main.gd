@@ -19,6 +19,7 @@ var moon: DirectionalLight3D
 var env: Environment
 var sky_mat: ProceduralSkyMaterial
 var hud: CanvasLayer
+var residents: Node3D
 var _args := {}
 var _frames := 0
 var _spawned := false
@@ -54,6 +55,10 @@ func _ready() -> void:
 	hud.name = "HUD"
 	add_child(hud)
 	hud.setup(self, player)
+	var res := preload("res://scripts/residents.gd").new()
+	res.name = "Residents"
+	add_child(res)
+	residents = res
 	Settings.changed.connect(apply_settings)
 	apply_settings()
 
@@ -88,6 +93,13 @@ func _physics_process(_delta: float) -> void:
 		if _frames >= 3:            # physics bodies from the imported world are in the space now
 			_spawned = true
 			go(_args.get("spot", "city"))
+			residents.setup(self, player)
+			if _args.has("talktest") and residents.people.size() > 0:   # test hook: a resident walks up and says hi
+				var r: Dictionary = residents.people[0]
+				r.node.global_position = player.global_position + Vector3(0.4, 0.0, -2.4)
+				r.ground = r.node.global_position.y
+				residents.talk(r)
+				r.talk = 9999.0
 			if _args.has("zoom"):
 				player.spring.spring_length = float(_args.zoom)
 				player.spring.collision_mask = 0

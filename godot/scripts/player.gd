@@ -23,7 +23,7 @@ var running := false
 var touch_move := Vector2.ZERO        # set by the on-screen joystick (hud.gd)
 var touch_jump := false
 var _phase := 0.0
-var _limbs := {}
+var character: ChilozCharacter
 var _last_safe := Vector3.ZERO
 
 
@@ -32,7 +32,7 @@ func _ready() -> void:
 	collision_mask = 1
 	spring.collision_mask = 1
 	spring.add_excluded_object(get_rid())
-	_build_body()
+	set_character(Settings.character)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -101,82 +101,21 @@ func _animate(delta: float, flat: Vector2) -> void:
 	if sp > 0.2:
 		var face := atan2(-flat.x, -flat.y)
 		body.rotation.y = lerp_angle(body.rotation.y, face, 1.0 - exp(-12.0 * delta))
-	_phase += delta * sp * 1.9
-	var swing := clampf(sp / run_speed, 0.0, 1.0) * 0.9
-	var s := sin(_phase) * swing
-	_limbs.legL.rotation.x = s
-	_limbs.legR.rotation.x = -s
-	_limbs.armL.rotation.x = -s * 0.8
-	_limbs.armR.rotation.x = s * 0.8
-	_limbs.hips.position.y = 0.95 + absf(sin(_phase)) * 0.05 * swing
-	_limbs.hips.rotation.x = -0.08 * swing if is_on_floor() else -0.15
+	if character:
+		character.animate(delta, sp, sp > walk_speed + 0.5, not is_on_floor())
 
 
-func _build_body() -> void:
-	var skin := _mat(Color(0.42, 0.27, 0.18))
-	var shirt := _mat(Color(0.11, 0.3, 0.62))
-	var trousers := _mat(Color(0.12, 0.12, 0.15))
-	var shoes := _mat(Color(0.95, 0.95, 0.95))
-	var gold := _mat(Color(0.95, 0.74, 0.22))
-	var hips := Node3D.new()
-	hips.position.y = 0.95
-	body.add_child(hips)
-	_limbs.hips = hips
-	_part(hips, _capsule(0.23, 0.62), shirt, Vector3(0, 0.33, 0))                      # torso
-	_part(hips, _box(Vector3(0.36, 0.05, 0.02)), gold, Vector3(0, 0.45, -0.2))          # chest stripe (front is -Z)
-	var head := _part(hips, _sphere(0.16), skin, Vector3(0, 0.82, 0))
-	_part(head, _sphere(0.165, 0.6), trousers, Vector3(0, 0.05, 0.01))                  # short hair
-	for side in [-1.0, 1.0]:
-		var arm := Node3D.new()
-		arm.position = Vector3(0.3 * side, 0.58, 0)
-		hips.add_child(arm)
-		_part(arm, _capsule(0.07, 0.56), shirt, Vector3(0, -0.24, 0))
-		_part(arm, _sphere(0.07), skin, Vector3(0, -0.55, 0))
-		var leg := Node3D.new()
-		leg.position = Vector3(0.12 * side, 0.0, 0)
-		hips.add_child(leg)
-		_part(leg, _capsule(0.09, 0.86), trousers, Vector3(0, -0.43, 0))
-		_part(leg, _box(Vector3(0.14, 0.08, 0.26)), shoes, Vector3(0, -0.9, -0.05))
-		_limbs["arm" + ("L" if side < 0 else "R")] = arm
-		_limbs["leg" + ("L" if side < 0 else "R")] = leg
-
-
-func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	return mi
-
-
-func _mat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 0.8
-	return m
-
-
-func _capsule(r: float, h: float) -> CapsuleMesh:
-	var m := CapsuleMesh.new()
-	m.radius = r
-	m.height = h
-	m.radial_segments = 12
-	m.rings = 4
-	return m
-
-
-func _sphere(r: float, hf := 1.0) -> SphereMesh:
-	var m := SphereMesh.new()
-	m.radius = r
-	m.height = r * 2.0 * hf
-	m.radial_segments = 14
-	m.rings = 8
-	m.is_hemisphere = hf < 1.0
-	return m
-
-
-func _box(s: Vector3) -> BoxMesh:
-	var m := BoxMesh.new()
-	m.size = s
-	return m
+## Wears a character from characters/roster.json ("penguin", "bunny", "penguin-m-01" …) and fits
+## the collision capsule and camera to its height.
+func set_character(char_id: String) -> void:
+	if character == null:
+		character = ChilozCharacter.new()
+		character.name = "Character"
+		body.add_child(character)
+	character.setup(char_id, true)
+	var h := clampf(character.height, 1.1, 2.0)
+	var cap := $Collision.shape as CapsuleShape3D
+	cap.height = h
+	cap.radius = 0.3 if h < 1.6 else 0.34
+	$Collision.position.y = h * 0.5
+	cam_pivot.position.y = h * 0.92 + 0.25

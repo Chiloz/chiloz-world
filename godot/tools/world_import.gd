@@ -35,6 +35,7 @@ func _post_import(scene: Node) -> Object:
 		if mi.name.begins_with("WATER_"):
 			mi.material_override = _water_material(String(mi.name))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.add_to_group("water_body", true)
 			keep[mi] = true
 			water += 1
 			continue

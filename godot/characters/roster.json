@@ -1,0 +1,932 @@
+[
+ {
+  "id": "penguin",
+  "name": "Penguin",
+  "species": "penguin",
+  "sex": "m",
+  "line": "The main penguin",
+  "height": 1.4,
+  "eyeY": 1.17,
+  "main": true,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny",
+  "name": "Bunny",
+  "species": "bunny",
+  "sex": "f",
+  "line": "The main bunny",
+  "height": 1.9,
+  "eyeY": 1.07,
+  "main": true,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-01",
+  "name": "Kofi",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he",
+  "height": 1.25,
+  "eyeY": 1.05,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-02",
+  "name": "Arjun",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · shorts",
+  "height": 1.408,
+  "eyeY": 1.183,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-03",
+  "name": "Wei",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · tee, shorts, cap",
+  "height": 1.502,
+  "eyeY": 1.261,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-04",
+  "name": "Manu",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · vest",
+  "height": 1.418,
+  "eyeY": 1.191,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-05",
+  "name": "Tane",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · jacket",
+  "height": 1.57,
+  "eyeY": 1.319,
+  "main": false,
+  "armBase": 0.164,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-06",
+  "name": "Mateo",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · lavalava",
+  "height": 1.774,
+  "eyeY": 1.49,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-07",
+  "name": "Liam",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · sweater, beanie",
+  "height": 1.092,
+  "eyeY": 0.917,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-08",
+  "name": "Omar",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · overalls, cap",
+  "height": 1.391,
+  "eyeY": 1.168,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-09",
+  "name": "Hiro",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · tophat",
+  "height": 1.353,
+  "eyeY": 1.137,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-10",
+  "name": "Sione",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · tee, sunhat",
+  "height": 1.442,
+  "eyeY": 1.211,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-11",
+  "name": "Raj",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · cape",
+  "height": 1.379,
+  "eyeY": 1.159,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-12",
+  "name": "Jabari",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · shorts, glasses",
+  "height": 0.925,
+  "eyeY": 0.777,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-13",
+  "name": "Finn",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · vest, beret",
+  "height": 1.919,
+  "eyeY": 1.612,
+  "main": false,
+  "armBase": 0.11,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-14",
+  "name": "Diego",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · tee, headphones",
+  "height": 1.884,
+  "eyeY": 1.582,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-m-15",
+  "name": "Kai",
+  "species": "penguin",
+  "sex": "m",
+  "line": "Penguin, he · jacket, glasses",
+  "height": 1.208,
+  "eyeY": 1.015,
+  "main": false,
+  "armBase": 0.14,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-01",
+  "name": "Amara",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · bow",
+  "height": 1.74,
+  "eyeY": 1.461,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-02",
+  "name": "Priya",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · skirt, flower",
+  "height": 1.078,
+  "eyeY": 0.906,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-03",
+  "name": "Mei",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · lavalava, flower",
+  "height": 1.353,
+  "eyeY": 1.137,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-04",
+  "name": "Leilani",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · tee, skirt",
+  "height": 1.45,
+  "eyeY": 1.218,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-05",
+  "name": "Aroha",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · sash",
+  "height": 1.403,
+  "eyeY": 1.179,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-06",
+  "name": "Sofia",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · jacket, headband",
+  "height": 1.353,
+  "eyeY": 1.137,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-07",
+  "name": "Nia",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · sweater, beanie",
+  "height": 0.904,
+  "eyeY": 0.76,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-08",
+  "name": "Fatima",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · overalls, bandana",
+  "height": 1.875,
+  "eyeY": 1.575,
+  "main": false,
+  "armBase": 0.11,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-09",
+  "name": "Yuki",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · bow",
+  "height": 1.76,
+  "eyeY": 1.479,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-10",
+  "name": "Talia",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · vest, shorts, sunhat",
+  "height": 1.155,
+  "eyeY": 0.97,
+  "main": false,
+  "armBase": 0.14,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-11",
+  "name": "Anika",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · tee, beret",
+  "height": 1.264,
+  "eyeY": 1.062,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-12",
+  "name": "Zola",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · apron, headband",
+  "height": 1.392,
+  "eyeY": 1.17,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-13",
+  "name": "Freya",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · flower, cape",
+  "height": 1.445,
+  "eyeY": 1.214,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-14",
+  "name": "Luz",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · skirt, glasses",
+  "height": 1.448,
+  "eyeY": 1.216,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "penguin-f-15",
+  "name": "Ming",
+  "species": "penguin",
+  "sex": "f",
+  "line": "Penguin, she · tee, shorts, headphones",
+  "height": 1.507,
+  "eyeY": 1.266,
+  "main": false,
+  "armBase": 0.164,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-01",
+  "name": "Tau",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · lavalava",
+  "height": 1.87,
+  "eyeY": 1.122,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-02",
+  "name": "Ravi",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · overalls, cap",
+  "height": 1.839,
+  "eyeY": 1.104,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-03",
+  "name": "Jun",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · tee, sunhat",
+  "height": 1.258,
+  "eyeY": 0.755,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   1.25,
+   -1.25
+  ]
+ },
+ {
+  "id": "bunny-m-04",
+  "name": "Malik",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · shorts, glasses",
+  "height": 1.783,
+  "eyeY": 1.07,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-05",
+  "name": "Ezra",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · tee, headphones",
+  "height": 2.111,
+  "eyeY": 1.266,
+  "main": false,
+  "armBase": 0.164,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-06",
+  "name": "Pita",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he",
+  "height": 1.934,
+  "eyeY": 1.16,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-07",
+  "name": "Ivan",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · tee, shorts, cap",
+  "height": 2.64,
+  "eyeY": 1.584,
+  "main": false,
+  "armBase": 0.11,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-08",
+  "name": "Sam",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · jacket",
+  "height": 1.788,
+  "eyeY": 1.073,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -1.25
+  ]
+ },
+ {
+  "id": "bunny-m-09",
+  "name": "Kenji",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · sweater, beanie",
+  "height": 2.308,
+  "eyeY": 1.385,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-10",
+  "name": "Dev",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · beret",
+  "height": 1.943,
+  "eyeY": 1.166,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-11",
+  "name": "Tomas",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · cape",
+  "height": 2.395,
+  "eyeY": 1.437,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-12",
+  "name": "Ade",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · vest, beret",
+  "height": 1.994,
+  "eyeY": 1.196,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-13",
+  "name": "Luca",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · jacket, glasses",
+  "height": 1.434,
+  "eyeY": 0.86,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -1.25
+  ]
+ },
+ {
+  "id": "bunny-m-14",
+  "name": "Mose",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · shorts",
+  "height": 1.835,
+  "eyeY": 1.101,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-m-15",
+  "name": "Hassan",
+  "species": "bunny",
+  "sex": "m",
+  "line": "Rabbit, he · vest",
+  "height": 1.575,
+  "eyeY": 0.945,
+  "main": false,
+  "armBase": 0.14,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-01",
+  "name": "Salote",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · jacket, headband",
+  "height": 1.841,
+  "eyeY": 1.105,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-02",
+  "name": "Meera",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · overalls, bandana",
+  "height": 2.552,
+  "eyeY": 1.531,
+  "main": false,
+  "armBase": 0.11,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-03",
+  "name": "Lin",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · vest, shorts, sunhat",
+  "height": 1.916,
+  "eyeY": 1.15,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -1.25
+  ]
+ },
+ {
+  "id": "bunny-f-04",
+  "name": "Imani",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · apron, headband",
+  "height": 2.368,
+  "eyeY": 1.421,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-05",
+  "name": "Ruby",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · skirt, glasses",
+  "height": 1.905,
+  "eyeY": 1.143,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-06",
+  "name": "Mele",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · bow",
+  "height": 2.565,
+  "eyeY": 1.539,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-07",
+  "name": "Elena",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · lavalava, flower",
+  "height": 1.993,
+  "eyeY": 1.196,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-08",
+  "name": "Zainab",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · sash",
+  "height": 1.47,
+  "eyeY": 0.882,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -1.25
+  ]
+ },
+ {
+  "id": "bunny-f-09",
+  "name": "Sakura",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · sweater, beanie",
+  "height": 1.823,
+  "eyeY": 1.094,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-10",
+  "name": "Divya",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · bow",
+  "height": 1.566,
+  "eyeY": 0.939,
+  "main": false,
+  "armBase": 0.14,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-11",
+  "name": "Chloe",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · tee, beret",
+  "height": 1.925,
+  "eyeY": 1.155,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   1.25,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-12",
+  "name": "Nala",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · flower, cape",
+  "height": 1.972,
+  "eyeY": 1.183,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-13",
+  "name": "Ingrid",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · tee, shorts, headphones",
+  "height": 1.248,
+  "eyeY": 0.749,
+  "main": false,
+  "armBase": 0.068,
+  "earBase": [
+   1.25,
+   -1.25
+  ]
+ },
+ {
+  "id": "bunny-f-14",
+  "name": "Tui",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · skirt, flower",
+  "height": 1.762,
+  "eyeY": 1.057,
+  "main": false,
+  "armBase": 0.08,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ },
+ {
+  "id": "bunny-f-15",
+  "name": "Rosa",
+  "species": "bunny",
+  "sex": "f",
+  "line": "Rabbit, she · tee, skirt",
+  "height": 2.006,
+  "eyeY": 1.204,
+  "main": false,
+  "armBase": 0.164,
+  "earBase": [
+   0.14,
+   -0.14
+  ]
+ }
+]
