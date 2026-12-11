@@ -1,0 +1,115 @@
+# Chiloz World app release, built by GitHub instead of a laptop (phase G7).
+# Actions tab -> "Chiloz World app release" -> Run workflow -> version (e.g. 0.9.1), full or patch, notes ("a; b; c").
+# It runs tools/godot/release.sh on a GitHub machine: Linux + Windows + Android builds (or a small patch), the update feed,
+# and publishes them to the PUBLIC repo Chiloz/chiloz-world-releases. For a full release it also commits the new version
+# number (godot/project.godot, export_presets.cfg) back to main.
+#
+# One-time secrets (repo Settings -> Secrets and variables -> Actions):
+#   RELEASES_TOKEN              a fine-grained token with "Contents: Read and write" on Chiloz/chiloz-world-releases
+#   ANDROID_KEYSTORE_B64        base64 of chilozworld-release.keystore     (Android is skipped without these)
+#   ANDROID_KEYSTORE_PASSWORD   its password (alias: chilozworld)
+name: Chiloz World app release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (like 0.9.1)"
+        required: true
+      kind:
+        description: "full = new downloads for everyone; patch = small update on top of the last full build"
+        type: choice
+        options: [patch, full]
+        default: patch
+      notes:
+        description: "What's new (separate lines with ;)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GODOT_VERSION: "4.8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot + export templates (cached)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable
+
+      - name: Install Godot
+        run: |
+          set -e
+          if [ ! -x ~/godot/godot ]; then
+            mkdir -p ~/godot && cd ~/godot
+            curl -fsSL -o g.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && rm g.zip
+          fi
+          T=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          if [ ! -f "$T/linux_release.x86_64" ]; then
+            mkdir -p ~/.local/share/godot/export_templates && cd /tmp
+            curl -fsSL -o t.tpz "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q t.tpz && rm -rf "$T" && mv templates "$T" && rm t.tpz
+          fi
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+
+      - name: Android signing tools + keystore
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KSPW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          sudo apt-get install -y -q apksigner zipalign >/dev/null
+          bash tools/godot/release.sh --setup-android
+          if [ -n "$KS" ]; then
+            mkdir -p ~/.chiloz
+            echo "$KS" | base64 -d > ~/.chiloz/chilozworld-release.keystore
+            {
+              echo "export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$HOME/.chiloz/chilozworld-release.keystore"
+              echo "export GODOT_ANDROID_KEYSTORE_RELEASE_USER=chilozworld"
+              echo "export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD='$KSPW'"
+            } > ~/.chiloz/android.env
+          else
+            echo "::warning::No Android keystore secret: the APK is skipped"
+          fi
+
+      - name: Import the project
+        run: $GODOT --headless --path godot --import > /dev/null 2>&1 || true
+
+      - name: Tests (life + gameplay)
+        run: |
+          timeout 900 $GODOT --headless --path godot -- --g6test > g6.log 2>&1 || true
+          timeout 900 $GODOT --headless --path godot -- --g4test > g4.log 2>&1 || true
+          grep -hE "test\] (FAIL|[0-9]+ passed)" g6.log g4.log
+          ! grep -q "test\] FAIL" g6.log g4.log
+          grep -q "g6test\] [0-9]* passed, 0 failed" g6.log
+
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          set -e
+          [ -n "$GH_TOKEN" ] || { echo "::error::Add the RELEASES_TOKEN secret first"; exit 1; }
+          if [ "${{ inputs.kind }}" = "patch" ]; then P="--patch"; else P=""; fi
+          bash tools/godot/release.sh "${{ inputs.version }}" $P --notes "${{ inputs.notes }}" --publish
+
+      - name: Keep the new version number (full releases)
+        if: inputs.kind == 'full'
+        run: |
+          git config user.name "Chiloz World release"
+          git config user.email "josaphatkychiloz@gmail.com"
+          git add godot/project.godot godot/export_presets.cfg
+          git diff --cached --quiet || (git commit -m "App ${{ inputs.version }} released" && git push)

@@ -1,4 +1,4 @@
-# Chiloz World — Godot app (test build 0.8: G6 life and sound)
+# Chiloz World — Godot app (0.9: G7 downloads and updates)
 
 The downloadable version of Chiloz World, built with **Godot 4.8** (GDScript, **GL Compatibility** renderer so it runs on
 laptops like penguin-Linux, Android phones and the web from one project). The web game in `public/` is untouched and still
@@ -32,6 +32,42 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+
+## Downloads and updates (0.9, phase G7)
+People get the app from **https://chiloz-world.web.app/download** (`public/download.html`): it picks the right button for the
+device (Windows, Linux, Android; iPhone/Mac go to the browser game), shows sizes and what's new, and needs no redeploy for a
+new release because it reads the update feed. The files themselves live on **GitHub Releases of the public repo
+`Chiloz/chiloz-world-releases`** (free, no download limit; the code stays private here). Firebase Spark would allow only
+~360 MB of downloads a day, about two players.
+
+| | |
+|---|---|
+| `export_presets.cfg` | Linux x86_64, Windows x86_64 (zip: exe + pck), Android arm64 APK (`com.jokachi.chilozworld`, landscape, internet) |
+| `tools/godot/release.sh` | build everything + the feed; `--patch` for a small update; `--publish` uploads with `gh` |
+| `scripts/update/boot.gd` | FIRST autoload: mounts the newest downloaded patch before anything else loads; drops a patch that crashes twice |
+| `scripts/update/updater.gd` | autoload `Updater`: reads the feed 5 s after start and every 2 h; downloads + checks patches; offers full builds |
+| `.github/workflows/app-release.yml` | the same release built on GitHub's machines (Actions → Run workflow) |
+| `tools/godot/updatetest.sh` | end-to-end test on real exported builds with a local feed (10 checks) |
+
+**Two kinds of release**
+- **Full** (`tools/godot/release.sh 0.10.0 --notes "a; b" --publish`): new zips and APK. Everyone on an older build sees
+  *"Chiloz World 0.10.0 is out · Download"* (top banner + Settings → Updates); on Android the button opens the APK.
+- **Patch** (`tools/godot/release.sh 0.9.1 --patch --notes "..." --publish`): only the files that changed since the last full
+  build, as one `.pck` (a script fix is a few KB, new models a few MB). The game downloads it by itself, checks size and
+  sha256, and shows *"Update 0.9.1 ready · Restart now"* (desktop restarts itself; phones: close and reopen). Settings →
+  Updates shows e.g. *"Chiloz World 0.9.1 (update on 0.9.0)"*. Patches cannot change project settings, the autoload list,
+  the icon or `boot.gd`: those need a full release.
+- Safety: a start counts as good after 15 s; if a patch makes the game stop twice in a row before that, it is switched off,
+  never offered again, and the game runs the full build it came with. `--nopatch` starts without any patch.
+
+**Android signing**: the APK is signed with `chilozworld-release.keystore` (alias `chilozworld`, made 2026-12-12, valid
+27 years). Phones only accept an update signed by the same key, so **keep that file and its password forever** (not in git).
+`tools/godot/release.sh --setup-android` installs the small signing kit (apksigner + zipalign; no 1 GB Android SDK), and
+`~/.chiloz/android.env` holds the three `GODOT_ANDROID_KEYSTORE_RELEASE_*` lines.
+
+Sizes (0.9.0): Linux zip 140 MB, Windows zip 147 MB, APK 143 MB. The world data is the same on all three, so one base and one
+patch serve them all. Tested: exported Linux build passes `--g6test` 32/32 and `--g4test` 35/35; `updatetest.sh` 10/10.
+![update banner](docs/g7_banner.png)
 
 ## Life and sound (0.8, phase G6)
 ![swimming](docs/g6_swim.png)
@@ -233,6 +269,8 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `life/*.glb` | the web's animals and Goldy (copied from `public/assets/models/life`) |
 | `world/lamps.json` | lamp bulbs, from `tools/godot/exportlamps.py` |
 | `tools/life_test.gd` | `--g6test` |
+| `scripts/update/*.gd`, `tools/update_test.gd` | G7 patches + update checks; `--g7test` stages used by `tools/godot/updatetest.sh` |
+| `export_presets.cfg` | the three app builds (see "Downloads and updates") |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
 | `tools/world_import.gd` | runs on import: merges pieces, collisions, water material |
 | `shaders/water.gdshader` | water |
@@ -251,5 +289,6 @@ passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headle
 4. ~~The gameplay systems~~ done in 0.6 (G4). Left for later: swimming, caves, emotes and poses (their counters and stories are ready).
 5. ~~Street lights at night, sounds from `public/assets/audio`, swimming~~ done in 0.8 (G6), plus animals, birds, fish, fireflies.
    Left: caves (with their cave sounds), the hidden cave behind the falls, rain/thunder, residents' voices.
-6. Export presets: Linux AppImage, Windows .exe, Android APK, Web; the in-game updater (.pck patches + version.json).
+6. ~~Export presets + the in-game updater~~ done in 0.9 (G7). Later: Windows code signing (removes the SmartScreen warning),
+   an icon inside the .exe (needs rcedit/wine), Android App Bundle if it ever goes to the Play Store, macOS/iOS (Apple account).
 7. More performance if needed: smaller textures on Low, tree LOD models, occlusion for the city.

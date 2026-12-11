@@ -24,7 +24,7 @@ const SHELL = 'cw-shell-' + V, ASSETS = 'cw-assets-v1', EXT = 'cw-ext-v1';
 const SCOPE = self.registration.scope;
 const THREE_CDN = /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js/;
 const EXT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com']);
-const NETWORK_ONLY = new Set(['version.json', 'sw.js', 'precache.js', 'applogin', 'applogin.html']);   // applogin: the Godot app's sign-in page, never the game shell
+const NETWORK_ONLY = new Set(['version.json', 'sw.js', 'precache.js', 'applogin', 'applogin.html', 'download', 'download.html']);   // applogin + download: the Godot app's sign-in page, never the game shell
 
 const scopeUrl = rel => new URL(rel, SCOPE).href;
 const relOf = url => url.pathname.slice(new URL(SCOPE).pathname.length);

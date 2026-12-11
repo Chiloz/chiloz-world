@@ -63,6 +63,16 @@ func _ready() -> void:
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	if _args.has("hour"):
 		hour = float(_args.hour)
+	if _args.has("g7test"):                                         # G7 updater test: no world needed
+		var t7: Node = load("res://tools/update_test.gd").new()
+		add_child(t7)
+		set_process(false)
+		set_physics_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		t7.run(self, String(_args.g7test))
+		return
+	get_tree().create_timer(15.0).timeout.connect(Boot.confirm)     # G7: this start went fine, keep the patch
 	if _args.has("quality"):
 		Settings.use(_args.quality)
 	var f := FileAccess.open("res://world/spots.json", FileAccess.READ)

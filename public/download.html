@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Download Chiloz World · Windows, Linux, Android</title>
+<meta name="description" content="Get the Chiloz World app: KOPALA City, Samfya Beach, the mountain and everything in between. Free for Windows, Linux and Android.">
+<meta property="og:title" content="Download Chiloz World">
+<meta property="og:description" content="KOPALA City, Samfya Beach and everything in between. Free for Windows, Linux and Android.">
+<meta property="og:image" content="https://chiloz-world.web.app/icons/og-image.png">
+<meta name="theme-color" content="#0a1224">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;600;800&display=swap">
+<!--
+  download.html — where people get the Chiloz World APP (godot/). Reads the update feed (version.json in the public repo
+  Chiloz/chiloz-world-releases, written by tools/godot/release.sh) for the version, sizes, notes and file links, so this page
+  never needs a redeploy for a new release. Picks the right button for the visitor's device.
+-->
+<style>
+  :root{--ink:#eaf0ff;--gold:#ffc94a;--line:rgba(255,255,255,.14);--card:rgba(10,14,26,.78)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#04060c;color:var(--ink);font:500 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+  a{color:var(--gold)}
+  .hero{position:relative;min-height:min(92vh,760px);display:grid;place-items:center;overflow:hidden;padding:40px 18px 60px;
+    background:linear-gradient(180deg,rgba(4,6,12,.15) 0%,rgba(4,6,12,.55) 60%,#04060c 100%),url(/loader/bg-1920.webp) center/cover no-repeat}
+  @media (max-width:900px){.hero{background-image:linear-gradient(180deg,rgba(4,6,12,.15) 0%,rgba(4,6,12,.6) 60%,#04060c 100%),url(/loader/bg-1280.webp)}}
+  .air{position:absolute;top:8%;left:-220px;width:200px;animation:fly 38s linear infinite;opacity:.95;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+  @keyframes fly{0%{transform:translate(0,0)}50%{transform:translate(70vw,26px)}100%{transform:translate(140vw,0)}}
+  .card{position:relative;width:min(560px,100%);padding:26px 24px 22px;border-radius:26px;border:1px solid var(--line);background:var(--card);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 90px rgba(0,0,0,.5);text-align:center;animation:rise .6s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .logo{width:min(300px,70%);height:auto;margin:-4px auto 4px;display:block;animation:bob 6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  h1{margin:4px 0 2px;font-size:clamp(24px,4vw,32px);font-weight:800}
+  h1 b{color:var(--gold)}
+  .sub{margin:0 0 14px;opacity:.82}
+  .ver{display:inline-block;margin:2px 0 14px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;opacity:.85}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:10px 0 0;border-radius:999px;border:0;
+    font:800 17px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s,filter .15s}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn small{font-weight:600;opacity:.7;font-size:13px}
+  .go{background:linear-gradient(180deg,#ffd36b,#f2a93b);color:#1a1208;box-shadow:0 10px 30px rgba(242,169,59,.3)}
+  .ghost{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--line)}
+  .others{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .others .btn{min-height:48px;font-size:15px}
+  .soon{opacity:.6;pointer-events:none}
+  .play{margin-top:14px;font-size:14px;opacity:.75}
+  section{width:min(1040px,calc(100% - 32px));margin:0 auto 48px}
+  h2{font-size:22px;margin:0 0 14px}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .shots figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a1224}
+  .shots img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+  .shots figure:hover img{transform:scale(1.04)}
+  .shots figcaption{padding:8px 12px;font-size:14px;opacity:.85}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .step{padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .step h3{margin:0 0 6px;font-size:17px}
+  .step ol{margin:0;padding-left:20px;opacity:.88}
+  .step.me{border-color:rgba(255,201,74,.55);background:rgba(255,201,74,.06)}
+  .notes{padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .notes ul{margin:6px 0 0;padding-left:20px}
+  footer{text-align:center;padding:10px 16px 40px;opacity:.5;font-size:13px}
+  code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="air" src="/loader/airship.webp" alt="">
+  <main class="card">
+    <img class="logo" src="/loader/logo.webp" alt="Chiloz World">
+    <h1>Get the <b>Chiloz World</b> app</h1>
+    <p class="sub">KOPALA City, Samfya Beach, the mountain and everything in between. Smoother than the web, with sound, swimming and night lights.</p>
+    <span class="ver" id="ver">Checking the newest version…</span>
+    <a class="btn go" id="main" href="#get"><span id="mainText">Download</span></a>
+    <div class="others" id="others"></div>
+    <p class="play">No download? <a href="/">Play in the browser</a> · same world, same friends.</p>
+  </main>
+</header>
+
+<section>
+  <h2>Inside</h2>
+  <div class="shots">
+    <figure><img src="/assets/appshots/night.webp" alt="KOPALA at night" loading="lazy"><figcaption>KOPALA City at night, every street light on</figcaption></figure>
+    <figure><img src="/assets/appshots/swim.webp" alt="Swimming in the hotel pool" loading="lazy"><figcaption>Swim anywhere: pools, lakes, the sea</figcaption></figure>
+    <figure><img src="/assets/appshots/falls.webp" alt="The waterfall" loading="lazy"><figcaption>The great waterfall and the mountain lake</figcaption></figure>
+    <figure><img src="/assets/appshots/village.webp" alt="Cows by the cabins" loading="lazy"><figcaption>Village life: cows, donkeys, friendly dogs</figcaption></figure>
+  </div>
+</section>
+
+<section id="get">
+  <h2>How to install</h2>
+  <div class="steps">
+    <div class="step" data-os="windows"><h3>Windows</h3><ol>
+      <li>Download <b>ChilozWorld-Windows.zip</b> and unzip it.</li>
+      <li>Open <code>ChilozWorld.exe</code>.</li>
+      <li>If Windows says "protected your PC": <b>More info → Run anyway</b>.</li></ol></div>
+    <div class="step" data-os="linux"><h3>Linux</h3><ol>
+      <li>Download <b>ChilozWorld-Linux.zip</b> and unzip it.</li>
+      <li>Open <code>ChilozWorld.x86_64</code> (or <code>chmod +x ChilozWorld.x86_64</code> first).</li></ol></div>
+    <div class="step" data-os="android"><h3>Android</h3><ol>
+      <li>Download <b>ChilozWorld-Android.apk</b> on your phone.</li>
+      <li>Open it; allow "Install unknown apps" for your browser when asked.</li>
+      <li>Play in landscape. Sign in with Google from the app's Account button.</li></ol></div>
+  </div>
+  <p style="opacity:.7;font-size:14px">Small updates download inside the game by themselves (restart when it says "Update ready"). For a big update the game shows a Download button that brings you back here. iPhone and Mac: play in the browser for now.</p>
+</section>
+
+<section id="news" hidden>
+  <h2>What's new</h2>
+  <div class="notes" id="notes"></div>
+</section>
+
+<footer>Chiloz World · made by Josaphat Chilokoto · JOKACHI</footer>
+
+<script>
+const FEED = new URLSearchParams(location.search).get('feed') || 'https://raw.githubusercontent.com/Chiloz/chiloz-world-releases/main/version.json';
+const NAMES = { windows: 'Windows', linux: 'Linux', android: 'Android' };
+const ICONS = { windows: '⊞', linux: '🐧', android: '🤖' };
+const ua = navigator.userAgent;
+const mine = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Linux|X11|CrOS/i.test(ua) ? 'linux' : /iPhone|iPad|Macintosh/i.test(ua) ? 'apple' : 'windows';
+const mb = n => n ? (n / 1048576).toFixed(0) + ' MB' : '';
+document.querySelectorAll('.step').forEach(s => s.classList.toggle('me', s.dataset.os === mine));
+
+function render(feed) {
+  const b = (feed && feed.builds) || {};
+  const ver = document.getElementById('ver'), main = document.getElementById('main'), others = document.getElementById('others');
+  if (!feed || !feed.version) {
+    ver.textContent = 'The first app build is on its way';
+    main.classList.add('soon');
+    document.getElementById('mainText').textContent = 'Coming very soon';
+    return;
+  }
+  const p = feed.patch;
+  ver.textContent = 'Version ' + (p && p.version ? p.version : feed.version) + (feed.date ? ' · ' + feed.date : '');
+  const primary = mine === 'apple' ? null : mine;
+  if (primary && b[primary]) {
+    main.href = b[primary].url;
+    main.innerHTML = '<span>' + ICONS[primary] + ' Download for ' + NAMES[primary] + '</span><small>' + mb(b[primary].size) + '</small>';
+  } else {
+    main.href = '/';
+    main.innerHTML = '<span>Play in the browser</span><small>no app for this device yet</small>';
+  }
+  others.innerHTML = '';
+  for (const k of ['windows', 'linux', 'android']) {
+    if (k === primary || !b[k]) continue;
+    const a = document.createElement('a');
+    a.className = 'btn ghost';
+    a.href = b[k].url;
+    a.innerHTML = ICONS[k] + ' ' + NAMES[k] + ' <small>' + mb(b[k].size) + '</small>';
+    others.appendChild(a);
+  }
+  const notes = [].concat(p && p.notes ? p.notes.map(n => n + ' (' + p.version + ')') : [], feed.notes || []);
+  if (notes.length) {
+    document.getElementById('notes').innerHTML = '<ul>' + notes.map(n => '<li>' + n.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</li>').join('') + '</ul>';
+    document.getElementById('news').hidden = false;
+  }
+}
+fetch(FEED + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null).then(render);
+</script>
+</body>
+</html>

@@ -18,6 +18,12 @@ var help_l: Label
 var hint_l: Label
 var talk_b: Button
 var dive_b: Button           # G6: phones, while swimming
+var _ver_l: Label            # G7 updates
+var _upd_l: Label
+var _upd_b: Button
+var _banner: HBoxContainer
+var _banner_b: Button
+var _banner_hidden := -1
 var _jump_b: Button
 var top: HBoxContainer          # the top bar (gameui.gd adds the wallet and journal buttons)
 var modals: Array = []          # gameplay panels: while one is open, E does nothing and touches on it do not steer
@@ -83,6 +89,26 @@ func setup(m: Node, p: Node) -> void:
 	toast_l = _chip("", GOLD)
 	toast_l.visible = false
 	_centered_row(root, toast_l, true, 62.0)
+
+	# G7: "update ready / new version" banner under the top bar (tap it, or x to hide)
+	_banner = HBoxContainer.new()
+	_banner.add_theme_constant_override("separation", 4)
+	_banner.visible = false
+	_banner_b = Button.new()
+	_banner_b.focus_mode = Control.FOCUS_NONE
+	_banner_b.add_theme_stylebox_override("normal", _box(Color(0.35, 0.27, 0.06, 0.95), 14))
+	_banner_b.add_theme_stylebox_override("hover", _box(Color(0.5, 0.38, 0.08, 0.98), 14))
+	_banner_b.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
+	_banner_b.pressed.connect(_update_action)
+	_banner.add_child(_banner_b)
+	var x := Button.new()
+	x.text = "×"
+	x.focus_mode = Control.FOCUS_NONE
+	x.add_theme_stylebox_override("normal", _box(INK, 14))
+	x.pressed.connect(func(): _banner.visible = false; _banner_hidden = Updater.state)
+	_banner.add_child(x)
+	_centered_row(root, _banner, true, 104.0)
+	_on_update()
 
 	hint_l = _chip("", Color.WHITE)
 	hint_l.visible = false
@@ -386,6 +412,32 @@ func _build_settings(root: Control) -> void:
 	show.toggled.connect(func(on): Settings.set_value("show_fps", on))
 	_rows["show_fps"] = show
 	v.add_child(show)
+	# G7: version and updates
+	var upd_h := Label.new()
+	upd_h.text = "Updates"
+	upd_h.add_theme_font_size_override("font_size", 17)
+	upd_h.add_theme_color_override("font_color", GOLD)
+	v.add_child(upd_h)
+	_ver_l = Label.new()
+	v.add_child(_ver_l)
+	_upd_l = Label.new()
+	_upd_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_upd_l.custom_minimum_size = Vector2(400, 0)
+	_upd_l.add_theme_color_override("font_color", Color(0.8, 0.88, 1.0))
+	v.add_child(_upd_l)
+	var uh := HBoxContainer.new()
+	uh.add_theme_constant_override("separation", 8)
+	var chk := Button.new()
+	chk.text = "Check for updates"
+	chk.pressed.connect(Updater.check)
+	uh.add_child(chk)
+	_upd_b = Button.new()
+	_upd_b.visible = false
+	_upd_b.pressed.connect(_update_action)
+	uh.add_child(_upd_b)
+	v.add_child(uh)
+	Updater.changed.connect(_on_update)
+	_on_update()
 	var close := Button.new()
 	close.text = "Done"
 	close.custom_minimum_size = Vector2(0, 36)
@@ -413,6 +465,40 @@ func _slider(parent: Control, key: String, label: String, lo: float, hi: float, 
 	h.add_child(val)
 	_rows[key] = s
 	parent.add_child(_labeled(label, h))
+
+
+func _on_update() -> void:
+	if _ver_l == null or _banner == null:
+		return
+	_ver_l.text = "Chiloz World %s%s · %s" % [Boot.version, " (update on %s)" % Boot.base_version if Boot.patch_mounted != "" else "", OS.get_name()]
+	_upd_l.text = Updater.text if Updater.text != "" else "Updates are checked when the game starts."
+	match Updater.state:
+		Updater.READY:
+			_upd_b.text = "Restart now" if Updater.can_restart() else "Close & reopen"
+			_upd_b.visible = Updater.can_restart()
+			_banner_b.text = "Update %s ready · %s" % [Updater.patch_ver, "Restart now" if Updater.can_restart() else "close and reopen the app"]
+		Updater.FULL:
+			_upd_b.text = "Download %s" % Updater.full_ver
+			_upd_b.visible = true
+			_banner_b.text = "Chiloz World %s is out · Download" % Updater.full_ver
+		_:
+			_upd_b.visible = false
+	var show: bool = (Updater.state == Updater.READY or Updater.state == Updater.FULL) and _banner_hidden != Updater.state
+	if show and not _banner.visible:
+		ui_sound("open")
+	_banner.visible = show
+
+
+func _update_action() -> void:
+	if Updater.state == Updater.READY:
+		Updater.restart()
+	elif Updater.state == Updater.FULL:
+		Updater.get_full()
+
+
+func ui_sound(n: String) -> void:
+	if main and main.sound:
+		main.sound.ui(n)
 
 
 func _labeled(text: String, c: Control) -> HBoxContainer:
@@ -447,6 +533,8 @@ func _refresh() -> void:
 func _process(delta: float) -> void:
 	if fps_l:
 		fps_l.text = "%d fps" % Engine.get_frames_per_second()
+	if _upd_l and Updater.state == Updater.DOWNLOADING and _panel.visible:
+		_upd_l.text = "%s %d%%" % [Updater.text, int(Updater.progress * 100)]
 	if dive_b and player:
 		var sw: bool = player.swimming
 		if dive_b.visible != sw:

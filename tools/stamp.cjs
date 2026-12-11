@@ -20,7 +20,7 @@ const walk = dir => readdirSync(dir).flatMap(n => {
 const rel = p => relative(PUBLIC, p).split(sep).join('/');
 const hash = buf => createHash('sha1').update(buf).digest('hex').slice(0, 10);
 
-const SKIP = new Set(['version.json', 'precache.js', 'sw.js']);
+const SKIP = new Set(['version.json', 'precache.js', 'sw.js', 'applogin.html', 'download.html']);   // app pages: network only
 const shell = [], assets = {};
 let assetBytes = 0;
 const sh = createHash('sha1');
