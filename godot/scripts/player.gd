@@ -39,6 +39,11 @@ var touch_dive := false        # held on phones (DIVE)
 var _climb := 0.0              # a moment of hauling out at a pool edge or bank
 var _lie := 0.0                # 0 upright (treading water) .. 1 lying flat, swimming
 var _height := 1.6
+var _ledge_t := -1.0           # play-test 1: climbing out onto a pool edge / bank (seconds into the climb, -1 = not)
+var _ledge_from := Vector3.ZERO
+var _ledge_to := Vector3.ZERO
+const LEDGE_TIME := 0.45
+signal climbed_out(at: Vector3)
 
 
 func _ready() -> void:
@@ -80,7 +85,16 @@ func _physics_process(delta: float) -> void:
 		input = touch_move
 	var dir := (Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y))
 	var fast := running or Input.is_action_pressed("run") or touch_move.length() > 0.92
+	if _ledge_t >= 0.0:
+		_ledge_step(delta)
+		return
 	_water_state()
+	if (swimming or wading) and dir.length() > 0.3:
+		var jumped := (Input.is_action_pressed("jump") and not typing) or touch_jump or touch_rise
+		var fwd := Vector3(dir.x, 0.0, dir.z).normalized()
+		var into_wall := is_on_wall() and fwd.dot(-get_wall_normal()) > 0.6     # pushing INTO it, not swimming along it
+		if (into_wall or jumped) and _try_ledge(fwd):
+			return
 	if swimming and _climb <= 0.0:
 		_swim(delta, input, fast, typing)
 		return
@@ -147,11 +161,13 @@ func _swim(delta: float, input: Vector2, fast: bool, typing: bool) -> void:
 	if global_position.y > floating + 0.35 and target.y > 0.0:
 		target.y = 0.0                                                         # do not jump out of the water
 	velocity = velocity.lerp(target, 1.0 - exp(-delta * 4.0))
-	# haul out: pushing into a pool wall or a bank near the surface lifts you onto it
-	if is_on_wall() and input.y < -0.3 and global_position.y > floating - 0.6:
-		velocity.y = 5.2
-		_climb = 0.45
 	move_and_slide()
+	# swimming into a low step under the water (the Villa pool's corner steps): float up over it
+	if is_on_wall() and Vector2(dir.x, dir.z).length() > 0.3:
+		var h := Vector3(dir.x, 0.0, dir.z).normalized() * 0.15
+		var up := Vector3.UP * 0.45
+		if not test_move(global_transform, up) and not test_move(global_transform.translated(up), h):
+			global_position.y += 0.15
 	_last_safe = global_position if global_position.y > -0.8 and not submerged else _last_safe
 	var flat := Vector2(velocity.x, velocity.z)
 	var sp := Vector3(velocity).length()
@@ -164,6 +180,60 @@ func _swim(delta: float, input: Vector2, fast: bool, typing: bool) -> void:
 	if character:
 		character.animate(delta, 1.2 + sp * 1.3, fast, false)
 	moved.emit(global_position)
+
+
+## Play-test 1, bug 2: getting out of the water. Swimming or standing in water and pushing into an edge (or pressing
+## jump at it): if the top of the edge is within reach (up to 1.15 m above the surface) and there is room to stand
+## there, you pull yourself up onto it. Works at every pool edge, ladder, step and river bank.
+func _try_ledge(fwd: Vector3) -> bool:
+	if fwd.length() < 0.5:
+		return false
+	var cap := $Collision.shape as CapsuleShape3D
+	var ref: float = water_y if not is_nan(water_y) else global_position.y
+	var space := get_world_3d().direct_space_state
+	for reach in [0.45, 0.75]:
+		var ahead: Vector3 = global_position + fwd * (cap.radius + float(reach))
+		var q := PhysicsRayQueryParameters3D.create(Vector3(ahead.x, ref + 1.4, ahead.z), Vector3(ahead.x, ref - 0.6, ahead.z), 1, [get_rid()])
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
+			continue
+		var top: float = hit.position.y
+		if top < global_position.y + 0.25 or top > ref + 1.15:
+			continue
+		# (a step under the water counts too: you get up onto it and stand there)
+		var to := Vector3(ahead.x, top + 0.05, ahead.z)
+		var xf := Transform3D(global_transform.basis, to)
+		if test_move(xf, Vector3.UP * 0.05):
+			continue                                             # no room to stand there
+		_ledge_from = global_position
+		_ledge_to = to
+		_ledge_t = 0.0
+		velocity = Vector3.ZERO
+		swimming = false
+		return true
+	return false
+
+
+func _ledge_step(delta: float) -> void:
+	_ledge_t += delta
+	var k := clampf(_ledge_t / LEDGE_TIME, 0.0, 1.0)
+	var up := smoothstep(0.0, 0.65, k)                       # first up the wall ...
+	var over := smoothstep(0.35, 1.0, k)                     # ... then over the edge
+	var p := Vector3(lerpf(_ledge_from.x, _ledge_to.x, over), lerpf(_ledge_from.y, _ledge_to.y + 0.12, up) - 0.12 * over, lerpf(_ledge_from.z, _ledge_to.z, over))
+	global_position = p
+	velocity = Vector3.ZERO
+	_lie = 0.0
+	body.rotation.x = lerpf(body.rotation.x, 0.0, 1.0 - exp(-12.0 * delta))
+	body.position.y = lerpf(body.position.y, 0.0, 1.0 - exp(-12.0 * delta))
+	if character:
+		character.animate(delta, 2.0, false, true)
+	moved.emit(global_position)
+	if k >= 1.0:
+		_ledge_t = -1.0
+		swimming = false
+		_climb = 0.3
+		_last_safe = global_position
+		climbed_out.emit(global_position)
 
 
 ## Climbs stairs and kerbs: if walking into something no taller than STEP, lift the body onto it.
@@ -180,8 +250,12 @@ func _step_up(delta: float) -> void:
 	if test_move(global_transform, Vector3.UP * STEP):
 		return                                     # no head room
 	var raised := global_transform.translated(Vector3.UP * STEP)
-	if test_move(raised, h):
-		return                                     # a wall, not a step
+	var hit := KinematicCollision3D.new()
+	if test_move(raised, h, hit):
+		# play-test 1: a wall or glass rail running ALONG the way you walk (the Villa's narrow stair) is not in the way
+		var n := hit.get_normal()
+		if absf(Vector2(n.x, n.z).normalized().dot(Vector2(h.x, h.z).normalized())) > 0.45 or absf(n.y) > 0.5:
+			return                                 # a wall, not a step
 	global_position.y += STEP * 0.5 + 0.02         # half now; floor snap and gravity settle the rest smoothly
 
 
@@ -196,6 +270,7 @@ func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 	velocity = Vector3.ZERO
 	swimming = false
 	_climb = 0.0
+	_ledge_t = -1.0
 	yaw = face_yaw
 	body.rotation.y = face_yaw
 	pitch = -0.15

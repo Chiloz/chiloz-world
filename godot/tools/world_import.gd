@@ -51,6 +51,8 @@ func _post_import(scene: Node) -> Object:
 			continue
 		before += 1
 		var conv := _converted_water(mi, scene)
+		if conv == "DROP":
+			continue                # play-test 1: a shader-only light patch the baker wrote as a grey slab
 		if conv != "":
 			mi.name = conv          # G6: pools, the mountain lake and the falls were baked grey and solid
 		if mi.name.begins_with("WATER_"):
@@ -82,11 +84,12 @@ func _post_import(scene: Node) -> Object:
 			if mat == null:
 				mat = mi.mesh.surface_get_material(s)
 			var fmt: int = mi.mesh.surface_get_format(s) & FORMAT_MASK
-			var key: String = "%s|%d|%d|%s|%d" % [cell, int(small), int(solid), _sig(mat), fmt]
+			var s_solid := solid and not _is_decal(mat)
+			var key: String = "%s|%d|%d|%s|%d" % [cell, int(small), int(s_solid), _sig(mat), fmt]
 			if not groups.has(key):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				groups[key] = {"st": st, "mat": mat, "small": small, "solid": solid, "n": 0}
+				groups[key] = {"st": st, "mat": mat, "small": small, "solid": s_solid, "n": 0}
 			var terrain := String(scene.name).begins_with("world_terrain")
 			if terrain or _near_cut(box):
 				var holed := _holed(mi.mesh, s, xf, terrain)
@@ -311,12 +314,26 @@ func _converted_water(mi: MeshInstance3D, scene: Node) -> String:
 	if mi.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR:
 		return ""
 	var box: AABB = _to_scene(mi, scene) * mi.mesh.get_aabb()
+	# play-test 1, bug 3: the Villa aquarium's light on the living-room floor (a 10 x 8 m shader patch at floor level,
+	# villa.js / aquarium.js) is not water. The tank's real water is built by scripts/atmos/aquarium.gd.
+	var bc := box.get_center()
+	if bc.x > 178.0 and bc.x < 201.0 and bc.z > 334.0 and bc.z < 349.0 and box.size.y < 0.12 and bc.y < 1.0:
+		return "DROP"
 	_conv_n += 1
 	if box.size.y < 0.12 and box.size.x * box.size.z > 4.0:
 		return ("WATER_lake_mtn%d" if box.size.x > 30.0 else "WATER_pool_%d") % _conv_n
 	if String(mi.name).begins_with("peaks") and box.size.y > 3.0:
 		return "WATER_fall_%d" % _conv_n
 	return ""
+
+
+## play-test 1, bug 4: see-through light decals (wall washes, light pools: blended, almost fully transparent) were
+## solid, and the wash over the Villa's back wall ran across the open back door = an invisible wall.
+func _is_decal(m: Material) -> bool:
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and b.albedo_color.a < 0.1
+	return false
 
 
 func _skip(n: String) -> bool:

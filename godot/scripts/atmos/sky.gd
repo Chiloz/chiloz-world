@@ -191,8 +191,8 @@ func update(delta: float) -> void:
 	if under:
 		var dd: float = clampf(main.water.under_depth / 30.0, 0.0, 1.0)
 		var tint: Color = main.water.under_color() if main.water.has_method("under_color") else Color(0.04, 0.26, 0.3)
-		env.fog_density = 0.05 + dd * 0.07
-		env.fog_light_color = tint * (0.25 + 0.75 * day_amount) * (1.0 - dd * 0.8)
+		env.fog_density = 0.045 + dd * 0.035                       # capped so ~15 m stays visible at the bottom
+		env.fog_light_color = tint * (0.25 + 0.75 * day_amount) * (1.0 - dd * 0.6)
 		env.fog_light_energy = 1.0
 		env.fog_sun_scatter = 0.0
 		env.fog_height_density = 0.0

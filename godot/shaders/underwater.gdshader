@@ -22,8 +22,8 @@ void fragment() {
 	vec3 deepc = mix(tint.rgb, vec3(0.005, 0.03, 0.07), dd);
 	// absorb with depth (reds first) and wash toward the water's own colour
 	c *= mix(vec3(1.0), vec3(0.35, 0.75, 0.9), clamp(0.4 + dd, 0.0, 1.0));
-	c = mix(c, deepc * (0.25 + 0.75 * day), clamp(0.3 + dd * 0.6, 0.0, 0.9));
-	c *= 1.0 - dd * 0.65;
+	c = mix(c, deepc * (0.25 + 0.75 * day), clamp(0.3 + dd * 0.45, 0.0, 0.72));
+	c *= 1.0 - dd * 0.4;                          // darker with depth, but capped: you and the floor near you stay visible
 	// light rays from the surface: slanted bands that sway, brightest near the top and in shallow water
 	if (fx > 0.5) {
 		float x = uv.x + (1.0 - uv.y) * 0.25 * atm_sun_dir.x;

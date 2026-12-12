@@ -21,6 +21,8 @@ var bodies: Array = []       # {mi, kind, y, box}
 var shore := {}              # kind -> PackedVector3Array
 var underwater := false      # the camera is under a water surface
 var under_depth := 0.0       # how deep the camera is (m)
+var _glow: OmniLight3D = null
+var _fading := false
 var _tint: ColorRect
 var _umat: ShaderMaterial
 var _mats: Array = []        # [ShaderMaterial, kind] of every water surface (falls included)
@@ -177,9 +179,11 @@ func view_spot(which: String, fallback: Array) -> Array:
 
 ## The height of the water surface at p if p is in (or just above) water, else NAN.
 ## A floor or roof between the surface and p means p is not in that water (a pool upstairs, a fountain on a roof).
-func surface_at(p: Vector3, reach := 30.0) -> float:
+## reach: how far above p to look. The default looks all the way up (play-test bug 9: it used to stop 30 m up, so a
+## diver deeper than 30 m in the sea was suddenly "not in water", sank, walked on the seabed and lost the underwater view).
+func surface_at(p: Vector3, reach := 400.0) -> float:
 	var space := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + reach, p.z), Vector3(p.x, p.y - 0.6, p.z), LAYER)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, minf(p.y + reach, 300.0), p.z), Vector3(p.x, p.y - 0.6, p.z), LAYER)
 	q.hit_from_inside = true
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
@@ -214,7 +218,7 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var cp := cam.global_position
-	var s := surface_at(cp, 25.0)
+	var s := surface_at(cp)
 	underwater = not is_nan(s) and cp.y < s - 0.05
 	under_depth = (s - cp.y) if underwater else 0.0
 	var k := 1.0 - exp(-delta * 8.0)
@@ -226,52 +230,63 @@ func _process(delta: float) -> void:
 	_umat.set_shader_parameter("amount", amt)
 	_umat.set_shader_parameter("depth", under_depth)
 	_umat.set_shader_parameter("tint", under_color())
+	_deep_light(delta)
 	_safety(delta)
+
+
+## play-test bug 9: deep down it gets dark, but never so dark you lose yourself: a soft light travels with you
+func _deep_light(delta: float) -> void:
+	var pl: Node3D = main.player
+	if pl == null:
+		return
+	if _glow == null:
+		_glow = OmniLight3D.new()
+		_glow.name = "DeepGlow"
+		_glow.omni_range = 11.0
+		_glow.omni_attenuation = 1.2
+		_glow.light_color = Color(0.75, 0.9, 1.0)
+		_glow.shadow_enabled = false
+		_glow.position = Vector3(0, 1.6, 0)
+		pl.add_child(_glow)
+	var want := clampf((under_depth - 5.0) / 20.0, 0.0, 1.0) * 1.6 if underwater else 0.0
+	_glow.light_energy = lerpf(_glow.light_energy, want, 1.0 - exp(-delta * 3.0))
+	_glow.visible = _glow.light_energy > 0.01
 
 
 ## keeps swimmers safe: out of the ground, and inside the world at sea
 func _safety(delta: float) -> void:
 	var pl: Node = main.player
-	if pl == null:
+	if pl == null or _fading:
 		return
 	var p: Vector3 = pl.global_position
 	var swimming: bool = pl.get("swimming")
 	var falling: bool = not pl.is_on_floor() and pl.velocity.y < -1.0
-	# under the ground? (swimming or falling) there is ground above you and nothing at all below you
-	if swimming or falling:
+	# 1) below the floor of the sea, a lake or a pool, or below the world: back to the shore at once
+	var below := p.y < -70.0
+	if main.deep:
+		var fl: float = main.deep.floor_below(p)
+		if not is_nan(fl) and p.y < fl - 1.0:
+			below = true
+	# 2) under the ground anywhere else (swimming or falling): ground above you and nothing at all below you
+	var buried := false
+	if (swimming or falling) and not below:
 		var space := get_world_3d().direct_space_state
 		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.2, p + Vector3.UP * 60.0, 1, [pl.get_rid()])
 		q.hit_back_faces = true
-		var hit := space.intersect_ray(q)
-		var buried := false
-		if not hit.is_empty():
+		if not space.intersect_ray(q).is_empty():
 			var qd := PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 30.0, 1, [pl.get_rid()])
 			qd.hit_back_faces = true
 			buried = space.intersect_ray(qd).is_empty()
-		_stuck = (_stuck + delta) if buried else 0.0
-	else:
+	_stuck = (_stuck + delta) if buried or below else 0.0
+	if _stuck > (0.25 if below else 1.2):
 		_stuck = 0.0
-	if _stuck > 1.2:
-		_stuck = 0.0
-		rescues += 1
-		var best := Vector3.INF
-		for kind in shore:
-			var at := nearest(kind, p)
-			if at != Vector3.INF and (best == Vector3.INF or at.distance_to(p) < best.distance_to(p)):
-				best = at
-		var safe: Vector3 = pl.get("_last_safe")
-		if best == Vector3.INF or (best.distance_to(p) > 60.0 and safe != Vector3.ZERO):
-			best = safe
-		pl.teleport(best, pl.yaw)
-		if main.hud:
-			main.hud.toast("You slipped under the ground. Back to safe ground!", 3.0)
-	if not swimming:
+		rescue("You slipped under the ground. Back to safe ground!")
 		return
-	# the soft edge at sea: a current pushes you back toward the beach
+	# the soft edge at sea: a current pushes you back toward the beach (swimming or walking on the seabed)
 	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
 	var out := p.x - sx - BOUNDARY
 	var zout := absf(p.z) - Z_LIMIT
-	if (out > 0.0 or zout > 0.0) and p.x > 250.0:
+	if (out > 0.0 or zout > 0.0) and p.x > 250.0 and (swimming or p.y < -0.5):
 		var push := Vector3(-clampf(out, 0.0, 20.0), 0.0, -signf(p.z) * clampf(zout, 0.0, 20.0)) * 0.6
 		pl.velocity += push * delta * 4.0
 		pl.global_position += push * delta
@@ -280,6 +295,40 @@ func _safety(delta: float) -> void:
 		if _warned <= 0.0 and main.hud:
 			_warned = 12.0
 			main.hud.toast("A strong current pushes you back toward Samfya Beach.", 3.0)
+
+
+## brings the player back to the nearest shore (a quick fade on screen), or the last safe spot
+func rescue(msg: String) -> void:
+	var pl: Node = main.player
+	var p: Vector3 = pl.global_position
+	rescues += 1
+	var best := Vector3.INF
+	for kind in shore:
+		var at := nearest(kind, p)
+		if at != Vector3.INF and (best == Vector3.INF or Vector2(at.x - p.x, at.z - p.z).length() < Vector2(best.x - p.x, best.z - p.z).length()):
+			best = at
+	var safe: Vector3 = pl.get("_last_safe")
+	if best == Vector3.INF or (Vector2(best.x - p.x, best.z - p.z).length() > 80.0 and safe != Vector3.ZERO):
+		best = safe
+	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
+	if p.x > sx - 3.0 and absf(p.z) < 600.0:
+		best = Vector3(sx - 8.0, 0.0, clampf(p.z, -480.0, 480.0))   # at sea: the beach straight in from where you were
+	if best == Vector3.INF or best == Vector3.ZERO:
+		best = Vector3(20.0, 0.0, -128.0)
+	pl.velocity = Vector3.ZERO
+	var go := func():
+		pl.teleport(best, pl.yaw)
+		_fading = false
+	if main.hud and main.hud.has_method("fade") and DisplayServer.get_name() != "headless":
+		_fading = true
+		pl.set_physics_process(false)
+		main.hud.fade(func():
+			go.call()
+			pl.set_physics_process(true))
+	else:
+		go.call()
+	if main.hud:
+		main.hud.toast(msg, 3.0)
 
 
 ## Shore points of one water mesh: the edges that belong to only one triangle are its outline.

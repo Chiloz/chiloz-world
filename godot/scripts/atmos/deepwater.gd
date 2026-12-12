@@ -22,17 +22,28 @@ const SHADER := preload("res://shaders/seabed.gdshader")
 const Z0 := -600.0
 const Z1 := 600.0
 const BLOCK := 60.0
-## [x0, x1, z0, z1, surface, shallow depth, deep depth, along x?]
+## [x0, x1, z0, z1, surface, shallow depth, deep depth, along x?, entry ramp length (m, 0 = none)]
+## The hotel pool keeps the web's "beach entry" (hotel.js: a 4 m ramp down to 1.15 m along its west side), then deepens
+## to 3 m toward the east end. The Villa pool: 1.3 m at its steps end, 2.7 m at the far end.
 const POOLS := {
-	"hotel": [228.0, 240.0, -126.0, -96.0, 0.54, 1.2, 3.2, false],
-	"villa": [179.8, 192.6, 329.2, 333.4, 0.25, 1.3, 2.7, true],
+	"hotel": [228.0, 240.0, -126.0, -96.0, 0.54, 1.15, 3.0, true, 4.0],
+	"villa": [179.8, 192.6, 329.2, 333.4, 0.25, 1.3, 2.7, true, 0.0],
 }
+
+
+## how deep a pool is at fraction u along it (0 = the x0 / z0 end)
+static func pool_depth(p: Array, u: float) -> float:
+	var length: float = (float(p[1]) - float(p[0])) if p[7] else (float(p[3]) - float(p[2]))
+	var ramp: float = p[8]
+	var d: float = float(p[5]) * (clampf(u * length / ramp, 0.0, 1.0) if ramp > 0.0 else 1.0)
+	return maxf(d + (float(p[6]) - float(p[5])) * smoothstep(0.45, 0.72, u), 0.05)
 
 var main: Node
 var deep_meshes: Array = []       # drawn only while under the sea
 var mats := {}
 var noise := FastNoiseLite.new()
 var built := {}                   # name -> triangles (tests)
+var ladders: Array = []           # {pool, at (in the water at the ladder), out (direction onto the deck)}
 
 
 func setup(m: Node) -> void:
@@ -105,6 +116,7 @@ func _build_sea() -> void:
 		["near", -3.0, 40.0, 1.5, 2.5, 600.0],
 		["mid", 40.0, 120.0, 4.0, 2.5, 260.0],
 		["deep", 120.0, 260.0, 10.0, 5.0, 0.0],
+		["far", 260.0, 440.0, 20.0, 10.0, 0.0],            # past the boundary current, so there is never an edge to fall off
 	]
 	var holder := Node3D.new()
 	holder.name = "Seabed"
@@ -137,6 +149,15 @@ func _build_sea() -> void:
 			z = z_end
 	_rocks(holder)
 	built["sea"] = tris
+	# the last safety net: a solid floor under the whole world at -72 m (nothing is meant to be that low)
+	var net := StaticBody3D.new()
+	net.name = "WorldFloor"
+	var cs := CollisionShape3D.new()
+	var wb := WorldBoundaryShape3D.new()
+	wb.plane = Plane(Vector3.UP, -72.0)
+	cs.shape = wb
+	net.add_child(cs)
+	add_child(net)
 
 
 ## a grid mesh over u (columns) x v (rows) with world positions from f(u, v), shaded smooth, plus its collision
@@ -282,14 +303,14 @@ func _build_pool(nm: String, p: Array) -> void:
 	var z1: float = p[3] - 0.03
 	var top: float = p[4] - 0.25
 	var along_x: bool = p[7]
-	var depth_at := func(u: float) -> float:          # u 0..1 along the pool: shallow end, a slope, the deep end
-		return lerpf(float(p[5]), float(p[6]), smoothstep(0.45, 0.72, u))
+	var depth_at := func(u: float) -> float:          # u 0..1 along the pool: shallow end (or ramp), a slope, the deep end
+		return pool_depth(p, u)
 	var pm: ShaderMaterial = (mats[2] as ShaderMaterial).duplicate()
 	pm.set_shader_parameter("surface_y", p[4])
 	mats["pool_" + nm] = pm
 	var verts := PackedVector3Array()
 	var idx := PackedInt32Array()
-	var n := 24
+	var n := 48
 	# floor
 	for j in n + 1:
 		var u := float(j) / n
@@ -332,8 +353,8 @@ func _build_pool(nm: String, p: Array) -> void:
 			var zb := lerpf(z0, z1, u1)
 			quad.call(Vector3(x0, top, za), Vector3(x0, top, zb), Vector3(x0, y1, zb), Vector3(x0, y0, za), Vector3(1, 0, 0))
 			quad.call(Vector3(x1, top, za), Vector3(x1, top, zb), Vector3(x1, y1, zb), Vector3(x1, y0, za), Vector3(-1, 0, 0))
-	var ys: float = p[4] - float(p[5])
-	var yd: float = p[4] - float(p[6])
+	var ys: float = p[4] - pool_depth(p, 0.0)
+	var yd: float = p[4] - pool_depth(p, 1.0)
 	if along_x:
 		quad.call(Vector3(x0, top, z0), Vector3(x0, top, z1), Vector3(x0, ys, z1), Vector3(x0, ys, z0), Vector3(1, 0, 0))
 		quad.call(Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x1, yd, z1), Vector3(x1, yd, z0), Vector3(-1, 0, 0))
@@ -341,8 +362,120 @@ func _build_pool(nm: String, p: Array) -> void:
 		quad.call(Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, ys, z0), Vector3(x0, ys, z0), Vector3(0, 0, 1))
 		quad.call(Vector3(x0, top, z1), Vector3(x1, top, z1), Vector3(x1, yd, z1), Vector3(x0, yd, z1), Vector3(0, 0, -1))
 	var wmesh := st.commit()
-	_add(self, wmesh, pm, "pool_%s_walls" % nm)
+	_add(self, wmesh, pm, "pool_%s_walls" % nm, false)
+	# play-test 1, bug 2: the walls block with thick boxes OUTSIDE the pool (thin one-sided sheets let a swimmer sink
+	# a few cm into them and stick there)
+	var body := StaticBody3D.new()
+	body.name = "pool_%s_wallboxes" % nm
+	add_child(body)
+	var ybot: float = p[4] - float(p[6]) - 0.6
+	var h := top - ybot
+	var T := 0.6
+	for b in [[x0 - T * 0.5, (z0 + z1) * 0.5, T, z1 - z0 + 2 * T], [x1 + T * 0.5, (z0 + z1) * 0.5, T, z1 - z0 + 2 * T],
+			[(x0 + x1) * 0.5, z0 - T * 0.5, x1 - x0 + 2 * T, T], [(x0 + x1) * 0.5, z1 + T * 0.5, x1 - x0 + 2 * T, T]]:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(b[2], h, b[3])
+		cs.shape = bs
+		cs.position = Vector3(b[0], ybot + h * 0.5, b[1])
+		body.add_child(cs)
+	_pool_extras(nm, p, x0, x1, z0, z1, pm)
 	built["pool_" + nm] = floori((fmesh.get_faces().size() + wmesh.get_faces().size()) / 3.0)
+
+
+## play-test 1, bug 2: the Villa pool's three corner steps (web pool.js, lost when the floor was deepened) and a
+## stainless ladder at the deep end of each pool. You can climb out anywhere at an edge; these make it obvious.
+func _pool_extras(nm: String, p: Array, x0: float, x1: float, z0: float, z1: float, pm: Material) -> void:
+	var surf: float = p[4]
+	if nm == "villa":
+		var fl: float = surf - pool_depth(p, 0.0)
+		for k in [1, 2, 3]:
+			var top: float = fl + (surf - 0.18 - fl) * k / 3.0
+			var w: float = 0.45 * (4 - k)
+			_solid_box(Vector3(x0 + w * 0.5, (fl + top) * 0.5, z0 + 0.9), Vector3(w, top - fl, 1.8), pm, "villa_pool_step_%d" % k)
+	# the ladder: two rails bent over the coping and four rungs, on the deep-end wall
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.86, 0.88, 0.9)
+	steel.metallic = 0.9
+	steel.roughness = 0.2
+	var along_x: bool = p[7]
+	var at: Vector3
+	var side: Vector3          # across the wall (between the rails)
+	var into: Vector3          # from the wall into the pool
+	if along_x:
+		at = Vector3(x1, 0, (z0 + z1) * 0.5)
+		side = Vector3(0, 0, 1)
+		into = Vector3(-1, 0, 0)
+	else:
+		at = Vector3((x0 + x1) * 0.5, 0, z1)
+		side = Vector3(1, 0, 0)
+		into = Vector3(0, 0, -1)
+	var ladder := Node3D.new()
+	ladder.name = "pool_%s_ladder" % nm
+	add_child(ladder)
+	for sgn in [-1.0, 1.0]:
+		var rail := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.025
+		cm.bottom_radius = 0.025
+		cm.height = 2.0
+		cm.material = steel
+		rail.mesh = cm
+		rail.position = at + side * 0.25 * sgn + into * 0.12 + Vector3(0, surf - 0.35, 0)
+		ladder.add_child(rail)
+		var bend := MeshInstance3D.new()
+		var cm2 := CylinderMesh.new()
+		cm2.top_radius = 0.025
+		cm2.bottom_radius = 0.025
+		cm2.height = 0.42
+		cm2.material = steel
+		bend.mesh = cm2
+		bend.position = at + side * 0.25 * sgn - into * 0.08 + Vector3(0, surf + 0.68, 0)
+		bend.rotation = Vector3(PI * 0.5, 0, 0) if not along_x else Vector3(0, 0, PI * 0.5)
+		ladder.add_child(bend)
+	for r in 4:
+		var rung := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.5, 0.03, 0.08) if not along_x else Vector3(0.08, 0.03, 0.5)
+		bm.material = steel
+		rung.mesh = bm
+		rung.position = at + into * 0.14 + Vector3(0, surf + 0.25 - 0.3 * r, 0)
+		ladder.add_child(rung)
+	ladders.append({"pool": nm, "at": at + into * 0.4 + Vector3(0, surf, 0), "out": -into})
+
+
+func _solid_box(c: Vector3, size: Vector3, mat: Material, nm: String) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = c
+	add_child(mi)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.add_child(cs)
+	mi.add_child(body)
+
+
+## the floor of the sea / park lake / pool that p is over (from the shapes, no physics), or NAN if p is not over one
+func floor_below(p: Vector3) -> float:
+	var d := p.x - sea_x(p.z)
+	if d > -3.0 and d < 440.0 and absf(p.z) < 600.0:
+		return sea_floor(d, p.z)
+	var q := lake_q(p.x, p.z)
+	if q < 1.15:
+		return lake_floor(q, p.x, p.z)
+	for nm in POOLS:
+		var b: Array = POOLS[nm]
+		if p.x > b[0] and p.x < b[1] and p.z > b[2] and p.z < b[3]:
+			var u: float = ((p.x - b[0]) / (b[1] - b[0])) if b[7] else ((p.z - b[2]) / (b[3] - b[2]))
+			return float(b[4]) - pool_depth(b, u)
+	return NAN
 
 
 ## the floor under a point (tests): the highest of the new floors there, or NAN

@@ -171,6 +171,10 @@ func _physics_process(_delta: float) -> void:
 			flags.name = "Flags"
 			add_child(flags)
 			flags.setup(self)
+			var aq: Node3D = preload("res://scripts/life/aquarium.gd").new()
+			add_child(aq)
+			aq.setup(self)
+			_villa_sign()
 			residents.setup(self, player)
 			tower.setup(self, player)
 			lifts.setup(self, player)
@@ -185,7 +189,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -210,6 +214,18 @@ func _physics_process(_delta: float) -> void:
 				var ta: Node = preload("res://tools/atmos_test.gd").new()
 				add_child(ta)
 				ta.run(self)
+			if _args.has("poolprobe"):         # dev: get out of every pool (tools/pool_probe.gd)
+				var pp: Node = preload("res://tools/pool_probe.gd").new()
+				add_child(pp)
+				pp.run(self)
+			if _args.has("villaprobe"):        # dev: Villa doors + water inside buildings (tools/villa_probe.gd)
+				var vp: Node = preload("res://tools/villa_probe.gd").new()
+				add_child(vp)
+				vp.run(self)
+			if _args.has("oceanprobe"):        # dev: long dives everywhere (tools/ocean_probe.gd)
+				var op: Node = preload("res://tools/ocean_probe.gd").new()
+				add_child(op)
+				op.run(self)
 			if _args.has("waterprobe"):        # dev: print every water body and its floor depth (tools/water_probe.gd)
 				var wp: Node = preload("res://tools/water_probe.gd").new()
 				add_child(wp)
@@ -297,6 +313,8 @@ func _on_user() -> void:
 	GameData.slot = uid if uid != "" else "guest"
 	game.switch_slot()
 	tower.owner_access = Net.user.get("owner", "") != ""
+	if _villa_lock:
+		_villa_lock.visible = uid != "" and Net.user.get("owner", "") == ""
 	_went_online = ""
 	_pub.a = -1
 	if uid == "":
@@ -323,6 +341,39 @@ func _on_profile() -> void:
 	hud.toast("Welcome back, %s! You are online." % p.name, 3.5)
 
 
+## play-test 1, bug 4: online, only the Villa's two owners may go onto its plot (database rules). Instead of an
+## invisible push, a visibly locked gate sign says so (shown only to signed-in players who are not an owner).
+var _villa_lock: Node3D
+func _villa_sign() -> void:
+	_villa_lock = Node3D.new()
+	_villa_lock.name = "VillaPrivate"
+	add_child(_villa_lock)
+	for at in [Vector3(204.0, 0.0, 320.4), Vector3(187.0, 0.0, 320.4)]:
+		var post := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(1.9, 0.75, 0.06)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.08, 0.06)
+		pm.material = mat
+		post.mesh = pm
+		post.position = at + Vector3(0, 2.0, 0)
+		_villa_lock.add_child(post)
+		var l := Label3D.new()
+		l.text = "🔒 PRIVATE\nOwners only"
+		l.font_size = 64
+		l.pixel_size = 0.0045
+		l.outline_size = 10
+		l.modulate = Color(1, 0.95, 0.85)
+		l.position = at + Vector3(0, 2.0, -0.05)
+		l.rotation.y = PI
+		_villa_lock.add_child(l)
+		var l2 := l.duplicate() as Label3D
+		l2.position = at + Vector3(0, 2.0, 0.05)
+		l2.rotation.y = 0.0
+		_villa_lock.add_child(l2)
+	_villa_lock.visible = false
+
+
 func _in_villa(x: float, z: float) -> bool:        # database.rules.json: only the two owners may stand on the Villa plot
 	return x >= 160.0 and x <= 214.0 and z >= 321.0 and z <= 355.0
 
@@ -331,9 +382,11 @@ func _online_tick(delta: float) -> void:
 	if not Net.online or Net.profile.is_empty() or not Net.profile_valid(Net.profile):
 		return
 	var pos := player.global_position
+	if _villa_lock:
+		_villa_lock.visible = Net.user.owner == ""
 	if Net.user.owner == "" and _in_villa(pos.x, pos.z):
 		player.teleport(Vector3(187.0, 0.0, 316.0), PI)
-		hud.toast("The Villa is private: only its two owners can go in.", 3.5)
+		hud.toast("🔒 Private — owner only. The Villa belongs to its two owners.", 4.0)
 		return
 	# my position for everybody: often while moving, every 2 s standing still (web main.js rhythm)
 	_pub.t += delta

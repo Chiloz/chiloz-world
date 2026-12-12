@@ -14,7 +14,7 @@ dest_files=["res://.godot/imported/world_terrain.glb-93dc9bd2178347da4819c2be158
 [params]
 
 nodes/root_type=""
-nodes/root_name="world_terrain_v6"
+nodes/root_name="world_terrain_v8"
 nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false
