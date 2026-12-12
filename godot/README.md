@@ -33,6 +33,16 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
 
+## App icon (0.10.0)
+![app icon](../tools/brand/chiloz-world-app-icon-1024.png)
+The word logo can't be read at taskbar size, so the app icon is a monogram made from the logo itself
+(`tools/godot/makeicon.py`): the big blue **C** wearing the gold crown, with the gold orbit ring, on a deep-blue rounded tile
+with a thin gold rim. It is the window/taskbar icon (`icon.png`, also set at start by the loader), embedded in the Windows
+`.exe` (`ui/icon/app_icon.ico`, `modify_resources` on: Godot 4.8 writes the icon itself, no rcedit needed), the Android
+launcher icon (legacy 192 + adaptive foreground/background/monochrome layers), and on Linux the game adds itself to the
+applications menu on first start (`~/.local/share/applications/chiloz-world.desktop` + the icon, `StartupWMClass=Chiloz World`).
+The Godot boot splash is gone: the first thing on screen is the loading-screen artwork (`ui/boot_splash.png`).
+
 ## Loading screen (0.9.1, start of G8)
 `scenes/main.tscn` is now the loading screen (`scripts/ui/loader.gd`, art in `ui/loader/` copied from `public/loader/`); the
 game itself moved to `scenes/game.tscn`. The loader paints the artwork at once, loads the game on a background thread with

@@ -62,6 +62,7 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_rng.seed = 7
+	_app_icon()
 	_build()
 	_tip_i = randi() % TIPS.size()
 	tip_l.text = TIPS[_tip_i]
@@ -77,6 +78,36 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	ResourceLoader.load_threaded_request(GAME, "", true)
+
+
+## The app icon in the taskbar / dock (also for builds made before the icon existed), and on Linux an entry in the
+## applications menu (~/.local/share/applications/chiloz-world.desktop) so Chiloz World can be found and pinned like
+## any other app. Rewritten only when the game was moved or the icon changed.
+func _app_icon() -> void:
+	var img: Image = (load("res://ui/icon/app_icon.png") as Texture2D).get_image() if ResourceLoader.exists("res://ui/icon/app_icon.png") else null
+	if img == null or DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.set_icon(img)
+	if OS.get_name() != "Linux" or OS.has_feature("editor"):
+		return
+	var home := OS.get_environment("HOME")
+	if home == "":
+		return
+	var exe := OS.get_executable_path()
+	var icon_path := home + "/.local/share/icons/hicolor/256x256/apps/chiloz-world.png"
+	var desk_path := home + "/.local/share/applications/chiloz-world.desktop"
+	var desk := "[Desktop Entry]\nType=Application\nName=Chiloz World\nGenericName=Game\nComment=KOPALA City, Samfya Beach and everything in between\nExec=\"%s\"\nPath=%s\nIcon=chiloz-world\nTerminal=false\nCategories=Game;AdventureGame;\nStartupWMClass=Chiloz World\nX-Chiloz-Icon=2\n" % [exe, exe.get_base_dir()]
+	if FileAccess.file_exists(desk_path) and FileAccess.get_file_as_string(desk_path) == desk:
+		return
+	DirAccess.make_dir_recursive_absolute(icon_path.get_base_dir())
+	DirAccess.make_dir_recursive_absolute(desk_path.get_base_dir())
+	var i256 := img.duplicate() as Image
+	i256.resize(256, 256, Image.INTERPOLATE_LANCZOS)
+	i256.save_png(icon_path)
+	var f := FileAccess.open(desk_path, FileAccess.WRITE)
+	if f:
+		f.store_string(desk)
+		print("[loader] added Chiloz World to the applications menu")
 
 
 ## ------------------------------------------------------------------ the scene
