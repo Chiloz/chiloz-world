@@ -86,6 +86,15 @@ jobs:
             echo "::warning::No Android keystore secret: the APK is skipped"
           fi
 
+      # Keep Godot's imported files between runs: a fresh import writes slightly different bytes, which made every
+      # file look "changed" to a patch (0.9.1 came out 98 MB). With the cache, only really changed assets differ.
+      - name: Imported assets (cached)
+        uses: actions/cache@v4
+        with:
+          path: godot/.godot
+          key: godot-import-${{ hashFiles('godot/**/*.import', 'godot/tools/*_import.gd') }}
+          restore-keys: godot-import-
+
       - name: Import the project
         run: $GODOT --headless --path godot --import > /dev/null 2>&1 || true
 
