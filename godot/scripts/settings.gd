@@ -10,7 +10,15 @@ signal changed
 const FILE := "user://settings.cfg"
 const VERSION := 2      # bump to reset everyone's saved settings to the new defaults
 const KEYS := ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked",
-	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute"]
+	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute",
+	"clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx",
+	"water_q", "under_fx", "ssao", "volfog", "renderer"]
+## G11 atmosphere switches, per preset. Keys missing from an older settings file take their preset's value.
+const ATMOS := {
+	"low":    {"clouds": 1, "stars": true, "sky_reflect": false, "glow": false, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": false, "wet": false, "lightning": true, "wind_fx": false, "water_q": 0, "under_fx": false, "ssao": false, "volfog": false},
+	"medium": {"clouds": 1, "stars": true, "sky_reflect": false, "glow": true, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 1, "under_fx": true, "ssao": false, "volfog": false},
+	"high":   {"clouds": 2, "stars": true, "sky_reflect": true, "glow": true, "fog_fx": true, "moon_shadows": true, "weather": true, "rain_fx": 2, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 2, "under_fx": true, "ssao": true, "volfog": true},
+}
 const PRESETS := {
 	"low":    {"residents": 6,  "scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
 	"medium": {"residents": 12, "scale": 0.8,  "lod": 2.5, "vertex": false, "shadows": 1, "view": 750.0,  "props": 200.0, "trees": 320.0, "msaa": 0, "density": 0.0015},
@@ -36,6 +44,24 @@ var vol_ambience := 0.8
 var vol_effects := 0.85
 var vol_ui := 0.7
 var mute := false
+# G11 atmosphere (Settings -> Atmosphere). Each effect can be switched off on weaker machines.
+var clouds := 2            # 0 off, 1 simple, 2 detailed with shading
+var stars := true          # stars and the Milky Way at night
+var sky_reflect := true    # shiny things reflect the sky (costs a small sky map now and then)
+var glow := true           # bloom around the sun, lamps and lightning
+var fog_fx := true         # thicker haze at dawn/dusk, morning mist, storm fog
+var moon_shadows := true   # the moon casts shadows when the sun is down
+var weather := true        # weather changes (off = always clear)
+var rain_fx := 2           # 0 no drops, 1 light, 2 full
+var splashes := true       # splashes and ripples where drops land
+var wet := true            # wet, darker, shinier ground while it rains
+var lightning := true      # lightning flashes in storms
+var wind_fx := true        # trees and plants sway with the wind
+var water_q := 2           # 0 simple, 1 waves + depth colour, 2 + refraction, foam and reflections of the sky
+var under_fx := true       # light rays, caustics and haze under water
+var ssao := true           # ambient occlusion (Forward+ renderer only)
+var volfog := true         # volumetric fog (Forward+ renderer only)
+var renderer := "gl_compatibility"   # "gl_compatibility" (default, runs everywhere) or "forward_plus" (restart)
 var auto_checked := true   # High by default (Josaphat, 2026-12-11); Low stays in Settings for weak phones
 
 var _fps_sum := 0.0
@@ -49,6 +75,8 @@ func _ready() -> void:
 		for k in KEYS:
 			if cf.has_section_key("q", k):
 				set(k, cf.get_value("q", k))
+			elif ATMOS.high.has(k) and ATMOS.has(preset):
+				set(k, ATMOS[preset][k])
 	Engine.max_fps = max_fps
 
 
@@ -57,6 +85,8 @@ func use(name: String) -> void:
 	preset = name
 	for k in p:
 		set(k, p[k])
+	for k in ATMOS[name]:
+		set(k, ATMOS[name][k])
 	save()
 	changed.emit()
 

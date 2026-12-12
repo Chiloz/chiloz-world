@@ -28,7 +28,7 @@ void fragment() {
 """
 const BLINK := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform float amount = 1.0;
 varying float vid;
 void vertex() {

@@ -12,7 +12,7 @@ extends Node3D
 const WARM := Color(1.0, 0.8, 0.52)
 const GLOW_SHADER := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform vec4 tint : source_color = vec4(1.0, 0.8, 0.5, 1.0);
 uniform float amount = 1.0;
 uniform bool billboard = true;

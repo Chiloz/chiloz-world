@@ -41,6 +41,57 @@ window/handheld/orientation=4
 
 enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
 
+[shader_globals]
+
+atm_sun_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+atm_moon_dir={
+"type": "vec3",
+"value": Vector3(0, -1, 0)
+}
+atm_sun_col={
+"type": "vec4",
+"value": Vector4(1, 0.95, 0.9, 1)
+}
+atm_cloud={
+"type": "float",
+"value": 0.2
+}
+atm_storm={
+"type": "float",
+"value": 0.0
+}
+atm_flash={
+"type": "float",
+"value": 0.0
+}
+atm_wind_off={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+atm_wind={
+"type": "vec4",
+"value": Vector4(1, 0, 0.2, 0)
+}
+atm_rain={
+"type": "float",
+"value": 0.0
+}
+atm_wet={
+"type": "float",
+"value": 0.0
+}
+atm_moon_phase={
+"type": "float",
+"value": 0.5
+}
+atm_player={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

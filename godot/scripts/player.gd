@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if is_on_floor():
 		_last_safe = global_position
-	if global_position.y < -30.0:
+	if global_position.y < -90.0 and not swimming:          # G11: the sea is ~55 m deep now
 		teleport(_last_safe if _last_safe != Vector3.ZERO else Vector3(20, 0, -128), yaw)
 	_animate(delta, Vector2(velocity.x, velocity.z))
 	moved.emit(global_position)
@@ -152,7 +152,7 @@ func _swim(delta: float, input: Vector2, fast: bool, typing: bool) -> void:
 		velocity.y = 5.2
 		_climb = 0.45
 	move_and_slide()
-	_last_safe = global_position if global_position.y > -25.0 else _last_safe
+	_last_safe = global_position if global_position.y > -0.8 and not submerged else _last_safe
 	var flat := Vector2(velocity.x, velocity.z)
 	var sp := Vector3(velocity).length()
 	if flat.length() > 0.2:

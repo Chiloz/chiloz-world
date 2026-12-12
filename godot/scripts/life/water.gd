@@ -6,6 +6,12 @@ extends Node3D
 ## "is there water above me, and at what height?" without the player ever bumping into it. The edges of each surface are
 ## kept as shore points, so the sounds of surf, lapping and babbling can sit on the nearest bit of shore.
 ## Under water the screen turns green-blue, the fog closes in and sound is muffled (sound.gd reads `underwater`).
+##
+## G11: every surface gets the new water (shaders/water.gdshader, or water_simple.gdshader on the Simple / Good
+## settings) with its own colours per kind; the view under water is a full-screen shader (shaders/underwater.gdshader:
+## darker, bluer and murkier with depth, light rays near the surface). Safety: a swimmer who ends up under the ground
+## (a gap between seabed and beach) is brought back to the nearest shore, and far out at sea a soft current pushes you
+## back toward Samfya Beach (BOUNDARY), so nobody swims off the map.
 
 const LAYER := 16            # physics layer 5: water surfaces only (the player collides with layer 1)
 const SHORE_STEP := 3.0      # keep a shore point every ~3 m
@@ -16,8 +22,26 @@ var shore := {}              # kind -> PackedVector3Array
 var underwater := false      # the camera is under a water surface
 var under_depth := 0.0       # how deep the camera is (m)
 var _tint: ColorRect
-var _fog_was := -1.0
-var _fog_col := Color()
+var _umat: ShaderMaterial
+var _mats: Array = []        # [ShaderMaterial, kind] of every water surface (falls included)
+var _stuck := 0.0
+var _warned := 0.0
+var rescues := 0             # tests read it
+var pushes := 0
+
+const FULL := preload("res://shaders/water.gdshader")
+const SIMPLE := preload("res://shaders/water_simple.gdshader")
+## per kind: scatter colour shallow / deep, absorption per metre (r, g, b), foam width
+const LOOK := {
+	"sea":    [Color(0.1, 0.5, 0.55), Color(0.01, 0.1, 0.2), Vector3(0.42, 0.075, 0.05), 1.2],
+	"lake":   [Color(0.12, 0.38, 0.3), Color(0.02, 0.1, 0.09), Vector3(0.5, 0.14, 0.17), 0.6],
+	"stream": [Color(0.16, 0.38, 0.3), Color(0.04, 0.14, 0.12), Vector3(0.55, 0.2, 0.25), 0.4],
+	"pool":   [Color(0.2, 0.62, 0.78), Color(0.04, 0.32, 0.55), Vector3(0.28, 0.045, 0.03), 0.25],
+}
+const KIND_ID := {"sea": 0.0, "lake": 1.0, "pool": 2.0, "stream": 3.0}
+## the soft edge of the world at sea: metres out from the shoreline, and the map's north/south ends
+const BOUNDARY := 210.0
+const Z_LIMIT := 560.0
 
 
 func setup(m: Node) -> void:
@@ -45,15 +69,110 @@ func setup(m: Node) -> void:
 		var pts: PackedVector3Array = shore.get(kind, PackedVector3Array())
 		pts.append_array(_edges(mi))
 		shore[kind] = pts
-	# the screen tint under water
+		var mat := mi.material_override as ShaderMaterial
+		if mat:
+			mat = mat.duplicate()
+			mi.material_override = mat
+			var look: Array = LOOK[kind]
+			mat.set_shader_parameter("kind", KIND_ID[kind])
+			mat.set_shader_parameter("shallow", look[0])
+			mat.set_shader_parameter("deep", look[1])
+			mat.set_shader_parameter("absorb", look[2])
+			mat.set_shader_parameter("foam_width", look[3])
+			if kind == "pool" and box.size.x * box.size.z < 60.0:
+				mat.set_shader_parameter("foam_width", 0.08)     # fountains: no foam ring
+			_mats.append([mat, kind])
+	for mi in _falls(main):
+		_mats.append([mi.material_override, "fall"])
+	# the view under water
 	var layer := CanvasLayer.new()
 	layer.layer = -1                       # under the HUD
 	add_child(layer)
 	_tint = ColorRect.new()
 	_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tint.color = Color(0.05, 0.32, 0.36, 0.0)
+	_umat = ShaderMaterial.new()
+	_umat.shader = preload("res://shaders/underwater.gdshader")
+	_tint.material = _umat
+	_tint.visible = false
 	layer.add_child(_tint)
+	Settings.changed.connect(apply_quality)
+	apply_quality()
+
+
+func _falls(root: Node) -> Array:
+	var out: Array = []
+	for n in root.find_children("WATER_fall*", "MeshInstance3D", true, false):
+		if (n as MeshInstance3D).material_override is ShaderMaterial:
+			out.append(n)
+	return out
+
+
+## Settings -> Water: 0 Simple (light shader, small waves), 1 Good (light shader, full waves), 2 Best (refraction,
+## depth colour, foam, sky reflections)
+func apply_quality() -> void:
+	var q := int(Settings.water_q)
+	for e in _mats:
+		var mat: ShaderMaterial = e[0]
+		mat.shader = FULL if q >= 2 else SIMPLE
+		mat.set_shader_parameter("waves", 1.0 if q >= 1 else 0.35)
+		mat.set_shader_parameter("ripples", 1.0 if Settings.splashes else 0.0)
+	if _umat:
+		_umat.set_shader_parameter("fx", 1.0 if Settings.under_fx else 0.0)
+
+
+## the colour of the water you are in (the fog under water takes it)
+func under_color() -> Color:
+	var k := "lake"
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		k = kind_at(cam.global_position)
+	return {"sea": Color(0.03, 0.2, 0.3), "lake": Color(0.04, 0.2, 0.17), "stream": Color(0.05, 0.2, 0.17), "pool": Color(0.06, 0.32, 0.42)}.get(k, Color(0.04, 0.22, 0.26))
+
+
+## which kind of water is at p (the nearest body whose box holds it)
+func kind_at(p: Vector3) -> String:
+	for b in bodies:
+		var box: AABB = b.box
+		if p.x >= box.position.x and p.x <= box.end.x and p.z >= box.position.z and p.z <= box.end.z and p.y < box.position.y + 1.0:
+			if b.kind != "sea" or p.x > 250.0:
+				return b.kind
+	return "lake"
+
+
+## the wave height of the sea at p, the same waves as the shader (vertical part), so a swimmer rides them
+func wave_at(p: Vector3) -> float:
+	var wx: Node = main.weather if main else null
+	var w := Vector4(1, 0, 0.2, 0) if wx == null else Vector4(wx.wind_dir.x, wx.wind_dir.y, wx.strength, wx.gust)
+	var storm: float = 0.0 if wx == null else wx.storm
+	var t := fmod(Time.get_ticks_msec() / 1000.0, 3600.0) * 0.6 * 1.6
+	var d := Vector2(w.x, w.y).normalized() if Vector2(w.x, w.y).length() > 0.01 else Vector2(1, 0)
+	var amp := 0.18 * (0.7 + w.z * 1.4 + storm * 3.2)
+	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
+	amp *= smoothstep(2.0, 30.0, p.x - sx)
+	if Settings.water_q < 1:
+		return 0.0
+	var L := 1.0 / 0.06
+	var y := 0.0
+	var waves := [[d, L * 1.9, 0.5, 1.0], [(d + Vector2(0.6, -0.4)).normalized(), L * 1.1, 0.28, 1.1],
+		[(d + Vector2(-0.7, 0.5)).normalized(), L * 0.7, 0.16, 0.9], [(Vector2(-d.y, d.x) + d).normalized(), L * 0.42, 0.08, 1.3]]
+	for wv in waves:
+		var k: float = TAU / float(wv[1])
+		var c := sqrt(9.8 / k)
+		y += amp * float(wv[2]) * sin(k * ((wv[0] as Vector2).dot(Vector2(p.x, p.z)) - c * t * float(wv[3])))
+	return y
+
+
+## tour / screenshots: a good spot under water for "park", "ocean" or "pool" ([eye, look-at])
+func view_spot(which: String, fallback: Array) -> Array:
+	match which:
+		"park":
+			return [Vector3(-2.0, -5.2, 205.0), Vector3(22.0, -8.5, 224.0)]
+		"ocean":
+			return [Vector3(352.0, -7.5, -60.0), Vector3(392.0, -32.0, -80.0)]
+		"pool":
+			return [Vector3(231.5, -0.6, -123.0), Vector3(235.0, -2.6, -99.0)]
+	return fallback
 
 
 ## The height of the water surface at p if p is in (or just above) water, else NAN.
@@ -66,6 +185,8 @@ func surface_at(p: Vector3, reach := 30.0) -> float:
 	if hit.is_empty():
 		return NAN
 	var s: float = hit.position.y
+	if hit.collider and String((hit.collider as Node).name).contains("sea"):
+		s += wave_at(p)
 	if s > p.y + 0.3:
 		var q2 := PhysicsRayQueryParameters3D.create(Vector3(p.x, s - 0.02, p.z), Vector3(p.x, p.y + 0.25, p.z), 1)
 		if not space.intersect_ray(q2).is_empty():
@@ -94,21 +215,60 @@ func _process(delta: float) -> void:
 		return
 	var cp := cam.global_position
 	var s := surface_at(cp, 25.0)
-	var was := underwater
 	underwater = not is_nan(s) and cp.y < s - 0.05
 	under_depth = (s - cp.y) if underwater else 0.0
 	var k := 1.0 - exp(-delta * 8.0)
-	_tint.color.a = lerpf(_tint.color.a, clampf(0.28 + under_depth * 0.025, 0.0, 0.55) if underwater else 0.0, k)
-	var env: Environment = main.env
-	if underwater and not was:
-		_fog_was = env.fog_density
-		_fog_col = env.fog_light_color
-	if underwater:
-		env.fog_density = 0.06 + minf(under_depth, 12.0) * 0.006
-		env.fog_light_color = Color(0.04, 0.26, 0.3).lerp(Color(0.01, 0.06, 0.09), clampf(under_depth / 12.0, 0.0, 1.0)) * (0.35 + 0.65 * clampf(main.sun.light_energy, 0.0, 1.0))
-	elif was and _fog_was >= 0.0:
-		env.fog_density = Settings.density
-		env.fog_light_color = _fog_col
+	var amt: float = _umat.get_shader_parameter("amount") if _umat.get_shader_parameter("amount") != null else 0.0
+	amt = lerpf(amt, 1.0 if underwater else 0.0, k)
+	if not underwater and amt < 0.02:
+		amt = 0.0
+	_tint.visible = amt > 0.0
+	_umat.set_shader_parameter("amount", amt)
+	_umat.set_shader_parameter("depth", under_depth)
+	_umat.set_shader_parameter("tint", under_color())
+	_safety(delta)
+
+
+## keeps swimmers safe: out of the ground, and inside the world at sea
+func _safety(delta: float) -> void:
+	var pl: Node = main.player
+	if pl == null or not pl.get("swimming"):
+		_stuck = 0.0
+		return
+	var p: Vector3 = pl.global_position
+	# under the ground? a ray straight up hits the back of the ground before it reaches any water surface
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.2, p + Vector3.UP * 60.0, 1, [pl.get_rid()])
+	q.hit_back_faces = true
+	var hit := space.intersect_ray(q)
+	var wy: float = pl.water_y
+	var buried: bool = not hit.is_empty() and (is_nan(wy) or hit.position.y < wy - 0.3) and (hit.normal as Vector3).y < -0.2
+	_stuck = (_stuck + delta) if buried else 0.0
+	if _stuck > 1.2:
+		_stuck = 0.0
+		var best := Vector3.INF
+		for kind in shore:
+			var at := nearest(kind, p)
+			if at != Vector3.INF and (best == Vector3.INF or at.distance_to(p) < best.distance_to(p)):
+				best = at
+		if best != Vector3.INF:
+			rescues += 1
+			pl.teleport(best, pl.yaw)
+			if main.hud:
+				main.hud.toast("You swam somewhere you could not get out of. Back to the shore!", 3.0)
+	# the soft edge at sea: a current pushes you back toward the beach
+	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
+	var out := p.x - sx - BOUNDARY
+	var zout := absf(p.z) - Z_LIMIT
+	if (out > 0.0 or zout > 0.0) and p.x > 250.0:
+		var push := Vector3(-clampf(out, 0.0, 20.0), 0.0, -signf(p.z) * clampf(zout, 0.0, 20.0)) * 0.6
+		pl.velocity += push * delta * 4.0
+		pl.global_position += push * delta
+		pushes += 1
+		_warned -= delta
+		if _warned <= 0.0 and main.hud:
+			_warned = 12.0
+			main.hud.toast("A strong current pushes you back toward Samfya Beach.", 3.0)
 
 
 ## Shore points of one water mesh: the edges that belong to only one triangle are its outline.

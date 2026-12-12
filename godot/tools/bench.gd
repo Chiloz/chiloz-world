@@ -20,15 +20,15 @@ const SPOTS := [
 ]
 
 var SHOTS := {
-	"sunrise": [Vector3(262, 0, -74), Vector3(330, 6, -60), 6.1, "clear", ""],
-	"midday": [Vector3(20, 0, -110), Vector3(20, 25, -172), 12.5, "clear", ""],
-	"sunset": [Vector3(240, 0, -74), Vector3(150, 8, -90), 17.9, "cloudy", ""],
-	"night_moon": [Vector3(262, 0, -74), Vector3(330, 14, -40), 23.0, "clear", ""],
-	"storm": [Vector3(20, 0, -110), Vector3(20, 15, -172), 15.0, "storm", ""],
+	"sunrise": [Vector3(268, 0, -74), Vector3(340, 8, -66), 6.15, "clear", ""],
+	"midday": [Vector3(244, 0, -52), Vector3(150, 22, -150), 12.5, "clear", ""],
+	"sunset": [Vector3(268, 0, -40), Vector3(150, 14, -52), 17.95, "cloudy", ""],
+	"night_moon": [Vector3(268, 0, -74), Vector3(340, 30, -74), 21.0, "clear", ""],
+	"storm": [Vector3(268, 0, -74), Vector3(340, 12, -90), 15.0, "storm", ""],
+	"beach_rain": [Vector3(244, 0, -52), Vector3(200, 8, -110), 10.0, "rain", ""],
 	"park_depth": [Vector3(0, 0, 0), Vector3(0, 0, 0), 12.0, "clear", "park"],
 	"ocean_dropoff": [Vector3(0, 0, 0), Vector3(0, 0, 0), 12.0, "clear", "ocean"],
 	"pool_depth": [Vector3(0, 0, 0), Vector3(0, 0, 0), 12.0, "clear", "pool"],
-	"beach_rain": [Vector3(262, 0, -74), Vector3(330, 2, -74), 10.0, "rain", ""],
 }
 
 var main: Node
@@ -80,7 +80,7 @@ func tour(m: Node, dir: String, only: String) -> void:
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(dir.path_join(k + ".png"))
-		print("[tour] saved ", dir.path_join(k + ".png"))
+		print("[tour] saved ", dir.path_join(k + ".png"), "  weather=", main.weather.state if main.weather else "-", " cloud=", main.weather.cloud if main.weather else -1.0, " hour=", main.hour)
 	get_tree().quit()
 
 

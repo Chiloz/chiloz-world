@@ -17,7 +17,11 @@ var spots := {}
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 var env: Environment
-var sky_mat: ProceduralSkyMaterial
+var sky_mat: ShaderMaterial
+var atmos: Node3D         # G11: sky, sun, moon, stars, clouds, environment (scripts/atmos/sky.gd)
+var weather: Node3D       # G11: weather, wind, rain, lightning, wet ground (scripts/atmos/weather.gd)
+var deep: Node3D          # G11: the deep sea floor, the park lake bowl, deep pools (scripts/atmos/deepwater.gd)
+var day := 0              # offline: game days so far (moon phases, seasons); online the shared clock decides
 var hud: CanvasLayer
 var residents: Node3D
 var tower: Node3D
@@ -137,6 +141,13 @@ func _physics_process(_delta: float) -> void:
 			add_child(water)
 			water.setup(self)
 			player.water = water
+			deep = preload("res://scripts/atmos/deepwater.gd").new()
+			deep.name = "DeepWater"
+			add_child(deep)
+			deep.setup(self)
+			weather = preload("res://scripts/atmos/weather.gd").new()
+			weather.name = "Weather"
+			add_child(weather)
 			lamps = preload("res://scripts/life/lamps.gd").new()
 			lamps.name = "Lamps"
 			add_child(lamps)
@@ -153,6 +164,8 @@ func _physics_process(_delta: float) -> void:
 			sound.name = "Sound"
 			add_child(sound)
 			sound.setup(self, player)
+			weather.setup(self)
+			atmos.set_weather(weather)
 			residents.setup(self, player)
 			tower.setup(self, player)
 			lifts.setup(self, player)
@@ -167,7 +180,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -188,6 +201,10 @@ func _physics_process(_delta: float) -> void:
 					t6.demo(self, String(_args.g6demo))
 				else:
 					t6.run(self)
+			if _args.has("waterprobe"):        # dev: print every water body and its floor depth (tools/water_probe.gd)
+				var wp: Node = preload("res://tools/water_probe.gd").new()
+				add_child(wp)
+				wp.run(self)
 			if _args.has("bench") or _args.has("tour"):    # FPS at fixed spots / screenshot tour (tools/bench.gd)
 				var b: Node = preload("res://tools/bench.gd").new()
 				add_child(b)
@@ -355,8 +372,11 @@ func _process(delta: float) -> void:
 		hour = Net.world_hour()             # online: one clock for everybody (the server's time, /world)
 	else:
 		var fast := Input.is_action_pressed("fast_time") and not typing()
-		hour = fmod(hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale), 24.0)
-	_update_sky()
+		var h := hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale)
+		if h >= 24.0:
+			day += 1
+		hour = fmod(h, 24.0)
+	_update_sky(delta)
 	if _args.has("shot") and _spawned:
 		_frames += 1
 		if _frames == int(_args.get("shotframes", "150")):
@@ -371,62 +391,26 @@ func _process(delta: float) -> void:
 
 
 func _build_sky() -> void:
-	sky_mat = ProceduralSkyMaterial.new()
-	sky_mat.sun_angle_max = 25.0
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	env = Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.55
-	env.tonemap_exposure = 0.82
-	env.tonemap_white = 6.0
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.7, 0.78, 0.86)
-	env.fog_sky_affect = 0.4
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	sun = DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.shadow_enabled = true
-	sun.shadow_blur = 1.5
-	add_child(sun)
-	moon = DirectionalLight3D.new()
-	moon.name = "Moon"
-	moon.light_color = Color(0.55, 0.65, 0.9)
-	moon.shadow_enabled = false
-	add_child(moon)
-	_update_sky()
+	atmos = preload("res://scripts/atmos/sky.gd").new()
+	atmos.name = "Atmosphere"
+	add_child(atmos)
+	atmos.build(self)
+	env = atmos.env
+	sun = atmos.sun
+	moon = atmos.moon
+	sky_mat = atmos.sky_mat
+	day = int(Time.get_unix_time_from_system() / 86400.0) % 3000     # a different moon each real day until online
 
 
-func _update_sky() -> void:
-	# sun goes round once a day: up at 06:00, highest at 12:00, down at 18:00; it rises in the east (+X)
-	var a := (hour - 6.0) / 12.0 * PI
-	var elev := sin(a)
-	sun.look_at_from_position(Vector3.ZERO, -Vector3(cos(a), sin(a), 0.25).normalized(), Vector3.UP)
-	moon.look_at_from_position(Vector3.ZERO, -Vector3(-cos(a), -sin(a), -0.3).normalized(), Vector3.UP)
-	var day := clampf(elev * 3.0 + 0.2, 0.0, 1.0)
-	var dusk := clampf(1.0 - absf(elev) * 4.0, 0.0, 1.0)
-	sun.light_energy = day * 0.95
-	sun.visible = elev > -0.05
-	sun.light_color = Color(1.0, 0.93, 0.82).lerp(Color(1.0, 0.55, 0.3), dusk)
-	moon.light_energy = (1.0 - day) * 0.22
-	moon.visible = day < 0.95
-	var top_day := Color(0.24, 0.47, 0.82)
-	var hor_day := Color(0.66, 0.8, 0.93)
-	var top_night := Color(0.02, 0.03, 0.08)
-	var hor_night := Color(0.06, 0.08, 0.16)
-	var dusk_col := Color(0.98, 0.52, 0.32)
-	sky_mat.sky_top_color = top_night.lerp(top_day, day)
-	sky_mat.sky_horizon_color = hor_night.lerp(hor_day, day).lerp(dusk_col, dusk * 0.7)
-	sky_mat.ground_horizon_color = sky_mat.sky_horizon_color
-	sky_mat.ground_bottom_color = Color(0.1, 0.12, 0.1).lerp(Color(0.3, 0.32, 0.28), day)
-	sky_mat.sun_curve = 0.08
-	env.ambient_light_energy = lerpf(0.2, 0.62, day)
-	night = clampf((0.12 - elev) / 0.2, 0.0, 1.0)      # lamps come on as the sun touches the horizon
-	env.fog_light_color = sky_mat.sky_horizon_color
+## the game clock in hours since its beginning (moon phases, seasons and the weather follow it)
+func game_hours() -> float:
+	if Net.online and not Net.profile.is_empty():
+		return Net.world_game_hours()
+	return day * 24.0 + hour
+
+
+func _update_sky(delta := 0.0) -> void:
+	atmos.update(delta)
+	night = atmos.night
 	if hud:
 		hud.set_clock(hour)

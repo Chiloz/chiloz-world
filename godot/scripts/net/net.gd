@@ -571,6 +571,16 @@ func world_hour() -> float:
 	return fposmod(gh, 24.0)
 
 
+## G11: the shared clock as game hours since its anchor (not wrapped at 24): days for the moon's phases and the weather
+func world_game_hours() -> float:
+	var w := world
+	var ok: bool = [5, 12, 24, 48].has(int(w.get("dayMinutes", 0))) and float(w.get("anchorMs", 0)) > 0.0
+	var dm: float = float(w.dayMinutes) if ok else 24.0
+	var am: float = float(w.anchorMs) if ok else 1795392000000.0
+	var ah: float = float(w.anchorHour) if ok else 6.0
+	return ah + (server_now() - am) / 1000.0 / (dm * 60.0) * 24.0
+
+
 func world_day_minutes() -> float:
 	return float(world.get("dayMinutes", 24)) if [5, 12, 24, 48].has(int(world.get("dayMinutes", 0))) else 24.0
 

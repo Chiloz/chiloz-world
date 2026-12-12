@@ -28,6 +28,16 @@ const HOLES := [
 	["box", 179.8, 192.6, 329.2, 333.4, 0.5],          # the Villa pool (villaplan.js POOL)
 	["ellipse", 28.0, -321.0, 30.0, 18.0, 1.2],        # the mountain lake (config.js LAKE_F)
 ]
+## G11 deep water: the old shallow floors under the water are cut away (from every chunk) so that
+## scripts/atmos/deepwater.gd can put real depth there: the sea floor more than 5 m out from the shore, the park lake's
+## bed, and the floors of the hotel pool and the Villa pool. Only triangles lying wholly under the water go.
+## [kind, ..., top]: "sea" = [min metres from the shoreline, top], "lake" = [max lake radius q, top], "box" = [x0, x1, z0, z1, top]
+const DEEP_CUTS := [
+	["sea", 5.0, -0.37],
+	["lake", 1.15, -3.29],
+	["box", 228.0, 240.0, -126.0, -96.0, 0.5],
+	["box", 179.8, 192.6, 329.2, 333.4, 0.2],
+]
 const FORMAT_MASK := Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2
 
 
@@ -77,8 +87,9 @@ func _post_import(scene: Node) -> Object:
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				groups[key] = {"st": st, "mat": mat, "small": small, "solid": solid, "n": 0}
-			if String(scene.name).begins_with("world_terrain"):
-				var holed := _holed(mi.mesh, s, xf)
+			var terrain := String(scene.name).begins_with("world_terrain")
+			if terrain or _near_cut(box):
+				var holed := _holed(mi.mesh, s, xf, terrain)
 				if holed.get_surface_count() > 0:
 					groups[key].st.append_from(holed, 0, xf)
 			else:
@@ -184,7 +195,45 @@ func _meshes(n: Node) -> Array:
 
 
 ## One surface of a ground mesh without the triangles that lie over a HOLE (see HOLES).
-func _holed(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
+func _near_cut(box: AABB) -> bool:
+	if box.end.x > 265.0 and box.position.y < -0.3:
+		return true
+	if box.end.x > -25.0 and box.position.x < 65.0 and box.end.z > 185.0 and box.position.z < 265.0 and box.position.y < -3.2:
+		return true
+	for c in DEEP_CUTS:
+		if c[0] == "box" and box.end.x > c[1] and box.position.x < c[2] and box.end.z > c[3] and box.position.z < c[4] and box.position.y < c[5]:
+			return true
+	return false
+
+
+static func _sea_x(z: float) -> float:
+	return 276.0 + 7.0 * sin(z * 0.028) + 3.0 * sin(z * 0.071 + 1.0)
+
+
+static func _lake_q(x: float, z: float) -> float:
+	var dx := x - 20.0
+	var dz := z - 225.0
+	var th := atan2(dz, dx)
+	var r := 1.0 + 0.10 * sin(3.0 * th + 0.8) + 0.06 * sin(5.0 * th + 2.0)
+	return Vector2(dx / 40.0, dz / 32.0).length() / r
+
+
+func _in_deep_cut(c: Vector3, top: float, terrain: bool) -> bool:
+	for h in DEEP_CUTS:
+		match h[0]:
+			"sea":
+				if terrain and c.x - _sea_x(c.z) > h[1] and top < h[2]:
+					return true
+			"lake":
+				if _lake_q(c.x, c.z) < h[1] and top < h[2]:
+					return true
+			"box":
+				if c.x > h[1] and c.x < h[2] and c.z > h[3] and c.z < h[4] and top < h[5]:
+					return true
+	return false
+
+
+func _holed(mesh: Mesh, s: int, xf: Transform3D, terrain := true) -> ArrayMesh:
 	var a := mesh.surface_get_arrays(s)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
@@ -199,8 +248,8 @@ func _holed(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
 		var p2: Vector3 = xf * v[idx[t + 2]]
 		var c := (p0 + p1 + p2) / 3.0
 		var top := maxf(p0.y, maxf(p1.y, p2.y))
-		var inside := false
-		for h in HOLES:
+		var inside := _in_deep_cut(c, top, terrain)
+		for h in (HOLES if terrain and not inside else []):
 			if h[0] == "box":
 				inside = c.x > h[1] and c.x < h[2] and c.z > h[3] and c.z < h[4] and top < h[5]
 			else:
