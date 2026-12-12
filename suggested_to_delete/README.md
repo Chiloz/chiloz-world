@@ -6,3 +6,4 @@ Delete them yourself when you agree (or move them back).
 | File | Moved from | Why it is suggested for deletion |
 |---|---|---|
 | `sets"q` | repo root | 99 KB of coloured `git diff --stat` output (the `incoming/Downtown City MegaKit` FBX list) saved by accident from a pager (`s` + typed filename). Not used by anything. Moved 2026-12-12. |
+| `godot_audio_sfx_generated/step_grass_1..3.wav`, `step_sand_1..3.wav`, `step_puddle_1..3.wav`, `swim_stroke_1..2.wav` (+ their `.import`) | `godot/audio/sfx/` | The G9 *generated* (synthesised) grass, sand, puddle and swim-stroke sounds. Play-test 1 (bugs 5, 7, 8, 10) replaced them with real CC0 recordings under the same names (plus more takes), cut by `tools/godot/cut_sfx_playtest.py` - sources and licences in `REPORT_PLAYTEST1.md`. Nothing loads these copies any more. Moved 2026-12-12. |

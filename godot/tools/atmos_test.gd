@@ -60,11 +60,11 @@ func run(m: Node) -> void:
 	ok(not main.sun.visible and main.night > 0.95, "midnight: no sun, full night")
 	# moon phases
 	main._args["moonphase"] = "0.5"
-	await frames(2)
+	await secs(0.6)
 	var full: float = main.moon.light_energy
 	var full_up: bool = A.moon_dir.y > 0.5
 	main._args["moonphase"] = "0.02"
-	await frames(2)
+	await secs(0.6)
 	var new_e: float = main.moon.light_energy
 	main._args.erase("moonphase")
 	ok(full_up, "a full moon is high at midnight (opposite the sun)")
@@ -195,6 +195,8 @@ func run(m: Node) -> void:
 
 	# ---- 7. footsteps: by surface, synced to the walk, for everyone
 	var S: Node = main.sound
+	W.force("clear")
+	W.wet = 0.0
 	var beach := Vector3(262.0, D.floor_at(262.0, -74.0) + 0.05, -74.0)
 	ok(S._surface_at(beach, null) == "sand", "Samfya Beach is sand underfoot (%s)" % S._surface_at(beach, null))
 	player.teleport(Vector3(20.0, 0.0, -128.0), 0.0)
@@ -235,7 +237,8 @@ func run(m: Node) -> void:
 	# ---- 8. sound and settings
 	ok(W._rain_a.stream != null and W._rain_b.stream != null, "rain sounds loaded")
 	ok(ResourceLoader.exists("res://audio/sfx/thunder_1.wav") and ResourceLoader.exists("res://audio/sfx/step_sand_1.wav"), "thunder and new footstep sounds exist")
-	var keys := ["clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx", "water_q", "under_fx", "ssao", "volfog"]
+	var keys := ["clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx", "water_q", "under_fx", "ssao", "volfog",
+			"ssr", "falls_fx", "swim_fx", "footprints"]
 	var all_toggle := true
 	for k in keys:
 		if not (k in Settings.KEYS) or not Settings.ATMOS.low.has(k):
@@ -254,5 +257,133 @@ func run(m: Node) -> void:
 	Settings.weather = true
 	Settings.changed.emit()
 
+	await _playtest1()
 	print("[g7atmos] %d passed, %d failed" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+## ---- 9. play-test 1 fixes
+func _playtest1() -> void:
+	var D: Node = main.deep
+	var Wa: Node = main.water
+	var S: Node = main.sound
+	# decision A: Forward+ by default, falling back to Compatibility by itself
+	ok(str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) == "forward_plus"
+			and bool(ProjectSettings.get_setting("rendering/rendering_device/fallback_to_opengl3")),
+			"decision A: Forward+ is the default renderer, with the automatic OpenGL fallback")
+	ok(main.env.ssr_enabled == (main.atmos.forward_plus and Settings.ssr), "SSR follows the renderer and its switch")
+	# bug 1: waterfalls
+	var fs: Dictionary = main.falls.state()
+	ok(fs.falls >= 2 and fs.flowing == fs.falls and fs.bases >= 1, "bug 1: every waterfall flows (%s)" % str(fs))
+	ok(S.points.falls.p.stream.resource_path.ends_with("falls_roar_loop.wav") and S.points.falls.p.unit_size >= 5.0, "bug 1: the waterfall roar, loud up close")
+	player.teleport(Vector3(22.0, 0.0, -299.0), 0.0)
+	await frames(40)
+	ok(main.falls.state().fx_on >= 1, "bug 1: mist, spray and foam ring on near the falls")
+	Settings.falls_fx = false
+	main.falls._tick = 0.0
+	await frames(3)
+	ok(main.falls.state().fx_on == 0, "bug 1: Settings switch turns them off")
+	Settings.falls_fx = true
+	# bug 2: pools - ledge climb from the water
+	var pv: Array = D.POOLS.villa
+	player.teleport(Vector3(186.0, 0.0, 331.3), 0.0)
+	await frames(4)
+	player.global_position = Vector3(186.0, -0.6, 331.3)
+	player.velocity = Vector3.ZERO
+	await frames(10)
+	ok(player.swimming, "bug 2: swimming in the Villa pool")
+	var climbs := [0]
+	var cb := func(_a): climbs[0] += 1
+	player.climbed_out.connect(cb)
+	player.global_position = Vector3(186.0, -0.6, 331.3)
+	player.velocity = Vector3.ZERO
+	var face := Vector3(float(pv[0]) - 3.0, 0.0, 331.3)
+	await _push_to(face, 8.0)
+	ok(climbs[0] > 0 and not player.swimming and player.global_position.y > 0.2, "bug 2: push into the pool edge and you climb out (y %.2f)" % player.global_position.y)
+	player.climbed_out.disconnect(cb)
+	# bug 3: the Villa aquarium's water is in the tank, not on the floor
+	var floor_water := false
+	for b in Wa.bodies:
+		var bx: AABB = b.box
+		var c: Vector3 = bx.get_center()
+		if c.x > 178.0 and c.x < 201.0 and c.z > 334.0 and c.z < 349.0 and c.y < 1.0 and b.kind == "pool":
+			floor_water = true
+	ok(not floor_water, "bug 3: no water plane on the Villa living-room floor")
+	ok(main.get_node_or_null("Aquarium") != null, "bug 3: the aquarium tank has water and fish")
+	# bug 4: the Villa back door is open (no invisible decal wall)
+	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(Vector3(189.8, 1.0, 345.0), Vector3(189.8, 1.0, 349.5), 1)
+	var hit := space.intersect_ray(q)
+	ok(hit.is_empty(), "bug 4: nothing solid across the Villa back doorway%s" % ("" if hit.is_empty() else " (hit %s)" % (hit.collider as Node).get_path()))
+	# bug 5 + 7: footstep sounds
+	ok(float(S.STEP_VOL.grass) < 0.5 and int(S.STEP_N.grass) == 6 and ResourceLoader.exists("res://audio/sfx/step_grass_6.wav"), "bugs 5, 7: quieter, recorded grass steps (6 takes)")
+	ok(ResourceLoader.exists("res://audio/sfx/step_wet_6.wav") and ResourceLoader.exists("res://audio/sfx/step_puddle_6.wav") and ResourceLoader.exists("res://audio/sfx/step_wetsand_5.wav"), "bug 7: recorded wet, puddle and wet-sand steps")
+	main.weather.force("storm")
+	main.weather.wet = 1.0
+	player.teleport(Vector3(20.0, 0.0, -128.0), 0.0)
+	await frames(5)
+	var wet_kinds := {}
+	for i in 40:
+		wet_kinds[S._surface_at(player.global_position, player)] = true
+	ok(wet_kinds.has("wet") and wet_kinds.has("puddle"), "bug 7: wet streets give wet steps and puddles (%s)" % str(wet_kinds.keys()))
+	# bug 6: no rain under roofs
+	player.teleport(Vector3(214.0, 1.2, -118.0), 0.0, true)          # the hotel lobby
+	for i in 40:
+		await get_tree().process_frame
+	var roof: float = main.weather.rain_fx.roof_at(214.0, -118.0)
+	ok(not is_nan(roof) and roof > player.global_position.y + 2.0, "bug 6: the rain map sees the hotel roof above you (%.1f m)" % (roof - player.global_position.y))
+	var out_y: float = main.weather.rain_fx.roof_at(234.0, -110.0)          # the hotel pool, open sky
+	ok(not is_nan(out_y) and out_y < 3.0, "bug 6: outside, the rain reaches the ground (%.1f)" % out_y)
+	ok(S.indoor > 0.3 or S._indoor_want > 0.5, "bug 6: rain sound is muffled indoors")
+	main.weather.force("clear")
+	main.weather.wet = 0.0
+	# bug 8: the beach
+	main.beach.build_all()
+	ok(main.beach.cells > 4000, "bug 8: a wide sand beach (%d sand points)" % main.beach.cells)
+	var sx: float = D.sea_x(-74.0)
+	ok(S._surface_at(Vector3(sx - 30.0, D.floor_at(sx - 30.0, -74.0) + 0.05, -74.0), null) == "sand", "bug 8: still sand 30 m from the water")
+	ok(S._surface_at(Vector3(sx - 3.0, D.floor_at(sx - 3.0, -74.0) + 0.05, -74.0), null) == "wetsand", "bug 8: wet sand at the waterline")
+	player.teleport(Vector3(sx - 15.0, 0.0, -74.0), 0.0)
+	await frames(10)
+	var pm: int = main.beach.prints_made
+	Input.action_press("move_forward")
+	await secs(2.0)
+	Input.action_release("move_forward")
+	ok(main.beach.prints_made - pm >= 3, "bug 8: footprints in the sand (%d)" % (main.beach.prints_made - pm))
+	# bug 9: the deep ocean (more in --oceanprobe)
+	player.global_position = Vector3(sx + 150.0, -40.0, -74.0)
+	player.velocity = Vector3.ZERO
+	await frames(10)
+	ok(player.swimming and Wa.underwater, "bug 9: still swimming 40 m down")
+	player.global_position = Vector3(sx + 150.0, D.floor_at(sx + 150.0, -74.0) - 4.0, -74.0)
+	var r0: int = Wa.rescues
+	await secs(2.0)
+	ok(Wa.rescues > r0 and player.global_position.y > -5.0 and player.global_position.x < sx, "bug 9: under the seabed you are brought back to the beach (%s)" % str(player.global_position.snapped(Vector3.ONE * 0.1)))
+	# bug 10: swimming effects
+	var X: Node = main.swimfx
+	var m0: Dictionary = X.made.duplicate()
+	player.teleport(Vector3(236.0, 4.0, -118.0), 0.0)
+	player.global_position = Vector3(236.0, 4.0, -118.0)
+	player.velocity = Vector3.ZERO
+	await secs(1.5)
+	ok(X.made.splash > m0.splash and S.played.get("splash_big_1", 0) + S.played.get("splash_big_2", 0) > 0, "bug 10: jumping in makes a splash you see and hear")
+	player.yaw = PI
+	player.pitch = 0.0                     # look ahead, not down (forward follows the view when swimming)
+	Input.action_press("move_forward")
+	await secs(4.0)
+	Input.action_release("move_forward")
+	ok(X.made.stroke > m0.stroke, "bug 10: splashes on the strokes (%d)" % (X.made.stroke - m0.stroke))
+	ok(X.made.wake > m0.wake, "bug 10: a wake behind you (%d)" % (X.made.wake - m0.wake))
+
+
+## swim / walk toward a point for up to t seconds (stops when the player stops swimming)
+func _push_to(target: Vector3, t: float) -> void:
+	player.pitch = 0.0
+	for _i in int(t * Engine.physics_ticks_per_second):
+		var d: Vector3 = target - player.global_position
+		player.yaw = atan2(-d.x, -d.z)
+		Input.action_press("move_forward")
+		await frames(1)
+		if not player.swimming and player.is_on_floor() and player.global_position.y > 0.2:
+			break
+	Input.action_release("move_forward")

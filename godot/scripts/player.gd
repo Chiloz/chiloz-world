@@ -156,6 +156,8 @@ func _swim(delta: float, input: Vector2, fast: bool, typing: bool) -> void:
 		target.y = -2.6
 	elif input.length() < 0.1 or not under:
 		target.y = clampf((floating - global_position.y) * 2.2, -2.0, 1.4)   # buoyancy: back to the surface
+	elif pitch > -0.2:
+		target.y = maxf(target.y, 0.9)     # play-test 1: swimming on with a level view drifts you up to the surface
 	if global_position.y > floating + 0.05 and target.y > 0.0 and not rise:
 		target.y = 0.0
 	if global_position.y > floating + 0.35 and target.y > 0.0:

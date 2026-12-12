@@ -31,6 +31,9 @@ var netui: Control
 var _pub := {"t": 0.0, "pos": Vector3(1e9, 0, 1e9), "yaw": 0.0, "a": -1}
 var _went_online := ""
 var _char_t := 0.0
+var falls: Node3D         # play-test 1: flowing waterfall, foam ring, mist, spray (scripts/atmos/waterfall.gd)
+var beach: Node3D         # play-test 1: wide sandy Samfya Beach, wet sand, footprints (scripts/atmos/beach.gd)
+var swimfx: Node3D        # play-test 1: splashes, ripples, wake, drips (scripts/atmos/swimfx.gd)
 var water: Node3D         # G6: water surfaces, swimming, the view under water (scripts/life/water.gd)
 var sound: Node           # G6: ambience, footsteps, splashes, interface sounds (scripts/sound/sound.gd)
 var lamps: Node3D         # G6: street lights at night (scripts/life/lamps.gd)
@@ -78,6 +81,7 @@ func _ready() -> void:
 		return
 	get_tree().create_timer(15.0).timeout.connect(Boot.confirm)     # G7: this start went fine, keep the patch
 	get_tree().create_timer(20.0).timeout.connect(Settings.renderer_ok)   # G11: and this renderer works here
+	get_tree().create_timer(2.0).timeout.connect(func(): Settings.world_ready = true)   # the Forward+ watchdog can stop
 	if _args.has("quality"):
 		Settings.use(_args.quality)
 	var f := FileAccess.open("res://world/spots.json", FileAccess.READ)
@@ -172,8 +176,21 @@ func _physics_process(_delta: float) -> void:
 			add_child(flags)
 			flags.setup(self)
 			var aq: Node3D = preload("res://scripts/life/aquarium.gd").new()
+			aq.name = "Aquarium"
 			add_child(aq)
 			aq.setup(self)
+			falls = preload("res://scripts/atmos/waterfall.gd").new()
+			falls.name = "Waterfalls"
+			add_child(falls)
+			falls.setup(self)
+			swimfx = preload("res://scripts/atmos/swimfx.gd").new()
+			swimfx.name = "SwimFX"
+			add_child(swimfx)
+			swimfx.setup(self, player)
+			beach = preload("res://scripts/atmos/beach.gd").new()
+			beach.name = "Beach"
+			add_child(beach)
+			beach.setup(self, player)
 			_villa_sign()
 			residents.setup(self, player)
 			tower.setup(self, player)

@@ -12,12 +12,12 @@ const VERSION := 2      # bump to reset everyone's saved settings to the new def
 const KEYS := ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked",
 	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute",
 	"clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx",
-	"water_q", "under_fx", "ssao", "volfog", "renderer"]
+	"water_q", "under_fx", "ssao", "volfog", "renderer", "falls_fx", "swim_fx", "footprints", "ssr"]
 ## G11 atmosphere switches, per preset. Keys missing from an older settings file take their preset's value.
 const ATMOS := {
-	"low":    {"clouds": 1, "stars": true, "sky_reflect": false, "glow": false, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": false, "wet": false, "lightning": true, "wind_fx": false, "water_q": 0, "under_fx": false, "ssao": false, "volfog": false},
-	"medium": {"clouds": 1, "stars": true, "sky_reflect": false, "glow": true, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 1, "under_fx": true, "ssao": false, "volfog": false},
-	"high":   {"clouds": 2, "stars": true, "sky_reflect": true, "glow": true, "fog_fx": true, "moon_shadows": true, "weather": true, "rain_fx": 2, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 2, "under_fx": true, "ssao": true, "volfog": true},
+	"low":    {"clouds": 1, "stars": true, "sky_reflect": false, "glow": false, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": false, "wet": false, "lightning": true, "wind_fx": false, "water_q": 0, "under_fx": false, "ssao": false, "volfog": false, "falls_fx": false, "swim_fx": false, "footprints": false, "ssr": false},
+	"medium": {"clouds": 1, "stars": true, "sky_reflect": false, "glow": true, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 1, "under_fx": true, "ssao": false, "volfog": false, "falls_fx": true, "swim_fx": true, "footprints": true, "ssr": false},
+	"high":   {"clouds": 2, "stars": true, "sky_reflect": true, "glow": true, "fog_fx": true, "moon_shadows": true, "weather": true, "rain_fx": 2, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 2, "under_fx": true, "ssao": true, "volfog": true, "falls_fx": true, "swim_fx": true, "footprints": true, "ssr": true},
 }
 const PRESETS := {
 	"low":    {"residents": 6,  "scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
@@ -61,7 +61,12 @@ var water_q := 2           # 0 simple, 1 waves + depth colour, 2 + refraction, f
 var under_fx := true       # light rays, caustics and haze under water
 var ssao := true           # ambient occlusion (Forward+ renderer only)
 var volfog := true         # volumetric fog (Forward+ renderer only)
-var renderer := "gl_compatibility"   # "gl_compatibility" (default, runs everywhere) or "forward_plus" (restart)
+var ssr := true            # screen-space reflections on wet ground and water (Forward+ renderer only)
+var falls_fx := true       # play-test 1: waterfall mist, spray and the foam ring where it lands
+var swim_fx := true        # play-test 1: splashes, ripples and a wake when you swim, drips when you climb out
+var footprints := true     # play-test 1: footprints in the sand that fade
+var renderer := "forward_plus"   # play-test 1, decision A: Forward+ by default (Godot falls back to Compatibility by
+                                 # itself when there is no Vulkan/D3D12: rendering_device/fallback_to_opengl3); "gl_compatibility" can be chosen (restart)
 var auto_checked := true   # High by default (Josaphat, 2026-12-11); Low stays in Settings for weak phones
 
 var _fps_sum := 0.0
@@ -92,18 +97,60 @@ func renderer_ok() -> void:
 
 func _renderer_guard() -> void:
 	var now := RenderingServer.get_current_rendering_method()
-	if now != "forward_plus" or DisplayServer.get_name() == "headless":
-		return
+	if now != "forward_plus" or DisplayServer.get_name() == "headless" or keep:
+		return                     # test / bench / tour runs never judge (or change) the player's renderer
 	if FileAccess.file_exists(RENDER_PENDING):
 		push_warning("Forward+ did not start properly last time: back to Compatibility")
 		renderer_ok()
 		set_renderer("gl_compatibility")
-		OS.set_restart_on_exit(true, OS.get_cmdline_args())
+		var args := Array(OS.get_cmdline_args())
+		var i := args.find("--rendering-method")
+		if i >= 0:
+			args = args.slice(0, i) + args.slice(i + 2)
+		OS.set_restart_on_exit(true, PackedStringArray(args))
 		get_tree().quit.call_deferred()
 		return
 	var f := FileAccess.open(RENDER_PENDING, FileAccess.WRITE)
 	if f:
 		f.store_string(Time.get_datetime_string_from_system())
+	# play-test 1, decision A: Forward+ is the default now. Godot falls back to Compatibility by itself only when there
+	# is no Vulkan / D3D12 at all; some old GPUs (this project's Intel HD 400 test laptop) have Vulkan but hang
+	# compiling Forward+ shaders. A watchdog thread (it runs even if the main thread is stuck in the driver) relaunches
+	# the game on Compatibility if the world has not started within WATCHDOG seconds.
+	_wd = Thread.new()
+	_wd.start(_watchdog)
+
+
+const WATCHDOG := 90.0
+var world_ready := false         # main.gd sets it once the world is up and has drawn a few frames
+var _wd: Thread
+
+
+func _watchdog() -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WATCHDOG * 1000.0:
+		if world_ready:
+			return
+		OS.delay_msec(500)
+	if world_ready:
+		return
+	var cf := ConfigFile.new()
+	cf.set_value("rendering", "renderer/rendering_method", "gl_compatibility")
+	cf.save(RENDER_FILE)
+	if FileAccess.file_exists(RENDER_PENDING):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(RENDER_PENDING))
+	var args := Array(OS.get_cmdline_args())
+	var i := args.find("--rendering-method")
+	if i >= 0:
+		args = args.slice(0, i) + args.slice(i + 2)
+	OS.create_process(OS.get_executable_path(), PackedStringArray(args))
+	OS.kill(OS.get_process_id())
+
+
+func _exit_tree() -> void:
+	if _wd and _wd.is_started():
+		world_ready = true
+		_wd.wait_to_finish()
 
 
 func _ready() -> void:
@@ -119,6 +166,9 @@ func _ready() -> void:
 				set(k, cf.get_value("q", k))
 			elif ATMOS.high.has(k) and ATMOS.has(preset):
 				set(k, ATMOS[preset][k])
+	# the renderer really used comes from user://renderer.cfg (if the player chose one) or project.godot (Forward+)
+	var rc := ConfigFile.new()
+	renderer = str(rc.get_value("rendering", "renderer/rendering_method", "forward_plus")) if rc.load(RENDER_FILE) == OK else "forward_plus"
 	Engine.max_fps = max_fps
 
 

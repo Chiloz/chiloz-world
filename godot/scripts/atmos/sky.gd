@@ -100,6 +100,10 @@ func apply_settings() -> void:
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 1.6
 	env.ssil_enabled = false
+	env.ssr_enabled = forward_plus and Settings.ssr          # wet streets, glass and polished floors (Forward+ only)
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.2
+	env.ssr_fade_out = 2.5
 	env.volumetric_fog_enabled = forward_plus and Settings.volfog
 	env.volumetric_fog_density = 0.0
 	env.volumetric_fog_length = 96.0

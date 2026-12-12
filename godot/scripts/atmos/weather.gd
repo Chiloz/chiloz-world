@@ -223,7 +223,7 @@ func _process(delta: float) -> void:
 		_apply_wet(show_wet)
 	# ---- sounds: rain (muffled indoors by the Ambience bus), soft gusts only in storms, thunder
 	var under: bool = main.water != null and main.water.underwater
-	var out := 1.0 - indoor * 0.55
+	var out := 1.0 - indoor * 0.72                 # under a roof: quieter, and the Ambience bus low-pass muffles it
 	var vol := 0.0 if under else 1.0
 	_set_vol(_rain_a, clampf(rain * 2.2, 0.0, 1.0) * (1.0 - storm * 0.5) * 0.55 * out * vol, delta)
 	_set_vol(_rain_b, clampf((rain - 0.35) * 1.6, 0.0, 1.0) * 0.7 * out * vol, delta)

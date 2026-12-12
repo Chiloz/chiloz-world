@@ -468,9 +468,12 @@ func _build_atmos(v: Control) -> void:
 	_check(v, "fog_fx", "Dawn, dusk and storm haze")
 	_check(v, "moon_shadows", "Moonlight shadows")
 	_check(v, "under_fx", "Light rays and caustics under water")
+	_check(v, "falls_fx", "Waterfall mist, spray and foam")
+	_check(v, "swim_fx", "Swimming splashes, ripples and wake")
+	_check(v, "footprints", "Footprints in the sand")
 	var r := OptionButton.new()
 	r.add_item("Compatibility (runs everywhere)")
-	r.add_item("Forward+ (SSAO, volumetric fog)")
+	r.add_item("Forward+ (SSAO, volumetric fog, SSR)")
 	r.item_selected.connect(func(i):
 		Settings.set_renderer("forward_plus" if i == 1 else "gl_compatibility")
 		toast("Renderer changes when you restart Chiloz World.", 4.0)
@@ -479,6 +482,7 @@ func _build_atmos(v: Control) -> void:
 	v.add_child(_labeled("Renderer", r))
 	_check(v, "ssao", "Ambient occlusion (Forward+)")
 	_check(v, "volfog", "Volumetric fog (Forward+)")
+	_check(v, "ssr", "Screen-space reflections (Forward+)")
 
 
 func _opt(v: Control, key: String, label: String, items: Array) -> void:
@@ -592,6 +596,10 @@ func _refresh() -> void:
 	(_rows.renderer as OptionButton).select(1 if Settings.renderer == "forward_plus" else 0)
 	(_rows.ssao as CheckBox).disabled = not fplus
 	(_rows.volfog as CheckBox).disabled = not fplus
+	(_rows.ssr as CheckBox).disabled = not fplus
+	# Forward+ chosen but Godot fell back to Compatibility (no Vulkan / D3D12 on this machine): say so
+	(_rows.renderer as OptionButton).tooltip_text = "" if fplus or Settings.renderer != "forward_plus" \
+			else "Forward+ is not supported here: Chiloz World is running on Compatibility."
 
 
 func _process(delta: float) -> void:

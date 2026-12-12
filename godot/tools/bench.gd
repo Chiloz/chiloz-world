@@ -31,7 +31,9 @@ var SHOTS := {
 	"pool_depth": [Vector3(0, 0, 0), Vector3(0, 0, 0), 12.0, "clear", "pool"],
 	# play-test 1 (REPORT_PLAYTEST1.md): [player, look at, hour, weather, "at", {indoor, spring, hold}]
 	"pt_deep_ocean": [Vector3(427, -44, -74), Vector3(450, -49, -70), 12.0, "clear", "at", {"hold": true, "spring": 3.0}],
-	"pt_waterfall": [Vector3(26, 0, -318), Vector3(19.8, 5, -337.8), 11.0, "clear", "at", {"spring": 4.5}],
+	"pt_waterfall": [Vector3(22, 0, -299), Vector3(19.8, 7, -337.8), 11.0, "clear", "at", {"spring": 4.5}],
+	"pt_waterfall_base": [Vector3(27.5, 4.0, -327.0), Vector3(19.8, 0.6, -336.5), 11.0, "clear", "at", {"spring": 3.0, "hold": true}],
+	"pt_waterfall_near": [Vector3(23.5, 0.75, -326.5), Vector3(19.8, 4, -338), 11.0, "clear", "at", {"spring": 3.5, "hold": true}],
 	"pt_villa_pool": [Vector3(186, 0, 327.6), Vector3(186, 0, 331.5), 12.0, "clear", "at", {"spring": 3.5}],
 	"pt_villa_aquarium": [Vector3(184.5, 1.0, 342.0), Vector3(187.8, 1.6, 344.2), 12.0, "clear", "at", {"indoor": true, "spring": 2.5}],
 	"pt_villa_backdoor": [Vector3(189.8, 1.0, 344.6), Vector3(189.8, 1.4, 349.0), 12.0, "clear", "at", {"indoor": true, "spring": 2.5}],
@@ -43,6 +45,7 @@ var SHOTS := {
 	"chk_water_d": [Vector3(-140.0, 0.5, -64.0), Vector3(-135.0, 0.3, -60.0), 12.0, "clear", "at", {"indoor": true, "spring": 3.0}],
 	"chk_water_e": [Vector3(13.0, 1.8, 38.0), Vector3(20.0, 1.8, 45.0), 12.0, "clear", "at", {"spring": 4.0}],
 	"pt_swim": [Vector3(234, 0.0, -110), Vector3(234, 0, -100), 12.0, "clear", "at", {"spring": 4.0, "swim": true}],
+	"pt_swim_wake": [Vector3(236, 0.0, -124), Vector3(236, 0, -96), 12.0, "clear", "at", {"spring": 4.5, "swim": true, "keep_moving": true}],
 }
 
 var main: Node
@@ -96,7 +99,11 @@ func tour(m: Node, dir: String, only: String) -> void:
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(dir.path_join(k + ".png"))
+		Input.action_release("move_forward")
 		print("[tour] saved ", dir.path_join(k + ".png"), "  weather=", main.weather.state if main.weather else "-", " cloud=", main.weather.cloud if main.weather else -1.0, " hour=", main.hour)
+		if k.begins_with("pt_waterfall") and main.falls:
+			var fb: Node3D = main.falls.bases[0].fx
+			print("[tour]   falls ", main.falls.state(), " fx visible_in_tree=", fb.is_visible_in_tree(), " mist emitting=", main.falls.bases[0].mist.emitting, " cam=", get_viewport().get_camera_3d().global_position, " base=", main.falls.bases[0].at)
 	get_tree().quit()
 
 
@@ -135,8 +142,10 @@ func _at(s: Array) -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_face(s[1])
+	if o.get("keep_moving", false):
+		pl.pitch = -0.08                   # swim along the surface (forward follows the view in the water)
 	pl.cam_pivot.rotation = Vector3(pl.pitch, pl.yaw, 0.0)
-	if o.get("swim", false):
+	if o.get("swim", false) and not o.get("keep_moving", false):
 		await get_tree().create_timer(2.5).timeout
 		Input.action_release("move_forward")
 

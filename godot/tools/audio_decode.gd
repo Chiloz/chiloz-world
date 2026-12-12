@@ -17,6 +17,7 @@ func _run() -> void:
 	rec.format = AudioStreamWAV.FORMAT_16_BITS
 	AudioServer.add_bus_effect(idx, rec)
 	AudioServer.set_bus_mute(idx, false)
+	AudioServer.set_bus_volume_db(idx, -6.0)
 	var player := AudioStreamPlayer.new()
 	player.bus = "Rec"
 	root.add_child(player)

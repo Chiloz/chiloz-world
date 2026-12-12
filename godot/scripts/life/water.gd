@@ -84,8 +84,7 @@ func setup(m: Node) -> void:
 			if kind == "pool" and box.size.x * box.size.z < 60.0:
 				mat.set_shader_parameter("foam_width", 0.08)     # fountains: no foam ring
 			_mats.append([mat, kind])
-	for mi in _falls(main):
-		_mats.append([mi.material_override, "fall"])
+	# (the falls have their own flowing shader since play-test 1: scripts/atmos/waterfall.gd)
 	# the view under water
 	var layer := CanvasLayer.new()
 	layer.layer = -1                       # under the HUD

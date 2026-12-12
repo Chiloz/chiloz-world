@@ -10,6 +10,10 @@ uniform vec3 box = vec3(36.0, 22.0, 36.0);
 uniform float fall_speed = 9.5;
 uniform float amount = 1.0;          // rain x quality (rain.gd)
 uniform float shelter = 0.0;         // 1 = under a roof: hide drops near the camera
+uniform sampler2D roof_map : filter_nearest, repeat_disable;   // height of the first surface seen from the sky (rain.gd)
+uniform vec2 roof_origin = vec2(0.0);
+uniform float roof_size = 48.0;
+uniform float roof_on = 0.0;
 
 varying float v_alpha;
 
@@ -33,7 +37,13 @@ void vertex() {
 	v_alpha = step(h, amount) * (0.16 + 0.12 * h);
 	float d = length(p - cam);
 	v_alpha *= smoothstep(0.6, 2.0, d) * (1.0 - smoothstep(box.x * 0.35, box.x * 0.5, d));
-	v_alpha *= 1.0 - shelter * (1.0 - smoothstep(4.0, 9.0, d));
+	v_alpha *= 1.0 - shelter * (1.0 - smoothstep(4.0, 9.0, d)) * (1.0 - roof_on);
+	// drops stop at the first surface from the sky: roofs, awnings, bridges - and the ground itself
+	vec2 ru = (p.xz - roof_origin) / roof_size;
+	if (roof_on > 0.5 && all(greaterThanEqual(ru, vec2(0.0))) && all(lessThan(ru, vec2(1.0)))) {
+		float roof = textureLod(roof_map, ru, 0.0).r;
+		v_alpha *= step(roof - 0.2, p.y - len * 0.5);
+	}
 	if (v_alpha <= 0.001) wp = cam + vec3(0.0, -1000.0, 0.0);
 	VERTEX = (VIEW_MATRIX * vec4(wp, 1.0)).xyz;
 	NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;

@@ -22,6 +22,9 @@ const FALLS := Vector3(19.8, 6.0, -337.8)
 ## recordings: [file, gain] (gains from public/assets/audio/manifest.json, so the app and the web sound the same)
 const REC := {"city": ["citywind.mp3", 1.58], "woods": ["forest.mp3", 2.02], "birds": ["nature.mp3", 0.76], "water": ["river.mp3", 2.0]}
 
+signal stroked                 # a swim stroke at the surface (swimfx.gd makes the splash you see)
+signal stepped(surf: String, at: Vector3, fwd: Vector3)   # a player footstep (beach.gd leaves a footprint)
+
 var main: Node
 var player: Node
 var beds := {}            # id -> AudioStreamPlayer
@@ -50,13 +53,19 @@ var last_surface := ""
 var _npc_shots: Array = []   # 3D players for other characters' footsteps
 var _npc_i := 0
 var npc_steps := 0           # tests read it
-const STEP_VOL := {"grass": 0.5, "sand": 0.55, "tar": 0.55, "concrete": 0.6, "floor": 0.6, "wood": 0.65, "water": 0.75, "puddle": 0.7}
+const STEP_VOL := {"grass": 0.44, "sand": 0.55, "wetsand": 0.6, "tar": 0.55, "concrete": 0.6, "floor": 0.6, "wood": 0.65,
+		"water": 0.75, "puddle": 0.62, "wet": 0.58}
+## how many takes of each step (play-test 1: grass, sand, wet sand, puddles and wet pavement are real CC0 recordings,
+## see REPORT_PLAYTEST1.md; the rest are the G9 generated ones)
+const STEP_N := {"grass": 6, "sand": 6, "wetsand": 5, "puddle": 6, "wet": 6}
 
 
 func setup(m: Node, p: Node) -> void:
 	main = m
 	player = p
 	_buses()
+	if player.has_signal("climbed_out"):
+		player.climbed_out.connect(_drips)
 	Settings.changed.connect(apply_volumes)
 	apply_volumes()
 	for id in ["city", "woods", "birds"]:
@@ -68,7 +77,8 @@ func setup(m: Node, p: Node) -> void:
 	_point("lap", water, "lake", 0.45, 3.0, 45.0, 1.0)
 	_point("stream", water, "stream", 0.5, 2.5, 50.0, 1.15)
 	_point("pool", water, "pool", 0.28, 2.0, 18.0, 1.3)
-	_point("falls", water, "", 1.0, 9.0, 140.0, 0.72)
+	# the falls: a recorded waterfall roar (VKProduktion, freesound 215711, CC0), loud up close, a far rumble
+	_point("falls", _load_loop(SFX + "falls_roar_loop.wav"), "", 1.25, 7.0, 170.0, 1.0)
 	(points.falls.p as AudioStreamPlayer3D).global_position = FALLS
 	_point("frogs", _load_loop(SFX + "frogs_loop.wav"), "lake", 0.6, 5.0, 60.0, 1.0)
 	for i in 6:
@@ -224,7 +234,7 @@ func _char_step(c: Node, power: float) -> void:
 		surf = "water"
 	var a: AudioStreamPlayer3D = _npc_shots[_npc_i]
 	_npc_i = (_npc_i + 1) % _npc_shots.size()
-	a.stream = _stream("step_%s_%d" % [surf, randi() % 3 + 1])
+	a.stream = _stream("step_%s_%d" % [surf, randi() % int(STEP_N.get(surf, 3)) + 1])
 	a.global_position = cp
 	a.volume_db = linear_to_db(maxf(0.0001, STEP_VOL[surf] * power * 0.75))
 	a.pitch_scale = randf_range(0.92, 1.12)
@@ -341,7 +351,11 @@ func _steps(delta: float) -> void:
 	var swim: bool = player.swimming
 	var v: Vector3 = player.velocity
 	if swim and not _was_swim:
-		shot("splash_in" if _fall_v < -3.5 else "splash_small", clampf(0.5 + absf(_fall_v) * 0.1, 0.5, 1.0), randf_range(0.92, 1.08))
+		if _fall_v < -6.0:                   # a real jump in: a recorded splash, plus the old body splash under it
+			shot("splash_big_%d" % (randi() % 2 + 1), clampf(0.55 + absf(_fall_v) * 0.05, 0.6, 1.0), randf_range(0.94, 1.06))
+			shot("splash_in", 0.45, randf_range(0.92, 1.08))
+		else:
+			shot("splash_in" if _fall_v < -3.5 else "splash_small", clampf(0.5 + absf(_fall_v) * 0.1, 0.5, 1.0), randf_range(0.92, 1.08))
 	elif _was_swim and not swim:
 		shot("splash_out", 0.7)
 	_was_swim = swim
@@ -353,7 +367,8 @@ func _steps(delta: float) -> void:
 		if sp > 0.6 and _stroke <= 0.0:
 			_stroke = 1.0
 			if not player.submerged:
-				shot("swim_stroke_%d" % (randi() % 2 + 1), 0.55, randf_range(0.9, 1.1))
+				shot("swim_stroke_%d" % (randi() % 4 + 1), 0.5, randf_range(0.92, 1.08))
+				stroked.emit()
 		return
 	if not player.is_on_floor():
 		return
@@ -362,6 +377,13 @@ func _steps(delta: float) -> void:
 		_fall_v = 0.0
 	_fall_v = 0.0
 	_stride = 0.0
+
+
+## water running off you after you climb out: a few drops over a second and a half (Zwecker / eqavox, CC0)
+func _drips(_at: Vector3) -> void:
+	for i in 5:
+		get_tree().create_timer(0.25 + i * 0.28 + randf() * 0.15).timeout.connect(
+			func(): shot("drip_%d" % (randi() % 5 + 1), 0.35 - i * 0.05, randf_range(0.9, 1.15)))
 
 
 ## the player's feet (from the walk animation): not while swimming or in the air
@@ -377,7 +399,9 @@ func _play_step(power: float) -> void:
 	var surf := "water" if player.wading else _surface()
 	last_surface = surf
 	var vol: float = STEP_VOL[surf] * power
-	shot("step_%s_%d" % [surf, randi() % 3 + 1], vol, randf_range(0.9, 1.1))
+	shot("step_%s_%d" % [surf, randi() % int(STEP_N.get(surf, 3)) + 1], vol, randf_range(0.9, 1.1))
+	var v: Vector3 = player.velocity
+	stepped.emit(surf, player.global_position, Vector3(v.x, 0.0, v.z) if Vector2(v.x, v.z).length() > 0.2 else -player.global_transform.basis.z)
 
 
 ## what is underfoot: indoors = floor (or wood if it looks like wood); outdoors from the colour of what we stand on
@@ -400,17 +424,20 @@ func _surface_at(p: Vector3, who: Node, inside := false) -> String:
 	if kind == "":
 		kind = _classify(col)
 		_surf_cache[key] = kind
-	# Samfya Beach: the sand strip along the sea (web parkfield.js: BEACH_W = 22 m)
+	# Samfya Beach: the sand along the sea (play-test 1: widened to ~40 m, scripts/atmos/beach.gd; its patchy inland
+	# edge starts at about -33 m)
 	var sd := p.x - (276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0))
-	if not inside and sd > -27.0 and kind in ["grass", "floor"]:
+	if not inside and sd > -35.0 and kind in ["grass", "floor"]:
 		kind = "sand"
 	if inside and kind in ["grass", "sand"]:
 		kind = "floor"
 	if not inside and kind == "floor":
 		kind = "concrete"
 	var wet: float = main.weather.wet if main.weather else 0.0
-	if not inside and wet > 0.35 and kind in ["tar", "concrete"] and randf() < 0.25 + wet * 0.5:
-		kind = "puddle"
+	if not inside and wet > 0.35 and kind in ["tar", "concrete"]:
+		kind = "puddle" if randf() < 0.2 + wet * 0.35 else "wet"      # mostly wet pavement, now and then a puddle
+	if kind == "sand" and (sd > -9.0 or wet > 0.5):
+		kind = "wetsand"                                              # the dark wet strip at the waterline
 	return kind
 
 
