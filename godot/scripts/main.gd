@@ -167,7 +167,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -188,6 +188,13 @@ func _physics_process(_delta: float) -> void:
 					t6.demo(self, String(_args.g6demo))
 				else:
 					t6.run(self)
+			if _args.has("bench") or _args.has("tour"):    # FPS at fixed spots / screenshot tour (tools/bench.gd)
+				var b: Node = preload("res://tools/bench.gd").new()
+				add_child(b)
+				if _args.has("bench"):
+					b.bench(self, String(_args.get("benchout", "")))
+				else:
+					b.tour(self, String(_args.tour), String(_args.get("tourshots", "")))
 			if _args.has("g4test"):
 				var t: Node = preload("res://tools/gameplay_test.gd").new()
 				add_child(t)

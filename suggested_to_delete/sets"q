@@ -1,0 +1,692 @@
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_90Angle_L.fbx                          |  Bin [31m0[m -> [32m23740[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_90Angle_R.fbx                          |  Bin [31m0[m -> [32m23772[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_BottomTrim.fbx                         |  Bin [31m0[m -> [32m28748[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Column_RedBricks.fbx                   |  Bin [31m0[m -> [32m29164[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Column_Small.fbx                       |  Bin [31m0[m -> [32m21196[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Column_TrimBricks.fbx                  |  Bin [31m0[m -> [32m30572[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_CornerColumn_Bottom.fbx                |  Bin [31m0[m -> [32m26652[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_CornerColumn_Cap.fbx                   |  Bin [31m0[m -> [32m27036[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_CornerColumn_CapShort.fbx              |  Bin [31m0[m -> [32m21948[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_CornerColumn_Center.fbx                |  Bin [31m0[m -> [32m21900[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_CornerColumn_Center_Half.fbx           |  Bin [31m0[m -> [32m22460[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_CornerColumn_Top.fbx                   |  Bin [31m0[m -> [32m26636[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Corner_Plain.fbx                       |  Bin [31m0[m -> [32m23788[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_HalfColumn_Bottom.fbx                  |  Bin [31m0[m -> [32m26236[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_HalfColumn_Center.fbx                  |  Bin [31m0[m -> [32m21548[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_HalfColumn_Top.fbx                     |  Bin [31m0[m -> [32m26540[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_HalfTrim.fbx                           |  Bin [31m0[m -> [32m27340[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Inset.fbx                              |  Bin [31m0[m -> [32m28700[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Inset_Window.fbx                       |  Bin [31m0[m -> [32m42220[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Inset_Window_Curved.fbx                |  Bin [31m0[m -> [32m47356[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Inset_Window_Curved_Small.fbx          |  Bin [31m0[m -> [32m43724[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_InteriorWall_1.fbx                     |  Bin [31m0[m -> [32m20652[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_InteriorWall_3.fbx                     |  Bin [31m0[m -> [32m20780[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_InteriorWall_4.fbx                     |  Bin [31m0[m -> [32m20780[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Ornament_Horizontal.fbx                |  Bin [31m0[m -> [32m27452[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Plain_1.fbx                            |  Bin [31m0[m -> [32m23276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Plain_3.fbx                            |  Bin [31m0[m -> [32m23276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Plain_3_noWear.fbx                     |  Bin [31m0[m -> [32m23276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Plain_4.fbx                            |  Bin [31m0[m -> [32m23356[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_RedWhite_DoubleWindow.fbx              |  Bin [31m0[m -> [32m54380[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_TopTrim.fbx                            |  Bin [31m0[m -> [32m27420[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_TopTrim_90Angle_L.fbx                  |  Bin [31m0[m -> [32m27868[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_TopTrim_90Angle_R.fbx                  |  Bin [31m0[m -> [32m27836[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_TopTrim_Corner.fbx                     |  Bin [31m0[m -> [32m27500[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Window_CurvedDouble.fbx                |  Bin [31m0[m -> [32m62428[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Window_Square_Single.fbx               |  Bin [31m0[m -> [32m35324[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Window_Trim.fbx                        |  Bin [31m0[m -> [32m47324[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Brick_Window_Trim_Single.fbx                 |  Bin [31m0[m -> [32m41516[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Building_Large_2.fbx                         |  Bin [31m0[m -> [32m841452[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Building_Medium_2_001.fbx                    |  Bin [31m0[m -> [32m627532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Building_Small_1.fbx                         |  Bin [31m0[m -> [32m440924[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Brick_90Angle_L.fbx                  |  Bin [31m0[m -> [32m21420[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Brick_90Angle_R.fbx                  |  Bin [31m0[m -> [32m21388[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Brick_Center.fbx                     |  Bin [31m0[m -> [32m20940[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Brick_L.fbx                          |  Bin [31m0[m -> [32m20876[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Brick_R.fbx                          |  Bin [31m0[m -> [32m20876[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Metal_90Angle_L.fbx                  |  Bin [31m0[m -> [32m23516[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Metal_90Angle_R.fbx                  |  Bin [31m0[m -> [32m23548[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Metal_Center.fbx                     |  Bin [31m0[m -> [32m21772[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Metal_L.fbx                          |  Bin [31m0[m -> [32m23580[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Metal_R.fbx                          |  Bin [31m0[m -> [32m23580[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Trim_90Angle_L.fbx                   |  Bin [31m0[m -> [32m27212[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Trim_90Angle_R.fbx                   |  Bin [31m0[m -> [32m27148[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Trim_Center.fbx                      |  Bin [31m0[m -> [32m23916[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Trim_L.fbx                           |  Bin [31m0[m -> [32m24748[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Cornice_Trim_R.fbx                           |  Bin [31m0[m -> [32m24684[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_ArrowForwardLeft.fbx                   |  Bin [31m0[m -> [32m19532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_ArrowForwardRight.fbx                  |  Bin [31m0[m -> [32m19532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_ArrowStraight.fbx                      |  Bin [31m0[m -> [32m19148[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_ArrowTurnLeft.fbx                      |  Bin [31m0[m -> [32m19244[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_ArrowTurnRight.fbx                     |  Bin [31m0[m -> [32m19692[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Bikelane.fbx                           |  Bin [31m0[m -> [32m19324[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_BrokenLine_Straight.fbx                |  Bin [31m0[m -> [32m19660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Crosswalk.fbx                          |  Bin [31m0[m -> [32m19148[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Crosswalk_Wide.fbx                     |  Bin [31m0[m -> [32m19324[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Curve_2Lane_Stripe.fbx                 |  Bin [31m0[m -> [32m20508[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Curve_4LaneShort.fbx                   |  Bin [31m0[m -> [32m20908[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Curve_4LaneShort_DoubleYellow.fbx      |  Bin [31m0[m -> [32m20908[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Curve_4LaneShort_Stripe.fbx            |  Bin [31m0[m -> [32m20940[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_DoubleYellow_Straight.fbx              |  Bin [31m0[m -> [32m19164[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Only.fbx                               |  Bin [31m0[m -> [32m19132[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Slow.fbx                               |  Bin [31m0[m -> [32m19132[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Decal_Stop.fbx                               |  Bin [31m0[m -> [32m19132[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/DoorFrame_Metal_Single.fbx                   |  Bin [31m0[m -> [32m27292[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/DoorFrame_Trim.fbx                           |  Bin [31m0[m -> [32m55564[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/DoorFrame_Wooden.fbx                         |  Bin [31m0[m -> [32m33644[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Door_1.fbx                                   |  Bin [31m0[m -> [32m38572[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Door_2.fbx                                   |  Bin [31m0[m -> [32m27596[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Door_3.fbx                                   |  Bin [31m0[m -> [32m29804[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Entrance_Concrete_2x1.fbx                    |  Bin [31m0[m -> [32m20828[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Entrance_Concrete_2x2.fbx                    |  Bin [31m0[m -> [32m20796[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Floor_2x2.fbx                                |  Bin [31m0[m -> [32m23452[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Floor_4x4.fbx                                |  Bin [31m0[m -> [32m24348[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Floor_Inset.fbx                              |  Bin [31m0[m -> [32m24028[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Column_Bottom.fbx                      |  Bin [31m0[m -> [32m23500[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Column_Center.fbx                      |  Bin [31m0[m -> [32m21100[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Column_Small_Bottom.fbx                |  Bin [31m0[m -> [32m23676[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Column_Small_Center.fbx                |  Bin [31m0[m -> [32m21100[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Column_Small_Top.fbx                   |  Bin [31m0[m -> [32m24332[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Column_Top.fbx                         |  Bin [31m0[m -> [32m24316[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_FirstFloor_Wall.fbx                    |  Bin [31m0[m -> [32m29244[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_FirstFloor_Wall_1.fbx                  |  Bin [31m0[m -> [32m24652[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_FirstFloor_Window.fbx                  |  Bin [31m0[m -> [32m35708[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_FullWindow.fbx                         |  Bin [31m0[m -> [32m28732[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Plain_1.fbx                            |  Bin [31m0[m -> [32m24540[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Plain_3.fbx                            |  Bin [31m0[m -> [32m25020[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Window.fbx                             |  Bin [31m0[m -> [32m42620[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Metal_Window_Half.fbx                        |  Bin [31m0[m -> [32m33692[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Prop_ACUnit.fbx                              |  Bin [31m0[m -> [32m25036[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Prop_Bollard.fbx                             |  Bin [31m0[m -> [32m26988[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Prop_Drain.fbx                               |  Bin [31m0[m -> [32m20060[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Prop_ManholeCover.fbx                        |  Bin [31m0[m -> [32m22380[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Prop_Planter_Single.fbx                      |  Bin [31m0[m -> [32m27276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_2x2.fbx                                 |  Bin [31m0[m -> [32m19740[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_2x2_90Angle_Center.fbx                  |  Bin [31m0[m -> [32m19756[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_2x2_90Angle_L.fbx                       |  Bin [31m0[m -> [32m19916[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_2x2_90Angle_R.fbx                       |  Bin [31m0[m -> [32m19916[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_4x4.fbx                                 |  Bin [31m0[m -> [32m19852[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_SlateCornice_Center.fbx                 |  Bin [31m0[m -> [32m28300[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_SlateCornice_Corner.fbx                 |  Bin [31m0[m -> [32m27532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_SlateCornice_InnerCorner.fbx            |  Bin [31m0[m -> [32m29020[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_SlateCornice_Window_1.fbx               |  Bin [31m0[m -> [32m41852[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_Slate_Center.fbx                        |  Bin [31m0[m -> [32m24060[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_Slate_Corner.fbx                        |  Bin [31m0[m -> [32m22668[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_Slate_InnerCorner.fbx                   |  Bin [31m0[m -> [32m24316[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Roof_Slate_Window_1.fbx                      |  Bin [31m0[m -> [32m41196[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Corner_Flat_3m.fbx                  |  Bin [31m0[m -> [32m24012[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Corner_Flat_3m_Stripe.fbx           |  Bin [31m0[m -> [32m20316[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Corner_Round_3m.fbx                 |  Bin [31m0[m -> [32m26188[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Corner_Round_3m_Stripe.fbx          |  Bin [31m0[m -> [32m19724[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_NoCurb_3m.fbx                       |  Bin [31m0[m -> [32m21452[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Planter.fbx                         |  Bin [31m0[m -> [32m36716[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Straight_3m.fbx                     |  Bin [31m0[m -> [32m22588[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Sidewalk_Straight_3m_Stripe.fbx              |  Bin [31m0[m -> [32m19164[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Stairs_Entrance_Concrete.fbx                 |  Bin [31m0[m -> [32m27532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Stairs_Rails_Metal.fbx                       |  Bin [31m0[m -> [32m32924[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Stairs_Rails_Metal_Straight_1.fbx            |  Bin [31m0[m -> [32m23964[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Stairs_Rails_Metal_Straight_2.fbx            |  Bin [31m0[m -> [32m26364[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_2Lane.fbx                             |  Bin [31m0[m -> [32m33644[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_2Lane_noSidewalk.fbx                  |  Bin [31m0[m -> [32m24524[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_4Lane.fbx                             |  Bin [31m0[m -> [32m33516[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_4Lane_noSidewalk.fbx                  |  Bin [31m0[m -> [32m24412[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_4WayIntersection.fbx                  |  Bin [31m0[m -> [32m47708[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Asphalt_6x6.fbx                       |  Bin [31m0[m -> [32m19756[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Asphalt_9x9.fbx                       |  Bin [31m0[m -> [32m19756[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Asphalt_Curve_2Lane.fbx               |  Bin [31m0[m -> [32m22412[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Asphalt_Curve_4Lane_Short.fbx         |  Bin [31m0[m -> [32m22284[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Curve_2Lane.fbx                       |  Bin [31m0[m -> [32m43500[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Curve_2Lane_Curb.fbx                  |  Bin [31m0[m -> [32m27996[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Curve_4LaneShort.fbx                  |  Bin [31m0[m -> [32m48284[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_Curve_4Lane_Short_Curb.fbx            |  Bin [31m0[m -> [32m30988[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Street_TIntersection.fbx                     |  Bin [31m0[m -> [32m48012[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_90Angle_TopCover.fbx                    |  Bin [31m0[m -> [32m24668[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Column_Bottom.fbx                       |  Bin [31m0[m -> [32m26828[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Column_Center.fbx                       |  Bin [31m0[m -> [32m21916[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Column_Top.fbx                          |  Bin [31m0[m -> [32m27516[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Corner.fbx                              |  Bin [31m0[m -> [32m26796[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_FirstFloor_Wall.fbx                     |  Bin [31m0[m -> [32m25788[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_FirstFloor_Window_001.fbx               |  Bin [31m0[m -> [32m31756[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_FirstFloor_Window_Columns.fbx           |  Bin [31m0[m -> [32m21516[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Plain_3.fbx                             |  Bin [31m0[m -> [32m25292[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Wall_Guard.fbx                          |  Bin [31m0[m -> [32m21356[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/Trim_Window.fbx                              |  Bin [31m0[m -> [32m43020[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_90Angle_L.fbx                  |  Bin [31m0[m -> [32m24316[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_90Angle_R.fbx                  |  Bin [31m0[m -> [32m24332[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_BottomTrim.fbx                 |  Bin [31m0[m -> [32m29308[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Column_RedBricks.fbx           |  Bin [31m0[m -> [32m29532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Column_Small.fbx               |  Bin [31m0[m -> [32m21756[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Column_TrimBricks.fbx          |  Bin [31m0[m -> [32m30988[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_CornerColumn_Bottom.fbx        |  Bin [31m0[m -> [32m27180[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_CornerColumn_Cap.fbx           |  Bin [31m0[m -> [32m27596[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_CornerColumn_CapShort.fbx      |  Bin [31m0[m -> [32m22572[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_CornerColumn_Center.fbx        |  Bin [31m0[m -> [32m22476[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_CornerColumn_Center_Half.fbx   |  Bin [31m0[m -> [32m22972[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_CornerColumn_Top.fbx           |  Bin [31m0[m -> [32m27164[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Corner_Plain.fbx               |  Bin [31m0[m -> [32m24316[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_HalfColumn_Bottom.fbx          |  Bin [31m0[m -> [32m26732[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_HalfColumn_Center.fbx          |  Bin [31m0[m -> [32m22108[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_HalfColumn_Top.fbx             |  Bin [31m0[m -> [32m27020[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_HalfTrim.fbx                   |  Bin [31m0[m -> [32m27900[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Inset.fbx                      |  Bin [31m0[m -> [32m29212[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Inset_Window.fbx               |  Bin [31m0[m -> [32m42652[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Inset_Window_Curved.fbx        |  Bin [31m0[m -> [32m47932[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Inset_Window_Curved_Small.fbx  |  Bin [31m0[m -> [32m44236[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_InteriorWall_1.fbx             |  Bin [31m0[m -> [32m21164[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_InteriorWall_3.fbx             |  Bin [31m0[m -> [32m21308[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_InteriorWall_4.fbx             |  Bin [31m0[m -> [32m21292[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Ornament_Horizontal.fbx        |  Bin [31m0[m -> [32m27868[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Plain_1.fbx                    |  Bin [31m0[m -> [32m23788[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Plain_3.fbx                    |  Bin [31m0[m -> [32m23804[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Plain_3_noWear.fbx             |  Bin [31m0[m -> [32m23788[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Plain_4.fbx                    |  Bin [31m0[m -> [32m23868[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_RedWhite_DoubleWindow.fbx      |  Bin [31m0[m -> [32m54780[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_TopTrim.fbx                    |  Bin [31m0[m -> [32m27964[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_TopTrim_90Angle_L.fbx          |  Bin [31m0[m -> [32m28476[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_TopTrim_90Angle_R.fbx          |  Bin [31m0[m -> [32m28428[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_TopTrim_Corner.fbx             |  Bin [31m0[m -> [32m28044[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Window_CurvedDouble.fbx        |  Bin [31m0[m -> [32m62892[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Window_Square_Single.fbx       |  Bin [31m0[m -> [32m35852[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Window_Trim.fbx                |  Bin [31m0[m -> [32m47820[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Brick_Window_Trim_Single.fbx         |  Bin [31m0[m -> [32m41948[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Building_Large_2.fbx                 |  Bin [31m0[m -> [32m849788[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Building_Medium_2_001.fbx            |  Bin [31m0[m -> [32m629852[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Building_Small_1.fbx                 |  Bin [31m0[m -> [32m444332[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Brick_90Angle_L.fbx          |  Bin [31m0[m -> [32m21980[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Brick_90Angle_R.fbx          |  Bin [31m0[m -> [32m21948[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Brick_Center.fbx             |  Bin [31m0[m -> [32m21452[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Brick_L.fbx                  |  Bin [31m0[m -> [32m21388[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Brick_R.fbx                  |  Bin [31m0[m -> [32m21388[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Metal_90Angle_L.fbx          |  Bin [31m0[m -> [32m24012[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Metal_90Angle_R.fbx          |  Bin [31m0[m -> [32m24060[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Metal_Center.fbx             |  Bin [31m0[m -> [32m22348[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Metal_L.fbx                  |  Bin [31m0[m -> [32m24092[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Metal_R.fbx                  |  Bin [31m0[m -> [32m24060[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Trim_90Angle_L.fbx           |  Bin [31m0[m -> [32m27628[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Trim_90Angle_R.fbx           |  Bin [31m0[m -> [32m27596[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Trim_Center.fbx              |  Bin [31m0[m -> [32m24396[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Trim_L.fbx                   |  Bin [31m0[m -> [32m25196[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Cornice_Trim_R.fbx                   |  Bin [31m0[m -> [32m25148[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_ArrowForwardLeft.fbx           |  Bin [31m0[m -> [32m20044[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_ArrowForwardRight.fbx          |  Bin [31m0[m -> [32m20044[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_ArrowStraight.fbx              |  Bin [31m0[m -> [32m19660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_ArrowTurnLeft.fbx              |  Bin [31m0[m -> [32m19756[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_ArrowTurnRight.fbx             |  Bin [31m0[m -> [32m20204[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Bikelane.fbx                   |  Bin [31m0[m -> [32m19852[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_BrokenLine_Straight.fbx        |  Bin [31m0[m -> [32m20188[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Crosswalk.fbx                  |  Bin [31m0[m -> [32m19660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Crosswalk_Wide.fbx             |  Bin [31m0[m -> [32m19772[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Curve_2Lane_Stripe.fbx         |  Bin [31m0[m -> [32m21084[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Curve_4LaneShort.fbx           |  Bin [31m0[m -> [32m21516[m bytes
+ .../Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Curve_4LaneShort_DoubleYellow.fbx   |  Bin [31m0[m -> [32m21532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Curve_4LaneShort_Stripe.fbx    |  Bin [31m0[m -> [32m21548[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_DoubleYellow_Straight.fbx      |  Bin [31m0[m -> [32m19676[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Only.fbx                       |  Bin [31m0[m -> [32m19660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Slow.fbx                       |  Bin [31m0[m -> [32m19660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Decal_Stop.fbx                       |  Bin [31m0[m -> [32m19660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/DoorFrame_Metal_Single.fbx           |  Bin [31m0[m -> [32m27836[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/DoorFrame_Trim.fbx                   |  Bin [31m0[m -> [32m56156[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/DoorFrame_Wooden.fbx                 |  Bin [31m0[m -> [32m34140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Door_1.fbx                           |  Bin [31m0[m -> [32m39148[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Door_2.fbx                           |  Bin [31m0[m -> [32m28076[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Door_3.fbx                           |  Bin [31m0[m -> [32m30268[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Entrance_Concrete_2x1.fbx            |  Bin [31m0[m -> [32m21372[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Entrance_Concrete_2x2.fbx            |  Bin [31m0[m -> [32m21340[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Floor_2x2.fbx                        |  Bin [31m0[m -> [32m23964[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Floor_4x4.fbx                        |  Bin [31m0[m -> [32m24892[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Floor_Inset.fbx                      |  Bin [31m0[m -> [32m24540[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Column_Bottom.fbx              |  Bin [31m0[m -> [32m24012[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Column_Center.fbx              |  Bin [31m0[m -> [32m21644[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Column_Small_Bottom.fbx        |  Bin [31m0[m -> [32m24188[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Column_Small_Center.fbx        |  Bin [31m0[m -> [32m21644[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Column_Small_Top.fbx           |  Bin [31m0[m -> [32m24844[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Column_Top.fbx                 |  Bin [31m0[m -> [32m24796[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_FirstFloor_Wall.fbx            |  Bin [31m0[m -> [32m29820[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_FirstFloor_Wall_1.fbx          |  Bin [31m0[m -> [32m25180[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_FirstFloor_Window.fbx          |  Bin [31m0[m -> [32m36204[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_FullWindow.fbx                 |  Bin [31m0[m -> [32m29212[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Plain_1.fbx                    |  Bin [31m0[m -> [32m25036[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Plain_3.fbx                    |  Bin [31m0[m -> [32m25564[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Window.fbx                     |  Bin [31m0[m -> [32m43116[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Metal_Window_Half.fbx                |  Bin [31m0[m -> [32m34172[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Prop_ACUnit.fbx                      |  Bin [31m0[m -> [32m25484[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Prop_Bollard.fbx                     |  Bin [31m0[m -> [32m27532[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Prop_Drain.fbx                       |  Bin [31m0[m -> [32m20588[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Prop_ManholeCover.fbx                |  Bin [31m0[m -> [32m22876[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Prop_Planter_Single.fbx              |  Bin [31m0[m -> [32m27788[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_2x2.fbx                         |  Bin [31m0[m -> [32m20252[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_2x2_90Angle_Center.fbx          |  Bin [31m0[m -> [32m20268[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_2x2_90Angle_L.fbx               |  Bin [31m0[m -> [32m20428[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_2x2_90Angle_R.fbx               |  Bin [31m0[m -> [32m20428[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_4x4.fbx                         |  Bin [31m0[m -> [32m20380[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_SlateCornice_Center.fbx         |  Bin [31m0[m -> [32m28860[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_SlateCornice_Corner.fbx         |  Bin [31m0[m -> [32m28012[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_SlateCornice_InnerCorner.fbx    |  Bin [31m0[m -> [32m29596[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_SlateCornice_Window_1.fbx       |  Bin [31m0[m -> [32m42364[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_Slate_Center.fbx                |  Bin [31m0[m -> [32m24572[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_Slate_Corner.fbx                |  Bin [31m0[m -> [32m23228[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_Slate_InnerCorner.fbx           |  Bin [31m0[m -> [32m24844[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Roof_Slate_Window_1.fbx              |  Bin [31m0[m -> [32m41708[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Corner_Flat_3m.fbx          |  Bin [31m0[m -> [32m24492[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Corner_Flat_3m_Stripe.fbx   |  Bin [31m0[m -> [32m20828[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Corner_Round_3m.fbx         |  Bin [31m0[m -> [32m26476[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Corner_Round_3m_Stripe.fbx  |  Bin [31m0[m -> [32m20252[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_NoCurb_3m.fbx               |  Bin [31m0[m -> [32m21932[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Planter.fbx                 |  Bin [31m0[m -> [32m37308[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Straight_3m.fbx             |  Bin [31m0[m -> [32m23116[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Sidewalk_Straight_3m_Stripe.fbx      |  Bin [31m0[m -> [32m19676[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Stairs_Entrance_Concrete.fbx         |  Bin [31m0[m -> [32m28092[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Stairs_Rails_Metal.fbx               |  Bin [31m0[m -> [32m33612[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Stairs_Rails_Metal_Straight_1.fbx    |  Bin [31m0[m -> [32m24492[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Stairs_Rails_Metal_Straight_2.fbx    |  Bin [31m0[m -> [32m26956[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_2Lane.fbx                     |  Bin [31m0[m -> [32m34108[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_2Lane_noSidewalk.fbx          |  Bin [31m0[m -> [32m25052[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_4Lane.fbx                     |  Bin [31m0[m -> [32m34092[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_4Lane_noSidewalk.fbx          |  Bin [31m0[m -> [32m24940[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_4WayIntersection.fbx          |  Bin [31m0[m -> [32m47772[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Asphalt_6x6.fbx               |  Bin [31m0[m -> [32m20268[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Asphalt_9x9.fbx               |  Bin [31m0[m -> [32m20268[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Asphalt_Curve_2Lane.fbx       |  Bin [31m0[m -> [32m23052[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Asphalt_Curve_4Lane_Short.fbx |  Bin [31m0[m -> [32m22828[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Curve_2Lane.fbx               |  Bin [31m0[m -> [32m44236[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Curve_2Lane_Curb.fbx          |  Bin [31m0[m -> [32m28636[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Curve_4LaneShort.fbx          |  Bin [31m0[m -> [32m49100[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_Curve_4Lane_Short_Curb.fbx    |  Bin [31m0[m -> [32m31660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Street_TIntersection.fbx             |  Bin [31m0[m -> [32m48348[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_90Angle_TopCover.fbx            |  Bin [31m0[m -> [32m25196[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Column_Bottom.fbx               |  Bin [31m0[m -> [32m27340[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Column_Center.fbx               |  Bin [31m0[m -> [32m22540[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Column_Top.fbx                  |  Bin [31m0[m -> [32m28028[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Corner.fbx                      |  Bin [31m0[m -> [32m27276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_FirstFloor_Wall.fbx             |  Bin [31m0[m -> [32m26300[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_FirstFloor_Window_001.fbx       |  Bin [31m0[m -> [32m32236[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_FirstFloor_Window_Columns.fbx   |  Bin [31m0[m -> [32m22076[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Plain_3.fbx                     |  Bin [31m0[m -> [32m25852[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Wall_Guard.fbx                  |  Bin [31m0[m -> [32m21932[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/FBX (Unreal Engine)/Trim_Window.fbx                      |  Bin [31m0[m -> [32m43500[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_90Angle_L.bin                         |  Bin [31m0[m -> [32m1876[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_90Angle_L.gltf                        |  335 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_90Angle_R.bin                         |  Bin [31m0[m -> [32m1876[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_90Angle_R.gltf                        |  335 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_BottomTrim.bin                        |  Bin [31m0[m -> [32m5512[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_BottomTrim.gltf                       |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Column_RedBricks.bin                  |  Bin [31m0[m -> [32m32680[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Column_RedBricks.gltf                 |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Column_Small.bin                      |  Bin [31m0[m -> [32m2752[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Column_Small.gltf                     |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Column_TrimBricks.bin                 |  Bin [31m0[m -> [32m25628[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Column_TrimBricks.gltf                |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Bottom.bin               |  Bin [31m0[m -> [32m6512[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Bottom.gltf              |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Cap.bin                  |  Bin [31m0[m -> [32m8032[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Cap.gltf                 |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_CapShort.bin             |  Bin [31m0[m -> [32m4208[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_CapShort.gltf            |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Center.bin               |  Bin [31m0[m -> [32m3520[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Center.gltf              |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Center_Half.bin          |  Bin [31m0[m -> [32m3776[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Center_Half.gltf         |  206 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Top.bin                  |  Bin [31m0[m -> [32m6512[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_CornerColumn_Top.gltf                 |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Corner_Plain.bin                      |  Bin [31m0[m -> [32m1320[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Corner_Plain.gltf                     |  335 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfColumn_Bottom.bin                 |  Bin [31m0[m -> [32m6184[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfColumn_Bottom.gltf                |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfColumn_Center.bin                 |  Bin [31m0[m -> [32m2928[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfColumn_Center.gltf                |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfColumn_Top.bin                    |  Bin [31m0[m -> [32m6184[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfColumn_Top.gltf                   |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfTrim.bin                          |  Bin [31m0[m -> [32m2536[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_HalfTrim.gltf                         |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset.bin                             |  Bin [31m0[m -> [32m6152[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset.gltf                            |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset_Window.bin                      |  Bin [31m0[m -> [32m39936[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset_Window.gltf                     |  660 [32m+++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset_Window_Curved.bin               |  Bin [31m0[m -> [32m48768[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset_Window_Curved.gltf              |  660 [32m+++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset_Window_Curved_Small.bin         |  Bin [31m0[m -> [32m43916[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Inset_Window_Curved_Small.gltf        |  730 [32m+++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_InteriorWall_1.bin                    |  Bin [31m0[m -> [32m220[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_InteriorWall_1.gltf                   |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_InteriorWall_3.bin                    |  Bin [31m0[m -> [32m440[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_InteriorWall_3.gltf                   |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_InteriorWall_4.bin                    |  Bin [31m0[m -> [32m440[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_InteriorWall_4.gltf                   |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Ornament_Horizontal.bin               |  Bin [31m0[m -> [32m24912[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Ornament_Horizontal.gltf              |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_1.bin                           |  Bin [31m0[m -> [32m440[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_1.gltf                          |  335 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_3.bin                           |  Bin [31m0[m -> [32m612[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_3.gltf                          |  307 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_3_noWear.bin                    |  Bin [31m0[m -> [32m612[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_3_noWear.gltf                   |  307 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_4.bin                           |  Bin [31m0[m -> [32m880[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Plain_4.gltf                          |  335 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_RedWhite_DoubleWindow.bin             |  Bin [31m0[m -> [32m78292[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_RedWhite_DoubleWindow.gltf            |  880 [32m++++++++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim.bin                           |  Bin [31m0[m -> [32m1448[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim.gltf                          |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim_90Angle_L.bin                 |  Bin [31m0[m -> [32m3036[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim_90Angle_L.gltf                |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim_90Angle_R.bin                 |  Bin [31m0[m -> [32m3036[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim_90Angle_R.gltf                |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim_Corner.bin                    |  Bin [31m0[m -> [32m2224[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_TopTrim_Corner.gltf                   |  485 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_CurvedDouble.bin               |  Bin [31m0[m -> [32m84536[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_CurvedDouble.gltf              |  660 [32m+++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_Square_Single.bin              |  Bin [31m0[m -> [32m17260[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_Square_Single.gltf             |  730 [32m+++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_Trim.bin                       |  Bin [31m0[m -> [32m65232[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_Trim.gltf                      |  795 [32m+++++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_Trim_Single.bin                |  Bin [31m0[m -> [32m34952[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Brick_Window_Trim_Single.gltf               |  730 [32m+++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Building_Large_2.bin                        |  Bin [31m0[m -> [32m3345228[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Building_Large_2.gltf                       | 1532 [32m++++++++++++++++++++++++++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Building_Medium_2_001.bin                   |  Bin [31m0[m -> [32m2443288[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Building_Medium_2_001.gltf                  | 1673 [32m++++++++++++++++++++++++++++++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Building_Small_1.bin                        |  Bin [31m0[m -> [32m1556100[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Building_Small_1.gltf                       | 1828 [32m+++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_90Angle_L.bin                 |  Bin [31m0[m -> [32m2932[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_90Angle_L.gltf                |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_90Angle_R.bin                 |  Bin [31m0[m -> [32m2932[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_90Angle_R.gltf                |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_Center.bin                    |  Bin [31m0[m -> [32m660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_Center.gltf                   |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_L.bin                         |  Bin [31m0[m -> [32m660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_L.gltf                        |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_R.bin                         |  Bin [31m0[m -> [32m660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Brick_R.gltf                        |  200 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_90Angle_L.bin                 |  Bin [31m0[m -> [32m8412[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_90Angle_L.gltf                |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_90Angle_R.bin                 |  Bin [31m0[m -> [32m8412[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_90Angle_R.gltf                |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_Center.bin                    |  Bin [31m0[m -> [32m3060[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_Center.gltf                   |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_L.bin                         |  Bin [31m0[m -> [32m6192[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_L.gltf                        |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_R.bin                         |  Bin [31m0[m -> [32m6192[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Metal_R.gltf                        |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_90Angle_L.bin                  |  Bin [31m0[m -> [32m11680[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_90Angle_L.gltf                 |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_90Angle_R.bin                  |  Bin [31m0[m -> [32m11680[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_90Angle_R.gltf                 |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_Center.bin                     |  Bin [31m0[m -> [32m7312[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_Center.gltf                    |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_L.bin                          |  Bin [31m0[m -> [32m8616[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_L.gltf                         |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_R.bin                          |  Bin [31m0[m -> [32m8616[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Cornice_Trim_R.gltf                         |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowForwardLeft.bin                  |  Bin [31m0[m -> [32m444[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowForwardLeft.gltf                 |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowForwardRight.bin                 |  Bin [31m0[m -> [32m444[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowForwardRight.gltf                |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowStraight.bin                     |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowStraight.gltf                    |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowTurnLeft.bin                     |  Bin [31m0[m -> [32m216[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowTurnLeft.gltf                    |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowTurnRight.bin                    |  Bin [31m0[m -> [32m264[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_ArrowTurnRight.gltf                   |  152 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Bikelane.bin                          |  Bin [31m0[m -> [32m368[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Bikelane.gltf                         |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_BrokenLine_Straight.bin               |  Bin [31m0[m -> [32m172[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_BrokenLine_Straight.gltf              |  151 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Crosswalk.bin                         |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Crosswalk.gltf                        |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Crosswalk_Wide.bin                    |  Bin [31m0[m -> [32m280[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Crosswalk_Wide.gltf                   |  143 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_2Lane_Stripe.bin                |  Bin [31m0[m -> [32m1552[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_2Lane_Stripe.gltf               |  151 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_4LaneShort.bin                  |  Bin [31m0[m -> [32m2288[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_4LaneShort.gltf                 |  151 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_4LaneShort_DoubleYellow.bin     |  Bin [31m0[m -> [32m2288[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_4LaneShort_DoubleYellow.gltf    |  151 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_4LaneShort_Stripe.bin           |  Bin [31m0[m -> [32m2288[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Curve_4LaneShort_Stripe.gltf          |  151 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_DoubleYellow_Straight.bin             |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_DoubleYellow_Straight.gltf            |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Only.bin                              |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Only.gltf                             |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Slow.bin                              |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Slow.gltf                             |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Stop.bin                              |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Decal_Stop.gltf                             |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/DoorFrame_Metal_Single.bin                  |  Bin [31m0[m -> [32m20832[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/DoorFrame_Metal_Single.gltf                 |  323 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/DoorFrame_Trim.bin                          |  Bin [31m0[m -> [32m54600[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/DoorFrame_Trim.gltf                         |  552 [32m++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/DoorFrame_Wooden.bin                        |  Bin [31m0[m -> [32m33748[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/DoorFrame_Wooden.gltf                       |  267 [32m++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Door_1.bin                                  |  Bin [31m0[m -> [32m43256[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Door_1.gltf                                 |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Door_2.bin                                  |  Bin [31m0[m -> [32m15260[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Door_2.gltf                                 |  323 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Door_3.bin                                  |  Bin [31m0[m -> [32m22884[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Door_3.gltf                                 |  323 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Entrance_Concrete_2x1.bin                   |  Bin [31m0[m -> [32m1032[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Entrance_Concrete_2x1.gltf                  |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Entrance_Concrete_2x2.bin                   |  Bin [31m0[m -> [32m1032[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Entrance_Concrete_2x2.gltf                  |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Floor_2x2.bin                               |  Bin [31m0[m -> [32m280[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Floor_2x2.gltf                              |  268 [32m++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Floor_4x4.bin                               |  Bin [31m0[m -> [32m1376[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Floor_4x4.gltf                              |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Floor_Inset.bin                             |  Bin [31m0[m -> [32m528[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Floor_Inset.gltf                            |  296 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Bottom.bin                     |  Bin [31m0[m -> [32m8672[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Bottom.gltf                    |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Center.bin                     |  Bin [31m0[m -> [32m1376[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Center.gltf                    |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Small_Bottom.bin               |  Bin [31m0[m -> [32m8032[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Small_Bottom.gltf              |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Small_Center.bin               |  Bin [31m0[m -> [32m1376[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Small_Center.gltf              |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Small_Top.bin                  |  Bin [31m0[m -> [32m10040[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Small_Top.gltf                 |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Top.bin                        |  Bin [31m0[m -> [32m10040[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Column_Top.gltf                       |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FirstFloor_Wall.bin                   |  Bin [31m0[m -> [32m3192[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FirstFloor_Wall.gltf                  |  458 [32m++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FirstFloor_Wall_1.bin                 |  Bin [31m0[m -> [32m816[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FirstFloor_Wall_1.gltf                |  322 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FirstFloor_Window.bin                 |  Bin [31m0[m -> [32m12840[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FirstFloor_Window.gltf                |  675 [32m++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FullWindow.bin                        |  Bin [31m0[m -> [32m16028[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_FullWindow.gltf                       |  445 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Plain_1.bin                           |  Bin [31m0[m -> [32m660[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Plain_1.gltf                          |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Plain_3.bin                           |  Bin [31m0[m -> [32m1876[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Plain_3.gltf                          |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Window.bin                            |  Bin [31m0[m -> [32m42884[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Window.gltf                           |  730 [32m+++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Window_Half.bin                       |  Bin [31m0[m -> [32m28640[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Metal_Window_Half.gltf                      |  445 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_ACUnit.bin                             |  Bin [31m0[m -> [32m6256[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_ACUnit.gltf                            |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_Bollard.bin                            |  Bin [31m0[m -> [32m10140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_Bollard.gltf                           |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_Drain.bin                              |  Bin [31m0[m -> [32m700[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_Drain.gltf                             |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_ManholeCover.bin                       |  Bin [31m0[m -> [32m4548[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_ManholeCover.gltf                      |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_Planter_Single.bin                     |  Bin [31m0[m -> [32m9428[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Prop_Planter_Single.gltf                    |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2.bin                                |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2.gltf                               |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2_90Angle_Center.bin                 |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2_90Angle_Center.gltf                |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2_90Angle_L.bin                      |  Bin [31m0[m -> [32m292[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2_90Angle_L.gltf                     |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2_90Angle_R.bin                      |  Bin [31m0[m -> [32m292[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_2x2_90Angle_R.gltf                     |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_4x4.bin                                |  Bin [31m0[m -> [32m560[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_4x4.gltf                               |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_Center.bin                |  Bin [31m0[m -> [32m2076[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_Center.gltf               |  416 [32m++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_Corner.bin                |  Bin [31m0[m -> [32m5456[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_Corner.gltf               |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_InnerCorner.bin           |  Bin [31m0[m -> [32m3212[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_InnerCorner.gltf          |  416 [32m++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_Window_1.bin              |  Bin [31m0[m -> [32m25180[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_SlateCornice_Window_1.gltf             |  605 [32m++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_Center.bin                       |  Bin [31m0[m -> [32m516[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_Center.gltf                      |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_Corner.bin                       |  Bin [31m0[m -> [32m3104[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_Corner.gltf                      |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_InnerCorner.bin                  |  Bin [31m0[m -> [32m860[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_InnerCorner.gltf                 |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_Window_1.bin                     |  Bin [31m0[m -> [32m23620[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Roof_Slate_Window_1.gltf                    |  605 [32m++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Flat_3m.bin                 |  Bin [31m0[m -> [32m6296[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Flat_3m.gltf                |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Flat_3m_Stripe.bin          |  Bin [31m0[m -> [32m724[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Flat_3m_Stripe.gltf         |  151 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Round_3m.bin                |  Bin [31m0[m -> [32m8984[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Round_3m.gltf               |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Round_3m_Stripe.bin         |  Bin [31m0[m -> [32m976[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Corner_Round_3m_Stripe.gltf        |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_NoCurb_3m.bin                      |  Bin [31m0[m -> [32m2572[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_NoCurb_3m.gltf                     |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Planter.bin                        |  Bin [31m0[m -> [32m50708[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Planter.gltf                       |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Straight_3m.bin                    |  Bin [31m0[m -> [32m4296[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Straight_3m.gltf                   |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Straight_3m_Stripe.bin             |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Sidewalk_Straight_3m_Stripe.gltf            |  138 [32m++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Entrance_Concrete.bin                |  Bin [31m0[m -> [32m7088[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Entrance_Concrete.gltf               |  294 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Rails_Metal.bin                      |  Bin [31m0[m -> [32m38904[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Rails_Metal.gltf                     |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Rails_Metal_Straight_1.bin           |  Bin [31m0[m -> [32m14448[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Rails_Metal_Straight_1.gltf          |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Rails_Metal_Straight_2.bin           |  Bin [31m0[m -> [32m26880[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Stairs_Rails_Metal_Straight_2.gltf          |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_2Lane.bin                            |  Bin [31m0[m -> [32m15912[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_2Lane.gltf                           |  437 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_2Lane_noSidewalk.bin                 |  Bin [31m0[m -> [32m1440[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_2Lane_noSidewalk.gltf                |  301 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_4Lane.bin                            |  Bin [31m0[m -> [32m18024[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_4Lane.gltf                           |  437 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_4Lane_noSidewalk.bin                 |  Bin [31m0[m -> [32m1224[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_4Lane_noSidewalk.gltf                |  301 [32m+++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_4WayIntersection.bin                 |  Bin [31m0[m -> [32m54360[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_4WayIntersection.gltf                |  437 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_6x6.bin                      |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_6x6.gltf                     |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_9x9.bin                      |  Bin [31m0[m -> [32m140[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_9x9.gltf                     |  159 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_Curve_2Lane.bin              |  Bin [31m0[m -> [32m2064[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_Curve_2Lane.gltf             |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_Curve_4Lane_Short.bin        |  Bin [31m0[m -> [32m2120[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Asphalt_Curve_4Lane_Short.gltf       |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_2Lane.bin                      |  Bin [31m0[m -> [32m26216[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_2Lane.gltf                     |  437 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_2Lane_Curb.bin                 |  Bin [31m0[m -> [32m11952[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_2Lane_Curb.gltf                |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_4LaneShort.bin                 |  Bin [31m0[m -> [32m39376[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_4LaneShort.gltf                |  437 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_4Lane_Short_Curb.bin           |  Bin [31m0[m -> [32m17568[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_Curve_4Lane_Short_Curb.gltf          |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_TIntersection.bin                    |  Bin [31m0[m -> [32m58668[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Street_TIntersection.gltf                   |  437 [32m+++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Concrete_Asphalt_BaseColor.png            |  Bin [31m0[m -> [32m988093[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Concrete_BaseColor.png                    |  Bin [31m0[m -> [32m1341594[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Concrete_Normal.png                       |  Bin [31m0[m -> [32m4416770[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Concrete_ORM.png                          |  Bin [31m0[m -> [32m896797[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Dirt_BaseColor.png                        |  Bin [31m0[m -> [32m2003269[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Dirt_Normal.png                           |  Bin [31m0[m -> [32m9650819[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Dirt_ORM.png                              |  Bin [31m0[m -> [32m1373373[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_MarbleFloor_BaseColor.png                 |  Bin [31m0[m -> [32m1095714[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_MarbleFloor_Normal.png                    |  Bin [31m0[m -> [32m1382828[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_MarbleFloor_ORM.png                       |  Bin [31m0[m -> [32m567860[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_MetalConcrete_BaseColor.png               |  Bin [31m0[m -> [32m1488628[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_MetalConcrete_Normal.png                  |  Bin [31m0[m -> [32m4815924[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_MetalConcrete_ORM.png                     |  Bin [31m0[m -> [32m1857257[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Ornaments_BaseColor.png                   |  Bin [31m0[m -> [32m4776648[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Ornaments_Normal.png                      |  Bin [31m0[m -> [32m7172215[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Ornaments_ORM.png                         |  Bin [31m0[m -> [32m4548795[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_RedBrick_BaseColor.png                    |  Bin [31m0[m -> [32m1732063[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_RedBrick_Normal.png                       |  Bin [31m0[m -> [32m7273659[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_RedBrick_ORM.png                          |  Bin [31m0[m -> [32m2346959[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_RoofSlate_BaseColor.png                   |  Bin [31m0[m -> [32m1483692[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_RoofSlate_Normal.png                      |  Bin [31m0[m -> [32m3679324[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_RoofSlate_ORM.png                         |  Bin [31m0[m -> [32m3160276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Street_Decals.png                         |  Bin [31m0[m -> [32m2233893[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Trim_BaseColor.png                        |  Bin [31m0[m -> [32m4421593[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Trim_Normal.png                           |  Bin [31m0[m -> [32m4104873[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_Trim_ORM.png                              |  Bin [31m0[m -> [32m2538116[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_dark_interior.png                         |  Bin [31m0[m -> [32m325090[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_lit_interior_1.png                        |  Bin [31m0[m -> [32m395226[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/T_lit_interior_2.png                        |  Bin [31m0[m -> [32m316427[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_90Angle_TopCover.bin                   |  Bin [31m0[m -> [32m1100[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_90Angle_TopCover.gltf                  |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Column_Bottom.bin                      |  Bin [31m0[m -> [32m14456[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Column_Bottom.gltf                     |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Column_Center.bin                      |  Bin [31m0[m -> [32m4944[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Column_Center.gltf                     |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Column_Top.bin                         |  Bin [31m0[m -> [32m14456[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Column_Top.gltf                        |  172 [32m+++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Corner.bin                             |  Bin [31m0[m -> [32m6024[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Corner.gltf                            |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_FirstFloor_Wall.bin                    |  Bin [31m0[m -> [32m4356[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_FirstFloor_Wall.gltf                   |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_FirstFloor_Window_001.bin              |  Bin [31m0[m -> [32m11712[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_FirstFloor_Window_001.gltf             |  539 [32m++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_FirstFloor_Window_Columns.bin          |  Bin [31m0[m -> [32m2496[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_FirstFloor_Window_Columns.gltf         |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Plain_3.bin                            |  Bin [31m0[m -> [32m2908[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Plain_3.gltf                           |  350 [32m++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Wall_Guard.bin                         |  Bin [31m0[m -> [32m2784[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Wall_Guard.gltf                        |  186 [32m++++++[m
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Window.bin                             |  Bin [31m0[m -> [32m48372[m bytes
+ incoming/Downtown City MegaKit[Standard]/Exports/glTF (Godot)/Trim_Window.gltf                            |  730 [32m+++++++++++++++++++++[m
+ incoming/Downtown City MegaKit[Standard]/License_Standard.txt                                             |   21 [32m+[m
+ incoming/Downtown City MegaKit[Standard]/Preview_1.jpg                                                    |  Bin [31m0[m -> [32m510040[m bytes
+ incoming/Downtown City MegaKit[Standard]/Preview_2.jpg                                                    |  Bin [31m0[m -> [32m586856[m bytes
+ incoming/Downtown City MegaKit[Standard]/Preview_3.jpg                                                    |  Bin [31m0[m -> [32m505075[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/CM_Dark_Interior_1.HDR                                  |  Bin [31m0[m -> [32m5391650[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/CM_Lit_Interior_1.HDR                                   |  Bin [31m0[m -> [32m6075827[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/CM_Lit_Interior_2.HDR                                   |  Bin [31m0[m -> [32m6034705[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Blinds.png                                            |  Bin [31m0[m -> [32m810052[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Concrete_Asphalt_BaseColor.png                        |  Bin [31m0[m -> [32m988093[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Concrete_BaseColor.png                                |  Bin [31m0[m -> [32m1341594[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Concrete_Normal.png                                   |  Bin [31m0[m -> [32m4416770[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Concrete_ORM.png                                      |  Bin [31m0[m -> [32m896797[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_CornerDamage_Normal.png                               |  Bin [31m0[m -> [32m2864648[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Curtains.png                                          |  Bin [31m0[m -> [32m903068[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Dirt_BaseColor.png                                    |  Bin [31m0[m -> [32m2003269[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Dirt_Normal.png                                       |  Bin [31m0[m -> [32m9650819[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Dirt_ORM.png                                          |  Bin [31m0[m -> [32m1373373[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_MarbleFloor_BaseColor.png                             |  Bin [31m0[m -> [32m1095714[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_MarbleFloor_Normal.png                                |  Bin [31m0[m -> [32m1382828[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_MarbleFloor_ORM.png                                   |  Bin [31m0[m -> [32m567860[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_MetalConcrete_BaseColor.png                           |  Bin [31m0[m -> [32m1488628[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_MetalConcrete_Normal.png                              |  Bin [31m0[m -> [32m4815924[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_MetalConcrete_ORM.png                                 |  Bin [31m0[m -> [32m1857257[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Noise_Drips.png                                       |  Bin [31m0[m -> [32m586491[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Ornaments_BaseColor.png                               |  Bin [31m0[m -> [32m4776648[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Ornaments_Normal.png                                  |  Bin [31m0[m -> [32m7172215[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Ornaments_ORM.png                                     |  Bin [31m0[m -> [32m4548795[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_RedBrick_BaseColor.png                                |  Bin [31m0[m -> [32m1732063[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_RedBrick_Normal.png                                   |  Bin [31m0[m -> [32m7273659[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_RedBrick_ORM.png                                      |  Bin [31m0[m -> [32m2346959[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_RoofSlate_BaseColor.png                               |  Bin [31m0[m -> [32m1483692[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_RoofSlate_Normal.png                                  |  Bin [31m0[m -> [32m3679324[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_RoofSlate_ORM.png                                     |  Bin [31m0[m -> [32m3160276[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Street_Decals.png                                     |  Bin [31m0[m -> [32m2233893[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Trim_BaseColor.png                                    |  Bin [31m0[m -> [32m4421593[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Trim_Normal.png                                       |  Bin [31m0[m -> [32m4104873[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_Trim_ORM.png                                          |  Bin [31m0[m -> [32m2538116[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_dark_interior.png                                     |  Bin [31m0[m -> [32m325090[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_lit_interior_1.png                                    |  Bin [31m0[m -> [32m395226[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/T_lit_interior_2.png                                    |  Bin [31m0[m -> [32m316427[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_Concrete_Normal.png                    |  Bin [31m0[m -> [32m3907564[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_CornerDamage_Normal.png                |  Bin [31m0[m -> [32m2510320[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_Dirt_Normal.jpg                        |  Bin [31m0[m -> [32m2325358[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_MarbleFloor_Normal.png                 |  Bin [31m0[m -> [32m6245811[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_MetalConcrete_Normal.png               |  Bin [31m0[m -> [32m4225872[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_Ornaments_Normal.png                   |  Bin [31m0[m -> [32m6366344[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_RedBrick_Normal.png                    |  Bin [31m0[m -> [32m6332588[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_RoofSlate_Normal.png                   |  Bin [31m0[m -> [32m3224588[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_Sign_Normal.png                        |  Bin [31m0[m -> [32m4754003[m bytes
+ incoming/Downtown City MegaKit[Standard]/Textures/Unreal-Normals/T_Trim_Normal.png                        |  Bin [31m0[m -> [32m3643652[m bytes
+ 691 files changed, 48549 insertions(+)
