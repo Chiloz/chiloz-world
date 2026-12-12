@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Chiloz World"
 config/description="KOPALA city, Samfya Beach and everything in between — the downloadable app."
-config/version="0.10.1"
+config/version="0.10.2"
 run/main_scene="res://scenes/main.tscn"
 config/project_settings_override="user://renderer.cfg"
 config/features=PackedStringArray("4.8", "GL Compatibility")
