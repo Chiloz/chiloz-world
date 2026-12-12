@@ -47,7 +47,6 @@ var _shot_i := 0
 var _streams := {}
 var played := {}          # name -> how many times (tests and the debug overlay read it)
 var last_surface := ""
-var _hooked_char: Object = null
 var _npc_shots: Array = []   # 3D players for other characters' footsteps
 var _npc_i := 0
 var npc_steps := 0           # tests read it

@@ -37,6 +37,7 @@ func run(m: Node) -> void:
 	main = m
 	player = m.player
 	main.time_scale = 0.0
+	Settings.use("high")               # whatever the settings file says, test the full High look
 	await frames(6)
 	var A: Node = main.atmos
 	var W: Node = main.weather

@@ -1,0 +1,5 @@
+renderer=gl_compatibility preset=low scale=0.60 shadows=0 gpu=Mesa Intel(R) HD Graphics 400 (BSW)
+city_noon            avg  23.6 fps   worst frame 148.4 ms   draw calls 316
+beach_noon           avg  29.5 fps   worst frame  68.0 ms   draw calls 90
+mountain_lake_noon   avg  28.1 fps   worst frame  83.3 ms   draw calls 162
+city_night           avg  21.5 fps   worst frame  67.2 ms   draw calls 278

@@ -28,10 +28,33 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
   the Mountain and the Hollow, roads, sea, lake, stream and pools.
 - **560 trees** at the same spots as the web, drawn with MultiMesh (one draw call per grove, far groves switch off).
 - **Walkable everywhere**: every solid mesh got a collision body at import (`tools/world_import.gd`), so floors, stairs and walls work.
-- **Water shader** (`shaders/water.gdshader`): waves, ripples, fresnel; sea, lake/stream and pools have their own colours.
+- **Water shader** (`shaders/water.gdshader`): see "Atmosphere (G11)" (refraction, depth, foam, storms, deep sea).
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+
+## Atmosphere (G11, after 0.10.1, not released yet)
+Real sky, weather, wind, deep water and footsteps. Report with screenshots and FPS: `REPORT_ATMOSPHERE.md` at the repo root.
+
+| What | Where | How it works |
+|---|---|---|
+| Sky | `scripts/atmos/sky.gd`, `shaders/sky.gdshader`, `shaders/atmos.gdshaderinc` | The sun follows Kopala's real path (latitude 13° S) and drives the main light and shadows. The moon has phases (29.5-day cycle from the shared clock) and soft blue moonlight that casts shadows when the sun is down. Stars, Milky Way, sunrise/sunset colours and wind-blown clouds. AgX tonemapping, glow, haze at dawn/dusk and in storms. |
+| Shared clock | `Net.world_game_hours()`, `main.game_hours()` | Unbounded game hours from the server clock (offline: day × 24 + hour). Sky, moon and weather all read it, so everyone online sees the same thing. |
+| Weather | `scripts/atmos/weather.gd` | Clear / cloudy / rain / storm. Each 3-game-hour spell is picked by a hash of the clock (42/28/18/12 %, a storm is always preceded by cloud) and blended over 45 minutes. One global wind (direction, strength, gusts) that is stronger in storms. Wet ground (darker, shinier materials), lightning with a bolt and delayed thunder, rain sounds, a quiet storm gust bed (outdoors only, ≤ 12 % volume). |
+| Rain | `scripts/atmos/rain.gd`, `shaders/rain.gdshader`, `shaders/splash.gdshader` | 7000 GPU streaks around the camera, slanted by the wind; 260 splashes and ripples placed by raycasts on the ground and water. |
+| Global shader values | `project.godot` `[shader_globals]` | `atm_sun_dir`, `atm_moon_dir`, `atm_sun_col`, `atm_cloud`, `atm_storm`, `atm_flash`, `atm_wind`, `atm_wind_off`, `atm_rain`, `atm_wet`, `atm_moon_phase`, `atm_player`. Any shader can include `atmos.gdshaderinc`. |
+| Water | `shaders/water.gdshader` (Best/Good), `shaders/water_simple.gdshader` (Simple), `scripts/life/water.gd` | Gerstner waves that grow with wind and storms (calm near the beach), refraction, depth colour (absorption per sea/lake/stream/pool), shore foam and whitecaps, sky reflections from the same sky, sun/moon glints, rain rings, Snell's window from below. `wave_at()` keeps swimming on the moving surface. |
+| Deep water | `scripts/atmos/deepwater.gd`, `shaders/seabed.gdshader`, `tools/world_import.gd` DEEP_CUTS | Sea: sand slope → reef (~6–9 m, 700 rocks) → drop-off to ~42 m at 118 m out → ~55 m. The deep seabed is only drawn while you are under the sea. Park lake ~7.7 m bowl, hotel pool 1.2 → 3.2 m, Villa pool 1.3 → 2.7 m. Caustics in the shallows. |
+| Under water | `shaders/underwater.gdshader` | Darker, bluer and foggier with depth, light rays near the surface, a slight wobble. |
+| Safety | `water.gd` `_safety()` | Under the ground (ground above, nothing below for 1.2 s) → back to the nearest shore (`rescues`). 210 m past the beach a current pushes you back (`pushes`). |
+| Wind on trees and flags | `shaders/foliage.gdshader` (via `scripts/trees.gd`), `scripts/atmos/flags.gd`, `shaders/flag.gdshader` | All 560 trees bend and flutter with the wind. Two lifeguard flags on Samfya Beach stream downwind. |
+| Footsteps | `scripts/character.gd` `stepped`, `scripts/sound/sound.gd` | A step plays when a foot lands in the walk animation, for you, the residents and other players (3D, within 20 m). Surfaces: grass, sand (Samfya Beach), tar, concrete, indoor floor, wood, shallow water, puddles on wet hard ground. |
+| Settings | `scripts/settings.gd`, `scripts/hud.gd` "Atmosphere" card | A switch for every effect (clouds, water quality, rain drops, weather, lightning, splashes, wet ground, tree sway, stars, sky reflections, glow, haze, moon shadows, underwater rays/caustics, SSAO, volumetric fog), with per-preset defaults. **Renderer**: Compatibility (default) or Forward+ (adds SSAO and volumetric fog). It is written to `user://renderer.cfg` (`application/config/project_settings_override`) and applies after a restart. If a Forward+ start never reaches 20 s of play, the next start goes back to Compatibility by itself. |
+
+Test: `godot --headless --path godot -- --g7atmos` (57 checks). Tools: `--bench [--quality=high] [--benchout=file]` (FPS at
+4 spots), `--tour=dir [--tourshots=a,b]` (screenshots), `--waterprobe` (water depths), `--moonphase=0..1`, and
+`godot --headless --path godot res://tools/parse_check.tscn` (loads every script with the autoloads, unlike `--check-only`).
+Test and bench runs never write the player's settings file (`Settings.keep`).
 
 ## App icon (0.10.0)
 ![app icon](../tools/brand/chiloz-world-app-icon-1024.png)
@@ -296,7 +319,10 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `export_presets.cfg` | the three app builds (see "Downloads and updates") |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
 | `tools/world_import.gd` | runs on import: merges pieces, collisions, water material |
-| `shaders/water.gdshader` | water |
+| `shaders/water.gdshader` | water (see Atmosphere) |
+| `scripts/atmos/*.gd`, `shaders/{sky,rain,splash,seabed,underwater,foliage,flag,water_simple}.gdshader`, `shaders/atmos.gdshaderinc` | G11 atmosphere |
+| `tools/atmos_test.gd`, `tools/bench.gd`, `tools/water_probe.gd`, `tools/parse_check.gd` | G11 test, FPS bench + screenshot tour, water depths, parse check |
+| `addons/godot_mcp/` | Godot Editor MCP addon (editor only, not exported) |
 
 ## Test hooks
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
@@ -306,12 +332,14 @@ daily cap, the Receptionist's quest end to end with the real staff, favours, coi
 passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headless --path godot -- --netbase=http://127.0.0.1:9199 --g5test`
 (35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
 `--g4demo=talk|shop|prompt|bag|quests|atlas|counter` sets up a screen for a screenshot; `--shotframes=N` takes it sooner.
+**G6:** `--g6test` (32 checks). **G11:** `--g7atmos` (57 checks: sky, moon, weather, rain, wind, water, deep water, rescue, footsteps, settings).
+Before pushing run g4, g5 (with the mock), g6 and g7atmos.
 
 ## Not done yet (next steps, in a sensible order)
 3. ~~Firebase login + meet-yourself multiplayer~~ done in 0.7 (G5). Not yet: syncing wallet/quests to the database (needs new rules), Android sign-in tested on a phone.
 4. ~~The gameplay systems~~ done in 0.6 (G4). Left for later: swimming, caves, emotes and poses (their counters and stories are ready).
 5. ~~Street lights at night, sounds from `public/assets/audio`, swimming~~ done in 0.8 (G6), plus animals, birds, fish, fireflies.
-   Left: caves (with their cave sounds), the hidden cave behind the falls, rain/thunder, residents' voices.
+   Left: caves (with their cave sounds), the hidden cave behind the falls, residents' voices. (Rain/thunder: done in G11.)
 6. ~~Export presets + the in-game updater~~ done in 0.9 (G7). Later: Windows code signing (removes the SmartScreen warning),
    an icon inside the .exe (needs rcedit/wine), Android App Bundle if it ever goes to the Play Store, macOS/iOS (Apple account).
 7. More performance if needed: smaller textures on Low, tree LOD models, occlusion for the city.

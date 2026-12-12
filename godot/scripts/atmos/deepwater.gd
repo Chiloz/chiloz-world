@@ -62,12 +62,12 @@ func _on_settings() -> void:
 func _process(_delta: float) -> void:
 	if main == null or main.water == null:
 		return
-	var show: bool = main.water.underwater and main.water.under_depth > 0.5
-	if show:
+	var on: bool = main.water.underwater and main.water.under_depth > 0.5
+	if on:
 		var cam := get_viewport().get_camera_3d()
-		show = cam != null and cam.global_position.x > 250.0
+		on = cam != null and cam.global_position.x > 250.0
 	for mi in deep_meshes:
-		(mi as MeshInstance3D).visible = show
+		(mi as MeshInstance3D).visible = on
 
 
 ## ---------------------------------------------------------------- the sea
@@ -128,7 +128,7 @@ func _build_sea() -> void:
 			zs.append(z_end)
 			var mesh := _grid(ds, zs, func(dd: float, zv: float) -> Vector3: return Vector3(sea_x(zv) + dd, sea_floor(dd, zv), zv))
 			var mi := _add(holder, mesh, mats[0], "sea_%s_%d" % [b[0], int(z)])
-			tris += mesh.get_faces().size() / 3
+			tris += floori(mesh.get_faces().size() / 3.0)
 			if b[0] == "deep":
 				deep_meshes.append(mi)
 				mi.visible = false
@@ -271,7 +271,7 @@ func _build_lake() -> void:
 		var p := lake_point(th, q)
 		return Vector3(p.x, lake_floor(q, p.x, p.y), p.y))
 	_add(self, mesh, mats[1], "park_lake_bed")
-	built["lake"] = mesh.get_faces().size() / 3
+	built["lake"] = floori(mesh.get_faces().size() / 3.0)
 
 
 ## ---------------------------------------------------------------- pools
@@ -342,7 +342,7 @@ func _build_pool(nm: String, p: Array) -> void:
 		quad.call(Vector3(x0, top, z1), Vector3(x1, top, z1), Vector3(x1, yd, z1), Vector3(x0, yd, z1), Vector3(0, 0, -1))
 	var wmesh := st.commit()
 	_add(self, wmesh, pm, "pool_%s_walls" % nm)
-	built["pool_" + nm] = (fmesh.get_faces().size() + wmesh.get_faces().size()) / 3
+	built["pool_" + nm] = floori((fmesh.get_faces().size() + wmesh.get_faces().size()) / 3.0)
 
 
 ## the floor under a point (tests): the highest of the new floors there, or NAN

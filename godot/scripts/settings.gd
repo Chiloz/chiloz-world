@@ -107,6 +107,10 @@ func _renderer_guard() -> void:
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		for n in NO_SAVE_ARGS:
+			if a == n or a.begins_with(n + "="):
+				keep = true
 	_renderer_guard()
 	var cf := ConfigFile.new()
 	if cf.load(FILE) == OK and int(cf.get_value("q", "v", 1)) >= VERSION:
@@ -143,7 +147,15 @@ func set_sound(k: String, v) -> void:
 	changed.emit()
 
 
+## test and bench runs (--g4test, --bench, --quality=... and friends) never write the player's settings file
+var keep := false
+const NO_SAVE_ARGS := ["--g4test", "--g5test", "--g6test", "--g7test", "--g7atmos", "--bench", "--tour", "--waterprobe", "--quality", "--g6demo", "--shot"]
+
+
 func save() -> void:
+	Engine.max_fps = max_fps
+	if keep:
+		return
 	var cf := ConfigFile.new()
 	for k in KEYS:
 		cf.set_value("q", k, get(k))
