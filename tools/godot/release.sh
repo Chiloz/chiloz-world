@@ -127,8 +127,57 @@ Chiloz World $VERSION for Windows
 Updates: small updates download by themselves; for big ones the game shows a Download button.
 EOF
   (cd "$DEST/linux" && rm -f ../ChilozWorld-Linux.zip && zip -q -r ../ChilozWorld-Linux.zip .)
+  # Linux .deb: double-click it on Mint/Ubuntu/Debian -> installs to /opt/chiloz-world, adds Chiloz World with its icon to
+  # the applications menu, and a `chiloz-world` command. (The zip stays for other Linux systems.)
+  echo "== Linux .deb"
+  PKG="$DEST/deb/chiloz-world"
+  rm -rf "$DEST/deb"
+  mkdir -p "$PKG/DEBIAN" "$PKG/opt/chiloz-world" "$PKG/usr/share/applications" "$PKG/usr/bin"
+  cp "$DEST/linux/ChilozWorld.x86_64" "$DEST/linux/ChilozWorld.pck" "$PKG/opt/chiloz-world/"
+  chmod 755 "$PKG/opt/chiloz-world/ChilozWorld.x86_64"
+  # a small launcher, not a symlink: Godot looks for ChilozWorld.pck next to the name it was started by
+  printf '#!/bin/sh\nexec /opt/chiloz-world/ChilozWorld.x86_64 "$@"\n' > "$PKG/usr/bin/chiloz-world"
+  chmod 755 "$PKG/usr/bin/chiloz-world"
+  for sz in 16 24 32 48 64 128 256 512; do
+    mkdir -p "$PKG/usr/share/icons/hicolor/${sz}x${sz}/apps"
+    cp "$ROOT/tools/brand/linux-icons/$sz.png" "$PKG/usr/share/icons/hicolor/${sz}x${sz}/apps/chiloz-world.png"
+  done
+  cat > "$PKG/usr/share/applications/chiloz-world.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Chiloz World
+GenericName=Game
+Comment=KOPALA City, Samfya Beach and everything in between
+Exec=/opt/chiloz-world/ChilozWorld.x86_64
+Path=/opt/chiloz-world
+Icon=chiloz-world
+Terminal=false
+Categories=Game;AdventureGame;
+Keywords=chiloz;kopala;jokachi;game;
+StartupWMClass=Chiloz World
+EOF
+  cat > "$PKG/DEBIAN/control" <<EOF
+Package: chiloz-world
+Version: $VERSION
+Section: games
+Priority: optional
+Architecture: amd64
+Depends: libc6 (>= 2.31), libgl1, libx11-6, libxcursor1, libxinerama1, libxrandr2, libxi6
+Recommends: libpulse0 | libasound2
+Installed-Size: $(du -sk "$PKG/opt" | cut -f1)
+Maintainer: Josaphat Chilokoto <josaphatkychiloz@gmail.com>
+Homepage: https://chiloz-world.web.app/download
+Description: Chiloz World, the game
+ KOPALA City, Samfya Beach, the mountain and everything in between. Explore, swim,
+ meet people online, earn kwacha and follow the stories. Small updates install
+ themselves inside the game.
+EOF
+  printf '#!/bin/sh\nset -e\ncommand -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications || true\ncommand -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true\nexit 0\n' > "$PKG/DEBIAN/postinst"
+  cp "$PKG/DEBIAN/postinst" "$PKG/DEBIAN/postrm"
+  chmod 755 "$PKG/DEBIAN/postinst" "$PKG/DEBIAN/postrm"
+  dpkg-deb --root-owner-group -Zgzip --build "$PKG" "$DEST/ChilozWorld-Linux.deb" >/dev/null
   (cd "$DEST/windows" && rm -f ../ChilozWorld-Windows.zip && zip -q -r ../ChilozWorld-Windows.zip .)
-  ASSETS=("$DEST/ChilozWorld-Linux.zip" "$DEST/ChilozWorld-Windows.zip" "$DEST/base-desktop.pck")
+  ASSETS=("$DEST/ChilozWorld-Linux.deb" "$DEST/ChilozWorld-Linux.zip" "$DEST/ChilozWorld-Windows.zip" "$DEST/base-desktop.pck")
   [ -f "$DEST/ChilozWorld-Android.apk" ] && ASSETS+=("$DEST/ChilozWorld-Android.apk")
   [ -f "$DEST/base-android.pck" ] && ASSETS+=("$DEST/base-android.pck")
 else
@@ -166,7 +215,7 @@ lines = [n.strip() for n in notes.split(';') if n.strip()]
 today = datetime.date.today().isoformat()
 if patch == '0':
     j = {"version": ver, "date": today, "notes": lines, "page": page, "builds": {}}
-    for plat, name in [("linux", "ChilozWorld-Linux.zip"), ("windows", "ChilozWorld-Windows.zip"), ("android", "ChilozWorld-Android.apk")]:
+    for plat, name in [("linux", "ChilozWorld-Linux.deb"), ("linux_zip", "ChilozWorld-Linux.zip"), ("windows", "ChilozWorld-Windows.zip"), ("android", "ChilozWorld-Android.apk")]:
         if os.path.exists(os.path.join(dest, name)):
             j["builds"][plat] = info(name)
 else:

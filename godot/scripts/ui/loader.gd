@@ -77,7 +77,8 @@ func _ready() -> void:
 		print("[loader] shot saved ", _args.loadershot)
 		get_tree().quit()
 		return
-	ResourceLoader.load_threaded_request(GAME, "", true)
+	# sub-threads speed loading up on a real screen; a headless run (tests, servers) loads on one thread, which is stable there
+	ResourceLoader.load_threaded_request(GAME, "", DisplayServer.get_name() != "headless")
 
 
 ## The app icon in the taskbar / dock (also for builds made before the icon existed), and on Linux an entry in the
@@ -94,6 +95,12 @@ func _app_icon() -> void:
 	if home == "":
 		return
 	var exe := OS.get_executable_path()
+	if FileAccess.file_exists("/usr/share/applications/chiloz-world.desktop"):
+		# installed from the .deb: the system menu entry is there; drop the one an earlier zip copy made (no doubles)
+		var mine := home + "/.local/share/applications/chiloz-world.desktop"
+		if FileAccess.file_exists(mine) and FileAccess.get_file_as_string(mine).contains("X-Chiloz-Icon"):
+			DirAccess.remove_absolute(mine)
+		return
 	var icon_path := home + "/.local/share/icons/hicolor/256x256/apps/chiloz-world.png"
 	var desk_path := home + "/.local/share/applications/chiloz-world.desktop"
 	var desk := "[Desktop Entry]\nType=Application\nName=Chiloz World\nGenericName=Game\nComment=KOPALA City, Samfya Beach and everything in between\nExec=\"%s\"\nPath=%s\nIcon=chiloz-world\nTerminal=false\nCategories=Game;AdventureGame;\nStartupWMClass=Chiloz World\nX-Chiloz-Icon=2\n" % [exe, exe.get_base_dir()]

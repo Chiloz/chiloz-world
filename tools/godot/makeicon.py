@@ -156,4 +156,7 @@ for src, dst in [('icon-512.png', 'app_icon.png'), ('app_icon.ico', 'app_icon.ic
                  ('adaptive-fg-432.png', 'adaptive_fg.png'), ('adaptive-bg-432.png', 'adaptive_bg.png'), ('adaptive-mono-432.png', 'adaptive_mono.png')]:
     shutil.copy(src, os.path.join(G, 'ui/icon', dst))
 shutil.copy('icon-1024.png', os.path.join(ROOT, 'tools/brand/chiloz-world-app-icon-1024.png'))
+os.makedirs(os.path.join(ROOT, 'tools/brand/linux-icons'), exist_ok=True)
+for sz in [16, 24, 32, 48, 64, 128, 256, 512]:                     # for the Linux .deb (hicolor icon theme)
+    icon.resize((sz, sz), Image.LANCZOS).save(os.path.join(ROOT, 'tools/brand/linux-icons/%d.png' % sz))
 print('app icon written')

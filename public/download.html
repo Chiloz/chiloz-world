@@ -96,9 +96,11 @@
       <li>Download <b>ChilozWorld-Windows.zip</b> and unzip it.</li>
       <li>Open <code>ChilozWorld.exe</code>.</li>
       <li>If Windows says "protected your PC": <b>More info → Run anyway</b>.</li></ol></div>
-    <div class="step" data-os="linux"><h3>Linux</h3><ol>
-      <li>Download <b>ChilozWorld-Linux.zip</b> and unzip it.</li>
-      <li>Open <code>ChilozWorld.x86_64</code> (or <code>chmod +x ChilozWorld.x86_64</code> first).</li></ol></div>
+    <div class="step" data-os="linux"><h3>Linux (Mint, Ubuntu, Debian)</h3><ol>
+      <li>Download <b>ChilozWorld-Linux.deb</b>.</li>
+      <li>Double-click it and press <b>Install Package</b>.</li>
+      <li>Open <b>Chiloz World</b> from your applications menu (pin it to the panel if you like).</li></ol>
+      <p style="opacity:.7;font-size:13px;margin:8px 0 0">Other Linux: get the <a id="linuxZip" href="#">.zip</a>, unzip it and open <code>ChilozWorld.x86_64</code> once; it adds itself to your menu.</p></div>
     <div class="step" data-os="android"><h3>Android</h3><ol>
       <li>Download <b>ChilozWorld-Android.apk</b> on your phone.</li>
       <li>Open it; allow "Install unknown apps" for your browser when asked.</li>
@@ -116,7 +118,7 @@
 
 <script>
 const FEED = new URLSearchParams(location.search).get('feed') || 'https://raw.githubusercontent.com/Chiloz/chiloz-world-releases/main/version.json';
-const NAMES = { windows: 'Windows', linux: 'Linux', android: 'Android' };
+const NAMES = { windows: 'Windows', linux: 'Linux', android: 'Android' };   // linux = the .deb; linux_zip = the portable zip
 const ICONS = { windows: '⊞', linux: '🐧', android: '🤖' };
 const ua = navigator.userAgent;
 const mine = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Linux|X11|CrOS/i.test(ua) ? 'linux' : /iPhone|iPad|Macintosh/i.test(ua) ? 'apple' : 'windows';
@@ -151,6 +153,7 @@ function render(feed) {
     a.innerHTML = ICONS[k] + ' ' + NAMES[k] + ' <small>' + mb(b[k].size) + '</small>';
     others.appendChild(a);
   }
+  if (b.linux_zip) document.getElementById('linuxZip').href = b.linux_zip.url;
   const notes = [].concat(p && p.notes ? p.notes.map(n => n + ' (' + p.version + ')') : [], feed.notes || []);
   if (notes.length) {
     document.getElementById('notes').innerHTML = '<ul>' + notes.map(n => '<li>' + n.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</li>').join('') + '</ul>';

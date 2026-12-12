@@ -41,6 +41,9 @@ with a thin gold rim. It is the window/taskbar icon (`icon.png`, also set at sta
 `.exe` (`ui/icon/app_icon.ico`, `modify_resources` on: Godot 4.8 writes the icon itself, no rcedit needed), the Android
 launcher icon (legacy 192 + adaptive foreground/background/monochrome layers), and on Linux the game adds itself to the
 applications menu on first start (`~/.local/share/applications/chiloz-world.desktop` + the icon, `StartupWMClass=Chiloz World`).
+**Since 0.10.1 Linux gets a `.deb`** (`ChilozWorld-Linux.deb`, built by `release.sh` with `dpkg-deb`): double-click → Install
+Package → Chiloz World is in the applications menu with its icon (installs to `/opt/chiloz-world`, `chiloz-world` command,
+hicolor icons 16-512). The zip stays for other Linux systems; a zip copy removes its own menu entry once the .deb is installed.
 The Godot boot splash is gone: the first thing on screen is the loading-screen artwork (`ui/boot_splash.png`).
 
 ## Loading screen (0.9.1, start of G8)
