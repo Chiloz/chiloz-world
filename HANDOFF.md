@@ -1,6 +1,25 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
-## 2026-12-12 (evening): PLAY-TEST 1 FIXES (not released). Read REPORT_PLAYTEST1.md + godot/README.md "Play-test 1 fixes"
+## 2026-12-12 (night): APP 0.10.2 RELEASED + WEBSITE DEPLOYED (with Josaphat's OK)
+
+**Release: full, not a patch**
+- Released as a **full** release because `project.godot` changed since 0.10.1, and a patch `.pck` cannot carry project settings. The changes:
+  - the `atm_*` shader globals;
+  - the Forward+ default and `fallback_to_opengl3`;
+  - the `user://renderer.cfg` override.
+- No GDExtension, native-library or export-template changes since 0.10.1 (built from `34f698b`). `export_presets.cfg` only had the version bump and the MCP-addon exclude.
+- The workflow run: "Chiloz World app release", run 48988328747, kind=full, built from `3f5da47`.
+  - It published `app-v0.10.2` in `Chiloz/chiloz-world-releases`: `.deb`, Linux zip, Windows zip, Android `.apk`, plus `base-desktop.pck` and `base-android.pck` for future patches.
+  - It committed `32c418c` "App 0.10.2 released" (`project.godot` 0.10.2, Android version code 1002).
+- The feed shows 0.10.2. raw.githubusercontent caches it for up to 5 min (`max-age=300`), so it showed 0.10.1 until 15:04 UTC.
+- On the HD 400 the first start of 0.10.2 hangs on Forward+ for about 90 s. Then the watchdog relaunches it on Compatibility.
+
+**Website deploy**
+- `firebase deploy --only hosting` (chiloz-world): 263 files, 8 uploaded. `public/` matched `main`.
+- `/download` is live (HTTP 200) and the live page is the same as `public/download.html`.
+- The page reads the feed in the browser, so it shows "Version 0.10.2". That was checked from the code and the feed, not in a browser: this machine has none.
+
+## 2026-12-12 (evening): PLAY-TEST 1 FIXES (released as 0.10.2, see above). Read REPORT_PLAYTEST1.md + godot/README.md "Play-test 1 fixes"
 
 **Decisions**
 - A: Forward+ is the default renderer, with `fallback_to_opengl3`.
