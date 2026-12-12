@@ -52,6 +52,10 @@ var _login_state := ""
 var _login_port := 0
 var _login_t := 0.0
 var _quitting := false
+var remembered := {}           # the saved account {refresh, uid, email, name}: who we are signing back in as
+var _retry_t := -1.0           # > 0: try the saved account again in this many seconds (no connection at start)
+var _retry_n := 0
+var _session := false
 
 
 func _ready() -> void:
@@ -109,11 +113,59 @@ func _url(path: String, query := "") -> String:
 
 
 # ================================================================== sign-in
+## Start of the game: sign back in with the saved account. It is NEVER forgotten because the network was down or slow:
+## only Google saying the sign-in is really gone (revoked, expired, deleted) or the player pressing Sign out forgets it.
+## Without a connection it keeps retrying (5 s, 10 s, 20 s ... every minute) and the Account button keeps the name.
 func init_session() -> void:
+	if _session:
+		return
+	_session = true
 	var j = _load_account()
 	if typeof(j) == TYPE_DICTIONARY and String(j.get("refresh", "")) != "":
-		_set_status("Signing in…")
-		await _use_refresh(String(j.refresh))
+		remembered = j
+		_log("start: saved account %s (%s)" % [j.get("email", "guest"), String(j.get("uid", "")).left(6)])
+		_try_saved()
+	else:
+		_log("start: no saved account")
+
+
+func retry_now() -> void:
+	_retry_t = -1.0
+	_try_saved()
+
+
+func _try_saved() -> void:
+	if remembered.is_empty() or signed_in():
+		return
+	_set_status("Signing in as %s…" % String(remembered.get("name", remembered.get("email", "you"))) if String(remembered.get("name", remembered.get("email", ""))) != "" else "Signing in…")
+	var ok: String = await _use_refresh(String(remembered.refresh))
+	if ok == "retry":
+		_retry_n += 1
+		_retry_t = minf(5.0 * pow(2.0, _retry_n - 1), 60.0)
+		_set_status("No connection to Google yet. Trying again in %d s…" % int(_retry_t))
+
+
+## why a sign-in failed: "gone" = the saved sign-in is really dead (forget it), anything else = try again later
+func _is_gone(j: Dictionary) -> bool:
+	var m := String(j.get("error", {}).get("message", "")) if typeof(j.get("error")) == TYPE_DICTIONARY else String(j.get("error", ""))
+	for k in ["TOKEN_EXPIRED", "INVALID_REFRESH_TOKEN", "USER_NOT_FOUND", "USER_DISABLED", "INVALID_ID_TOKEN"]:
+		if m.contains(k):
+			return true
+	return false
+
+
+func _log(line: String) -> void:
+	print("[net] ", line)
+	DirAccess.make_dir_recursive_absolute("user://chiloz")
+	var path := "user://chiloz/net.log"
+	var old := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+	var lines := old.split("\n", false)
+	if lines.size() > 300:
+		lines = lines.slice(lines.size() - 300)
+	lines.append("%s  %s" % [Time.get_datetime_string_from_system(), line])
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(lines) + "\n")
 
 
 func _load_account():
@@ -125,7 +177,9 @@ func _save_account() -> void:
 	DirAccess.make_dir_recursive_absolute("user://chiloz")
 	var f := FileAccess.open("user://chiloz/%s.json" % account_file, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"refresh": refresh, "uid": user.get("uid", ""), "email": user.get("email", "")}))
+		var nm := String(profile.get("name", user.get("name", remembered.get("name", ""))))
+		remembered = {"refresh": refresh, "uid": user.get("uid", ""), "email": user.get("email", ""), "name": nm}
+		f.store_string(JSON.stringify(remembered))
 
 
 func _http(url: String, body: String, form := false) -> Dictionary:
@@ -151,14 +205,20 @@ func _err(j: Dictionary) -> String:
 	return m if m != "" else "No connection to Google right now."
 
 
-## refresh token -> ID token -> who I am
-func _use_refresh(rt: String) -> bool:
+## refresh token -> ID token -> who I am. Returns "ok", "retry" (no network, timeout, Google busy) or "gone".
+func _use_refresh(rt: String) -> String:
 	var r := await _http("%s/v1/token?key=%s" % [base_st, cfg.apiKey], "grant_type=refresh_token&refresh_token=" + rt.uri_encode(), true)
 	if r.code != 200:
-		_set_status(_err(r.json))
-		if r.code == 400:
+		var why := _err(r.json)
+		_log("refresh failed: HTTP %d %s" % [r.code, JSON.stringify(r.json).left(300)])
+		if r.code == 400 and _is_gone(r.json):
+			_set_status(why)
+			_log("the saved sign-in is gone: forgetting it")
 			sign_out()
-		return false
+			return "gone"
+		if not signed_in():
+			_set_status(why)
+		return "retry"
 	id_token = String(r.json.id_token)
 	refresh = String(r.json.refresh_token)
 	_token_t = float(r.json.get("expires_in", 3600)) - 600.0
@@ -167,7 +227,9 @@ func _use_refresh(rt: String) -> bool:
 		var u: Dictionary = (l.json.get("users", [{}]) as Array)[0] if l.code == 200 else {"localId": r.json.user_id}
 		_become(u)
 	_save_account()
-	return true
+	_retry_n = 0
+	_retry_t = -1.0
+	return "ok"
 
 
 func _become(u: Dictionary) -> void:
@@ -199,6 +261,7 @@ func sign_in_guest() -> void:
 	_token_t = float(r.json.get("expiresIn", 3600)) - 600.0
 	_become({"localId": r.json.localId})
 	_save_account()
+	_log("guest account created")
 
 
 ## Google: open the sign-in page in the browser; it comes back to 127.0.0.1:<port> (or as a code to paste)
@@ -224,7 +287,9 @@ func sign_in_code(code: String) -> void:
 		return
 	_stop_login()
 	_set_status("Signing in…")
-	await _use_refresh(code.substr(4))
+	_log("sign-in code received")
+	var ok: String = await _use_refresh(code.substr(4))
+	_log("sign-in with code: " + ok)
 
 
 func _stop_login() -> void:
@@ -290,6 +355,9 @@ func sign_out() -> void:
 	presence = {}
 	online = false
 	DirAccess.remove_absolute("user://chiloz/%s.json" % account_file)
+	remembered = {}
+	_retry_t = -1.0
+	_log("signed out")
 	_set_status("Offline")
 	user_changed.emit()
 
@@ -338,6 +406,8 @@ func _on_stream(kind: String, path: String, data, k: String, s: FbStream) -> voi
 			profiles = s.mirror if typeof(s.mirror) == TYPE_DICTIONARY else {}
 			profile = profiles.get(user.get("uid", ""), {})
 			profile_loaded = true
+			if String(profile.get("name", "")) != "" and String(profile.get("name", "")) != String(remembered.get("name", "")):
+				_save_account()              # remember the profile name, so the next start can say "Signing in as <name>"
 			profiles_changed.emit()
 		"world":
 			world = s.mirror if typeof(s.mirror) == TYPE_DICTIONARY else {}
@@ -515,6 +585,10 @@ func _process(dt: float) -> void:
 	writer.poll(dt)
 	for k in streams:
 		streams[k].poll(dt)
+	if _retry_t > 0.0:
+		_retry_t -= dt
+		if _retry_t <= 0.0:
+			_try_saved()
 	if user.is_empty():
 		return
 	if refresh != "":

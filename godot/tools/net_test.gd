@@ -85,6 +85,23 @@ func _r() -> Dictionary:
 	return main.remote.R.get("uidSecond", {})
 
 
+## what a restart looks like to Net: everything in memory gone, the saved file still there
+func _restart() -> void:
+	Net._stop_streams()
+	Net.user = {}
+	Net.id_token = ""
+	Net.refresh = ""
+	Net.profile = {}
+	Net.online = false
+	Net.remembered = {}
+	Net._session = false
+	Net._retry_n = 0
+	Net._retry_t = -1.0
+	Net.user_changed.emit()
+	Net.init_session()
+	await wait(0.2)
+
+
 func run(m: Node) -> void:
 	main = m
 	get_tree().create_timer(180.0).timeout.connect(func(): print("[g5test] watchdog: stuck, %d passed, %d failed" % [passed, failed]); get_tree().quit(3))
@@ -181,6 +198,28 @@ func run(m: Node) -> void:
 	var good = await _browser("/done?state=%s&code=%s" % [Net._login_state, "CW1.rt-second".uri_encode()])
 	ok(String(good).contains("signed in"), "the browser is told to go back to the app")
 	ok(await until(func(): return Net.signed_in() and Net.user.uid == "uidSecond" and Net.user.owner == ""), "signed in as the second Google account (not an owner)")
+	# ---- 10. staying signed in across restarts (0.9.2 fix)
+	ok(FileAccess.file_exists("user://chiloz/%s.json" % Net.account_file), "the sign-in is saved on this computer")
+	await _restart()
+	ok(await until(func(): return Net.signed_in() and Net.user.uid == "uidSecond"), "after a restart you are signed back in by yourself")
+	# no connection when the game starts: keep the account, show who you are, retry until Google answers
+	var real_st: String = Net.base_st
+	Net.base_st = "http://127.0.0.1:9"                 # nothing listens there
+	await _restart()
+	await wait(1.0)
+	ok(not Net.signed_in() and FileAccess.file_exists("user://chiloz/%s.json" % Net.account_file) and not Net.remembered.is_empty(), "offline at start: the saved sign-in is kept (%s)" % Net.status_text)
+	ok(main.netui.acct_b.text.begins_with("◌") and not main.netui.acct_b.text.contains("Sign in"), "the Account button says who is signing back in (%s), not Sign in" % main.netui.acct_b.text)
+	Net.base_st = real_st
+	ok(await until(func(): return Net.signed_in() and Net.user.uid == "uidSecond", 20.0), "when the connection comes back it signs in by itself")
+	# a sign-in Google really cancelled is forgotten
+	Net.sign_out()
+	DirAccess.make_dir_recursive_absolute("user://chiloz")
+	var fz := FileAccess.open("user://chiloz/%s.json" % Net.account_file, FileAccess.WRITE)
+	fz.store_string(JSON.stringify({"refresh": "rt-revoked", "uid": "x", "email": "x@y.z", "name": "X"}))
+	fz = null
+	await _restart()
+	ok(await until(func(): return Net.remembered.is_empty()), "a revoked sign-in is forgotten (and you are asked to sign in)")
+	ok(FileAccess.get_file_as_string("user://chiloz/net.log").contains("refresh failed"), "what happened is written to user://chiloz/net.log")
 	Net.sign_out()
 	await wait(0.5)
 	print("[g5test] %d passed, %d failed" % [passed, failed])

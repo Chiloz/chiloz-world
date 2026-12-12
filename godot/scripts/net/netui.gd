@@ -106,7 +106,10 @@ func _refresh_bar() -> void:
 		return
 	var on: bool = Net.signed_in()
 	var nm := String(Net.profile.get("name", Net.user.get("name", ""))) if on else ""
-	acct_b.text = ("● " + (nm if nm != "" else "Online")) if on and Net.online else ("◌ Connecting" if on else "Sign in")
+	var back := String(Net.remembered.get("name", "")) if not on else ""       # signing back in: keep showing who you are
+	if back == "" and not on and not Net.remembered.is_empty():
+		back = "You"
+	acct_b.text = ("● " + (nm if nm != "" else "Online")) if on and Net.online else ("◌ Connecting" if on else ("◌ " + back if back != "" else "Sign in"))
 	acct_b.add_theme_color_override("font_color", GREEN if on and Net.online else Color.WHITE)
 	acct_b.add_theme_color_override("font_hover_color", GREEN if on and Net.online else Color.WHITE)
 	chat_b.visible = on and not Net.profile.is_empty()
@@ -136,6 +139,10 @@ func _paint() -> void:
 	head.add_child(game_ui._close_x(func(): panel.visible = false))
 	stat = game_ui._label(Net.status_text, 13, Color(1, 1, 1, 0.75), true)
 	body.add_child(stat)
+	if not Net.signed_in() and not Net.remembered.is_empty():
+		body.add_child(game_ui._label("Signing you back in as %s. Nothing to do: it happens by itself as soon as Google answers." % String(Net.remembered.get("email", "")) if String(Net.remembered.get("email", "")) != "" else "Signing your guest account back in…", 13, Color.WHITE, true))
+		body.add_child(game_ui._btn("Try again now", Net.retry_now, false))
+		return
 	if not Net.signed_in():
 		body.add_child(game_ui._label("Sign in with the same Google account you use on chiloz-world.web.app, and everyone online sees you here, on the web and in the app. Two different Google accounts on two devices = you can meet yourself.", 13, Color.WHITE, true))
 		body.add_child(game_ui._btn("Continue with Google", Net.sign_in_google))
