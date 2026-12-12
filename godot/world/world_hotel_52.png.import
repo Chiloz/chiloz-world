@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn7b8w6wt05j"
-path="res://.godot/imported/world_hotel_52.png-7ca7f3e2abc4e430b1e44a16e172e637.ctex"
+path.s3tc="res://.godot/imported/world_hotel_52.png-7ca7f3e2abc4e430b1e44a16e172e637.s3tc.ctex"
+path.etc2="res://.godot/imported/world_hotel_52.png-7ca7f3e2abc4e430b1e44a16e172e637.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0f81df1aa64a9214c6d77e3990f6c821"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/world_hotel_52.png"
-dest_files=["res://.godot/imported/world_hotel_52.png-7ca7f3e2abc4e430b1e44a16e172e637.ctex"]
+dest_files=["res://.godot/imported/world_hotel_52.png-7ca7f3e2abc4e430b1e44a16e172e637.s3tc.ctex", "res://.godot/imported/world_hotel_52.png-7ca7f3e2abc4e430b1e44a16e172e637.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

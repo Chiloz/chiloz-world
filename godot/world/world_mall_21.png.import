@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfb2o2gq00uuo"
-path="res://.godot/imported/world_mall_21.png-e18aef4ac44b9ea173aa0078af2a3bdc.ctex"
+path.s3tc="res://.godot/imported/world_mall_21.png-e18aef4ac44b9ea173aa0078af2a3bdc.s3tc.ctex"
+path.etc2="res://.godot/imported/world_mall_21.png-e18aef4ac44b9ea173aa0078af2a3bdc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a045d9206b28b1bda2e15e79f91b3dd1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/world_mall_21.png"
-dest_files=["res://.godot/imported/world_mall_21.png-e18aef4ac44b9ea173aa0078af2a3bdc.ctex"]
+dest_files=["res://.godot/imported/world_mall_21.png-e18aef4ac44b9ea173aa0078af2a3bdc.s3tc.ctex", "res://.godot/imported/world_mall_21.png-e18aef4ac44b9ea173aa0078af2a3bdc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

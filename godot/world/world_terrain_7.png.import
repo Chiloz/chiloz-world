@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dr6d8yekp0jr0"
-path="res://.godot/imported/world_terrain_7.png-09930a93f78a2f7209ff422fdfe17a8c.ctex"
+path.s3tc="res://.godot/imported/world_terrain_7.png-09930a93f78a2f7209ff422fdfe17a8c.s3tc.ctex"
+path.etc2="res://.godot/imported/world_terrain_7.png-09930a93f78a2f7209ff422fdfe17a8c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0e72481e046c650e8a80c742ed8e6de1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/world_terrain_7.png"
-dest_files=["res://.godot/imported/world_terrain_7.png-09930a93f78a2f7209ff422fdfe17a8c.ctex"]
+dest_files=["res://.godot/imported/world_terrain_7.png-09930a93f78a2f7209ff422fdfe17a8c.s3tc.ctex", "res://.godot/imported/world_terrain_7.png-09930a93f78a2f7209ff422fdfe17a8c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +45,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
