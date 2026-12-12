@@ -45,7 +45,7 @@ licences, FPS and screenshots: `REPORT_PLAYTEST1.md` at the repo root.
 | Villa | `tools/world_import.gd` `_is_decal`, `scripts/life/aquarium.gd`, `main.gd` `_villa_sign` | See-through light decals get no collision (the back door's invisible wall). The aquarium's floor light patch is no longer water. The tank has water, bubbles and fish. Stair step-up ignores the glass rail. "🔒 PRIVATE" boards for signed-in non-owners. |
 | Waterfalls | `scripts/atmos/waterfall.gd`, `shaders/waterfall.gdshader`, `shaders/fall_foam.gdshader` | Flowing water with foam streaks and a white churn, a foam ring on the lake, mist and spray. A recorded roar, loud up close. Switch: `falls_fx`. |
 | Rain under roofs | `scripts/atmos/rain.gd` `_roofs`, `shaders/rain.gdshader` | A 64 × 64 height map of the first surface seen from the sky around the camera. Drops below it are hidden. Rain is quieter and muffled indoors. |
-| Samfya Beach | `scripts/atmos/beach.gd`, `shaders/sand.gdshader`, `textures/sand/` | A ~40 m sand skin over the ground along the whole coast (holes over paving and paths). CC0 PBR sand, a wet band that moves with the waves, footprints that fade in 60 s. Switch: `footprints`. |
+| Samfya Beach | `scripts/atmos/beach.gd`, `shaders/sand.gdshader`, `textures/sand/` | A ~40 m sand skin over the ground along the whole coast (holes over paving and paths). CC0 PBR sand, a wet band that moves with the waves, footprints that fade in 60 s. Switches: `beach_sand` (off on Low), `footprints`. |
 | Swimming | `scripts/atmos/swimfx.gd`, `shaders/swim_ring.gdshader` | Jump-in splash and crown ring, spray and ripples on each stroke, a foam wake, drips when you climb out. Swimming on with a level view drifts you up to the surface. Switch: `swim_fx`. |
 | Sounds | `audio/sfx`, `audio/CREDITS.md`, `tools/godot/cut_sfx_playtest.py`, `tools/audio_decode.gd` | Recorded CC0 grass (quieter, crunchier), sand, wet sand, puddle, wet pavement, strokes, drips, big splash, waterfall roar. |
 
@@ -71,7 +71,7 @@ Real sky, weather, wind, deep water and footsteps. Report with screenshots and F
 | Footsteps | `scripts/character.gd` `stepped`, `scripts/sound/sound.gd` | A step plays when a foot lands in the walk animation, for you, the residents and other players (3D, within 20 m). Surfaces: grass, sand (Samfya Beach), tar, concrete, indoor floor, wood, shallow water, puddles on wet hard ground. |
 | Settings | `scripts/settings.gd`, `scripts/hud.gd` "Atmosphere" card | A switch for every effect (clouds, water quality, rain drops, weather, lightning, splashes, wet ground, tree sway, stars, sky reflections, glow, haze, moon shadows, underwater rays/caustics, SSAO, volumetric fog), with per-preset defaults. **Renderer**: Forward+ (default since play-test 1: adds SSAO, volumetric fog, SSR) or Compatibility. It is written to `user://renderer.cfg` (`application/config/project_settings_override`) and applies after a restart. If a Forward+ start never reaches 20 s of play, the next start goes back to Compatibility by itself. |
 
-Test: `godot --headless --path godot -- --g7atmos` (57 checks, plus 26 for play-test 1 = 83). Tools: `--bench [--quality=high] [--benchout=file]` (FPS at
+Test: `godot --headless --path godot -- --g7atmos` (57 checks, plus 28 for play-test 1 = 85). Tools: `--bench [--quality=high] [--benchout=file]` (FPS at
 4 spots), `--tour=dir [--tourshots=a,b]` (screenshots), `--waterprobe` (water depths), `--moonphase=0..1`, and
 `godot --headless --path godot res://tools/parse_check.tscn` (loads every script with the autoloads, unlike `--check-only`).
 Test and bench runs never write the player's settings file (`Settings.keep`).
@@ -352,7 +352,7 @@ daily cap, the Receptionist's quest end to end with the real staff, favours, coi
 passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headless --path godot -- --netbase=http://127.0.0.1:9199 --g5test`
 (35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
 `--g4demo=talk|shop|prompt|bag|quests|atlas|counter` sets up a screen for a screenshot; `--shotframes=N` takes it sooner.
-**G6:** `--g6test` (32 checks). **G11:** `--g7atmos` (83 checks: sky, moon, weather, rain, wind, water, deep water, rescue, footsteps, settings, and the play-test 1 fixes).
+**G6:** `--g6test` (32 checks). **G11:** `--g7atmos` (85 checks: sky, moon, weather, rain, wind, water, deep water, rescue, footsteps, settings, and the play-test 1 fixes).
 **Play-test 1 probes:** `--oceanprobe`, `--villaprobe`, `--poolprobe`.
 Before pushing run g4, g5 (with the mock), g6 and g7atmos.
 

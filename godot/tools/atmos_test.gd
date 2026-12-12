@@ -238,7 +238,7 @@ func run(m: Node) -> void:
 	ok(W._rain_a.stream != null and W._rain_b.stream != null, "rain sounds loaded")
 	ok(ResourceLoader.exists("res://audio/sfx/thunder_1.wav") and ResourceLoader.exists("res://audio/sfx/step_sand_1.wav"), "thunder and new footstep sounds exist")
 	var keys := ["clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx", "water_q", "under_fx", "ssao", "volfog",
-			"ssr", "falls_fx", "swim_fx", "footprints"]
+			"ssr", "falls_fx", "swim_fx", "footprints", "beach_sand"]
 	var all_toggle := true
 	for k in keys:
 		if not (k in Settings.KEYS) or not Settings.ATMOS.low.has(k):
@@ -350,6 +350,12 @@ func _playtest1() -> void:
 	await secs(2.0)
 	Input.action_release("move_forward")
 	ok(main.beach.prints_made - pm >= 3, "bug 8: footprints in the sand (%d)" % (main.beach.prints_made - pm))
+	Settings.use("low")
+	await frames(2)
+	ok(not main.beach.visible and not Settings.beach_sand, "Low preset: the wide sand is off")
+	Settings.use("high")
+	await frames(2)
+	ok(main.beach.visible, "High preset: the wide sand is on")
 	# bug 9: the deep ocean (more in --oceanprobe)
 	player.global_position = Vector3(sx + 150.0, -40.0, -74.0)
 	player.velocity = Vector3.ZERO

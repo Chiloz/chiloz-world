@@ -470,6 +470,7 @@ func _build_atmos(v: Control) -> void:
 	_check(v, "under_fx", "Light rays and caustics under water")
 	_check(v, "falls_fx", "Waterfall mist, spray and foam")
 	_check(v, "swim_fx", "Swimming splashes, ripples and wake")
+	_check(v, "beach_sand", "Wide sandy beach (Samfya)")
 	_check(v, "footprints", "Footprints in the sand")
 	var r := OptionButton.new()
 	r.add_item("Compatibility (runs everywhere)")

@@ -427,7 +427,7 @@ func _surface_at(p: Vector3, who: Node, inside := false) -> String:
 	# Samfya Beach: the sand along the sea (play-test 1: widened to ~40 m, scripts/atmos/beach.gd; its patchy inland
 	# edge starts at about -33 m)
 	var sd := p.x - (276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0))
-	if not inside and sd > -35.0 and kind in ["grass", "floor"]:
+	if not inside and sd > (-35.0 if Settings.beach_sand else -27.0) and kind in ["grass", "floor"]:
 		kind = "sand"
 	if inside and kind in ["grass", "sand"]:
 		kind = "floor"

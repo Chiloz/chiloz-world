@@ -189,7 +189,7 @@ Sources below.
 
 **Sound and settings:**
 - Step sounds: recorded sand, and wet sand near the water.
-- Toggle: "Footprints in the sand".
+- Toggles: "Wide sandy beach" (off on Low) and "Footprints in the sand".
 
 Screenshots `pt_beach`.
 
@@ -242,26 +242,24 @@ Files:
 
 | Spot | Before High | After High | Before Low | After Low |
 |---|---|---|---|---|
-| City, noon | 9.5 | 9.3 | 23.6 | 24.3 |
-| Samfya Beach, noon | 9.5 | 9.4 | 29.5 | **22.8** |
-| Mountain lake, noon | 10.4 | 10.3 | 28.1 | 27.8 |
-| City, night | 8.8 | 8.1 | 21.5 | 23.1 |
+| City, noon | 9.5 | 9.3 | 23.6 | 27.5 |
+| Samfya Beach, noon | 9.5 | 9.4 | 29.5 | 31.8 |
+| Mountain lake, noon | 10.4 | 10.3 | 28.1 | 29.0 |
+| City, night | 8.8 | 8.1 | 21.5 | 22.2 |
 
 **High:** the same within run-to-run noise (about ±0.5 fps). The new effects only run near where they are: falls within 160 m, aquarium within 35 m, swim effects while swimming.
 
-**Low, at the beach:**
-- 6.7 fps slower than before.
-- The sand layer costs about 2 fps of that: a run with the beach turned off gave 24.7.
-- On Low the sand already uses a cheaper shader (`sand_low.gdshader`): one texture sample and no alpha test.
-- Most of the rest is the deeper sea and world floor from part 1, plus run-to-run variance (city Low moves by ±1 fps between runs).
-- If Low on the beach matters for weak phones, the next step would be a Settings switch "Beach sand" (on Low: off).
+**Low:** Settings → Atmosphere → "Wide sandy beach" (`beach_sand`) is **off on Low**.
+- On Low the beach is back to the old thin strip, and the sand is not even built.
+- The beach measures 31.8 fps (it was 22.8 with the sand; G11 had 29.5).
+- Medium and High keep the wide sand. On Medium and High, Low water quality picks the cheaper sand shader (`sand_low.gdshader`).
 
 ## Tests
 All headless, run before pushing:
 - `--g4test` 35/35
 - `--g5test` (mock) 42/42
 - `--g6test` 32/32
-- `--g7atmos` 83/83 (57 old + 26 new play-test 1 checks)
+- `--g7atmos` 85/85 (57 old + 28 new play-test 1 checks)
 
 Probes:
 - `--poolprobe`: 16/16 exits, all walk-ins, both laps OK.

@@ -7,7 +7,8 @@ extends Node3D
 ## umbrellas and the lifeguard tower stand on it.
 ## Look: shaders/sand.gdshader (CC0 Poly Haven sand, a darker wet strip where the waves wash up, footprints).
 ## Footprints: every step the player takes on sand (sound.gd "stepped") leaves a print that fades in a minute.
-## Settings -> Atmosphere -> "Footprints in the sand" (footprints) switches the prints off; the sand always stays.
+## Settings -> Atmosphere -> "Wide sandy beach" (beach_sand, off on Low) hides the sand (the old thin strip is back);
+## "Footprints in the sand" (footprints) switches the prints off.
 
 const WIDTH := 40.0          # m of sand inland from the waterline (was ~22 in the web, and barely visible here)
 const OUT := 4.0             # m under the water
@@ -62,6 +63,8 @@ func setup(m: Node, p: Node) -> void:
 
 
 func _apply() -> void:
+	# Settings -> "Wide sandy beach" (beach_sand, off on Low): hidden, and not even built until it is switched on
+	visible = Settings.beach_sand
 	mat.set_shader_parameter("show_prints", 1.0 if Settings.footprints else 0.0)
 	# Low (Simple water): the cheap sand shader - one sample, no alpha test (keeps the GPU's early depth test)
 	mat.shader = preload("res://shaders/sand_low.gdshader") if int(Settings.water_q) == 0 else preload("res://shaders/sand.gdshader")
@@ -69,7 +72,7 @@ func _apply() -> void:
 
 ## build everything now (tests and the bench, which do not want to wait)
 func build_all() -> void:
-	while not _todo.is_empty():
+	while Settings.beach_sand and not _todo.is_empty():
 		_build(_todo.pop_front())
 
 
@@ -179,7 +182,7 @@ func _on_step(surf: String, at: Vector3, fwd: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_now += delta
-	if not _todo.is_empty():
+	if not _todo.is_empty() and Settings.beach_sand:
 		_build(_todo.pop_front())
 	mat.set_shader_parameter("now", _now)
 	if player:

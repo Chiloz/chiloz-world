@@ -24,10 +24,10 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 | 10: swimming | `swimfx.gd` splashes, ripples, wake, drips + sounds; level view drifts you up to the surface. |
 
 **Settings, sounds, tests**
-- New Settings switches: `falls_fx`, `swim_fx`, `footprints`, `ssr`.
+- New Settings switches: `falls_fx`, `swim_fx`, `footprints`, `ssr`, `beach_sand` (off on Low).
 - Sound credits: `godot/audio/CREDITS.md`. The old generated step sounds are in `suggested_to_delete/`.
-- Tests: g4 35/35, g5 42/42 (mock), g6 32/32, g7atmos 83/83, poolprobe 16/16.
-- FPS (HD 400, Compatibility): High unchanged (9.3 / 9.4 / 10.3 / 8.1). Low beach 29.5 → 22.8 (sand ~2 fps; a "Beach sand" switch is possible).
+- Tests: g4 35/35, g5 42/42 (mock), g6 32/32, g7atmos 85/85, poolprobe 16/16.
+- FPS (HD 400, Compatibility): High unchanged (9.3 / 9.4 / 10.3 / 8.1). Low: the beach sand is off (`beach_sand`), beach 31.8 fps.
 
 No release, no feed, no deploy.
 
