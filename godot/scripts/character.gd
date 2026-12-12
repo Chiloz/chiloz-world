@@ -22,6 +22,11 @@ var _t := 0.0
 var _ph := 0.0
 var _wave := 0.0
 var _model: Node3D
+var _foot := 0                     # G11: which foot landed last (footsteps follow the walk animation)
+var airborne_now := false
+
+## G11: a foot touches the ground (sound.gd plays a footstep for the surface under it). power ~0.6 walk .. 1.2 run
+signal stepped(power: float)
 
 
 static func roster() -> Dictionary:
@@ -85,6 +90,12 @@ func animate(dt: float, speed: float, run := false, airborne := false) -> void:
 	_gait += dt * speed * (3.0 if bunny else 3.5) / maxf(0.7, height / (1.9 if bunny else 1.4))
 	var w := _gait
 	var m := _m
+	# a foot lands when its lift (cos) crosses to the ground: every half turn of the gait
+	var f := floori((w - PI * 0.5) / PI)
+	if f != _foot:
+		_foot = f
+		if m > 0.25 and not airborne:
+			stepped.emit(clampf(0.55 + _lean * 0.6 + speed * 0.04, 0.4, 1.3))
 	# body: breathe, waddle or hop, lean into a run
 	var body_rot := Vector3.ZERO
 	var body_pos := Vector3.ZERO

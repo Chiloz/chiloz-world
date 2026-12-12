@@ -77,6 +77,7 @@ func _ready() -> void:
 		t7.run(self, String(_args.g7test))
 		return
 	get_tree().create_timer(15.0).timeout.connect(Boot.confirm)     # G7: this start went fine, keep the patch
+	get_tree().create_timer(20.0).timeout.connect(Settings.renderer_ok)   # G11: and this renderer works here
 	if _args.has("quality"):
 		Settings.use(_args.quality)
 	var f := FileAccess.open("res://world/spots.json", FileAccess.READ)
@@ -166,6 +167,10 @@ func _physics_process(_delta: float) -> void:
 			sound.setup(self, player)
 			weather.setup(self)
 			atmos.set_weather(weather)
+			var flags: Node3D = preload("res://scripts/atmos/flags.gd").new()
+			flags.name = "Flags"
+			add_child(flags)
+			flags.setup(self)
 			residents.setup(self, player)
 			tower.setup(self, player)
 			lifts.setup(self, player)
@@ -201,6 +206,10 @@ func _physics_process(_delta: float) -> void:
 					t6.demo(self, String(_args.g6demo))
 				else:
 					t6.run(self)
+			if _args.has("g7atmos"):           # G11 atmosphere test (tools/atmos_test.gd)
+				var ta: Node = preload("res://tools/atmos_test.gd").new()
+				add_child(ta)
+				ta.run(self)
 			if _args.has("waterprobe"):        # dev: print every water body and its floor depth (tools/water_probe.gd)
 				var wp: Node = preload("res://tools/water_probe.gd").new()
 				add_child(wp)

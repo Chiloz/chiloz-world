@@ -19,6 +19,9 @@ const JACARANDA := Color(0.56, 0.36, 0.79)
 
 @export var view_distance := 320.0
 var count := 0
+var _sets: Array = []      # G11: [MultiMesh, still mesh, wind mesh] (Settings -> Wind sway swaps them)
+var _wind_cache := {}
+const FOLIAGE := preload("res://shaders/foliage.gdshader")
 
 
 func _ready() -> void:
@@ -70,6 +73,7 @@ func _ready() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
+		_sets.append([mm, mesh, _wind_mesh(mesh, float(meshes[model].top))])
 		var xfs: Array = cells[key]
 		mm.instance_count = xfs.size()
 		for i in xfs.size():
@@ -83,6 +87,40 @@ func _ready() -> void:
 		add_child(mmi)
 	lib.queue_free()
 	print("[trees] %d trees in %d groups" % [count, cells.size()])
+	Settings.changed.connect(_apply_wind)
+	_apply_wind()
+
+
+## G11: trees sway with the wind (shaders/foliage.gdshader) unless Settings -> Wind sway is off
+func _apply_wind() -> void:
+	for e in _sets:
+		(e[0] as MultiMesh).mesh = e[2] if Settings.wind_fx else e[1]
+
+
+func _wind_mesh(src: Mesh, top: float) -> Mesh:
+	if _wind_cache.has(src):
+		return _wind_cache[src]
+	var m: Mesh = src.duplicate()
+	for i in m.get_surface_count():
+		var b := m.surface_get_material(i) as BaseMaterial3D
+		if b == null:
+			continue
+		var sm := ShaderMaterial.new()
+		sm.shader = FOLIAGE
+		sm.set_shader_parameter("albedo", b.albedo_color)
+		sm.set_shader_parameter("has_tex", b.albedo_texture != null)
+		if b.albedo_texture:
+			sm.set_shader_parameter("albedo_tex", b.albedo_texture)
+		sm.set_shader_parameter("use_vcol", b.vertex_color_use_as_albedo)
+		sm.set_shader_parameter("leaf", b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR)
+		sm.set_shader_parameter("scissor", b.alpha_scissor_threshold)
+		sm.set_shader_parameter("top", maxf(top, 0.1))
+		sm.set_shader_parameter("uv_scale", Vector2(b.uv1_scale.x, b.uv1_scale.y))
+		sm.set_shader_parameter("uv_offset", Vector2(b.uv1_offset.x, b.uv1_offset.y))
+		sm.set_shader_parameter("roughness_v", b.roughness)
+		m.surface_set_material(i, sm)
+	_wind_cache[src] = m
+	return m
 
 
 ## Leaves need cut-out transparency and both faces drawn; jacaranda gets its purple bloom.

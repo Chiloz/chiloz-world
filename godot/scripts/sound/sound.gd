@@ -9,7 +9,9 @@ extends Node
 ##   under     (made)         the hush under water
 ## POINTS (3D, they sit on the nearest bit of shore and move with you, so a lake sounds like it is where the lake is):
 ##   surf (sea) · lap (lakes) · stream · pool · falls (the great waterfall) · frogs (lakes, at night)  — river.mp3 + frogs
-## SHOTS  footsteps by surface (grass, road, floor, wood, water), splashes in and out, swim strokes,
+## SHOTS  footsteps by surface (grass, sand, road, concrete, floor, wood, water, puddles while it is wet), synced to
+##        the walk animation (ChilozCharacter.stepped) for you AND for residents and other players near you (3D),
+##        splashes in and out, swim strokes,
 ##        interface clicks, coins, the lift ding.
 ## BUSES  Master > Ambience / Effects / UI. Indoors the outdoor beds are low-passed and quieter; under water everything is.
 ##        Volumes come from Settings (Sound card): master, ambience, effects, interface, mute.
@@ -45,6 +47,11 @@ var _shot_i := 0
 var _streams := {}
 var played := {}          # name -> how many times (tests and the debug overlay read it)
 var last_surface := ""
+var _hooked_char: Object = null
+var _npc_shots: Array = []   # 3D players for other characters' footsteps
+var _npc_i := 0
+var npc_steps := 0           # tests read it
+const STEP_VOL := {"grass": 0.5, "sand": 0.55, "tar": 0.55, "concrete": 0.6, "floor": 0.6, "wood": 0.65, "water": 0.75, "puddle": 0.7}
 
 
 func setup(m: Node, p: Node) -> void:
@@ -70,6 +77,16 @@ func setup(m: Node, p: Node) -> void:
 		s.bus = "Effects"
 		add_child(s)
 		_shots.append(s)
+	for i in 6:
+		var s3 := AudioStreamPlayer3D.new()
+		s3.bus = "Effects"
+		s3.unit_size = 2.5
+		s3.max_distance = 22.0
+		s3.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		add_child(s3)
+		_npc_shots.append(s3)
+	for c in get_tree().root.find_children("*", "ChilozCharacter", true, false):
+		_hook_char(c)
 	# trees per 20 m cell, for "am I in the woods?"
 	var f := FileAccess.open("res://world/trees.json", FileAccess.READ)
 	if f:
@@ -181,6 +198,39 @@ func ui(name: String) -> void:
 func _on_node(n: Node) -> void:
 	if n is BaseButton and n.is_inside_tree():
 		_hook_button(n as BaseButton)
+	elif n is ChilozCharacter:
+		_hook_char.call_deferred(n)
+
+
+## every character's feet: the player's go to _player_step, everybody else's to _npc_step (3D, near you only)
+func _hook_char(c: Node) -> void:
+	if not is_instance_valid(c) or c.has_meta("steps"):
+		return
+	c.set_meta("steps", true)
+	c.stepped.connect(func(power: float): _char_step(c, power))
+
+
+func _char_step(c: Node, power: float) -> void:
+	if not is_instance_valid(c) or main == null:
+		return
+	if c == player.get("character"):
+		_player_step(power)
+		return
+	var cp: Vector3 = (c as Node3D).global_position
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or cam.global_position.distance_to(cp) > 20.0 or not (c as Node3D).is_visible_in_tree():
+		return
+	var surf := _surface_at(cp, null)
+	if main.water and not is_nan(main.water.surface_at(cp + Vector3.UP * 0.1, 1.5)):
+		surf = "water"
+	var a: AudioStreamPlayer3D = _npc_shots[_npc_i]
+	_npc_i = (_npc_i + 1) % _npc_shots.size()
+	a.stream = _stream("step_%s_%d" % [surf, randi() % 3 + 1])
+	a.global_position = cp
+	a.volume_db = linear_to_db(maxf(0.0001, STEP_VOL[surf] * power * 0.75))
+	a.pitch_scale = randf_range(0.92, 1.12)
+	a.play()
+	npc_steps += 1
 
 
 func _hook_buttons(root: Node) -> void:
@@ -312,30 +362,36 @@ func _steps(delta: float) -> void:
 		_play_step(1.4)
 		_fall_v = 0.0
 	_fall_v = 0.0
-	var flat := Vector2(v.x, v.z).length()
-	if flat < 0.4:
-		_stride = 0.0
+	_stride = 0.0
+
+
+## the player's feet (from the walk animation): not while swimming or in the air
+func _player_step(power: float) -> void:
+	if player.swimming or not player.is_on_floor():
 		return
-	var run: bool = flat > player.walk_speed + 0.5
-	var stride: float = (1.05 if run else 0.72) * clampf(player._height / 1.6, 0.6, 1.3)
-	_stride += flat * delta
-	if _stride >= stride:
-		_stride = 0.0
-		_play_step(1.15 if run else 0.85)
+	if Vector2(player.velocity.x, player.velocity.z).length() < 0.4:
+		return
+	_play_step(power * 1.1)
 
 
 func _play_step(power: float) -> void:
 	var surf := "water" if player.wading else _surface()
 	last_surface = surf
-	var vol: float = {"grass": 0.5, "tar": 0.55, "floor": 0.6, "wood": 0.65, "water": 0.75}[surf] * power
+	var vol: float = STEP_VOL[surf] * power
 	shot("step_%s_%d" % [surf, randi() % 3 + 1], vol, randf_range(0.9, 1.1))
 
 
 ## what is underfoot: indoors = floor (or wood if it looks like wood); outdoors from the colour of what we stand on
 func _surface() -> String:
-	var space: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
-	var p: Vector3 = player.global_position
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.3, p + Vector3.DOWN * 0.6, 1, [player.get_rid()])
+	return _surface_at(player.global_position, player, indoor > 0.5)
+
+
+## what is underfoot at p: grass, sand, tar (roads), concrete (pavements, plazas), floor (indoors), wood,
+## or puddle (a hard surface outdoors while the ground is wet)
+func _surface_at(p: Vector3, who: Node, inside := false) -> String:
+	var space: PhysicsDirectSpaceState3D = get_viewport().get_world_3d().direct_space_state
+	var ex: Array = [who.get_rid()] if who is CollisionObject3D else []
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.3, p + Vector3.DOWN * 0.6, 1, ex)
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
 		return "grass"
@@ -345,8 +401,17 @@ func _surface() -> String:
 	if kind == "":
 		kind = _classify(col)
 		_surf_cache[key] = kind
-	if indoor > 0.5 and kind == "grass":
+	# Samfya Beach: the sand strip along the sea (web parkfield.js: BEACH_W = 22 m)
+	var sd := p.x - (276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0))
+	if not inside and sd > -27.0 and kind in ["grass", "floor"]:
+		kind = "sand"
+	if inside and kind in ["grass", "sand"]:
 		kind = "floor"
+	if not inside and kind == "floor":
+		kind = "concrete"
+	var wet: float = main.weather.wet if main.weather else 0.0
+	if not inside and wet > 0.35 and kind in ["tar", "concrete"] and randf() < 0.25 + wet * 0.5:
+		kind = "puddle"
 	return kind
 
 

@@ -69,7 +69,45 @@ var _fps_n := 0
 var _watch := 0.0
 
 
+## G11: the renderer is chosen before the game starts, so it lives in its own small file that Godot reads at start
+## (project.godot application/config/project_settings_override). If a Forward+ start never got as far as playing
+## (a driver that hangs or crashes), the next start goes back to Compatibility by itself.
+const RENDER_FILE := "user://renderer.cfg"
+const RENDER_PENDING := "user://renderer_pending"
+
+
+func set_renderer(r: String) -> void:
+	renderer = r
+	save()
+	var cf := ConfigFile.new()
+	cf.set_value("rendering", "renderer/rendering_method", r)
+	cf.save(RENDER_FILE)
+
+
+## called once the game has run for a while (main.gd): this renderer works here
+func renderer_ok() -> void:
+	if FileAccess.file_exists(RENDER_PENDING):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(RENDER_PENDING))
+
+
+func _renderer_guard() -> void:
+	var now := RenderingServer.get_current_rendering_method()
+	if now != "forward_plus" or DisplayServer.get_name() == "headless":
+		return
+	if FileAccess.file_exists(RENDER_PENDING):
+		push_warning("Forward+ did not start properly last time: back to Compatibility")
+		renderer_ok()
+		set_renderer("gl_compatibility")
+		OS.set_restart_on_exit(true, OS.get_cmdline_args())
+		get_tree().quit.call_deferred()
+		return
+	var f := FileAccess.open(RENDER_PENDING, FileAccess.WRITE)
+	if f:
+		f.store_string(Time.get_datetime_string_from_system())
+
+
 func _ready() -> void:
+	_renderer_guard()
 	var cf := ConfigFile.new()
 	if cf.load(FILE) == OK and int(cf.get_value("q", "v", 1)) >= VERSION:
 		for k in KEYS:

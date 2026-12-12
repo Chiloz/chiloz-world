@@ -319,6 +319,7 @@ func _build_choice(root: Control) -> void:
 var _panel: PanelContainer
 var _preset_btns := {}
 var _rows := {}
+var _atmos_rows: Array = []     # G11: keys of the Atmosphere card
 
 
 func toggle_settings() -> void:
@@ -392,6 +393,7 @@ func _build_settings(root: Control) -> void:
 	fps.item_selected.connect(func(i): Settings.set_value("max_fps", [30, 60, 0][i]); _refresh())
 	_rows["max_fps"] = fps
 	v.add_child(_labeled("Frame limit", fps))
+	_build_atmos(v)
 	var snd := Label.new()
 	snd.text = "Sound"
 	snd.add_theme_font_size_override("font_size", 17)
@@ -443,6 +445,59 @@ func _build_settings(root: Control) -> void:
 	close.custom_minimum_size = Vector2(0, 36)
 	close.pressed.connect(toggle_settings)
 	v.add_child(close)
+
+
+## G11: Atmosphere card. Every sky / weather / water / lighting effect can be switched off for weaker machines.
+func _build_atmos(v: Control) -> void:
+	var h := Label.new()
+	h.text = "Atmosphere"
+	h.add_theme_font_size_override("font_size", 17)
+	h.add_theme_color_override("font_color", GOLD)
+	v.add_child(h)
+	_opt(v, "clouds", "Clouds", ["Off", "Simple", "Detailed"])
+	_opt(v, "water_q", "Water", ["Simple", "Good", "Best"])
+	_opt(v, "rain_fx", "Rain drops", ["Off", "Light", "Full"])
+	_check(v, "weather", "Weather changes (off = always clear)")
+	_check(v, "lightning", "Lightning in storms")
+	_check(v, "splashes", "Rain splashes and ripples")
+	_check(v, "wet", "Wet, shiny ground in the rain")
+	_check(v, "wind_fx", "Trees sway in the wind")
+	_check(v, "stars", "Stars and the Milky Way")
+	_check(v, "sky_reflect", "Sky reflections")
+	_check(v, "glow", "Glow (sun, lamps, lightning)")
+	_check(v, "fog_fx", "Dawn, dusk and storm haze")
+	_check(v, "moon_shadows", "Moonlight shadows")
+	_check(v, "under_fx", "Light rays and caustics under water")
+	var r := OptionButton.new()
+	r.add_item("Compatibility (runs everywhere)")
+	r.add_item("Forward+ (SSAO, volumetric fog)")
+	r.item_selected.connect(func(i):
+		Settings.set_renderer("forward_plus" if i == 1 else "gl_compatibility")
+		toast("Renderer changes when you restart Chiloz World.", 4.0)
+		_refresh())
+	_rows["renderer"] = r
+	v.add_child(_labeled("Renderer", r))
+	_check(v, "ssao", "Ambient occlusion (Forward+)")
+	_check(v, "volfog", "Volumetric fog (Forward+)")
+
+
+func _opt(v: Control, key: String, label: String, items: Array) -> void:
+	var o := OptionButton.new()
+	for t in items:
+		o.add_item(t)
+	o.item_selected.connect(func(i): Settings.set_value(key, i); _refresh())
+	_rows[key] = o
+	_atmos_rows.append(key)
+	v.add_child(_labeled(label, o))
+
+
+func _check(v: Control, key: String, label: String) -> void:
+	var c := CheckBox.new()
+	c.text = label
+	c.toggled.connect(func(on): Settings.set_value(key, on); _refresh())
+	_rows[key] = c
+	_atmos_rows.append(key)
+	v.add_child(c)
 
 
 func _slider(parent: Control, key: String, label: String, lo: float, hi: float, step: float, fmt: Callable, sound := false) -> void:
@@ -528,6 +583,15 @@ func _refresh() -> void:
 	_rows.shadows.select(Settings.shadows)
 	_rows.max_fps.select({30: 0, 60: 1, 0: 2}.get(Settings.max_fps, 1))
 	_rows.show_fps.set_pressed_no_signal(Settings.show_fps)
+	for k in _atmos_rows:
+		if _rows[k] is OptionButton:
+			(_rows[k] as OptionButton).select(int(Settings.get(k)))
+		else:
+			(_rows[k] as CheckBox).set_pressed_no_signal(bool(Settings.get(k)))
+	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	(_rows.renderer as OptionButton).select(1 if Settings.renderer == "forward_plus" else 0)
+	(_rows.ssao as CheckBox).disabled = not fplus
+	(_rows.volfog as CheckBox).disabled = not fplus
 
 
 func _process(delta: float) -> void:

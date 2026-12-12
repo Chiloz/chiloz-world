@@ -232,30 +232,41 @@ func _process(delta: float) -> void:
 ## keeps swimmers safe: out of the ground, and inside the world at sea
 func _safety(delta: float) -> void:
 	var pl: Node = main.player
-	if pl == null or not pl.get("swimming"):
-		_stuck = 0.0
+	if pl == null:
 		return
 	var p: Vector3 = pl.global_position
-	# under the ground? a ray straight up hits the back of the ground before it reaches any water surface
-	var space := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.2, p + Vector3.UP * 60.0, 1, [pl.get_rid()])
-	q.hit_back_faces = true
-	var hit := space.intersect_ray(q)
-	var wy: float = pl.water_y
-	var buried: bool = not hit.is_empty() and (is_nan(wy) or hit.position.y < wy - 0.3) and (hit.normal as Vector3).y < -0.2
-	_stuck = (_stuck + delta) if buried else 0.0
+	var swimming: bool = pl.get("swimming")
+	var falling: bool = not pl.is_on_floor() and pl.velocity.y < -1.0
+	# under the ground? (swimming or falling) there is ground above you and nothing at all below you
+	if swimming or falling:
+		var space := get_world_3d().direct_space_state
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.2, p + Vector3.UP * 60.0, 1, [pl.get_rid()])
+		q.hit_back_faces = true
+		var hit := space.intersect_ray(q)
+		var buried := false
+		if not hit.is_empty():
+			var qd := PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 30.0, 1, [pl.get_rid()])
+			qd.hit_back_faces = true
+			buried = space.intersect_ray(qd).is_empty()
+		_stuck = (_stuck + delta) if buried else 0.0
+	else:
+		_stuck = 0.0
 	if _stuck > 1.2:
 		_stuck = 0.0
+		rescues += 1
 		var best := Vector3.INF
 		for kind in shore:
 			var at := nearest(kind, p)
 			if at != Vector3.INF and (best == Vector3.INF or at.distance_to(p) < best.distance_to(p)):
 				best = at
-		if best != Vector3.INF:
-			rescues += 1
-			pl.teleport(best, pl.yaw)
-			if main.hud:
-				main.hud.toast("You swam somewhere you could not get out of. Back to the shore!", 3.0)
+		var safe: Vector3 = pl.get("_last_safe")
+		if best == Vector3.INF or (best.distance_to(p) > 60.0 and safe != Vector3.ZERO):
+			best = safe
+		pl.teleport(best, pl.yaw)
+		if main.hud:
+			main.hud.toast("You slipped under the ground. Back to safe ground!", 3.0)
+	if not swimming:
+		return
 	# the soft edge at sea: a current pushes you back toward the beach
 	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
 	var out := p.x - sx - BOUNDARY
