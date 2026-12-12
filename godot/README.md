@@ -33,6 +33,16 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
 
+## Loading screen (0.9.1, start of G8)
+`scenes/main.tscn` is now the loading screen (`scripts/ui/loader.gd`, art in `ui/loader/` copied from `public/loader/`); the
+game itself moved to `scenes/game.tscn`. The loader paints the artwork at once, loads the game on a background thread with
+REAL progress (load 0-75 %, building the world 75-85 %, the game setting up water/lamps/animals/sound 85-100 %), keeps
+covering it until the first real picture is ready, then fades into KOPALA. Same look as the web loader: drifting scenery,
+sun glow, sparkling sea, seagulls, the airship with its thruster, floating motes, the logo dropping in with a shine sweep,
+"Play • Explore • Connect", the glowing bar, tips every 5 s, version in the corner. It shipped as patch 0.9.1 (a patch can
+replace main.tscn; it could not change the main-scene setting). `--loadershot=/tmp/x.png --loaderat=64` saves a picture.
+![loading screen](docs/g8_loader.png)
+
 ## Downloads and updates (0.9, phase G7)
 People get the app from **https://chiloz-world.web.app/download** (`public/download.html`): it picks the right button for the
 device (Windows, Linux, Android; iPhone/Mac go to the browser game), shows sizes and what's new, and needs no redeploy for a
