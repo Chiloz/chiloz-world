@@ -1,5 +1,23 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-19 (night): SKY, CLOUDS, ISLAND WATER, SEA LIFE, SHIP. Read godot/README.md "Sky, clouds, island water, sea life, ship"
+Josaphat (chat) sent Airie's clouds as cloud_fix_pack.zip (9 fixed GLBs with 3 LODs, a shader, Cloud/CloudField scenes) and
+asked: time switcher back (admins only once live), beautiful clouds, the island's fake water fixed, the island IN the clouds
+(surrounded, may move it up), sharks and fish in the ocean, the ship keeps going when you let go of the wheel unless the wind
+pushes it, brakes.
+- New: scripts/ui/timepanel.gd (F2, OPEN_TO_ALL = true for testing -> false when live = owner accounts only),
+  scripts/atmos/cloudbanks.gd + shaders/cloudmesh.gdshader + world/clouds/*.glb, scripts/sea/isle_water.gd +
+  shaders/isle_stream.gdshader, tools/sky_test.gd (--skytest / --skydemo), incoming/clouds/ (the pack as sent),
+  tools/godot/fix_clouds.py.
+- Changed: main.gd (clock_local/clock_speed, clouds node, brake=B, time_panel=F2, test hooks), hud.gd (time button + panel,
+  "3D clouds" switch), settings.gd (cloud_banks, off on Low), skyisles.gd (SLOTS +120 m, isle_water.dress, no shadows on
+  water/mist), sealife.gd (open-sea schools, leapers, fin sharks, escort sharks), ship.gd (momentum, wind drift, brakes,
+  anchor), opensea.gd ("Drop anchor", anchor when you leave the ship), waterfall.gdshader (end_y/end_fade fray, default off).
+- Sandbox note: the updater had staged 0.10.4 into this machine's user://patches during a screenshot run and Boot mounted it
+  over the new scripts; moved aside. Run tests/demos with --noupdate.
+- Tests: skytest 36/36, seatest 44/44, isletest 42/42, g7atmos 85/85, g6 32/32, g4 35/35, g5 42/42 (mock). Screenshots
+  checked (Compatibility, xvfb): bank, approach, stream, fall, sky. Not checked: real fps with the banks on his laptop.
+
 ## 2026-12-19 (evening): SKY ISLE LIFE + NEW INTERFACE (not released). Read godot/README.md "Sky isle life + new interface"
 Josaphat (chat) uploaded 6 Kenney packs (all CC0): Mini Characters, Cube Pets, Platformer Kit, Mini Arena, UI Pack,
 Retro Textures (Liminal). Asked: mini people as residents on the floating islands, the UI pack for a properly arranged

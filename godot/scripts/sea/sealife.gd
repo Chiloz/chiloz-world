@@ -3,6 +3,14 @@ extends Node3D
 ##
 ## * Fish schools over the reef (three kinds), mantas gliding over the reef base, two sharks circling the deep,
 ##   a whale cruising the open sea (it comes up to breathe), and a pod of dolphins that races your ship's bow.
+## * 2026-12-19 (night, Josaphat: "in the ocean I need to see some sharks and fish"): the sea is full now, and you can
+##   SEE it from the ship, not only down at the reef:
+##     - open-sea fish schools near the surface (1-4 m down) on a 150 m grid all over the open sea, so wherever you
+##       sail there are schools under and around you (the same schools in the same places every time);
+##     - fish that leap out of the water near you every few seconds;
+##     - sharks cruising just under the surface with their dorsal fins cutting the water (six patrols across the
+##       open sea + two under every sky isle's rope buoy), and two that come to circle your ship once she is far out;
+##     - the old reef schools, mantas, deep sharks, the whale and the dolphins stay.
 ## * Everything is only made when you are near it (and freed when you leave), so it costs nothing on land.
 ## * Settings -> Atmosphere -> "Sea life" (sea_life) switches it all off.
 
@@ -42,15 +50,114 @@ func setup(m: Node, p: Node3D, s: Node) -> void:
 	groups.append({"kind": "whale", "n": 1, "center": Vector3(1500.0, -8.0, 300.0), "radius": 420.0, "speed": 5.0, "near": 900.0, "breathe": true})
 	# dolphins: they find your ship once it is under way out at sea
 	groups.append({"kind": "dolphin", "n": 4, "center": Vector3.INF, "radius": 0.0, "speed": 0.0, "near": 0.0, "pod": true})
+	# sharks cruising at the surface (fins out) across the open sea, and two under every sky isle's rope
+	var patrols := [Vector3(700, 0, -380), Vector3(1100, 0, 520), Vector3(1500, 0, -900), Vector3(2300, 0, 300), Vector3(2900, 0, -600), Vector3(1700, 0, 1300)]
+	for c in patrols:
+		groups.append({"kind": "shark", "n": 2, "center": c + Vector3(0, FIN_Y, 0), "radius": 34.0, "speed": 3.2, "near": 240.0, "fin": true})
+	if sea.get("isles") and sea.isles:
+		for isle in sea.isles.isles:
+			var b: Vector3 = isle.pos
+			groups.append({"kind": "shark", "n": 2, "center": Vector3(b.x + 6.0, FIN_Y, b.z + 4.0), "radius": 26.0, "speed": 2.8, "near": 240.0, "fin": true})
+	# two that come to circle your ship far out at sea
+	groups.append({"kind": "shark", "n": 2, "center": Vector3.INF, "radius": 22.0, "speed": 3.0, "near": 0.0, "escort": true})
 	for g in groups:
 		g.items = []
 	Settings.changed.connect(_apply)
+
+
+const FIN_Y := -0.95             # a shark's body this deep: its dorsal fin cuts the surface (sea at -0.32)
+const SCHOOL_CELL := 150.0
+const SCHOOL_R := 260.0
+var _schools := {}               # open-sea grid cell -> group
+var _leap: Array = []            # [{node, from, to, t, dur}]
+var _leap_t := 2.0
+var leaps := 0                   # tests
+
+
+func _hash(a: int, b: int, c: int) -> float:
+	var h := (a * 73856093) ^ (b * 19349663) ^ (c * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	return float((h ^ (h >> 16)) & 0xffff) / 65535.0
+
+
+## open water (deep enough, past the surf) at p?
+func _open_sea(p: Vector3) -> bool:
+	return p.x - sea.sea_x(p.z) > 140.0 and p.x < 4300.0 and absf(p.z) < 3000.0
+
+
+## open-sea fish schools: a grid of schools near the surface around the camera (made and freed as you move)
+func _update_schools(at: Vector3) -> void:
+	var ci := int(floor(at.x / SCHOOL_CELL))
+	var cj := int(floor(at.z / SCHOOL_CELL))
+	var reach := int(ceil(SCHOOL_R / SCHOOL_CELL))
+	var want := {}
+	if at.y < 60.0:                       # not from up on a sky isle
+		for i in range(ci - reach, ci + reach + 1):
+			for j in range(cj - reach, cj + reach + 1):
+				if _hash(i, j, 1) > 0.62:      # ~4 in 10 cells have a school
+					continue
+				var c := Vector3((i + _hash(i, j, 2)) * SCHOOL_CELL, 0.0, (j + _hash(i, j, 3)) * SCHOOL_CELL)
+				if not _open_sea(c) or Vector2(c.x - at.x, c.z - at.z).length() > SCHOOL_R:
+					continue
+				want["%d,%d" % [i, j]] = c
+	for k in _schools.keys():
+		if not want.has(k):
+			_clear(_schools[k])
+			_schools.erase(k)
+	for k in want:
+		if _schools.has(k):
+			continue
+		var c: Vector3 = want[k]
+		var h := _hash(int(c.x), int(c.z), 4)
+		c.y = -1.6 - h * 2.6
+		var g := {"kind": ["fish1", "fish2", "fish3"][int(h * 3.0) % 3], "n": 8 + int(h * 6.0), "center": c,
+			"radius": 6.0 + h * 8.0, "speed": 1.8 + h, "near": 0.0, "school": true, "items": []}
+		for i in int(g.n):
+			var n := _spawn(String(g.kind))
+			g.items.append({"node": n, "ph": randf() * TAU, "off": Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)), "y": 0.0, "lag": 0.0})
+			n.global_position = _where(g, g.items[-1], Time.get_ticks_msec() / 1000.0)
+		_schools[k] = g
+
+
+## now and then a fish leaps out of the water near you (only on the open sea, in daylight and moonlight alike)
+func _update_leaps(delta: float, at: Vector3) -> void:
+	for e in _leap.duplicate():
+		e.t += delta
+		var k: float = e.t / e.dur
+		var n: Node3D = e.node
+		if k >= 1.0:
+			n.queue_free()
+			alive -= 1
+			_leap.erase(e)
+			continue
+		var p: Vector3 = (e.from as Vector3).lerp(e.to, k)
+		p.y = -0.6 + sin(k * PI) * float(e.h)
+		var nxt: Vector3 = (e.from as Vector3).lerp(e.to, minf(k + 0.03, 1.0))
+		nxt.y = -0.6 + sin(minf(k + 0.03, 1.0) * PI) * float(e.h)
+		n.global_position = p
+		if p.distance_to(nxt) > 0.001:
+			n.look_at(nxt, Vector3.UP, true)
+	_leap_t -= delta
+	if _leap_t > 0.0 or at.y > 40.0 or not _open_sea(at) or _leap.size() >= 3:
+		return
+	_leap_t = randf_range(1.5, 4.5)
+	var a := randf() * TAU
+	var r := randf_range(9.0, 38.0)
+	var from := Vector3(at.x + cos(a) * r, -0.6, at.z + sin(a) * r)
+	var dir := Vector3(cos(a + PI * 0.5), 0, sin(a + PI * 0.5)) * (1.0 if randf() < 0.5 else -1.0)
+	var n := _spawn(["fish1", "fish2", "fish3"][randi() % 3])
+	n.scale = Vector3.ONE * 1.6
+	_leap.append({"node": n, "from": from, "to": from + dir * randf_range(2.5, 5.0), "t": 0.0, "dur": randf_range(0.7, 1.1), "h": randf_range(0.8, 1.7)})
+	leaps += 1
 
 
 func _apply() -> void:
 	if not Settings.sea_life:
 		for g in groups:
 			_clear(g)
+		for k in _schools:
+			_clear(_schools[k])
+		_schools.clear()
 
 
 func _scene(kind: String) -> PackedScene:
@@ -101,6 +208,9 @@ func _process(delta: float) -> void:
 			if g.get("pod", false):
 				var ship: Node3D = sea.ship
 				on = ship != null and ship.speed > 3.0 and ship.global_position.x - sea.sea_x(ship.global_position.z) > 120.0 and at.distance_to(ship.global_position) < 200.0
+			elif g.get("escort", false):
+				var ship2: Node3D = sea.ship
+				on = ship2 != null and ship2.global_position.x - sea.sea_x(ship2.global_position.z) > 450.0 and at.distance_to(ship2.global_position) < 200.0
 			else:
 				on = Vector2(at.x - g.center.x, at.z - g.center.z).length() < float(g.near) + float(g.radius)
 			if on and g.items.is_empty():
@@ -112,8 +222,11 @@ func _process(delta: float) -> void:
 			elif not on and not g.items.is_empty():
 				if not g.get("pod", false) or randf() < 0.5:      # dolphins linger a moment after the ship stops
 					_clear(g)
+	if _t >= 0.99:
+		_update_schools(at)
+	_update_leaps(delta, at)
 	var t := Time.get_ticks_msec() / 1000.0
-	for g in groups:
+	for g in groups + _schools.values():
 		for it in g.items:
 			var n: Node3D = it.node
 			var p := _where(g, it, t)
@@ -138,6 +251,12 @@ func _where(g: Dictionary, it: Dictionary, t: float) -> Vector3:
 		var q: Vector3 = ship.global_position + f * (15.0 + float(it.lag) * 2.5 + sin(t * 0.6 + ph) * 2.0) + side * lane
 		q.y = -0.323 + jump - 0.8
 		return q
+	if g.get("escort", false):
+		var sh: Node3D = sea.ship
+		var a2 := t * float(g.speed) / float(g.radius) + ph
+		var q2: Vector3 = sh.global_position + Vector3(cos(a2) * g.radius, 0.0, sin(a2) * g.radius)
+		q2.y = FIN_Y + sin(t * 0.4 + ph) * 0.15
+		return q2
 	var c: Vector3 = g.center
 	var r: float = g.radius
 	var w: float = float(g.speed) / maxf(r, 1.0)
@@ -147,6 +266,8 @@ func _where(g: Dictionary, it: Dictionary, t: float) -> Vector3:
 		p += Vector3(it.off) * 2.2 + Vector3(sin(t * 1.3 + ph) * 0.6, sin(t * 0.9 + ph) * 0.4, cos(t * 1.1 + ph) * 0.6)
 	elif g.get("breathe", false):
 		p.y = -9.0 + maxf(0.0, sin(t * 0.08 + ph)) * 8.6      # now and then the whale comes up for air
+	elif g.get("fin", false):
+		p.y = FIN_Y + sin(t * 0.4 + ph) * 0.15           # the fin stays just out of the water
 	else:
 		p.y += sin(t * 0.3 + ph) * 3.0
 	return p

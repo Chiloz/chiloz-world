@@ -13,6 +13,8 @@ uniform vec2 flow = vec2(0.0, 1.0);    // horizontal direction the water runs be
 uniform float base_y = 0.6;            // the pool surface it falls into
 uniform float speed = 7.0;             // m/s down a steep face
 uniform float wobble = 0.12;           // how much the sheet ripples (m)
+uniform float end_y = -100000.0;       // 2026-12-19 sky isles: a fall that ends in mid-air frays out into mist above this height
+uniform float end_fade = 10.0;         // ... over this many metres
 
 varying vec3 wpos;
 varying float steep;
@@ -57,4 +59,8 @@ void fragment() {
 	vec3 c = mix(water, vec3(0.93, 0.97, 1.0), foam) * lit + vec3(glint * 0.6);
 	ALBEDO = c;
 	ALPHA = clamp(max(body, foam * 0.95), 0.0, 0.96);
+	// a fall pouring off a sky isle frays into spray and mist instead of stopping at an edge
+	float fray = smoothstep(end_y, end_y + end_fade, wpos.y + (n2(vec2(wpos.x * 0.9 + wpos.z * 0.7, wpos.y * 0.25 + TIME * 2.0)) - 0.5) * end_fade * 0.8);
+	ALPHA *= fray;
+	ALBEDO = mix(ALBEDO, vec3(0.92, 0.95, 0.97) * max(atm_sun_col.a, 0.15), (1.0 - fray) * 0.7);
 }

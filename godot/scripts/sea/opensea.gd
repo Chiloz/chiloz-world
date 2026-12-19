@@ -483,6 +483,8 @@ func best(p: Vector3) -> Dictionary:
 		var acts2: Array = []
 		if hd < 3.5:
 			acts2.append({"label": "Take the helm", "run": ship.take_helm})
+		if not ship.anchored and not ship.at_home(10.0):
+			acts2.append({"label": "Drop anchor", "run": ship.drop_anchor})
 		var near_pier: bool = Vector2(ship.global_position.x - pier_end.x, ship.global_position.z - pier_end.z).length() < 30.0
 		if near_pier:
 			acts2.append({"label": "Go ashore", "run": _ashore})
@@ -517,12 +519,16 @@ func _board_helm() -> void:
 
 
 func _ashore() -> void:
+	ship.anchored = true
+	ship.sails = 0.0
 	_fade(func():
 		player.teleport(pier_end + Vector3(-2.0, 0.4, 0.0), -PI * 0.5, true)
 		main.hud.toast("Back on Samfya Pier.", 2.0))
 
 
 func _dive_off() -> void:
+	ship.anchored = true          # nobody aboard: she waits for you instead of sailing off without you
+	ship.sails = 0.0
 	var side: Vector3 = Vector3(ship.forward().z, 0, -ship.forward().x)
 	player.global_position = ship.global_position + side * 7.0
 	player.global_position.y = SEA_Y - 0.4

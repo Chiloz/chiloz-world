@@ -22,6 +22,8 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 | Hold **T** = fast time (watch sunset/night), **F1** hides the HUD | |
 | **M** or the yellow **TRAVEL** button (top right) opens the Travel popup | **TRAVEL** button |
 | **Esc** closes any open panel | the round **×** |
+| **F2** or the sun-and-cloud button (top bar) = TIME & WEATHER switcher (testing; admins only once live) | the same button |
+| At the ship's wheel: **W/S** sails, **A/D** turn, **Space** or **B** brake, **E** let go (she keeps going) | joystick, hold **BRAKE** |
 
 ## What is in this build
 - **The whole world from the web game**, same coordinates: KOPALA City (JOKACHI Tower, FIN TOWER, 15 buildings, billboards),
@@ -34,7 +36,35 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, a Travel popup for every district, toasts, touch joystick on phones.
 
-## Sky isle life + new interface (2026-12-19, not released yet)
+## Sky, clouds, island water, sea life, ship (2026-12-19 night)
+Josaphat's list (chat, with Airie's 9 clouds as `cloud_fix_pack.zip`): bring the time switcher back, beautiful clouds, the
+island's water is fake, the island must be IN the clouds, sharks and fish in the ocean, the ship keeps going when you let go
+of the wheel (only the wind changes that), brakes.
+- **TIME & WEATHER** (`scripts/ui/timepanel.gd`, F2 / top-bar button): hour slider, Dawn/Morning/Noon/Golden hour/Sunset/
+  Dusk/Night/Midnight, Pause/1x/10x/60x, Auto/Clear/Cloudy/Rain/Storm, "Back to the world clock". Online it only changes
+  your own screen (`main.clock_local`, `main.clock_speed`). **Going live:** set `OPEN_TO_ALL := false` in timepanel.gd and
+  only the owner accounts (`Net.user.owner`, the verified owner emails) see it.
+- **3D clouds** (`scripts/atmos/cloudbanks.gd`, `shaders/cloudmesh.gdshader`, models `world/clouds/*.glb` from the fix pack,
+  imported without generated LODs/shadow meshes because they carry their own 3 LODs): sky clouds on a 600 m grid that moves
+  with the wind (count follows the weather), and a cloud bank around every sky isle (16 towering clouds around it, 14 flat
+  ones below it, 7 wisps at its height, slowly turning). Lit by the real sun/moon/weather (atmos globals), own haze, fluffy
+  dithered edges, fades when the camera flies into one. Switch: Settings > Atmosphere > "3D clouds" (`cloud_banks`, off on Low).
+  The pack's own Cloud.gd/CloudField.gd/cloud.gdshader and the fixer are kept in `incoming/clouds/` (fixer also in
+  `tools/godot/fix_clouds.py`).
+- **Sky isles raised 120 m** (SLOTS now 300-400 m up) so each hangs inside its bank.
+- **Island water** (`scripts/sea/isle_water.gd`, `shaders/isle_stream.gdshader`): streams get a flow map (downhill + toward
+  the falls, in UV2), refraction, depth colour, sky reflections, bank foam, rapids, rain rings; falls use the world's
+  waterfall shader and fray into mist in mid-air (`waterfall.gdshader` new `end_y`/`end_fade`, default off). Works for any
+  island whose meshes are named *water*/*stream*/*fall*.
+- **Sea life** (`sealife.gd`): open-sea fish schools 1.6-4 m down on a 150 m grid, fish leaping near you, 6 shark patrols
+  with fins out, 2 sharks under every sky-isle buoy, 2 that circle your ship 450 m+ out.
+- **Ship** (`ship.gd`): letting go keeps sails, speed and course; wind adds/removes way and drifts her (head wind pushes
+  back, cross wind sideways); Space/B (phone BRAKE) brakes without dropping sails; "Drop anchor" on deck; leaving the ship
+  (ashore / diving off) anchors her so she doesn't sail off without you.
+- Test: `--skytest` (36 checks). Screenshots: `--skydemo=sky|approach|bank|top|stream|fall|sharks|time [--hour=h]
+  [--weather=clear|cloudy|rain|storm] --shot=x.png --shotframes=999999`; pass `--noupdate` so a staged patch isn't mounted.
+
+## Sky isle life + new interface (2026-12-19, released as 0.10.4)
 Josaphat's Kenney packs (all **CC0**, credits in `kenney/LICENSE.md`) put to work. Test `--isletest` (42/42), screenshots
 `docs/ui/`.
 

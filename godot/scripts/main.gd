@@ -13,6 +13,8 @@ const DAY_MINUTES := 24.0            # one game day = 24 real minutes (T speeds 
 
 var hour := 10.0
 var time_scale := 1.0
+var clock_local := false     # 2026-12-19: the TIME & WEATHER switcher took over the clock on this screen (scripts/ui/timepanel.gd)
+var clock_speed := 1.0      # its speed (0 = paused)
 var spots := {}
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
@@ -34,6 +36,7 @@ var _char_t := 0.0
 var falls: Node3D         # play-test 1: flowing waterfall, foam ring, mist, spray (scripts/atmos/waterfall.gd)
 var beach: Node3D         # play-test 1: wide sandy Samfya Beach, wet sand, footprints (scripts/atmos/beach.gd)
 var sea: Node3D           # 2026-12-19: the open sea, Samfya Pier, the ship, floating islands, sea life (scripts/sea/)
+var clouds: Node3D        # 2026-12-19 (night): 3D clouds in the sky and around the sky isles (scripts/atmos/cloudbanks.gd)
 var swimfx: Node3D        # play-test 1: splashes, ripples, wake, drips (scripts/atmos/swimfx.gd)
 var water: Node3D         # G6: water surfaces, swimming, the view under water (scripts/life/water.gd)
 var sound: Node           # G6: ambience, footsteps, splashes, interface sounds (scripts/sound/sound.gd)
@@ -59,6 +62,8 @@ func _enter_tree() -> void:
 	_bind("run_toggle", [KEY_CAPSLOCK])
 	_bind("interact", [KEY_E])
 	_bind("fast_time", [KEY_T])
+	_bind("brake", [KEY_B])
+	_bind("time_panel", [KEY_F2])
 	_bind("map", [KEY_M])
 	_bind("toggle_hud", [KEY_F1])
 	_bind("bag", [KEY_TAB])
@@ -196,6 +201,9 @@ func _physics_process(_delta: float) -> void:
 			sea.name = "OpenSea"
 			add_child(sea)
 			sea.setup(self, player)
+			clouds = preload("res://scripts/atmos/cloudbanks.gd").new()
+			add_child(clouds)
+			clouds.setup(self)
 			_villa_sign()
 			residents.setup(self, player)
 			tower.setup(self, player)
@@ -211,7 +219,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -243,6 +251,13 @@ func _physics_process(_delta: float) -> void:
 					ts.demo(self, String(_args.seademo))
 				else:
 					ts.run(self)
+			if _args.has("skytest") or _args.has("skydemo"):      # 2026-12-19 night: clouds, time switcher, isle water, sea life, ship (tools/sky_test.gd)
+				var tk: Node = preload("res://tools/sky_test.gd").new()
+				add_child(tk)
+				if _args.has("skydemo"):
+					tk.demo(self, String(_args.skydemo))
+				else:
+					tk.run(self)
 			if _args.has("isletest") or _args.has("isledemo"):    # 2026-12-19 UI update: sky isle life + HUD (tools/isle_test.gd)
 				var ti: Node = preload("res://tools/isle_test.gd").new()
 				add_child(ti)
@@ -470,11 +485,11 @@ func _process(delta: float) -> void:
 			hud.toast(msg, 5.0)
 	if _spawned:
 		_online_tick(delta)
-	if Net.online and not Net.profile.is_empty():
+	if Net.online and not Net.profile.is_empty() and not clock_local:
 		hour = Net.world_hour()             # online: one clock for everybody (the server's time, /world)
 	else:
 		var fast := Input.is_action_pressed("fast_time") and not typing()
-		var h := hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale)
+		var h := hour + delta * (24.0 / (DAY_MINUTES * 60.0)) * (40.0 if fast else time_scale * (clock_speed if clock_local else 1.0))
 		if h >= 24.0:
 			day += 1
 		hour = fmod(h, 24.0)
@@ -506,7 +521,7 @@ func _build_sky() -> void:
 
 ## the game clock in hours since its beginning (moon phases, seasons and the weather follow it)
 func game_hours() -> float:
-	if Net.online and not Net.profile.is_empty():
+	if Net.online and not Net.profile.is_empty() and not clock_local:
 		return Net.world_game_hours()
 	return day * 24.0 + hour
 

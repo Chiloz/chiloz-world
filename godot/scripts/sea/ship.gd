@@ -3,7 +3,10 @@ extends AnimatableBody3D
 ##
 ## * Walk to the end of the pier and press E "Board the ship" (or swim up to it: "Climb aboard").
 ## * On deck: E "Take the helm" at the wheel. Then W / S raise and lower the sails (on phones: joystick up / down),
-##   A / D turn, E lets go of the wheel (the ship stops and lies at anchor, you can walk the deck or dive off).
+##   A / D turn, Space / B (phones: hold BRAKE) brakes hard, E lets go of the wheel.
+## * 2026-12-19 (night): letting go of the wheel does NOT stop her. She keeps her heading and her speed (the rudder
+##   centres itself) and only the wind changes that: a wind from behind adds a little, a head wind slows her and
+##   pushes her back, a cross wind drifts her sideways. "Drop anchor" (on deck, or by leaving the ship) stops her.
 ##   Shift+E at the wheel: "Sail home" brings the ship back to its place at the pier.
 ## * It is an AnimatableBody3D, so people standing on deck ride along while it bobs on the waves.
 ## * It cannot sail into shallow water (it would run aground), past the land's end, or off the edge of the world.
@@ -37,6 +40,11 @@ var _hud: Label
 var _wheel: Node3D
 var _spring_len := 6.0
 var sailed := 0.0               # tests: metres sailed
+var anchored := true            # moored / at anchor: no sailing, no drift
+var braking := false
+var drift := Vector3.ZERO       # what the wind does to her (m/s, added to her own way)
+const BRAKE := 7.0              # m/s² taken off while the brake is held (sails stay as they are)
+const WIND_PUSH := 3.2          # m/s of sideways / backward drift in a full wind (weather.wind = 1)
 
 
 func setup(m: Node, p: CharacterBody3D, s: Node, at: Vector3, face: float) -> void:
@@ -161,6 +169,7 @@ func has_on_deck(p: Vector3) -> bool:
 
 
 func take_helm() -> void:
+	anchored = false
 	piloting = true
 	player.piloting = true
 	_spring_len = player.spring.spring_length
@@ -168,7 +177,8 @@ func take_helm() -> void:
 	player.pitch = -0.28
 	player.yaw = heading + PI
 	_hud.visible = true
-	main.hud.toast("At the helm: W / S sails up and down · A / D turn · E let go", 4.5)
+	main.hud.toast("At the helm: W / S sails · A / D turn · Space brake · E let go (she keeps going)", 4.5)
+	_brake_label(true)
 
 
 func leave_helm() -> void:
@@ -177,10 +187,27 @@ func leave_helm() -> void:
 	piloting = false
 	player.piloting = false
 	player.spring.spring_length = _spring_len
-	sails = 0.0
-	_hud.visible = false
+	_brake_label(false)
 	player.teleport(helm_spot() + Vector3(0, 0.3, 0), player.yaw, true)
-	main.hud.toast("You let go of the wheel. The ship lies at anchor.", 2.5)
+	if speed > 0.5 or sails > 0.02:
+		main.hud.toast("You let go of the wheel. She holds her course at %d km/h. \"Drop anchor\" on deck stops her." % int(round(speed * 3.6)), 3.5)
+	else:
+		main.hud.toast("You let go of the wheel.", 2.0)
+
+
+## stop her where she is (on deck, or when you leave the ship)
+func drop_anchor() -> void:
+	sails = 0.0
+	anchored = true
+	if main and main.hud:
+		main.hud.toast("⚓ Anchor down. She'll stop in a few metres.", 2.5)
+
+
+## the phone JUMP button turns into BRAKE at the wheel
+func _brake_label(on: bool) -> void:
+	var b = main.hud.get("_jump_b") if main and main.hud else null
+	if b is Button:
+		(b as Button).text = "BRAKE" if on else "JUMP"
 
 
 ## back to the pier (a fade): Shift+E at the wheel
@@ -190,6 +217,8 @@ func sail_home() -> void:
 		heading = home_heading
 		speed = 0.0
 		sails = 0.0
+		drift = Vector3.ZERO
+		anchored = not piloting
 		_place(0.0)
 		if piloting:
 			player.global_position = helm_spot()
@@ -204,6 +233,7 @@ func _physics_process(delta: float) -> void:
 	if main == null:
 		return
 	var steer := 0.0
+	braking = false
 	if piloting:
 		var typing: bool = main.typing() or get_viewport().gui_get_focus_owner() is LineEdit
 		var up: bool = Input.is_action_pressed("move_forward") or player.touch_move.y < -0.45
@@ -213,33 +243,71 @@ func _physics_process(delta: float) -> void:
 			steer = Input.get_axis("move_right", "move_left")
 			if absf(player.touch_move.x) > 0.2:
 				steer = -player.touch_move.x
-	var want := sails * MAX_SPEED
-	speed = move_toward(speed, want, (2.0 if want > speed else 3.5) * delta)
+			braking = Input.is_action_pressed("jump") or Input.is_action_pressed("brake") or player.touch_rise
+	# the wind (weather.gd): wind_dir is (x, z), wind 0..1
+	var wv := Vector3.ZERO
+	var w_amt := 0.0
+	if main.get("weather") and main.weather:
+		var wd: Vector2 = main.weather.wind_dir
+		w_amt = clampf(float(main.weather.wind), 0.0, 1.0)
+		wv = Vector3(wd.x, 0.0, wd.y)
+	var with_wind := forward().dot(wv)          # +1 wind from behind, -1 head wind
+	if anchored:
+		sails = 0.0
+	# her own way through the water: the sails, a bit more with the wind behind, less into it
+	var want := sails * MAX_SPEED * (1.0 + 0.18 * with_wind * w_amt)
+	if braking:
+		speed = move_toward(speed, 0.0, BRAKE * delta)
+	elif anchored:
+		speed = move_toward(speed, 0.0, 5.0 * delta)
+	else:
+		# momentum: she only gains way slowly and loses it even more slowly (water drag)
+		speed = move_toward(speed, want, (2.0 if want > speed else 0.9) * delta)
+	# the wind drift: across her and against her, never at anchor; brakes fight it too
+	var drift_want := Vector3.ZERO
+	if not anchored:
+		var across := wv - forward() * with_wind          # the part of the wind across the hull
+		drift_want = (across * 0.8 + forward() * minf(with_wind, 0.0) * 0.7) * WIND_PUSH * w_amt * (0.35 if braking else 1.0)
+		drift_want *= 0.5 + 0.5 * sails                   # more canvas up, more for the wind to push
+	drift = drift.lerp(drift_want, 1.0 - exp(-0.6 * delta))
 	_turn = lerpf(_turn, steer, 1.0 - exp(-3.0 * delta))
 	heading += _turn * TURN * clampf(speed / 6.0, 0.25, 1.0) * delta * (1.0 if speed > 0.3 or piloting else 0.0)
-	var next := _pos + forward() * speed * delta
+	var next := _pos + (forward() * speed + drift) * delta
 	var why := _blocked(next)
 	if why != "":
 		speed = 0.0
-		sails = minf(sails, 0.0)
+		drift = Vector3.ZERO
+		if not piloting:
+			sails = 0.0
 		_warn -= delta
-		if _warn <= 0.0 and main.hud:
+		if _warn <= 0.0 and main.hud and (piloting or player_aboard()):
 			_warn = 4.0
 			main.hud.toast(why, 3.0)
 	else:
 		sailed += _pos.distance_to(next)
 		_pos = next
 	_place(delta)
+	var aboard := player_aboard()
 	if piloting:
 		player.global_position = helm_spot()
 		player.body.rotation.y = heading + PI
 		player.velocity = Vector3.ZERO
+	_hud.visible = piloting or (aboard and (speed > 0.3 or drift.length() > 0.3))
+	if _hud.visible:
 		var dist: float = _pos.x - sea.sea_x(_pos.z)
 		var compass: String = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][int(round(fposmod(heading, TAU) / (TAU / 8.0))) % 8]     # +Z is north, +X east
-		_hud.text = "%s  ·  %d km/h  ·  heading %s  ·  %s" % [
-			"⚓ at anchor" if sails < 0.02 else "⛵ sails %d%%" % int(round(sails * 100.0)),
-			int(round(speed * 3.6)), compass,
-			("%.1f km from shore" % (dist / 1000.0)) if dist > 0.0 else "at the shore"]
+		var wind_txt := ""
+		if w_amt > 0.15:
+			wind_txt = "  ·  wind %s" % ("behind" if with_wind > 0.5 else ("ahead" if with_wind < -0.5 else "across"))
+		var state := "⚓ at anchor" if anchored else ("🛑 BRAKING" if braking else ("⛵ sails %d%%" % int(round(sails * 100.0)) if sails > 0.02 else "sails down, drifting"))
+		_hud.text = "%s  ·  %d km/h  ·  heading %s%s  ·  %s%s" % [
+			state, int(round((forward() * speed + drift).length() * 3.6)), compass, wind_txt,
+			("%.1f km from shore" % (dist / 1000.0)) if dist > 0.0 else "at the shore",
+			"" if piloting else "  ·  nobody at the wheel"]
+
+
+func player_aboard() -> bool:
+	return player != null and has_on_deck(player.global_position)
 
 
 ## why the ship can't go to p ("" = it can)

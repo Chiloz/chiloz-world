@@ -3,7 +3,7 @@ extends Node3D
 ##
 ## * Every .glb in res://world/floating_islands/ is an island. A new file shows up by itself in the next free slot of
 ##   SLOTS; world/floating_islands/islands.json can give it a name, slot, scale and turn.
-## * They are 1.8-3.8 km out to sea and 180-280 m up, so you only find them by sailing out (scripts/sea/ship.gd).
+## * They are 1.8-3.8 km out to sea and 300-400 m up, each inside its own cloud bank (scripts/atmos/cloudbanks.gd), so you only find them by sailing out (scripts/sea/ship.gd).
 ## * STREAMING: nothing of an island is loaded at the start. Its model is read in the background (threaded) only when
 ##   the camera is within LOAD_R, fades in, and is freed again past FREE_R. So the island files never slow the loading
 ##   screen or weak devices that stay on land, however many islands there are.
@@ -20,10 +20,11 @@ const LOAD_R := 1350.0
 const FREE_R := 1800.0
 const SEA_Y := -0.323
 ## free places in the sky (x, y, z): far out over the open sea, at least ~600 m apart
+## (2026-12-19 night: all raised 120 m so each island hangs IN its cloud bank, scripts/atmos/cloudbanks.gd)
 const SLOTS := [
-	Vector3(2000, 180, -250), Vector3(2600, 210, 650), Vector3(2450, 240, -1150), Vector3(3200, 200, 100),
-	Vector3(3100, 260, 1400), Vector3(3300, 190, -1700), Vector3(1900, 220, 1500), Vector3(2000, 200, -2100),
-	Vector3(3800, 230, -800), Vector3(3800, 250, 900), Vector3(2700, 280, 2200), Vector3(2800, 200, -2600),
+	Vector3(2000, 300, -250), Vector3(2600, 330, 650), Vector3(2450, 360, -1150), Vector3(3200, 320, 100),
+	Vector3(3100, 380, 1400), Vector3(3300, 310, -1700), Vector3(1900, 340, 1500), Vector3(2000, 320, -2100),
+	Vector3(3800, 350, -800), Vector3(3800, 370, 900), Vector3(2700, 400, 2200), Vector3(2800, 320, -2600),
 ]
 
 var main: Node
@@ -32,6 +33,7 @@ var isles: Array = []          # {file, name, pos, scale, yaw, state (0 off, 1 l
 var _t := 0.0
 var loads := 0                 # tests: how many times an island was read in
 var _life_asked := false
+const ISLE_WATER := preload("res://scripts/sea/isle_water.gd")
 const LIFE := preload("res://scripts/sea/isle_life.gd")
 var frees := 0
 
@@ -187,10 +189,13 @@ func _poll(isle: Dictionary) -> void:
 	for cs in inst.find_children("*", "CollisionShape3D", true, false):
 		if (cs as CollisionShape3D).shape is ConcavePolygonShape3D:
 			((cs as CollisionShape3D).shape as ConcavePolygonShape3D).backface_collision = true
+	# real running water: the stream flows downhill and over the falls, the falls turn to mist (isle_water.gd)
+	isle.mists = ISLE_WATER.dress(inst, float(isle.scale))
 	var geo := inst.find_children("*", "GeometryInstance3D", true, false)
 	for g in geo:
 		(g as GeometryInstance3D).transparency = 1.0
-		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if not ((g as GeometryInstance3D).material_override is ShaderMaterial or g is CPUParticles3D):    # not the water / mist
+			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var tw := create_tween().set_parallel(true)
 	for g in geo:
 		tw.tween_property(g, "transparency", 0.0, 2.5)

@@ -53,6 +53,8 @@ var _touch := false
 var _root: Control
 var _settings_b: Button
 var _travel_b: Button
+var time_b: Button
+var time_panel: PanelContainer
 
 
 func setup(m: Node, p: Node) -> void:
@@ -81,9 +83,21 @@ func setup(m: Node, p: Node) -> void:
 	gear.pressed.connect(toggle_settings)
 	top.add_child(gear)
 	_settings_b = gear
+	# 2026-12-19 (night): TIME & WEATHER switcher for testing (scripts/ui/timepanel.gd; F2). Admins only once live.
+	time_b = UIKit.icon_button("ic_atmos")
+	time_b.tooltip_text = "Time & weather (F2)"
+	time_b.custom_minimum_size = Vector2(40, 34)
+	top.add_child(time_b)
 	_build_settings(root)
 	_build_choice(root)
 	_build_travel(root)
+	time_panel = preload("res://scripts/ui/timepanel.gd").new()
+	root.add_child(time_panel)
+	time_panel.setup(main, self)
+	modals.append(time_panel)
+	time_b.pressed.connect(time_panel.toggle)
+	time_b.visible = time_panel.allowed()
+	Net.user_changed.connect(func(): time_b.visible = time_panel.allowed())
 	for pnl in [_panel, _choice, _travel]:
 		pnl.z_index = 10                # panels sit above the toast row, banner and prompt pills
 	_fader = ColorRect.new()
@@ -727,6 +741,7 @@ func _build_pages() -> void:
 	_check(a, "sea_life", "Sea life", "Fish, dolphins, a whale")
 	_check(a, "sea_decor", "Seabed details", "Seagrass, coral, arches")
 	_check(a, "isle_life", "People and pets on sky isles")
+	_check(a, "cloud_banks", "3D clouds (sky and sky isles)")
 	# ---- Sound
 	var s: VBoxContainer = _pages.sound
 	_section(s, "VOLUME")
