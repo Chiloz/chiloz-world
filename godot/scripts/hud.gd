@@ -1100,6 +1100,52 @@ func _centered_row(root: Control, l: Control, at_top: bool, from_edge: float) ->
 	return row
 
 
+# ------------------------------------------------------------------ N3: health + hunger bars (scripts/game/vitals.gd)
+var _hp_bar: ProgressBar
+var _food_bar: ProgressBar
+func vitals_bars(v: Node) -> void:
+	var box := VBoxContainer.new()
+	box.position = Vector2(16, 52)
+	box.add_theme_constant_override("separation", 3)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(box)
+	_hp_bar = _vbar(box, "Health", Color(0.86, 0.2, 0.22))
+	_food_bar = _vbar(box, "Hunger", Color(0.95, 0.62, 0.18))
+	v.changed.connect(_on_vitals)
+	_on_vitals(v.health, v.hunger)
+
+
+func _vbar(parent: Control, tip: String, col: Color) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(132, 9)
+	b.show_percentage = false
+	b.max_value = 100.0
+	b.tooltip_text = tip
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	var bg := _box(Color(0.05, 0.07, 0.12, 0.75), 5)
+	bg.content_margin_top = 0
+	bg.content_margin_bottom = 0
+	var fg := _box(col, 5)
+	b.add_theme_stylebox_override("background", bg)
+	b.add_theme_stylebox_override("fill", fg)
+	b.set_meta("col", col)
+	parent.add_child(b)
+	return b
+
+
+func _on_vitals(hp: float, food: float) -> void:
+	if _hp_bar == null:
+		return
+	_hp_bar.value = hp
+	_food_bar.value = food
+	for pair in [[_hp_bar, hp], [_food_bar, food]]:
+		var b: ProgressBar = pair[0]
+		var low: bool = float(pair[1]) < 25.0
+		(b.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = (Color(1, 0.25, 0.25) if low else b.get_meta("col"))
+	_hp_bar.tooltip_text = "Health %d / 100" % int(hp)
+	_food_bar.tooltip_text = "Hunger %d / 100 (eat or drink from your bag)" % int(food)
+
+
 func _chip(t: String, col: Color) -> Label:
 	var l := Label.new()
 	l.text = "  " + t + "  "

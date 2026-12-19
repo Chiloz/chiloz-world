@@ -1,5 +1,15 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N3 HEALTH, HUNGER, SHARK ATTACKS, BLACK OUT + RESPAWN
+- `scripts/game/vitals.gd` (`main.vitals`): health + hunger 0..100, saved per slot (GameData "vitals"). Hunger empties in
+  ~45 min; fed (>40) = health regenerates, starving = slow loss. Eating from the Bag: meal +45/+25, snack +22/+10, drink
+  +12/+6, fish +30/+15. Long falls (>6 m, not into water) hurt. 0 health = fade, wake at the Mini Town clinic (-145, 97.5)
+  or on Samfya Beach if it happened at sea, half health, clinic bill 10% of kwacha (K5..K50).
+- `scripts/sea/sealife.gd` `_hunt()`: sharks that see you in the water within 26 m close in on a curve, circle, lunge,
+  bite (24), back off, come again; out of the water / on a ship = they glide back to their patrol.
+- `hud.gd vitals_bars()`: red health + orange hunger bars under the top bar (turn bright red under 25).
+- Test `--n3test` 12/12; g4 35/35, seatest 44/44 (the earlier sea-life failure did not repeat), n1test 17/17.
+
 ## 2026-12-20 (night shift): N2 CLOUD FAMILIES
 - `scripts/atmos/cloudbanks.gd` sky clouds: one FAMILY per 600 m cell at most (chance 0.12 + cover x 0.85): an anchor
   cumulus with 2..8 smaller ones round it (golden angle), stretched along the wind like a cloud street, sharing a cloud

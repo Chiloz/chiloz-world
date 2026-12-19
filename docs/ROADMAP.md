@@ -28,7 +28,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
       Character capsules so nobody walks through anybody.
 - [x] **N2 Cloud families** (done 2026-12-20, v1) (#5): Airie's 3D clouds grouped in families, coloured from the sky every frame,
       count driven by the weather (few on clear days, a ceiling when cloudy, low and dark in rain).
-- [ ] **N3 Health, hunger, shark bites, respawn** (#14): health + hunger bars, eating heals, sharks circle then bite,
+- [x] **N3 Health, hunger, shark bites, respawn** (done 2026-12-20) (#14): health + hunger bars, eating heals, sharks circle then bite,
       death = wake at the hospital/nearest beach minus a small kwacha fee.
 - [ ] **N4 Voices v1** (#17): "babble" voices synthesised in code, a pitch/timbre per race, angry/happy/sad moods.
 - [ ] **N5 Kopala social life** (#9): city/town residents pair up: coffee treats (real kwacha at the coffee shop),

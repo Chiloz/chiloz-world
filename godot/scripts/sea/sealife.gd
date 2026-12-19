@@ -226,10 +226,13 @@ func _process(delta: float) -> void:
 		_update_schools(at)
 	_update_leaps(delta, at)
 	var t := Time.get_ticks_msec() / 1000.0
+	var prey := _prey()
 	for g in groups + _schools.values():
 		for it in g.items:
 			var n: Node3D = it.node
 			var p := _where(g, it, t)
+			if g.kind == "shark":
+				p = _hunt(it, n, p, prey, delta)
 			var step := p - n.global_position
 			if step.length() > 0.001:
 				var look := n.global_position + step.normalized()
@@ -271,3 +274,82 @@ func _where(g: Dictionary, it: Dictionary, t: float) -> Vector3:
 	else:
 		p.y += sin(t * 0.3 + ph) * 3.0
 	return p
+
+
+
+# ------------------------------------------------------------------ N3 (2026-12-20): sharks attack
+## Josaphat: "sharks need to attack and hurt the characters". A shark that sees you in the water (swimming or wading,
+## not on a ship or the pier) within HUNT_R turns off its round and comes for you: it closes in, circles once, then
+## lunges. A bite takes BITE health (scripts/game/vitals.gd), then it backs off for a few seconds before the next pass.
+## Get out of the water (or onto the ship) and it loses interest and slides back to its patrol.
+const HUNT_R := 26.0
+const BITE := 24.0
+var attacks := 0
+
+
+func _prey() -> Vector3:
+	if player == null or not (bool(player.get("swimming")) or bool(player.get("wading"))) or bool(player.get("piloting")):
+		return Vector3.INF
+	var v: Node = main.get("vitals")
+	if v and v.dead:
+		return Vector3.INF
+	return player.global_position + Vector3(0, 0.6, 0)
+
+
+func _hunt(it: Dictionary, n: Node3D, path_p: Vector3, prey: Vector3, delta: float) -> Vector3:
+	var cur := n.global_position
+	var mode := String(it.get("mode", ""))
+	if prey == Vector3.INF or (mode == "" and cur.distance_to(prey) > HUNT_R) or cur.distance_to(prey) > HUNT_R * 2.0:
+		if mode != "":
+			it.mode = ""
+			it.back = 1.0
+		if float(it.get("back", 0.0)) > 0.0:               # glide back to the patrol instead of jumping there
+			it.back = maxf(0.0, float(it.back) - delta * 0.25)
+			return cur.lerp(path_p, clampf(delta * 1.5, 0.0, 1.0))
+		return path_p
+	if mode == "":
+		it.mode = "close"
+		it.t = 0.0
+		it.cd = 0.0
+		attacks += 1
+	it.t = float(it.t) + delta
+	it.cd = maxf(0.0, float(it.cd) - delta)
+	var to := prey - cur
+	var d := to.length()
+	var speed := 5.5
+	var aim := prey
+	if it.mode == "close":
+		var side := Vector3(-to.z, 0, to.x).normalized()
+		aim = prey - to.normalized() * 6.0 + side * 5.0          # come in on a curve
+		if d < 8.0:
+			it.mode = "circle"
+			it.t = 0.0
+	elif it.mode == "circle":
+		var a := float(it.t) * 1.1 + float(it.ph)
+		aim = prey + Vector3(cos(a) * 6.0, -0.4, sin(a) * 6.0)
+		speed = 6.5
+		if float(it.t) > 3.0 and it.cd <= 0.0:
+			it.mode = "lunge"
+	elif it.mode == "lunge":
+		speed = 11.0
+		aim = prey
+		if d < 1.7:
+			var v: Node = main.get("vitals")
+			if v:
+				v.hurt(BITE, "shark")
+			if main.hud:
+				main.hud.toast("A shark bit you! Get out of the water!", 2.5)
+			it.mode = "back"
+			it.t = 0.0
+			it.cd = 4.0
+	elif it.mode == "back":
+		aim = cur - to.normalized() * 10.0
+		speed = 7.0
+		if float(it.t) > 2.5:
+			it.mode = "circle"
+			it.t = 0.0
+	var step := aim - cur
+	var mv := minf(step.length(), speed * delta)
+	var np := cur + step.normalized() * mv if step.length() > 0.001 else cur
+	np.y = minf(np.y, -0.7)                                   # never out of the water
+	return np
