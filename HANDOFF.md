@@ -17,7 +17,9 @@ Clouds: Airie is making them, they come after this update.
 - `main.gd`: `--isletest`, `--isledemo=life|pets|steps|arena`, `--settingstab=<id>`, `--travel`.
 - Tests: isletest 42/42 (includes a bot that runs and jumps all 11 blocks with real physics), see the commit for the
   others. Screenshots `godot/docs/ui/`. Not checked: real fps on his laptop on the island, a real phone.
-- No release, no feed, no deploy.
+- RELEASED as patch 0.10.4 (base 0.10.2, 37.9 MB, carries the open sea too) by the Actions workflow, run 50528375332,
+  with Josaphat's standing OK (2026-12-19: finished + tested work ships straight away; he tests only by downloading).
+  Feed live. No Firebase deploy (only godot/ changed).
 
 ## 2026-12-19: THE OPEN SEA (not released). Read godot/README.md "The open sea"
 Josaphat asked (chat): fix the wet sand (wet inland, dry at the water), a floating-islands folder for more islands, islands
