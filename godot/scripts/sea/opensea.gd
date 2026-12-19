@@ -16,14 +16,16 @@ extends Node3D
 
 const SEA_Y := -0.323
 const FAR := 4600.0             # the ocean reaches this far (x and |z|)
-const PIER_Z := -22.0
+const PIER_Z := -31.5         # 2026-12-19 (late): moved from -22, a beach umbrella (baked into the world) stood right in the way
 const PIER_W := 3.2
 const PIER_OUT := 64.0           # how far the pier reaches past the waterline
 const PIER_TOP := 1.6
 
 var main: Node
 var player: CharacterBody3D
-var ship: Node3D
+var ship: Node3D                # The Penguin, the first ship (tests and older code use it)
+var cur: Node3D                 # the ship you are on / at the wheel of / nearest to (one of `ships`)
+var ships: Array = []           # 2026-12-19 (late): two ships, The Penguin (north side of the pier) and The Bunny (south side)
 var isles: Node3D
 var life: Node3D
 var pier_x0 := 0.0
@@ -50,9 +52,18 @@ func setup(m: Node, p: CharacterBody3D) -> void:
 	_far_ocean()
 	_far_floor()
 	_pier()
+	var s2: Node3D = preload("res://scripts/sea/ship.gd").new()
+	add_child(s2)
+	s2.ship_name = "The Bunny"
+	s2.tint = Color(0.78, 0.86, 1.0)
+	s2.setup(main, player, self, Vector3(pier_x1 - 10.0, 0.0, PIER_Z - PIER_W * 0.5 - 0.7 - 3.5), PI * 0.5)
 	ship = preload("res://scripts/sea/ship.gd").new()
 	add_child(ship)
+	ship.ship_name = "The Penguin"
 	ship.setup(main, player, self, Vector3(pier_x1 - 10.0, 0.0, PIER_Z + PIER_W * 0.5 + 0.7 + 3.5), PI * 0.5)
+	s2.name = "Ship2"
+	ships = [ship, s2]
+	cur = ship
 	isles = preload("res://scripts/sea/skyisles.gd").new()
 	isles.name = "SkyIsles"
 	add_child(isles)
@@ -186,14 +197,9 @@ func _pier() -> void:
 		x += 4.0
 	for s in [-1.0, 1.0]:
 		var rz: float = PIER_Z + s * (PIER_W * 0.5 - 0.06)
-		var gap0 := pier_x1 - 22.0 if s > 0.0 else 1e9       # the north rail is open where the ship lies alongside
-		var gap1 := pier_x1 - 2.0
+		var gap0 := pier_x1 - 22.0       # both rails are open where the two ships lie alongside
 		var a := pier_x0
-		var b := pier_x1
-		if s > 0.0:
-			_box(root, Vector3((a + gap0) * 0.5, PIER_TOP + 0.9, rz), Vector3(gap0 - a, 0.12, 0.1), wood, 0.0)
-		else:
-			_box(root, Vector3((a + b) * 0.5, PIER_TOP + 0.9, rz), Vector3(b - a, 0.12, 0.1), wood, 0.0)
+		_box(root, Vector3((a + gap0) * 0.5, PIER_TOP + 0.9, rz), Vector3(gap0 - a, 0.12, 0.1), wood, 0.0)
 	_box(root, Vector3(pier_x1 - 0.06, PIER_TOP + 0.9, PIER_Z), Vector3(0.1, 0.12, PIER_W), wood_z, 0.0)
 	# lanterns at the end (lit at night by _process)
 	for s in [-1.0, 1.0]:
@@ -441,25 +447,45 @@ func reef_glow() -> float:
 
 # ------------------------------------------------------------------ the player and the ship
 func on_ship() -> bool:
-	return ship != null and (ship.piloting or ship.has_on_deck(player.global_position))
+	for sh in ships:
+		if sh.piloting or sh.has_on_deck(player.global_position):
+			return true
+	return false
+
+
+## which ship the player is dealing with: the one at whose wheel he stands, the one he is on, else the nearest
+func pick_ship(p: Vector3) -> Node3D:
+	var best_s: Node3D = ship
+	var bd := 1e9
+	for sh in ships:
+		if sh.piloting:
+			return sh
+		if sh.has_on_deck(p):
+			return sh
+		var d := Vector2(p.x - sh.global_position.x, p.z - sh.global_position.z).length()
+		if d < bd:
+			bd = d
+			best_s = sh
+	return best_s
 
 
 ## the ship is out past the swimmers' edge (water.gd BOUNDARY)
 func ship_far_out() -> bool:
-	if ship == null:
+	if cur == null:
 		return false
-	var p: Vector3 = ship.global_position
+	var p: Vector3 = cur.global_position
 	return p.x - sea_x(p.z) > 380.0 or absf(p.z) > 540.0
 
 
 ## no current here: you are near your ship out on the open sea
 func current_free(p: Vector3) -> bool:
-	return ship_far_out() and Vector2(p.x - ship.global_position.x, p.z - ship.global_position.z).length() < 220.0
+	return ship_far_out() and Vector2(p.x - cur.global_position.x, p.z - cur.global_position.z).length() < 220.0
 
 
 func leave_helm() -> void:
-	if ship and ship.piloting:
-		ship.leave_helm()
+	for sh in ships:
+		if sh.piloting:
+			sh.leave_helm()
 
 
 ## "press E" offers at sea
@@ -467,70 +493,87 @@ func best(p: Vector3) -> Dictionary:
 	var out := {}
 	if ship == null:
 		return out
+	cur = pick_ship(p)
+	var nm: String = cur.ship_name
 	var o: Dictionary = isles.best(p) if isles else {}
-	if ship.piloting:
-		var acts := [{"label": "Let go of the wheel", "run": ship.leave_helm}]
-		if not ship.at_home(60.0):
-			acts.append({"label": "Sail home to Samfya Pier", "run": ship.sail_home})
+	if cur.piloting:
+		var acts := [{"label": "Let go of the wheel", "run": cur.leave_helm}]
+		if not cur.at_home(60.0):
+			acts.append({"label": "Sail home to Samfya Pier", "run": cur.sail_home})
 		if not o.is_empty() and o.actions[0].label == "Climb the sky rope":
 			return o
-		return {"d": 0.0, "name": "Ship's wheel", "actions": acts}
+		return {"d": 0.0, "name": nm + " · wheel", "actions": acts}
 	if not o.is_empty():
 		out = o
-	var deck: bool = ship.has_on_deck(p)
+	var deck: bool = cur.has_on_deck(p)
 	if deck:
-		var hd: float = p.distance_to(ship.helm_spot())
+		var hd: float = p.distance_to(cur.helm_spot())
 		var acts2: Array = []
 		if hd < 3.5:
-			acts2.append({"label": "Take the helm", "run": ship.take_helm})
-		if not ship.anchored and not ship.at_home(10.0):
-			acts2.append({"label": "Drop anchor", "run": ship.drop_anchor})
-		var near_pier: bool = Vector2(ship.global_position.x - pier_end.x, ship.global_position.z - pier_end.z).length() < 30.0
+			acts2.append({"label": "Take the helm", "run": cur.take_helm})
+		if not cur.anchored and not cur.at_home(10.0):
+			acts2.append({"label": "Drop anchor", "run": cur.drop_anchor})
+		var near_pier: bool = Vector2(cur.global_position.x - pier_end.x, cur.global_position.z - pier_end.z).length() < 30.0
 		if near_pier:
 			acts2.append({"label": "Go ashore", "run": _ashore})
 		else:
 			acts2.append({"label": "Dive into the sea", "run": _dive_off})
 		var d2 := minf(hd, 2.0)
 		if out.is_empty() or d2 < out.d:
-			out = {"d": d2, "name": "The ship", "actions": acts2}
+			out = {"d": d2, "name": nm, "actions": acts2}
 		return out
 	# on the pier, at the end where she is moored
 	var pd := p.distance_to(pier_end)
-	var moored: bool = ship.at_home()
-	if pd < 7.0 and moored and (out.is_empty() or pd < out.d):
-		out = {"d": pd, "name": "The ship", "actions": [{"label": "Board the ship", "run": _board}, {"label": "Board and take the helm", "run": _board_helm}]}
+	if pd < 7.0 and (out.is_empty() or pd < out.d):
+		# both ships lie here: the one on your side of the pier first
+		var acts3: Array = []
+		var by_side := ships.duplicate()
+		by_side.sort_custom(func(a, b): return absf(p.z - a.home_pos.z) < absf(p.z - b.home_pos.z))
+		for sh in by_side:
+			if sh.at_home():
+				acts3.append({"label": "Board %s" % sh.ship_name, "run": _board.bind(sh)})
+		if not acts3.is_empty():
+			var first: Node3D = by_side[0] if by_side[0].at_home() else by_side[1]
+			acts3.insert(1, {"label": "Board %s and take the helm" % first.ship_name, "run": _board_helm.bind(first)})
+			out = {"d": pd, "name": "Samfya Pier", "actions": acts3}
 	# swimming next to her
-	var sd := Vector2(p.x - ship.global_position.x, p.z - ship.global_position.z).length()
+	var sd := Vector2(p.x - cur.global_position.x, p.z - cur.global_position.z).length()
 	if (player.swimming or player.wading or player.global_position.y < 0.0) and sd < 16.0 and (out.is_empty() or sd < out.d):
-		out = {"d": sd, "name": "The ship", "actions": [{"label": "Climb aboard", "run": _board}]}
+		out = {"d": sd, "name": nm, "actions": [{"label": "Climb aboard", "run": _board.bind(cur)}]}
 	return out
 
 
-func _board() -> void:
+func _board(sh: Node3D = null) -> void:
+	if sh:
+		cur = sh
+	var s0: Node3D = cur
 	_fade(func():
-		player.teleport(ship.deck_spot(), ship.heading + PI, true)
-		main.hud.toast("All aboard! The wheel is at the back of the main deck.", 3.0))
+		player.teleport(s0.deck_spot(), s0.heading + PI, true)
+		main.hud.toast("All aboard %s! The wheel is at the back of the main deck." % s0.ship_name, 3.0))
 
 
-func _board_helm() -> void:
+func _board_helm(sh: Node3D = null) -> void:
+	if sh:
+		cur = sh
+	var s0: Node3D = cur
 	_fade(func():
-		player.teleport(ship.deck_spot(), ship.heading + PI, true)
-		ship.take_helm())
+		player.teleport(s0.deck_spot(), s0.heading + PI, true)
+		s0.take_helm())
 
 
 func _ashore() -> void:
-	ship.anchored = true
-	ship.sails = 0.0
+	cur.anchored = true
+	cur.sails = 0.0
 	_fade(func():
 		player.teleport(pier_end + Vector3(-2.0, 0.4, 0.0), -PI * 0.5, true)
 		main.hud.toast("Back on Samfya Pier.", 2.0))
 
 
 func _dive_off() -> void:
-	ship.anchored = true          # nobody aboard: she waits for you instead of sailing off without you
-	ship.sails = 0.0
-	var side: Vector3 = Vector3(ship.forward().z, 0, -ship.forward().x)
-	player.global_position = ship.global_position + side * 7.0
+	cur.anchored = true          # nobody aboard: she waits for you instead of sailing off without you
+	cur.sails = 0.0
+	var side: Vector3 = Vector3(cur.forward().z, 0, -cur.forward().x)
+	player.global_position = cur.global_position + side * 7.0
 	player.global_position.y = SEA_Y - 0.4
 	player.velocity = Vector3(side.x, -3.0, side.z) * 2.0
 	main.hud.toast("Splash!", 1.5)

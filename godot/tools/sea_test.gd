@@ -96,8 +96,8 @@ func run(m: Node) -> void:
 	player.teleport(S.pier_end + Vector3(-1.0, 0.5, 0.0), -PI * 0.5, true)
 	await frames(20)
 	ok(absf(player.global_position.y - S.PIER_TOP) < 0.4, "the end of the pier holds you (y %.2f)" % player.global_position.y)
-	ok(offer_labels().has("Board the ship"), "at the end of the pier: Board the ship (%s)" % str(offer_labels()))
-	run_offer("Board the ship")
+	ok(offer_labels().has("Board The Penguin") and offer_labels().has("Board The Bunny"), "at the end of the pier: board either ship (%s)" % str(offer_labels()))
+	run_offer("Board The Penguin")
 	await frames(20)
 	ok(ship.has_on_deck(player.global_position) and player.is_on_floor(), "aboard and standing on the deck (%s)" % str(player.global_position.snapped(Vector3.ONE * 0.1)))
 	# walk on the deck a little

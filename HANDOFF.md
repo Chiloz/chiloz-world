@@ -1,5 +1,18 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-19 (late night): JUMPING, EYE VIEW, TORCH, TWO SHIPS, ISLAND SOCIAL LIFE. Read godot/README.md "Jumping, eye view, torch, two ships, island social life"
+Josaphat (chat): "in terms of updates never ask, just push" (and publish) unless something fails and he has to do it.
+His list: natural jumping, umbrella in the way to the ship, rope words only up close, first-person eye view, a second
+ship, lighter nights or a torch, island people that date/play/fight (blood later on one island)/kiss/hug/fish.
+- New: scripts/sea/isle_social.gd, scripts/life/torch.gd, ui/kit/ic_eye.png + ic_torch.png (tools/godot/makeuikit.py).
+- Changed: player.gd (jump arc, coyote, buffer, air control, first person), isle_life.gd (STEPS easier, social hook,
+  agents "act"), opensea.gd (PIER_Z -31.5, ships/cur, both rails open, boarding either ship), ship.gd (ship_name, tint,
+  stern name, ship-ship check), skyisles.gd (near-only signs, "blood" flag), sealife.gd + skyisles.gd use sea.cur,
+  sky.gd (lighter nights), hud.gd (eye + torch buttons), main.gd (V eye_view, L torch, torch node), spots.json (pier),
+  islands.json (_how mentions blood), tools/sky_test.gd (+22 checks), tools/sea_test.gd (board either ship).
+- 0.10.5 (sky/clouds/ship, the commit before this) was published by the workflow (run 50539428157); its notes say
+  "test" by mistake.
+
 ## 2026-12-19 (night): SKY, CLOUDS, ISLAND WATER, SEA LIFE, SHIP. Read godot/README.md "Sky, clouds, island water, sea life, ship"
 Josaphat (chat) sent Airie's clouds as cloud_fix_pack.zip (9 fixed GLBs with 3 LODs, a shader, Cloud/CloudField scenes) and
 asked: time switcher back (admins only once live), beautiful clouds, the island's fake water fixed, the island IN the clouds

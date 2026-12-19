@@ -162,7 +162,7 @@ func update(delta: float) -> void:
 	# ---- moon light: brightness = phase x height x darkness; it casts the shadows when the sun is down
 	var illum := 0.5 - 0.5 * cos(moon_phase * TAU)              # 0 new .. 1 full
 	moon_light = illum * smoothstep(-0.02, 0.2, moon_dir.y) * night * (1.0 - overcast * 0.85)
-	moon.light_energy = 0.1 + 0.55 * moon_light
+	moon.light_energy = 0.18 + 0.6 * moon_light
 	moon.visible = night > 0.02 and moon_dir.y > -0.05
 	if moon.visible:
 		var md := moon_dir if moon_dir.y > 0.05 else Vector3(moon_dir.x, 0.05, moon_dir.z).normalized()
@@ -185,12 +185,12 @@ func update(delta: float) -> void:
 	# ---- ambient light (what lights the shady side): sky blue by day, warm at dusk, moonlit blue at night
 	var amb_day := Color(0.62, 0.7, 0.82)
 	var amb_dusk := Color(0.75, 0.55, 0.5)
-	var amb_night := Color(0.2, 0.25, 0.42)
+	var amb_night := Color(0.27, 0.32, 0.5)          # 2026-12-19 (late): a bit lighter (was 0.2, 0.25, 0.42; Josaphat: nights too dark)
 	var dusk := exp(-absf(elev) * 7.0) * smoothstep(-0.3, -0.02, elev)
 	var amb := amb_night.lerp(amb_day, day_amount).lerp(amb_dusk, dusk * 0.5)
 	amb = amb.lerp(Color(0.5, 0.53, 0.58), overcast * 0.6 * day_amount)
 	env.ambient_light_color = amb
-	env.ambient_light_energy = lerpf(0.32 + 0.3 * moon_light, 0.55, day_amount) * (1.0 - storm * 0.3) + flash * 1.5
+	env.ambient_light_energy = lerpf(0.5 + 0.3 * moon_light, 0.55, day_amount) * (1.0 - storm * 0.3) + flash * 1.5
 	# ---- fog: the haze that hides where the view ends, thicker at dawn and dusk, in rain and in storms
 	var under: bool = main.water != null and main.water.underwater
 	if under:

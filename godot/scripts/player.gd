@@ -42,6 +42,24 @@ var _height := 1.6
 var _ledge_t := -1.0           # play-test 1: climbing out onto a pool edge / bank (seconds into the climb, -1 = not)
 var _ledge_from := Vector3.ZERO
 var _ledge_to := Vector3.ZERO
+# 2026-12-19 (late, Josaphat: "jumping to those boxes is hard, make jumping feel natural"): platformer-style jump.
+# A real arc: quick rise, a short hang at the top, a faster fall (not floaty), full control in the air, coyote time
+# (you can still jump a moment after running off an edge), a jump pressed just before landing still happens, and on
+# the keyboard a short tap = a small hop, holding Space = the full jump. Phones (JUMP button) always do the full jump.
+const JUMP_HEIGHT := 1.5        # metres at the top of a full jump
+const TIME_TO_APEX := 0.40      # seconds up
+const FALL_MULT := 1.45         # falling is faster than rising (weight)
+const SHORT_HOP_MULT := 2.4     # let go of Space early: you stop rising sooner
+const COYOTE := 0.13
+const BUFFER := 0.14
+const AIR_ACCEL := 8.0          # how much you can steer in the air (was 3: you could hardly correct a jump)
+const TERMINAL := 52.0
+var g_up := 2.0 * JUMP_HEIGHT / (TIME_TO_APEX * TIME_TO_APEX)
+var jump_v := g_up * TIME_TO_APEX
+var _coyote := 0.0
+var _buffer := 0.0
+var _kb_jump := false           # this jump came from the keyboard (variable height)
+var jumps := 0                  # tests
 var piloting := false          # 2026-12-19: at the ship's helm (scripts/sea/ship.gd moves us with the ship and reads the keys)
 const LEDGE_TIME := 0.45
 signal climbed_out(at: Vector3)
@@ -63,15 +81,49 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		look(event.relative * mouse_sensitivity)
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			spring.spring_length = clampf(spring.spring_length - 0.4, 1.6, 12.0)
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and not first_person:
+			if spring.spring_length <= 1.65 and not piloting:
+				set_first_person(true)                 # zoom all the way in = through your own eyes
+			else:
+				spring.spring_length = clampf(spring.spring_length - 0.4, 1.6, 12.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			spring.spring_length = clampf(spring.spring_length + 0.4, 1.6, 12.0)
+			if first_person:
+				set_first_person(false)
+			else:
+				spring.spring_length = clampf(spring.spring_length + 0.4, 1.6, 12.0)
+	if event.is_action_pressed("eye_view") and not get_viewport().gui_get_focus_owner() is LineEdit:
+		set_first_person(not first_person)
+
+
+## 2026-12-19 (late, Josaphat: "the character needs the eye view as well instead of the follow only"):
+## first person. V (or the eye button in the top bar, or zoom all the way in with the wheel) switches between
+## through-your-eyes and the follow camera. Your body still casts its shadow; you can look further up and down.
+var first_person := false
+var _tp_len := 6.0
+signal view_changed(first: bool)
+func set_first_person(on: bool) -> void:
+	if on == first_person:
+		return
+	first_person = on
+	if on:
+		_tp_len = maxf(spring.spring_length, 1.6)
+		spring.spring_length = 0.0
+		cam_pivot.position.y = _height * 0.9
+	else:
+		spring.spring_length = _tp_len
+		cam_pivot.position.y = _height * 0.92 + 0.25
+	_apply_view()
+	view_changed.emit(on)
+
+
+func _apply_view() -> void:
+	for g in body.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if first_person else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func look(delta: Vector2) -> void:
 	yaw -= delta.x
-	pitch = clampf(pitch - delta.y, -1.2, 0.6)
+	pitch = clampf(pitch - delta.y, -1.45 if first_person else -1.2, 1.2 if first_person else 0.6)
 
 
 func _physics_process(delta: float) -> void:
@@ -111,13 +163,32 @@ func _physics_process(delta: float) -> void:
 	if dir.length() > 1.0:
 		dir = dir.normalized()
 	var target := dir * speed
-	var accel := 12.0 if is_on_floor() else 3.0
+	var grounded := is_on_floor()
+	if not grounded and dir.length() < 0.1:
+		target = Vector3(velocity.x, 0, velocity.z)          # no stick in the air: keep your momentum
+	var accel := 12.0 if grounded else AIR_ACCEL
 	velocity.x = move_toward(velocity.x, target.x, accel * speed * delta)
 	velocity.z = move_toward(velocity.z, target.z, accel * speed * delta)
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-	elif (Input.is_action_just_pressed("jump") and not typing) or touch_jump:
-		velocity.y = jump_speed
+	_coyote = COYOTE if grounded else maxf(0.0, _coyote - delta)
+	var kb_press := Input.is_action_just_pressed("jump") and not typing
+	if kb_press or touch_jump:
+		_buffer = BUFFER
+		_kb_jump = kb_press and not touch_jump
+	else:
+		_buffer = maxf(0.0, _buffer - delta)
+	if _buffer > 0.0 and _coyote > 0.0 and velocity.y <= 0.5:
+		velocity.y = jump_v
+		_buffer = 0.0
+		_coyote = 0.0
+		jumps += 1
+		grounded = false
+	elif not grounded:
+		var g := g_up
+		if velocity.y < 0.0:
+			g *= FALL_MULT
+		elif _kb_jump and not Input.is_action_pressed("jump"):
+			g *= SHORT_HOP_MULT                                # tapped: a small hop
+		velocity.y = maxf(velocity.y - g * delta, -TERMINAL)
 	touch_jump = false
 	_step_up(delta)
 	move_and_slide()
@@ -295,7 +366,9 @@ func _animate(delta: float, flat: Vector2) -> void:
 		if absf(body.rotation.x) < 0.01:
 			body.rotation.x = 0.0
 			body.position.y = 0.0
-	if sp > 0.2:
+	if first_person and not piloting:
+		body.rotation.y = yaw
+	elif sp > 0.2:
 		var face := atan2(-flat.x, -flat.y)
 		body.rotation.y = lerp_angle(body.rotation.y, face, 1.0 - exp(-12.0 * delta))
 	if character:
@@ -316,4 +389,5 @@ func set_character(char_id: String) -> void:
 	cap.height = h
 	cap.radius = 0.3 if h < 1.6 else 0.34
 	$Collision.position.y = h * 0.5
-	cam_pivot.position.y = h * 0.92 + 0.25
+	cam_pivot.position.y = (h * 0.9) if first_person else (h * 0.92 + 0.25)
+	_apply_view()

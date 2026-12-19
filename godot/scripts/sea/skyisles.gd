@@ -71,7 +71,8 @@ func setup(m: Node, p: Node3D) -> void:
 		var pos: Vector3 = SLOTS[slot]
 		var nm := String(e.get("name", fn.get_basename().replace("_", " ").capitalize()))
 		var isle := {"file": DIR + fn, "name": nm, "pos": pos, "scale": float(e.get("scale", 2.0)), "yaw": float(e.get("yaw", 0.0)),
-			"state": 0, "node": null, "landing": Vector3.INF, "found": false, "life": null}
+			"state": 0, "node": null, "landing": Vector3.INF, "found": false, "life": null,
+			"blood": bool(e.get("blood", false))}     # 2026-12-19 (late): fights on this island draw blood (isle_social.gd)
 		isle.bottom = pos.y - 20.0 * float(isle.scale)      # the rope reaches up into the rock's underside
 		isle.buoy = _buoy(isle)
 		isles.append(isle)
@@ -129,10 +130,32 @@ func _buoy(isle: Dictionary) -> Node3D:
 		if c is GeometryInstance3D:
 			(c as GeometryInstance3D).visibility_range_end = LOAD_R
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_near_only(lab)
 	return root
 
 
+## 2026-12-19 (late, Josaphat: the words on the rope are annoying): a sign only shows when you are right next to it
+## (by the PLAYER's distance, not the camera's: the camera hangs several metres behind you)
+var _signs: Array = []
+func _near_only(l: Label3D) -> void:
+	l.visible = false
+	_signs.append(l)
+
+
+func _show_signs() -> void:
+	for l in _signs.duplicate():
+		if not is_instance_valid(l):
+			_signs.erase(l)
+			continue
+		var lp: Vector3 = (l as Label3D).global_position
+		var pp: Vector3 = player.global_position
+		var on: bool = Vector2(pp.x - lp.x, pp.z - lp.z).length() < 4.0 and absf(pp.y - lp.y) < 6.0
+		if on != (l as Label3D).visible:
+			(l as Label3D).visible = on
+
+
 func _process(delta: float) -> void:
+	_show_signs()
 	_t -= delta
 	for isle in isles:
 		if int(isle.state) == 1:
@@ -252,6 +275,7 @@ func _find_landing(isle: Dictionary) -> void:
 	n.add_child(lab)
 	lab.global_position = best + Vector3(1.2, 2.2, 0)
 	lab.scale = Vector3.ONE / s
+	_near_only(lab)
 	# people, pets and the Cloud Steps (the island's collision is in place now)
 	var life := Node3D.new()
 	life.set_script(LIFE)
@@ -294,7 +318,7 @@ func climb_up(isle: Dictionary) -> void:
 
 func climb_down(isle: Dictionary) -> void:
 	var go := func():
-		var ship: Node3D = main.sea.ship if main.sea else null
+		var ship: Node3D = main.sea.cur if main.sea else null
 		var b: Vector3 = (isle.buoy as Node3D).global_position
 		if ship and Vector2(ship.global_position.x - b.x, ship.global_position.z - b.z).length() < 250.0:
 			player.teleport(ship.deck_spot(), player.yaw, true)

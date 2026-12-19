@@ -24,6 +24,8 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 | **Esc** closes any open panel | the round **×** |
 | **F2** or the sun-and-cloud button (top bar) = TIME & WEATHER switcher (testing; admins only once live) | the same button |
 | At the ship's wheel: **W/S** sails, **A/D** turn, **Space** or **B** brake, **E** let go (she keeps going) | joystick, hold **BRAKE** |
+| **V** eye view / follow view (or zoom the wheel all the way in) | the eye button (top bar) |
+| **L** torch | the torch button (top bar) |
 
 ## What is in this build
 - **The whole world from the web game**, same coordinates: KOPALA City (JOKACHI Tower, FIN TOWER, 15 buildings, billboards),
@@ -36,7 +38,32 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, a Travel popup for every district, toasts, touch joystick on phones.
 
-## Sky, clouds, island water, sea life, ship (2026-12-19 night)
+## Jumping, eye view, torch, two ships, island social life (2026-12-19 late)
+Josaphat's next list: natural jumping (the Cloud Steps were too hard), an umbrella in the way to the ship, the rope signs
+always showing, a first-person eye view, a second ship, nights too dark / a torch, and the mini people on every island
+dating, playing, fighting (blood on one island he has in mind), kissing, hugging and fishing.
+- **Jumping** (`player.gd`): a proper platformer arc: 1.5 m high, 0.4 s up, falls 1.45x faster than it rises, air control
+  8 (was 3), coyote time 0.13 s, jump buffer 0.14 s, keyboard tap = small hop / hold = full jump (phones always full),
+  terminal speed 52 m/s. Cloud Steps gaps ~10 % shorter and the narrow blocks 0.4 m wider (`isle_life.gd` STEPS).
+- **Pier** moved to z -31.5 (`opensea.gd` PIER_Z, `world/spots.json`): the web-baked umbrella + loungers at z -22 stood
+  in front of it.
+- **Rope signs** show only when you are within ~4 m (`skyisles.gd` `_near_only`, by the player's distance).
+- **Eye view** (`player.gd` `set_first_person`): V, the eye button, or zoom all the way in; body still casts its shadow.
+- **Two ships**: The Penguin (north side of the pier) and The Bunny (south side, blue-tinted), names on the sterns.
+  `opensea.ships`; `opensea.ship` stays The Penguin; `opensea.cur` = the one you're on / nearest (offers, dolphins,
+  escort sharks, rope down use it). Ships won't sail into each other.
+- **Nights** lighter (`sky.gd`: night ambient 0.5 + moon, was 0.32; colour lighter; moonlight 0.18 + 0.6 x moon) and a
+  **torch** (`scripts/life/torch.gd`, L / torch button: a spot beam where you look + a glow at your feet; shadows only
+  when Settings shadows are on; a one-time hint when night falls). New icons ic_eye / ic_torch (`makeuikit.py`).
+- **Island social life** (`scripts/sea/isle_social.gd`, ticked by `isle_life.gd`): dates (walk to the edge, sit side by
+  side, hearts; couples Mwila+Chanda, Bupe+Mutale, Natasha+Zib), hugs, kisses, tag, fights (punches/kicks, knockback,
+  the loser falls and gets up), and sky-fishing at the edge (rod + line, fish fly up out of the clouds). Name tags say
+  what they're doing; talking to someone pauses them. **Blood**: `"blood": true` on an island in
+  `world/floating_islands/islands.json` makes its fights spray blood (dust everywhere else). Every future island gets
+  all of this for free.
+- Tests: skytest 58/58, seatest 44/44, isletest 42/42, g7atmos 85/85, g6 32/32, g4 35/35, g5 42/42 (mock).
+
+## Sky, clouds, island water, sea life, ship (2026-12-19 night, released as 0.10.5)
 Josaphat's list (chat, with Airie's 9 clouds as `cloud_fix_pack.zip`): bring the time switcher back, beautiful clouds, the
 island's water is fake, the island must be IN the clouds, sharks and fish in the ocean, the ship keeps going when you let go
 of the wheel (only the wind changes that), brakes.

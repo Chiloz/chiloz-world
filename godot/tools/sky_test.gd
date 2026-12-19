@@ -230,6 +230,122 @@ func run(m: Node) -> void:
 	ok(ship.anchored and ship.speed < 0.2 and ship.drift.length() < 0.5, "drop anchor stops her and the wind can't move her")
 	ship.sail_home()
 
+	# ---- 7. (late update) two ships, the pier clear of the umbrella
+	ok(S.ships.size() == 2 and S.ships[1].ship_name == "The Bunny", "two ships: The Penguin and The Bunny")
+	var s2: Node3D = S.ships[1]
+	ok(s2.at_home() and absf(s2.home_pos.z - ship.home_pos.z) > 8.0, "The Bunny lies on the other side of the pier")
+	ok(absf(S.PIER_Z - (-22.0)) > 6.0, "the pier moved off the beach umbrella's spot (z %.1f)" % S.PIER_Z)
+	var lane := 0
+	var sp: PhysicsDirectSpaceState3D = player.get_world_3d().direct_space_state
+	for dz in [-0.9, 0.0, 0.9]:
+		for i in 16:
+			var x: float = S.pier_x0 - 12.0 + i * 0.75
+			var down := sp.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 30.0, S.PIER_Z + dz), Vector3(x, -10.0, S.PIER_Z + dz), 1))
+			if down.is_empty():
+				continue
+			var g: float = down.position.y
+			var q := PhysicsRayQueryParameters3D.create(Vector3(x - 0.37, g + 0.5, S.PIER_Z + dz), Vector3(x + 0.38, g + 0.5, S.PIER_Z + dz), 1)
+			q.hit_back_faces = false
+			if not sp.intersect_ray(q).is_empty() and down.position.y < S.PIER_TOP - 0.3:
+				lane += 1
+	ok(lane == 0, "nothing blocks the way onto the pier")
+	# ---- 8. rope signs only up close
+	var buoy: Node3D = isle.buoy
+	var sign: Label3D = null
+	for c in buoy.get_children():
+		if c is Label3D:
+			sign = c
+	player.global_position = buoy.global_position + Vector3(40, 0, 0)
+	await frames(3)
+	var far_hidden: bool = sign != null and not sign.visible
+	player.global_position = buoy.global_position + Vector3(-2.0, -0.6, 0)
+	await frames(3)
+	ok(far_hidden and sign.visible, "the rope sign hides until you are right next to it")
+	# ---- 9. first-person eye view
+	player.teleport(Vector3(20, 0, -128), 0.0)
+	await frames(5)
+	player.set_first_person(true)
+	await frames(2)
+	ok(player.first_person and player.spring.spring_length == 0.0, "V: eye view (camera in the head)")
+	player.set_first_person(false)
+	ok(not player.first_person and player.spring.spring_length >= 1.6, "V again: back to the follow camera")
+	# ---- 10. jumping
+	var j0: int = player.jumps
+	var y0: float = player.global_position.y
+	player.touch_jump = true
+	var top := y0
+	var air := 0.0
+	await frames(1)
+	while air < 2.0:
+		await frames(1)
+		air += 1.0 / Engine.physics_ticks_per_second
+		top = maxf(top, player.global_position.y)
+		if player.is_on_floor() and air > 0.2:
+			break
+	ok(player.jumps == j0 + 1 and absf(top - y0 - player.JUMP_HEIGHT) < 0.25, "a jump rises %.2f m (want %.1f)" % [top - y0, player.JUMP_HEIGHT])
+	ok(air > 0.6 and air < 0.95, "and lands after %.2f s: snappy, not floaty" % air)
+	# coyote: jump a moment after the ground ran out
+	player.velocity = Vector3.ZERO
+	await frames(10)
+	player._coyote = player.COYOTE
+	player.global_position.y += 0.4                   # "just walked off"
+	await frames(2)
+	var j1: int = player.jumps
+	player.touch_jump = true
+	await frames(2)
+	ok(player.jumps == j1 + 1, "coyote time: you can still jump just after leaving the edge")
+	await secs(1.5)
+	# ---- 11. night, torch
+	tp.set_hour(23.0)
+	tp.set_speed(0.0)
+	await frames(10)
+	ok(main.env.ambient_light_energy >= 0.48, "nights are lighter (ambient %.2f, was 0.32)" % main.env.ambient_light_energy)
+	main.torch.set_on(true)
+	ok(main.torch.beam.visible and main.torch.glow.visible, "L / the torch button: a torch beam and a glow")
+	main.torch.set_on(false)
+	ok(not main.torch.beam.visible, "and off again")
+	tp.reset()
+	# ---- 12. the people on the isle live together
+	ship._pos = Vector3(1900.0, 0, -220.0)
+	await frames(3)
+	player.teleport(ship.deck_spot(), 0.0, true)
+	await wait_until(func(): return int(isle.state) == 2 and isle.get("life") != null and is_instance_valid(isle.life) and isle.life.built, 40.0)
+	await frames(10)
+	player.teleport(isle.landing + Vector3(0, 0.5, 0), 0.0, true)
+	await secs(1.0)
+	var soc: Node = isle.life.social
+	ok(soc != null, "the island's people have a social life")
+	for k in soc.acts.duplicate():
+		soc._end(k)
+	var started := 0
+	for kind in ["date", "fish", "fight", "kiss"]:
+		if not soc.start(kind).is_empty():
+			started += 1
+	ok(started == 4, "a date, fishing, a fight and a kiss can all start at once (%d)" % started)
+	await secs(30.0)
+	ok(int(soc.stats.sat) >= 1, "the couple sat down together at the edge")
+	ok(int(soc.stats.catches) >= 1, "someone caught a fish out of the clouds (%d)" % int(soc.stats.catches))
+	ok(int(soc.stats.hits) >= 4 and int(soc.stats.blood) == 0, "a fight with hits (%d), dust not blood on this island" % int(soc.stats.hits))
+	for k in soc.acts.duplicate():
+		soc._end(k)
+	soc.blood = true
+	var fa: Dictionary = soc.start("fight")
+	await wait_until(func(): return int(soc.stats.blood) > 0, 30.0)
+	ok(not fa.is_empty() and int(soc.stats.blood) > 0, "on a \"blood\" island the fights draw blood")
+	soc.blood = false
+	for kind in ["hug", "play"]:
+		for k in soc.acts.duplicate():
+			soc._end(k)
+		var n0: int = int(soc.stats[kind])
+		var a2: Dictionary = soc.start(kind)
+		ok(not a2.is_empty() and int(soc.stats[kind]) == n0 + 1, "they %s too" % kind)
+	await secs(10.0)
+	var stuck := 0
+	for ag in isle.life.agents:
+		if ag.kind == "person" and is_nan(isle.life._floor_y((ag.node as Node3D).global_position)):
+			stuck += 1
+	ok(stuck == 0, "nobody walked off the edge")
+
 	main.clock_local = false
 	main.weather.force("")
 	print("[skytest] %d passed, %d failed" % [passed, failed])

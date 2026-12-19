@@ -58,11 +58,11 @@ const PETS := [
 	{"f": "animal-chick", "name": "Nkoko", "h": 0.38, "say": "Nkoko peeps and runs in a tiny circle."},
 ]
 ## the jump course, from the island's edge outward: [kind, width m, forward m, rise m, sideways m, moving]
-const STEPS := [
-	["large", 3.2, 6.0, 0.3, 0.0, ""], ["large", 3.0, 6.4, 0.5, 1.5, ""], ["medium", 2.2, 5.6, 0.4, 2.5, ""],
-	["hex", 2.6, 6.0, 0.5, -3.0, ""], ["moving", 3.0, 7.0, 0.3, 0.0, "side"], ["small", 2.0, 5.6, 0.4, 2.0, ""],
-	["small", 2.0, 5.0, 0.5, -2.0, ""], ["large", 3.2, 6.4, 0.2, 0.0, ""], ["moving", 3.0, 6.6, 0.6, 1.0, "up"],
-	["medium", 2.2, 6.0, 0.5, 3.0, ""], ["medium", 2.2, 5.6, 0.5, -3.0, ""],
+const STEPS := [      # 2026-12-19 (late): gaps a little shorter and the narrow blocks a little wider (too hard before)
+	["large", 3.4, 5.4, 0.3, 0.0, ""], ["large", 3.2, 5.8, 0.5, 1.2, ""], ["medium", 2.6, 5.2, 0.4, 2.2, ""],
+	["hex", 2.8, 5.4, 0.5, -2.6, ""], ["moving", 3.2, 6.2, 0.3, 0.0, "side"], ["small", 2.4, 5.2, 0.4, 1.8, ""],
+	["small", 2.4, 4.8, 0.5, -1.8, ""], ["large", 3.4, 5.8, 0.2, 0.0, ""], ["moving", 3.2, 6.0, 0.6, 1.0, "up"],
+	["medium", 2.6, 5.4, 0.5, 2.6, ""], ["medium", 2.6, 5.2, 0.5, -2.6, ""],
 ]
 const BLOCK := {"large": "block-grass-large", "medium": "block-grass", "small": "block-grass-narrow",
 	"hex": "block-grass-hexagon", "moving": "block-moving-large"}
@@ -108,6 +108,7 @@ var finished := false             # this run reached the arena (chest can be ope
 var _timer_l: Label
 var _t := 0.0
 var built := false
+var social: Node                  # 2026-12-19 (late): isle_social.gd
 
 
 func _scene(path: String) -> PackedScene:
@@ -160,6 +161,9 @@ func setup(s: Node, m: Node, p: Node3D, i: Dictionary) -> void:
 	if Settings.isle_life:
 		_people()
 		_pets()
+		social = preload("res://scripts/sea/isle_social.gd").new()      # dates, play, hugs, kisses, fights, fishing
+		add_child(social)
+		social.setup(self)
 	_decor()
 	built = true
 
@@ -244,7 +248,7 @@ func _people() -> void:
 		_tag(h, p.name, 1.95)
 		agents.append({"node": h, "ap": _anim(h), "name": p.name, "kind": "person", "lines": p.lines, "li": 0,
 			"home": home, "target": home, "wait": rng.randf_range(0.5, 4.0), "talk": 0.0, "speed": rng.randf_range(0.9, 1.3),
-			"keeper": p.get("keeper", false), "follow": "", "buddy": false, "h": 1.55})
+			"keeper": p.get("keeper", false), "follow": "", "buddy": false, "h": 1.55, "act": null})
 
 
 func _pets() -> void:
@@ -441,7 +445,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_course_tick(delta, pp)
 	_t -= delta
+	if social:
+		social.tick(delta)
 	for a in agents:
+		if a.get("act") != null and float(a.talk) <= 0.0:
+			continue                      # busy with someone (isle_social.gd moves them)
 		_agent(a, delta, pp)
 
 

@@ -206,10 +206,10 @@ func _process(delta: float) -> void:
 		for g in groups:
 			var on := false
 			if g.get("pod", false):
-				var ship: Node3D = sea.ship
+				var ship: Node3D = sea.cur
 				on = ship != null and ship.speed > 3.0 and ship.global_position.x - sea.sea_x(ship.global_position.z) > 120.0 and at.distance_to(ship.global_position) < 200.0
 			elif g.get("escort", false):
-				var ship2: Node3D = sea.ship
+				var ship2: Node3D = sea.cur
 				on = ship2 != null and ship2.global_position.x - sea.sea_x(ship2.global_position.z) > 450.0 and at.distance_to(ship2.global_position) < 200.0
 			else:
 				on = Vector2(at.x - g.center.x, at.z - g.center.z).length() < float(g.near) + float(g.radius)
@@ -242,7 +242,7 @@ func _process(delta: float) -> void:
 func _where(g: Dictionary, it: Dictionary, t: float) -> Vector3:
 	var ph: float = it.ph
 	if g.get("pod", false):
-		var ship: Node3D = sea.ship
+		var ship: Node3D = sea.cur
 		var f: Vector3 = ship.forward()
 		var side := Vector3(f.z, 0, -f.x)
 		var lane := (float(it.lag) - 1.0) * 3.2
@@ -252,7 +252,7 @@ func _where(g: Dictionary, it: Dictionary, t: float) -> Vector3:
 		q.y = -0.323 + jump - 0.8
 		return q
 	if g.get("escort", false):
-		var sh: Node3D = sea.ship
+		var sh: Node3D = sea.cur
 		var a2 := t * float(g.speed) / float(g.radius) + ph
 		var q2: Vector3 = sh.global_position + Vector3(cos(a2) * g.radius, 0.0, sin(a2) * g.radius)
 		q2.y = FIN_Y + sin(t * 0.4 + ph) * 0.15

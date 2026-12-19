@@ -256,6 +256,38 @@ def chevron(c, n):           # drop-down arrow
     c.stroke()
 
 
+def eye(c, n):               # first-person "eye view" (2026-12-19 late)
+    cx, cy = n / 2, n / 2
+    c.set_line_width(5)
+    c.move_to(6, cy)
+    c.curve_to(18, 14, n - 18, 14, n - 6, cy)
+    c.curve_to(n - 18, n - 14, 18, n - 14, 6, cy)
+    c.close_path()
+    c.stroke()
+    c.arc(cx, cy, 9, 0, 2 * math.pi)
+    c.fill()
+
+
+def torch(c, n):             # the torch (2026-12-19 late)
+    c.save()
+    c.translate(n / 2, n / 2)
+    c.rotate(-math.pi / 4)
+    c.rectangle(-6, 2, 12, 24)          # handle
+    c.fill()
+    c.move_to(-11, -8)                   # head
+    c.line_to(11, -8)
+    c.line_to(7, 4)
+    c.line_to(-7, 4)
+    c.close_path()
+    c.fill()
+    c.set_line_width(4)
+    for a in (-0.45, 0.0, 0.45):         # rays
+        c.move_to(math.sin(a) * 15, -13 - math.cos(a) * 2)
+        c.line_to(math.sin(a) * 22, -13 - math.cos(a) * 11)
+        c.stroke()
+    c.restore()
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     out = {
@@ -265,6 +297,7 @@ def main():
         "ic_gear": icon(gear), "ic_travel": icon(compass), "ic_close": icon(close), "ic_back": icon(back),
         "ic_pin": icon(pin), "ic_graphics": icon(monitor), "ic_atmos": icon(cloud), "ic_sound": icon(speaker),
         "ic_player": icon(person), "ic_updates": icon(download), "ic_isle": icon(isle), "ic_chevron": icon(chevron),
+        "ic_eye": icon(eye), "ic_torch": icon(torch),
     }
     for name, s in out.items():
         s.write_to_png(os.path.join(OUT, name + ".png"))

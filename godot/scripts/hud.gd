@@ -54,6 +54,7 @@ var _root: Control
 var _settings_b: Button
 var _travel_b: Button
 var time_b: Button
+var torch_b: Button
 var time_panel: PanelContainer
 
 
@@ -88,6 +89,17 @@ func setup(m: Node, p: Node) -> void:
 	time_b.tooltip_text = "Time & weather (F2)"
 	time_b.custom_minimum_size = Vector2(40, 34)
 	top.add_child(time_b)
+	# 2026-12-19 (late): first-person "eye view" (V) and the torch (L), mostly for phones
+	var eye := UIKit.icon_button("ic_eye")
+	eye.tooltip_text = "Eye view / follow view (V)"
+	eye.custom_minimum_size = Vector2(40, 34)
+	eye.pressed.connect(func(): player.set_first_person(not player.first_person))
+	top.add_child(eye)
+	torch_b = UIKit.icon_button("ic_torch")
+	torch_b.tooltip_text = "Torch (L)"
+	torch_b.custom_minimum_size = Vector2(40, 34)
+	torch_b.pressed.connect(func(): if main.get("torch"): main.torch.toggle())
+	top.add_child(torch_b)
 	_build_settings(root)
 	_build_choice(root)
 	_build_travel(root)

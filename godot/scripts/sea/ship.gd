@@ -40,6 +40,8 @@ var _hud: Label
 var _wheel: Node3D
 var _spring_len := 6.0
 var sailed := 0.0               # tests: metres sailed
+var ship_name := "The ship"
+var tint := Color.WHITE         # 2026-12-19 (late): the second ship is tinted so you can tell them apart
 var anchored := true            # moored / at anchor: no sailing, no drift
 var braking := false
 var drift := Vector3.ZERO       # what the wind does to her (m/s, added to her own way)
@@ -62,6 +64,16 @@ func setup(m: Node, p: CharacterBody3D, s: Node, at: Vector3, face: float) -> vo
 	model = (load("res://world/sea/pirate_ship.glb") as PackedScene).instantiate()
 	model.scale = Vector3.ONE * SCALE
 	add_child(model)
+	if tint != Color.WHITE:
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			var m3 := mi as MeshInstance3D
+			for si in m3.mesh.get_surface_count():
+				var mat := m3.get_active_material(si)
+				if mat is StandardMaterial3D:
+					var d := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+					d.albedo_color = d.albedo_color * tint
+					m3.set_surface_override_material(si, d)
+	_build_name_board()
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		var faces: PackedVector3Array = (mi as MeshInstance3D).mesh.get_faces()
 		var xf: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * SCALE)) * (mi as MeshInstance3D).transform
@@ -76,6 +88,20 @@ func setup(m: Node, p: CharacterBody3D, s: Node, at: Vector3, face: float) -> vo
 	player.spring.add_excluded_object(get_rid())      # the sails must not pull the camera in
 	_place(0.0)
 	_build_hud()
+
+
+## her name on the stern (only readable up close)
+func _build_name_board() -> void:
+	var l := Label3D.new()
+	l.text = ship_name.to_upper()
+	l.font_size = 64
+	l.pixel_size = 0.012
+	l.outline_size = 10
+	l.modulate = Color(1.0, 0.88, 0.5)
+	l.position = Vector3(0.0, DECK * SCALE + 1.4, HELM.z * SCALE - 2.6)
+	l.rotation.y = PI
+	l.visibility_range_end = 40.0
+	add_child(l)
 
 
 ## a ship's wheel at the helm (the model has none)
@@ -222,7 +248,7 @@ func sail_home() -> void:
 		_place(0.0)
 		if piloting:
 			player.global_position = helm_spot()
-		main.hud.toast("Home again at Samfya Pier.", 2.5)
+		main.hud.toast("%s is home again at Samfya Pier." % ship_name, 2.5)
 	if main.hud.has_method("fade") and DisplayServer.get_name() != "headless":
 		main.hud.fade(go)
 	else:
@@ -275,6 +301,12 @@ func _physics_process(delta: float) -> void:
 	var next := _pos + (forward() * speed + drift) * delta
 	var why := _blocked(next)
 	if why != "":
+		var no_drift := _pos + forward() * speed * delta      # the wind pushes her toward something: hold her off, keep her way
+		if _blocked(no_drift) == "":
+			next = no_drift
+			drift = Vector3.ZERO
+			why = ""
+	if why != "":
 		speed = 0.0
 		drift = Vector3.ZERO
 		if not piloting:
@@ -321,6 +353,9 @@ func _blocked(p: Vector3) -> String:
 		return "Beyond here the sea is wild and endless. Turn back, captain."
 	if sea.pier_hit(p, 9.0):
 		return "Careful, the pier!"
+	for o in sea.get("ships") if sea.get("ships") else []:
+		if o != self and Vector2(p.x - o._pos.x, p.z - o._pos.z).length() < 13.0 and Vector2(p.x - o._pos.x, p.z - o._pos.z).length() < Vector2(_pos.x - o._pos.x, _pos.z - o._pos.z).length():
+			return "Careful, %s is right there!" % o.ship_name
 	return ""
 
 
