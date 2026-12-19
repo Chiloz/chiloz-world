@@ -1,5 +1,25 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-19: THE OPEN SEA (not released). Read godot/README.md "The open sea"
+Josaphat asked (chat): fix the wet sand (wet inland, dry at the water), a floating-islands folder for more islands, islands
+far out in the sky that you only find by ship and that must not slow loading, is the ocean deep enough, can the pirate ship
+carry characters, and use his new seabed assets.
+- Sand: the wet band in `shaders/sand.gdshaderinc` was inverted; fixed.
+- `scripts/sea/`: opensea.gd (far ocean to 4.6 km, far seabed + seamounts, Samfya Pier, reef base streaming, seabed decor,
+  E offers), ship.gd (boardable, sailable pirate ship), skyisles.gd (floating islands streamed from
+  `godot/world/floating_islands/*.glb`, rope up/down), sealife.gd (Quaternius fish pack).
+- Raw uploads kept in `incoming/floating-islands/` (his folder for future islands) and `incoming/sea/`. A new island:
+  drop the .glb in `godot/world/floating_islands/` (optional entry in `islands.json`), nothing else.
+- Changed: water.gd (add_body(), BOUNDARY 420, current toward the ship, rescue onto the ship), deepwater.gd (REEF flat
+  square, floor_below knows the far floor), sky.gd (open_sea haze, reef_glow), player.gd (piloting), main.gd (sea, provider,
+  --seatest/--seademo), settings.gd + hud.gd (sea_life, sea_decor, place "Samfya Pier"), spots.json (pier),
+  atmos_test.gd (current check moved to 450 m).
+- Tests: seatest 44/44, g7atmos 85/85, g6 32/32, g4 35/35, g5 42/42 (mock). Screenshots godot/docs/sea/ (Compatibility,
+  xvfb). Not checked: real fps on his laptop at sea / at the reef base; the ship online (each player has their own ship).
+- Ideas not done: ship shared online, ship position saved, an airship to reach islands, reef base interiors with air,
+  island rewards / Atlas entries, more islands.
+- No release, no feed, no deploy.
+
 ## 2026-12-12 (night): APP 0.10.2 RELEASED + WEBSITE DEPLOYED (with Josaphat's OK)
 
 **Release: full, not a patch**

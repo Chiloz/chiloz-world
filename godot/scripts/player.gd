@@ -42,6 +42,7 @@ var _height := 1.6
 var _ledge_t := -1.0           # play-test 1: climbing out onto a pool edge / bank (seconds into the climb, -1 = not)
 var _ledge_from := Vector3.ZERO
 var _ledge_to := Vector3.ZERO
+var piloting := false          # 2026-12-19: at the ship's helm (scripts/sea/ship.gd moves us with the ship and reads the keys)
 const LEDGE_TIME := 0.45
 signal climbed_out(at: Vector3)
 
@@ -83,6 +84,13 @@ func _physics_process(delta: float) -> void:
 		input = Vector2.ZERO
 	if touch_move.length() > 0.05:
 		input = touch_move
+	if piloting:                   # the ship steers with these keys and carries us; we just stand at the wheel
+		velocity = Vector3.ZERO
+		swimming = false
+		wading = false
+		_animate(delta, Vector2.ZERO)
+		moved.emit(global_position)
+		return
 	var dir := (Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y))
 	var fast := running or Input.is_action_pressed("run") or touch_move.length() > 0.92
 	if _ledge_t >= 0.0:

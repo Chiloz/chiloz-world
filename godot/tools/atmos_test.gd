@@ -166,10 +166,10 @@ func run(m: Node) -> void:
 	ok(Wa._tint.visible and float(Wa._umat.get_shader_parameter("depth")) > 8.0, "the view under water knows how deep you are")
 	ok(main.env.fog_density > 0.05, "fog closes in under water")
 	# boundary
-	player.global_position = Vector3(sx + 240.0, -1.0, -74.0)
+	player.global_position = Vector3(sx + 450.0, -1.0, -74.0)      # 2026-12-19: the edge moved from 210 to 420 m out
 	player.velocity = Vector3.ZERO
 	await secs(2.0)
-	ok(Wa.pushes > 0 and player.global_position.x < sx + 240.0, "far out at sea a current pushes you back (x %.1f)" % (player.global_position.x - sx))
+	ok(Wa.pushes > 0 and player.global_position.x < sx + 450.0, "far out at sea a current pushes you back (x %.1f)" % (player.global_position.x - sx))
 	# stuck under the ground: brought back
 	player.teleport(Vector3(-10.0, 0.0, 150.0), 0.0)
 	await frames(10)

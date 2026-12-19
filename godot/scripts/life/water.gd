@@ -42,48 +42,14 @@ const LOOK := {
 }
 const KIND_ID := {"sea": 0.0, "lake": 1.0, "pool": 2.0, "stream": 3.0}
 ## the soft edge of the world at sea: metres out from the shoreline, and the map's north/south ends
-const BOUNDARY := 210.0
+const BOUNDARY := 420.0       # 2026-12-19: was 210; divers can now reach the reef base (~300 m out)
 const Z_LIMIT := 560.0
 
 
 func setup(m: Node) -> void:
 	main = m
 	for n in get_tree().get_nodes_in_group("water_body"):
-		var mi := n as MeshInstance3D
-		if mi == null or mi.mesh == null:
-			continue
-		var nm := String(mi.name)
-		var kind := "sea" if nm.contains("sea") else ("stream" if nm.contains("stream") else ("lake" if nm.contains("lake") else "pool"))
-		var shape := mi.mesh.create_trimesh_shape() as ConcavePolygonShape3D
-		if shape == null:
-			continue
-		shape.backface_collision = true
-		var body := StaticBody3D.new()
-		body.name = "swim_" + nm
-		body.collision_layer = LAYER
-		body.collision_mask = 0
-		var cs := CollisionShape3D.new()
-		cs.shape = shape
-		body.add_child(cs)
-		mi.add_child(body)
-		var box: AABB = mi.global_transform * mi.mesh.get_aabb()
-		bodies.append({"mi": mi, "kind": kind, "y": box.position.y + box.size.y * 0.5, "box": box})
-		var pts: PackedVector3Array = shore.get(kind, PackedVector3Array())
-		pts.append_array(_edges(mi))
-		shore[kind] = pts
-		var mat := mi.material_override as ShaderMaterial
-		if mat:
-			mat = mat.duplicate()
-			mi.material_override = mat
-			var look: Array = LOOK[kind]
-			mat.set_shader_parameter("kind", KIND_ID[kind])
-			mat.set_shader_parameter("shallow", look[0])
-			mat.set_shader_parameter("deep", look[1])
-			mat.set_shader_parameter("absorb", look[2])
-			mat.set_shader_parameter("foam_width", look[3])
-			if kind == "pool" and box.size.x * box.size.z < 60.0:
-				mat.set_shader_parameter("foam_width", 0.08)     # fountains: no foam ring
-			_mats.append([mat, kind])
+		add_body(n as MeshInstance3D)
 	# (the falls have their own flowing shader since play-test 1: scripts/atmos/waterfall.gd)
 	# the view under water
 	var layer := CanvasLayer.new()
@@ -99,6 +65,48 @@ func setup(m: Node) -> void:
 	layer.add_child(_tint)
 	Settings.changed.connect(apply_quality)
 	apply_quality()
+
+
+
+
+## adds one water surface (a swimmable body) - setup() calls it for every imported "water_body", and the open sea
+## (scripts/sea/opensea.gd) for the far ocean it lays past the old sea's edge.
+func add_body(mi: MeshInstance3D, with_shore := true) -> void:
+	if mi == null or mi.mesh == null:
+		return
+	var nm := String(mi.name)
+	var kind := "sea" if nm.contains("sea") else ("stream" if nm.contains("stream") else ("lake" if nm.contains("lake") else "pool"))
+	var shape := mi.mesh.create_trimesh_shape() as ConcavePolygonShape3D
+	if shape == null:
+		return
+	shape.backface_collision = true
+	var body := StaticBody3D.new()
+	body.name = "swim_" + nm
+	body.collision_layer = LAYER
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	mi.add_child(body)
+	var box: AABB = mi.global_transform * mi.mesh.get_aabb()
+	bodies.append({"mi": mi, "kind": kind, "y": box.position.y + box.size.y * 0.5, "box": box})
+	if with_shore:                 # the open sea's far ocean has no shore (its edges are out in the middle of the sea)
+		var pts: PackedVector3Array = shore.get(kind, PackedVector3Array())
+		pts.append_array(_edges(mi))
+		shore[kind] = pts
+	var mat := mi.material_override as ShaderMaterial
+	if mat:
+		mat = mat.duplicate()
+		mi.material_override = mat
+		var look: Array = LOOK[kind]
+		mat.set_shader_parameter("kind", KIND_ID[kind])
+		mat.set_shader_parameter("shallow", look[0])
+		mat.set_shader_parameter("deep", look[1])
+		mat.set_shader_parameter("absorb", look[2])
+		mat.set_shader_parameter("foam_width", look[3])
+		if kind == "pool" and box.size.x * box.size.z < 60.0:
+			mat.set_shader_parameter("foam_width", 0.08)     # fountains: no foam ring
+		_mats.append([mat, kind])
 
 
 func _falls(root: Node) -> Array:
@@ -227,7 +235,7 @@ func _process(delta: float) -> void:
 		amt = 0.0
 	_tint.visible = amt > 0.0
 	_umat.set_shader_parameter("amount", amt)
-	_umat.set_shader_parameter("depth", under_depth)
+	_umat.set_shader_parameter("depth", under_depth * (1.0 - 0.6 * (main.sea.reef_glow() if main.sea else 0.0)))
 	_umat.set_shader_parameter("tint", under_color())
 	_deep_light(delta)
 	_safety(delta)
@@ -281,19 +289,29 @@ func _safety(delta: float) -> void:
 		_stuck = 0.0
 		rescue("You slipped under the ground. Back to safe ground!")
 		return
-	# the soft edge at sea: a current pushes you back toward the beach (swimming or walking on the seabed)
+	# the soft edge at sea: a current pushes you back toward the beach (swimming or walking on the seabed).
+	# 2026-12-19 open sea: out past the edge with your ship near (you jumped off it, or dived from it), there is no
+	# current; stray too far from the ship out there and the current carries you back to the SHIP, not the beach.
+	if main.sea and main.sea.current_free(p):
+		return
 	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
 	var out := p.x - sx - BOUNDARY
 	var zout := absf(p.z) - Z_LIMIT
 	if (out > 0.0 or zout > 0.0) and p.x > 250.0 and (swimming or p.y < -0.5):
 		var push := Vector3(-clampf(out, 0.0, 20.0), 0.0, -signf(p.z) * clampf(zout, 0.0, 20.0)) * 0.6
+		var home := "Samfya Beach"
+		if main.sea and main.sea.ship_far_out():
+			var to: Vector3 = main.sea.ship.global_position - p
+			to.y = 0.0
+			push = to.normalized() * clampf(to.length() - 150.0, 2.0, 20.0) * 0.6
+			home = "your ship"
 		pl.velocity += push * delta * 4.0
 		pl.global_position += push * delta
 		pushes += 1
 		_warned -= delta
 		if _warned <= 0.0 and main.hud:
 			_warned = 12.0
-			main.hud.toast("A strong current pushes you back toward Samfya Beach.", 3.0)
+			main.hud.toast("A strong current pushes you back toward %s." % home, 3.0)
 
 
 ## brings the player back to the nearest shore (a quick fade on screen), or the last safe spot
@@ -312,6 +330,8 @@ func rescue(msg: String) -> void:
 	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
 	if p.x > sx - 3.0 and absf(p.z) < 600.0:
 		best = Vector3(sx - 8.0, 0.0, clampf(p.z, -480.0, 480.0))   # at sea: the beach straight in from where you were
+	if main.sea and main.sea.ship_far_out():
+		best = main.sea.ship.deck_spot()                             # far out on the open sea: back on board your ship
 	if best == Vector3.INF or best == Vector3.ZERO:
 		best = Vector3(20.0, 0.0, -128.0)
 	pl.velocity = Vector3.ZERO

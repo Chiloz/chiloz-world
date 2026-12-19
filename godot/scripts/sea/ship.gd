@@ -1,0 +1,277 @@
+extends AnimatableBody3D
+## 2026-12-19 THE SHIP (Josaphat's pirate-ship.glb): moored at the end of Samfya Pier, sails the open sea.
+##
+## * Walk to the end of the pier and press E "Board the ship" (or swim up to it: "Climb aboard").
+## * On deck: E "Take the helm" at the wheel. Then W / S raise and lower the sails (on phones: joystick up / down),
+##   A / D turn, E lets go of the wheel (the ship stops and lies at anchor, you can walk the deck or dive off).
+##   Shift+E at the wheel: "Sail home" brings the ship back to its place at the pier.
+## * It is an AnimatableBody3D, so people standing on deck ride along while it bobs on the waves.
+## * It cannot sail into shallow water (it would run aground), past the land's end, or off the edge of the world.
+## * Each player has their own ship (it is not shared online yet).
+
+const SCALE := 12.0
+const WATERLINE := -0.62        # model height (units) that sits on the water
+const DECK := -0.393            # main deck height (units)
+const HELM := Vector3(0.0, DECK, -0.36)        # where you stand at the wheel (units; the bow points to +Z)
+const MAX_SPEED := 16.0         # m/s with full sails (~58 km/h, a game ship)
+const TURN := 0.32              # rad/s at full rudder and speed
+const SEA_Y := -0.323
+const MIN_D := 38.0             # metres out from the shore it may come (draft ~2.4 m)
+const EDGE_X := 4300.0
+const EDGE_Z := 3000.0
+
+var main: Node
+var player: CharacterBody3D
+var sea: Node
+var model: Node3D
+var heading := 0.0              # yaw; forward = (sin, 0, cos)
+var speed := 0.0
+var sails := 0.0                # 0 anchored .. 1 full sails
+var piloting := false
+var home_pos := Vector3.ZERO
+var home_heading := 0.0
+var _pos := Vector3.ZERO        # the ship's spot on the water (without the bobbing)
+var _turn := 0.0
+var _warn := 0.0
+var _hud: Label
+var _wheel: Node3D
+var _spring_len := 6.0
+var sailed := 0.0               # tests: metres sailed
+
+
+func setup(m: Node, p: CharacterBody3D, s: Node, at: Vector3, face: float) -> void:
+	main = m
+	player = p
+	sea = s
+	name = "Ship"
+	sync_to_physics = true
+	collision_layer = 1
+	collision_mask = 0
+	home_pos = at
+	home_heading = face
+	_pos = at
+	heading = face
+	model = (load("res://world/sea/pirate_ship.glb") as PackedScene).instantiate()
+	model.scale = Vector3.ONE * SCALE
+	add_child(model)
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var faces: PackedVector3Array = (mi as MeshInstance3D).mesh.get_faces()
+		var xf: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * SCALE)) * (mi as MeshInstance3D).transform
+		for i in faces.size():
+			faces[i] = xf * faces[i]
+		var shape := ConcavePolygonShape3D.new()
+		shape.set_faces(faces)
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		add_child(cs)
+	_build_wheel()
+	player.spring.add_excluded_object(get_rid())      # the sails must not pull the camera in
+	_place(0.0)
+	_build_hud()
+
+
+## a ship's wheel at the helm (the model has none)
+func _build_wheel() -> void:
+	_wheel = Node3D.new()
+	_wheel.name = "Wheel"
+	add_child(_wheel)
+	_wheel.position = Vector3(0.0, DECK * SCALE + 1.25, HELM.z * SCALE + 0.9)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.42, 0.26, 0.13)
+	wood.roughness = 0.6
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.85, 0.66, 0.25)
+	brass.metallic = 0.8
+	brass.roughness = 0.35
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.48
+	tm.outer_radius = 0.56
+	tm.material = wood
+	ring.mesh = tm
+	ring.rotation.x = PI * 0.5
+	_wheel.add_child(ring)
+	for i in 8:
+		var spoke := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.025
+		cm.bottom_radius = 0.035
+		cm.height = 1.35
+		cm.material = wood
+		spoke.mesh = cm
+		spoke.rotation.z = i * PI / 4.0
+		_wheel.add_child(spoke)
+	var hub := MeshInstance3D.new()
+	var hm := CylinderMesh.new()
+	hm.top_radius = 0.09
+	hm.bottom_radius = 0.09
+	hm.height = 0.16
+	hm.material = brass
+	hub.mesh = hm
+	hub.rotation.x = PI * 0.5
+	_wheel.add_child(hub)
+	var stand := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.22, 1.25, 0.22)
+	bm.material = wood
+	stand.mesh = bm
+	stand.position = Vector3(0, -0.62, 0.18)
+	_wheel.add_child(stand)
+
+
+func _build_hud() -> void:
+	_hud = Label.new()
+	_hud.name = "ShipHUD"
+	_hud.add_theme_font_size_override("font_size", 17)
+	_hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_hud.add_theme_constant_override("outline_size", 8)
+	_hud.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)        # above the "press E" pills, clear of the toasts
+	_hud.offset_left = -300
+	_hud.offset_right = 300
+	_hud.offset_top = -150
+	_hud.offset_bottom = -124
+	_hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.visible = false
+	main.hud.add_child(_hud)
+
+
+## lying at her place by Samfya Pier (within r metres)
+func at_home(r := 3.0) -> bool:
+	return Vector2(_pos.x - home_pos.x, _pos.z - home_pos.z).length() < r
+
+
+func forward() -> Vector3:
+	return Vector3(sin(heading), 0.0, cos(heading))
+
+
+## a safe spot on the main deck (for boarding, climbing aboard, rescues)
+func deck_spot() -> Vector3:
+	return to_global(Vector3(1.4, DECK * SCALE + 0.4, -1.5))
+
+
+func helm_spot() -> Vector3:
+	return to_global(HELM * SCALE + Vector3(0, 0.05, 0))
+
+
+## is p standing on this ship's deck?
+func has_on_deck(p: Vector3) -> bool:
+	var l := to_local(p)
+	return absf(l.x) < 4.2 and l.z > -9.5 and l.z < 9.5 and l.y > DECK * SCALE - 1.2 and l.y < DECK * SCALE + 4.5
+
+
+func take_helm() -> void:
+	piloting = true
+	player.piloting = true
+	_spring_len = player.spring.spring_length
+	player.spring.spring_length = 20.0
+	player.pitch = -0.28
+	player.yaw = heading + PI
+	_hud.visible = true
+	main.hud.toast("At the helm: W / S sails up and down · A / D turn · E let go", 4.5)
+
+
+func leave_helm() -> void:
+	if not piloting:
+		return
+	piloting = false
+	player.piloting = false
+	player.spring.spring_length = _spring_len
+	sails = 0.0
+	_hud.visible = false
+	player.teleport(helm_spot() + Vector3(0, 0.3, 0), player.yaw, true)
+	main.hud.toast("You let go of the wheel. The ship lies at anchor.", 2.5)
+
+
+## back to the pier (a fade): Shift+E at the wheel
+func sail_home() -> void:
+	var go := func():
+		_pos = home_pos
+		heading = home_heading
+		speed = 0.0
+		sails = 0.0
+		_place(0.0)
+		if piloting:
+			player.global_position = helm_spot()
+		main.hud.toast("Home again at Samfya Pier.", 2.5)
+	if main.hud.has_method("fade") and DisplayServer.get_name() != "headless":
+		main.hud.fade(go)
+	else:
+		go.call()
+
+
+func _physics_process(delta: float) -> void:
+	if main == null:
+		return
+	var steer := 0.0
+	if piloting:
+		var typing: bool = main.typing() or get_viewport().gui_get_focus_owner() is LineEdit
+		var up: bool = Input.is_action_pressed("move_forward") or player.touch_move.y < -0.45
+		var down: bool = Input.is_action_pressed("move_back") or player.touch_move.y > 0.45
+		if not typing:
+			sails = clampf(sails + (0.45 if up else 0.0) * delta - (0.6 if down else 0.0) * delta, 0.0, 1.0)
+			steer = Input.get_axis("move_right", "move_left")
+			if absf(player.touch_move.x) > 0.2:
+				steer = -player.touch_move.x
+	var want := sails * MAX_SPEED
+	speed = move_toward(speed, want, (2.0 if want > speed else 3.5) * delta)
+	_turn = lerpf(_turn, steer, 1.0 - exp(-3.0 * delta))
+	heading += _turn * TURN * clampf(speed / 6.0, 0.25, 1.0) * delta * (1.0 if speed > 0.3 or piloting else 0.0)
+	var next := _pos + forward() * speed * delta
+	var why := _blocked(next)
+	if why != "":
+		speed = 0.0
+		sails = minf(sails, 0.0)
+		_warn -= delta
+		if _warn <= 0.0 and main.hud:
+			_warn = 4.0
+			main.hud.toast(why, 3.0)
+	else:
+		sailed += _pos.distance_to(next)
+		_pos = next
+	_place(delta)
+	if piloting:
+		player.global_position = helm_spot()
+		player.body.rotation.y = heading + PI
+		player.velocity = Vector3.ZERO
+		var dist: float = _pos.x - sea.sea_x(_pos.z)
+		var compass: String = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][int(round(fposmod(heading, TAU) / (TAU / 8.0))) % 8]     # +Z is north, +X east
+		_hud.text = "%s  ·  %d km/h  ·  heading %s  ·  %s" % [
+			"⚓ at anchor" if sails < 0.02 else "⛵ sails %d%%" % int(round(sails * 100.0)),
+			int(round(speed * 3.6)), compass,
+			("%.1f km from shore" % (dist / 1000.0)) if dist > 0.0 else "at the shore"]
+
+
+## why the ship can't go to p ("" = it can)
+func _blocked(p: Vector3) -> String:
+	var d: float = p.x - sea.sea_x(p.z)
+	if d < MIN_D and absf(p.z) < 640.0:
+		return "Too shallow here: the ship would run aground. Turn her around."
+	if d < 440.0 and absf(p.z) > 600.0:
+		return "Rocks and reefs off the land's end. Steer back out to sea."
+	if p.x > EDGE_X or absf(p.z) > EDGE_Z:
+		return "Beyond here the sea is wild and endless. Turn back, captain."
+	if sea.pier_hit(p, 9.0):
+		return "Careful, the pier!"
+	return ""
+
+
+## puts the ship on the water: on the waves, pitching and rolling with them, leaning into turns
+func _place(_delta: float) -> void:
+	var f := forward()
+	var bow := _pos + f * 8.0
+	var stern := _pos - f * 8.0
+	var side := Vector3(f.z, 0, -f.x) * 3.0
+	var w: Node = main.water
+	var hb: float = w.wave_at(bow) if w else 0.0
+	var hs: float = w.wave_at(stern) if w else 0.0
+	var hl: float = w.wave_at(_pos + side) if w else 0.0
+	var hr: float = w.wave_at(_pos - side) if w else 0.0
+	var y := SEA_Y - WATERLINE * SCALE + (hb + hs + hl + hr) * 0.25 * 0.7
+	var t := Time.get_ticks_msec() / 1000.0
+	var pitch := atan2(hs - hb, 16.0) * 0.8 + sin(t * 0.7) * 0.006
+	var roll := atan2(hl - hr, 6.0) * 0.8 + sin(t * 0.53 + 1.0) * 0.012 - _turn * clampf(speed / MAX_SPEED, 0.0, 1.0) * 0.06
+	var b := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.FORWARD, roll)
+	global_transform = Transform3D(b, Vector3(_pos.x, y, _pos.z))
+	if _wheel:
+		_wheel.rotation.z = -_turn * 2.4

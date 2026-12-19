@@ -1,0 +1,6 @@
+{
+	"_how": "Every .glb in this folder is a floating island. Drop a new one in and it appears by itself in the next free sky slot (scripts/sea/skyisles.gd SLOTS, 1.8-3.8 km out to sea, 180-280 m up). List it here only to give it a name, a slot, a size or a turn.",
+	"islands": [
+		{"file": "sky_isle_01.glb", "name": "Acacia Sky Isle", "slot": 0, "scale": 2.0, "yaw": 0.6}
+	]
+}

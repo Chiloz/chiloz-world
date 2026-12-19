@@ -18,6 +18,7 @@ extends Node3D
 const LAT := -13.0                  # degrees (Kopala sits on the Copperbelt)
 const SKY_SHADER := preload("res://shaders/sky.gdshader")
 
+var open_sea := 0.0          # 2026-12-19: 0 near the coast .. 1 out on the open sea (scripts/sea/opensea.gd sets it)
 var main: Node
 var sun: DirectionalLight3D
 var moon: DirectionalLight3D
@@ -197,6 +198,12 @@ func update(delta: float) -> void:
 		var tint: Color = main.water.under_color() if main.water.has_method("under_color") else Color(0.04, 0.26, 0.3)
 		env.fog_density = 0.045 + dd * 0.035                       # capped so ~15 m stays visible at the bottom
 		env.fog_light_color = tint * (0.25 + 0.75 * day_amount) * (1.0 - dd * 0.6)
+		# 2026-12-19: the reef base's floodlights light up the water around it (scripts/sea/opensea.gd reef_glow)
+		var rg: float = main.sea.reef_glow() if main.get("sea") != null and main.sea != null else 0.0
+		if rg > 0.0:
+			env.fog_density = lerpf(env.fog_density, 0.022, rg)
+			env.fog_light_color = env.fog_light_color.lerp(Color(0.08, 0.36, 0.44), rg * 0.85)
+			env.ambient_light_energy += rg * 0.9
 		env.fog_light_energy = 1.0
 		env.fog_sun_scatter = 0.0
 		env.fog_height_density = 0.0
@@ -208,7 +215,7 @@ func update(delta: float) -> void:
 		var extra := 0.0
 		if fog_on:
 			extra = dusk * 0.0018 + rain * 0.004 + storm * 0.006
-		env.fog_density = Settings.density + extra
+		env.fog_density = lerpf(Settings.density, minf(Settings.density, 0.00055), open_sea) + extra      # thinner out at sea (opensea.gd)
 		env.fog_light_color = hor
 		env.fog_light_energy = 1.0 + flash * 2.0
 		env.fog_sun_scatter = (0.25 * dusk + 0.05) if fog_on else 0.0

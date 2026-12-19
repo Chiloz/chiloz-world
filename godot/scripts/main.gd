@@ -33,6 +33,7 @@ var _went_online := ""
 var _char_t := 0.0
 var falls: Node3D         # play-test 1: flowing waterfall, foam ring, mist, spray (scripts/atmos/waterfall.gd)
 var beach: Node3D         # play-test 1: wide sandy Samfya Beach, wet sand, footprints (scripts/atmos/beach.gd)
+var sea: Node3D           # 2026-12-19: the open sea, Samfya Pier, the ship, floating islands, sea life (scripts/sea/)
 var swimfx: Node3D        # play-test 1: splashes, ripples, wake, drips (scripts/atmos/swimfx.gd)
 var water: Node3D         # G6: water surfaces, swimming, the view under water (scripts/life/water.gd)
 var sound: Node           # G6: ambience, footsteps, splashes, interface sounds (scripts/sound/sound.gd)
@@ -191,6 +192,10 @@ func _physics_process(_delta: float) -> void:
 			beach.name = "Beach"
 			add_child(beach)
 			beach.setup(self, player)
+			sea = preload("res://scripts/sea/opensea.gd").new()
+			sea.name = "OpenSea"
+			add_child(sea)
+			sea.setup(self, player)
 			_villa_sign()
 			residents.setup(self, player)
 			tower.setup(self, player)
@@ -206,7 +211,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -231,6 +236,13 @@ func _physics_process(_delta: float) -> void:
 				var ta: Node = preload("res://tools/atmos_test.gd").new()
 				add_child(ta)
 				ta.run(self)
+			if _args.has("seatest") or _args.has("seademo"):      # 2026-12-19 open sea test / screenshots (tools/sea_test.gd)
+				var ts: Node = preload("res://tools/sea_test.gd").new()
+				add_child(ts)
+				if _args.has("seademo"):
+					ts.demo(self, String(_args.seademo))
+				else:
+					ts.run(self)
 			if _args.has("poolprobe"):         # dev: get out of every pool (tools/pool_probe.gd)
 				var pp: Node = preload("res://tools/pool_probe.gd").new()
 				add_child(pp)
@@ -300,7 +312,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life]:
+		for prov in [tower, lifts, residents, game, life, sea]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o

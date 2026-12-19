@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const GOLD := Color(0.98, 0.78, 0.25)
 const INK := Color(0.04, 0.07, 0.14, 0.78)
-const PLACES := [["city", "KOPALA City"], ["hotel", "Samfya Grand"], ["beach", "Samfya Beach"], ["mall", "Riverdale Mall"],
+const PLACES := [["city", "KOPALA City"], ["hotel", "Samfya Grand"], ["beach", "Samfya Beach"], ["pier", "Samfya Pier"], ["mall", "Riverdale Mall"],
 	["town", "Mini Town"], ["park", "Park & Lake"], ["mountain", "The Mountain"], ["hollow", "The Hollow"],
 	["villa", "The Villa"], ["coffee", "Daily Cup"]]
 
@@ -472,6 +472,8 @@ func _build_atmos(v: Control) -> void:
 	_check(v, "swim_fx", "Swimming splashes, ripples and wake")
 	_check(v, "beach_sand", "Wide sandy beach (Samfya)")
 	_check(v, "footprints", "Footprints in the sand")
+	_check(v, "sea_life", "Sea life (fish, dolphins, whale)")
+	_check(v, "sea_decor", "Seabed details (seagrass, coral, arches)")
 	var r := OptionButton.new()
 	r.add_item("Compatibility (runs everywhere)")
 	r.add_item("Forward+ (SSAO, volumetric fog, SSR)")

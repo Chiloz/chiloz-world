@@ -63,8 +63,10 @@ void fragment() {
 	float d = wpos.x - sea_x(wpos.z);
 	float swash = 1.6 * sin(TIME * 0.55 + wpos.z * 0.045) + 0.8 * sin(TIME * 0.9 - wpos.z * 0.11 + 2.0);
 	float edge = -2.0 + swash;
-	float wet = 1.0 - smoothstep(-9.5 + swash * 0.4, -3.5 + swash * 0.6, d);
-	wet = max(wet, smoothstep(-6.0, edge, d));
+	// 2026-12-19 fix: this used to be 1.0 - smoothstep(...), which made the sand WET far inland and dry at the water.
+	// Now: soaked where the waves wash up, a damp band just above it that dries out a few metres inland, dry beyond.
+	float damp = smoothstep(-12.0 + swash * 0.4, -3.5 + swash * 0.6, d) * 0.6;
+	float wet = max(damp, smoothstep(-6.0, edge, d));
 	wet = max(wet, atm_wet * 0.75);
 #ifdef SAND_CHEAP
 	float lace = 0.0;

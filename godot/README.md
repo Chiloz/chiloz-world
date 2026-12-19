@@ -33,6 +33,23 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
 - **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
 
+## The open sea (2026-12-19, not released yet)
+Everything past Samfya Beach you reach by ship or by diving. Code in `scripts/sea/`, test `--seatest` (44/44),
+screenshots `docs/sea/`.
+
+| What | Where | Notes |
+|---|---|---|
+| Wet sand fix | `shaders/sand.gdshaderinc` | The wet band was upside down (`1.0 - smoothstep`): wet far inland, dry at the water. Now soaked where waves wash up, damp a few metres above, dry beyond. |
+| Far ocean | `scripts/sea/opensea.gd` | The sea now reaches 4.6 km out and 4.6 km north/south (3 planes with the sea's own material, swimmable via `water.gd add_body`). Seabed continues from 55 m down to ~64 m; a seamount (top ~20 m) under every sky slot. Far floor is only drawn under water (`deepwater.deep_meshes`). |
+| Samfya Pier | `opensea.gd _pier` | 78 m wooden pier at z = -22 (`shaders/planks.gdshader`, no texture), ramp, posts, rails, two lanterns lit at night, sign. Spot `pier` + HUD place "Samfya Pier". |
+| The ship | `scripts/sea/ship.gd` | Josaphat's `pirate-ship.glb` at x12 (hull ~17 m, deck 2.4 m above the sea, draft ~2.4 m). AnimatableBody3D, so you ride the deck. E "Board the ship" at the pier end / "Climb aboard" from the water; "Take the helm" at the wheel (added, the model has none): W/S sails, A/D turn, E let go (anchors), Shift+E "Sail home". 16 m/s max. Can't go into < 38 m from shore, past the land's end (|z| > 600 inside 440 m), or past x 4300 / |z| 3000. Not shared online yet. |
+| Floating islands | `scripts/sea/skyisles.gd`, `world/floating_islands/` | **Every .glb in that folder is an island** (next free of 12 SLOTS, 1.8-3.8 km out, 180-280 m up; `islands.json` names/places one). Streamed: read in the background only within 1350 m of the camera, faded in, freed past 1800 m. A buoy + rope under each: "Climb the sky rope" / "Slide down the rope" (back onto the ship if near). If an island's own collision is missing (Gemini's `Island-colonly` came through empty) the rock + ground meshes get a trimesh. |
+| Reef base | `opensea.gd _reef_*`, `world/sea/reef_base.glb` | Josaphat's underwater-reef-base.glb (domes, tubes, kelp, corals) on a flat 200 m square of seabed at (572, -54, 200) (`deepwater.REEF`). Loaded in the background within 420 m when under water / on the ship, freed past 650 m. Its own flat "Ground" and static manta/shark are hidden; corals, rocks and kelp are snapped to the seabed; 6 lamps get lights; near it the water is lit (`reef_glow`, `sky.gd`, `water.gd`). Domes and tubes have collision. |
+| Seabed detail | `opensea.gd _seabed_decor`, `world/sea/*_tile.glb`, `sea_arch.glb` | His 5 seabed tiles (were KHR_mesh_quantization, which Godot can't import: dequantized with gltf-transform). Baked to one mesh per tile, 420 instances in 4 MultiMeshes + 8 sea arches with collision. Setting `sea_decor`. |
+| Sea life | `scripts/sea/sealife.gd`, `life/sea/*.fbx` | Quaternius Animated Fish Pack (CC0): reef fish schools, mantas over the reef base, sharks in the deep, a whale on the open sea that surfaces, dolphins racing the ship's bow. Only made near you. Setting `sea_life`. |
+| Swimmers' edge | `scripts/life/water.gd` | `BOUNDARY` 210 -> 420 m (divers can reach the reef base). Out on the open sea, next to your ship there is no current; far from it the current takes you back to the ship, and rescues put you on deck. |
+| View at sea | `opensea.gd _process`, `sky.gd open_sea` | Past ~300 m out the camera sees at least 1.75 km and the haze thins (even on Low), so islands can be spotted. |
+
 ## Play-test 1 fixes (after 0.10.1, not released yet)
 Josaphat's first play-test of the G11 build: ten bugs and two decisions. Full report with causes, sound sources and
 licences, FPS and screenshots: `REPORT_PLAYTEST1.md` at the repo root.
@@ -345,6 +362,7 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `addons/godot_mcp/` | Godot Editor MCP addon (editor only, not exported) |
 
 ## Test hooks
+- `--seatest` (open sea, 44 checks), `--seademo=pier|helm|sailing|isle|ontop|reef|sand --shot=x.png --shotframes=999999` (screenshots).
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
 `--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel, `--talktest` has a resident walk up and talk, `--tower=N` starts on tower level N, `--at=x,y,z --yaw=r` starts indoors at a point.
 **G4:** `godot --headless --path godot -- --g4test` runs the gameplay test (35 checks: parity of favours with the web, wallet and bag,

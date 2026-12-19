@@ -19,6 +19,10 @@ const LC := Vector2(20.0, 225.0)
 const LAKE_AX := 40.0
 const LAKE_AZ := 32.0
 const SHADER := preload("res://shaders/seabed.gdshader")
+## 2026-12-19: the underwater reef base (scripts/sea/opensea.gd) stands on a flat square of seabed here
+const REEF := Vector3(572.0, -54.0, 200.0)
+const REEF_FLAT := 100.0          # half-size of the flat square (the base is 200 x 200 m)
+const REEF_BLEND := 28.0
 const Z0 := -600.0
 const Z1 := 600.0
 const BLOCK := 60.0
@@ -108,6 +112,10 @@ func sea_floor(d: float, z: float) -> float:
 		amp = lerpf(0.25, 0.9, smoothstep(15.0, 60.0, d)) * (1.0 - smoothstep(76.0, 84.0, d) * 0.7)
 		amp += smoothstep(110.0, 160.0, d) * 3.0
 	y += n * amp
+	# the reef base's flat square, blended into the seabed around it
+	var rd := maxf(absf(x - REEF.x), absf(z - REEF.z))
+	if rd < REEF_FLAT + REEF_BLEND:
+		y = lerpf(REEF.y, y, smoothstep(REEF_FLAT - 4.0, REEF_FLAT + REEF_BLEND, rd))
 	return y
 
 
@@ -467,6 +475,8 @@ func floor_below(p: Vector3) -> float:
 	var d := p.x - sea_x(p.z)
 	if d > -3.0 and d < 440.0 and absf(p.z) < 600.0:
 		return sea_floor(d, p.z)
+	if main and main.get("sea") and main.sea != null and d >= 440.0:      # 2026-12-19: the open sea (scripts/sea/opensea.gd)
+		return main.sea.far_floor_at(p.x, p.z)
 	var q := lake_q(p.x, p.z)
 	if q < 1.15:
 		return lake_floor(q, p.x, p.z)
