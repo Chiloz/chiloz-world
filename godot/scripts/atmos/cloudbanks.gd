@@ -168,7 +168,6 @@ func _update_sky(at: Vector3, cover: float) -> void:
 	var R := minf(SKY_R, maxf(Settings.view, 900.0))
 	var reach := int(ceil(R / CELL))
 	var want := {}
-	var per_cell := 0.3 + cover * 1.0                             # clouds per cell on average
 	for i in range(ci - reach, ci + reach + 1):
 		for j in range(cj - reach, cj + reach + 1):
 			var cx := (float(i) + 0.5) * CELL
@@ -180,36 +179,68 @@ func _update_sky(at: Vector3, cover: float) -> void:
 		if not want.has(k):
 			_free_cell(k)
 	var isles := _isles()
+	var storm := cover > 0.85
 	for k in want:
 		if _sky.has(k):
 			continue
 		var i: int = want[k][0]
 		var j: int = want[k][1]
 		var list: Array = []
-		var n := int(floor(per_cell + _hash(i, j, 7)))
-		for c in n:
-			var hx := _hash(i, j, c * 3 + 1)
-			var hz := _hash(i, j, c * 3 + 2)
-			var hk := _hash(i, j, c * 3 + 3)
-			var home := Vector3((float(i) + hx) * CELL, 0.0, (float(j) + hz) * CELL)
-			var wpos := home + Vector3(_drift.x, 0, _drift.y)
-			var near_isle := false
-			for isle in isles:
-				if Vector2(wpos.x - isle.pos.x, wpos.z - isle.pos.z).length() < ISLE_CLEAR:
-					near_isle = true
-			if near_isle:
-				continue
-			var storm := cover > 0.85
-			var kind: int = (FLAT[int(hk * 3.0) % 3] if (storm or hk > 0.7) else PUFFY[int(hk * 6.0) % 6])
-			var s := lerpf(18.0, 38.0, _hash(i, j, c + 40)) * (1.25 if storm else 1.0)
-			var y := lerpf(420.0, 700.0, _hash(i, j, c + 50)) - (90.0 if storm else 0.0)
-			home.y = y
-			var mat: ShaderMaterial = _mats[(i * 7 + j * 3 + c) % 6]
-			var node := _cloud(self, kind, home + Vector3(_drift.x, 0, _drift.y), s, _hash(i, j, c + 60) * TAU, mat, 2.4)
+		# N2 (2026-12-20, Josaphat: "the clouds look crazy, one one one one, like they were thrown in the sky ... make the
+		# new clouds blend in, reuse them to make a proper cloud family when it's cloudy"): clouds come in FAMILIES. A cell
+		# holds at most one family: a big anchor cloud with smaller ones gathered round it, bellies at about the same
+		# height (real cumulus share a cloud base), the small ones a little lower at the edges. Clear: a few small families
+		# far apart. Cloudy: most cells have one and they are big. Overcast and storms: a flat grey deck under them.
+		var p_family := 0.12 + cover * 0.85
+		if _hash(i, j, 7) > p_family:
+			_sky[k] = list
+			continue
+		var cx := (float(i) + 0.2 + _hash(i, j, 1) * 0.6) * CELL
+		var cz := (float(j) + 0.2 + _hash(i, j, 2) * 0.6) * CELL
+		var wpos := Vector3(cx + _drift.x, 0, cz + _drift.y)
+		var near_isle := false
+		for isle in isles:
+			if Vector2(wpos.x - isle.pos.x, wpos.z - isle.pos.z).length() < ISLE_CLEAR:
+				near_isle = true
+		if near_isle:
+			_sky[k] = list
+			continue
+		var base_y := lerpf(520.0, 680.0, _hash(i, j, 3)) - (140.0 if storm else 0.0)
+		var size := lerpf(0.55, 1.0, cover) * lerpf(0.8, 1.15, _hash(i, j, 4))
+		var members := 2 + int(round(cover * 5.0 + _hash(i, j, 5) * 2.0))
+		var mat_i := (i * 7 + j * 3) % 6
+		var yaw0 := _hash(i, j, 6) * TAU
+		for c in members + 1:
+			var anchor := c == 0
+			var ang := yaw0 + float(c) * 2.39996 + _hash(i, j, c + 20) * 0.8      # golden angle: evenly round the anchor
+			var rad := 0.0 if anchor else lerpf(70.0, 230.0, _hash(i, j, c + 30)) * size
+			var s := (lerpf(30.0, 40.0, _hash(i, j, c + 40)) if anchor else lerpf(12.0, 24.0, _hash(i, j, c + 40))) * size * (1.2 if storm else 1.0)
+			var kind: int = ([8, 1, 6][int(_hash(i, j, c + 50) * 3.0) % 3] if anchor else PUFFY[int(_hash(i, j, c + 50) * 6.0) % 6])
+			if storm:
+				kind = FLAT[c % 3] if c % 2 == 0 else kind
+			# stretched along the wind like a real cloud street (x 1.7 along, x 0.7 across)
+			var off := Vector2(cos(ang) * rad * 1.7, sin(ang) * rad * 0.7).rotated(_wind_angle())
+			var home := Vector3(cx + off.x, base_y - (rad / 230.0) * 30.0 + _hash(i, j, c + 60) * 10.0, cz + off.y)
+			var node := _cloud(self, kind, home + Vector3(_drift.x, 0, _drift.y), s, yaw0 + _hash(i, j, c + 70) * 1.2, _mats[(mat_i + c) % 6], 2.4)
 			node.set_meta("cell", k)
 			node.set_meta("home", home)
 			list.append(node)
+		# the deck: wide flat clouds just under the family when it is overcast
+		if cover > 0.55:
+			for c in int(2 + cover * 3.0):
+				var ang := _hash(i, j, c + 80) * TAU
+				var rad := _hash(i, j, c + 90) * 150.0 * size
+				var home := Vector3(cx + cos(ang) * rad, base_y - 35.0, cz + sin(ang) * rad)
+				var node := _cloud(self, FLAT[c % 3], home + Vector3(_drift.x, 0, _drift.y), lerpf(26.0, 40.0, _hash(i, j, c + 95)), ang, _mats[4 + c % 2], 3.0)
+				node.set_meta("cell", k)
+				node.set_meta("home", home)
+				list.append(node)
 		_sky[k] = list
+
+
+func _wind_angle() -> float:
+	var w: Node = main.get("weather") if main else null
+	return (w.wind_dir as Vector2).angle() if w else 0.0
 
 
 func _free_cell(k: String) -> void:

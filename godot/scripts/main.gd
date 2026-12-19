@@ -287,6 +287,8 @@ func _physics_process(_delta: float) -> void:
 				var tn1: Node = preload("res://tools/n1_test.gd").new()
 				add_child(tn1)
 				tn1.run(self)
+			if _args.has("weather") and weather:       # N2 screenshots: --weather=clear|cloudy|rain|storm
+				weather.force(String(_args.weather))
 			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
 				var au: Node = preload("res://tools/audit.gd").new()
 				add_child(au)

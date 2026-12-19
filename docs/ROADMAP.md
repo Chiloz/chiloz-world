@@ -26,7 +26,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [x] **N1 World Auditor + fixes** (done 2026-12-20, see HANDOFF; ZFIGHT around the hotel grounds left for the 24 Dec audit pass) (#1–4): `--audit` walks the map and reports ground/collision mismatches
       (feet sinking), road problems, door problems, floating/buried things, with screenshots; then fix them.
       Character capsules so nobody walks through anybody.
-- [ ] **N2 Cloud families** (#5): Airie's 3D clouds grouped in families, coloured from the sky every frame,
+- [x] **N2 Cloud families** (done 2026-12-20, v1) (#5): Airie's 3D clouds grouped in families, coloured from the sky every frame,
       count driven by the weather (few on clear days, a ceiling when cloudy, low and dark in rain).
 - [ ] **N3 Health, hunger, shark bites, respawn** (#14): health + hunger bars, eating heals, sharks circle then bite,
       death = wake at the hospital/nearest beach minus a small kwacha fee.

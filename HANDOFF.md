@@ -1,5 +1,13 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N2 CLOUD FAMILIES
+- `scripts/atmos/cloudbanks.gd` sky clouds: one FAMILY per 600 m cell at most (chance 0.12 + cover x 0.85): an anchor
+  cumulus with 2..8 smaller ones round it (golden angle), stretched along the wind like a cloud street, sharing a cloud
+  base (520-680 m; storms 140 m lower); overcast (cover > 0.55) adds a flat deck under the family.
+- `shaders/cloudmesh.gdshader`: soft alpha with a depth prepass instead of the dithered cut-out, brighter softer
+  shading (no navy bellies), less edge erosion, always ~12% of the sky colour behind mixed in, stronger far haze.
+- `--weather=clear|cloudy|rain|storm` forces the weather (screenshots). skytest 58/58.
+
 ## 2026-12-20 (night shift): N1 ROADS, BRIDGES, HOUSE DOORS, CROWD, FEET, WORLD AUDITOR. Read docs/ROADMAP.md FIRST
 Josaphat (chat) gave a 17-point list and the rule "when a phase is done, go straight to the next one". The whole plan and
 its checklist is docs/ROADMAP.md (night shift = cloud Claude, no downloads; day shift = Claude Code on his laptop).
