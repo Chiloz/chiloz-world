@@ -249,6 +249,8 @@ func _people() -> void:
 		agents.append({"node": h, "ap": _anim(h), "name": p.name, "kind": "person", "lines": p.lines, "li": 0,
 			"home": home, "target": home, "wait": rng.randf_range(0.5, 4.0), "talk": 0.0, "speed": rng.randf_range(0.9, 1.3),
 			"keeper": p.get("keeper", false), "follow": "", "buddy": false, "h": 1.55, "act": null})
+		if main.crowd:
+			main.crowd.register(h, 0.28, 1.5, true, not p.get("keeper", false))
 
 
 func _pets() -> void:
@@ -264,6 +266,8 @@ func _pets() -> void:
 		agents.append({"node": h, "ap": _anim(h), "name": p.name, "kind": "pet", "say": p.say, "li": 0,
 			"home": home, "target": home, "wait": rng.randf_range(0.5, 3.0), "talk": 0.0, "speed": rng.randf_range(1.2, 1.8),
 			"keeper": false, "follow": p.get("follow", ""), "buddy": p.get("buddy", false), "buddy_t": 0.0, "h": p.h})
+		if main.crowd:
+			main.crowd.register(h, clampf(float(p.h) * 0.3, 0.12, 0.3), float(p.h))
 
 
 # ------------------------------------------------------------------ the Cloud Steps

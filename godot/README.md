@@ -457,3 +457,9 @@ Before pushing run g4, g5 (with the mock), g6 and g7atmos.
 6. ~~Export presets + the in-game updater~~ done in 0.9 (G7). Later: Windows code signing (removes the SmartScreen warning),
    an icon inside the .exe (needs rcedit/wine), Android App Bundle if it ever goes to the Play Store, macOS/iOS (Apple account).
 7. More performance if needed: smaller textures on Low, tree LOD models, occlusion for the city.
+
+
+## N1: roads, bridges, house doors, crowd, feet, World Auditor (2026-12-20)
+See HANDOFF.md 2026-12-20 and docs/ROADMAP.md. Files: scripts/world/roadnet.gd, scripts/world/homes.gd,
+scripts/life/crowd.gd, shaders/road.gdshader, data/roads.json (tools/godot/exportroads.mjs), data/homes.json
+(tools/godot/exporthomes.mjs), tools/audit.gd (`--audit`), tools/n1_test.gd (`--n1test`).

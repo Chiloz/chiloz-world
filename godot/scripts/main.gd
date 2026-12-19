@@ -45,6 +45,9 @@ var lamps: Node3D         # G6: street lights at night (scripts/life/lamps.gd)
 var life: Node3D          # G6: animals, birds, fish, fireflies, the Goldy statue (scripts/life/animals.gd, critters.gd)
 var critters: Node3D
 var night := 0.0          # 0 day .. 1 full night (lamps, crickets, fireflies)
+var roadnet: Node3D      # N1 2026-12-20: the road network (scripts/world/roadnet.gd)
+var homes: Node3D        # N1 2026-12-20: the town house doors work (scripts/world/homes.gd)
+var crowd: Crowd          # N1 2026-12-20: nobody walks through anybody (scripts/life/crowd.gd)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
 var _args := {}
@@ -97,6 +100,9 @@ func _ready() -> void:
 	if f:
 		spots = JSON.parse_string(f.get_as_text())
 	_build_sky()
+	crowd = Crowd.new()
+	add_child(crowd)
+	crowd.setup(self, player)
 	hud = preload("res://scripts/hud.gd").new()
 	hud.name = "HUD"
 	add_child(hud)
@@ -149,11 +155,17 @@ func _physics_process(_delta: float) -> void:
 		_frames += 1
 		if _frames >= 3:            # physics bodies from the imported world are in the space now
 			_spawned = true
-			go(_args.get("spot", "city"))
 			water = preload("res://scripts/life/water.gd").new()
 			water.name = "Water"
 			add_child(water)
 			water.setup(self)
+			roadnet = preload("res://scripts/world/roadnet.gd").new()     # N1: clean roads + bridges built on the ground
+			add_child(roadnet)
+			roadnet.build(self)
+			homes = preload("res://scripts/world/homes.gd").new()
+			add_child(homes)
+			homes.setup(self, player)
+			go(_args.get("spot", "city"))
 			player.water = water
 			deep = preload("res://scripts/atmos/deepwater.gd").new()
 			deep.name = "DeepWater"
@@ -225,7 +237,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("audit"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -271,6 +283,14 @@ func _physics_process(_delta: float) -> void:
 					ti.demo(self, String(_args.isledemo))
 				else:
 					ti.run(self)
+			if _args.has("n1test"):            # 2026-12-20 N1: roads, doors, crowd, feet (tools/n1_test.gd)
+				var tn1: Node = preload("res://tools/n1_test.gd").new()
+				add_child(tn1)
+				tn1.run(self)
+			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
+				var au: Node = preload("res://tools/audit.gd").new()
+				add_child(au)
+				au.run(self)
 			if _args.has("poolprobe"):         # dev: get out of every pool (tools/pool_probe.gd)
 				var pp: Node = preload("res://tools/pool_probe.gd").new()
 				add_child(pp)
@@ -344,7 +364,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea]:
+		for prov in [tower, lifts, residents, game, life, sea, homes]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o

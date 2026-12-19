@@ -95,6 +95,8 @@ func respawn(count: int) -> void:
 		p.ground = start.y
 		p.target = _random_point(p)
 		people.append(p)
+		if main.crowd:
+			main.crowd.register(n, 0.3, c.height)
 
 
 func _spot(name: String) -> Vector3:
@@ -345,6 +347,8 @@ func _spawn_staff(r: Dictionary, sh: Dictionary) -> void:
 	staff.append({"node": n, "char": c, "say": say, "info": r, "npc": _npc(r, sh), "pts": pts, "i": 0, "wait": randf_range(1.0, 5.0),
 		"face": float(sh.face), "indoor": sh.indoor, "talk": 0.0, "follow": 0.0, "say_t": 0.0, "hidden": false, "staff": true,
 		"ground": pts[0].y, "center": pts[0], "radius": 6.0, "target": pts[0], "speed": 1.0})
+	if main.crowd:
+		main.crowd.register(n, 0.3, c.height, true, false)      # solid, but stays at the post
 
 
 func _staff_tick(p: Dictionary, dt: float, ppos: Vector3) -> void:

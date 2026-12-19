@@ -1,5 +1,30 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N1 ROADS, BRIDGES, HOUSE DOORS, CROWD, FEET, WORLD AUDITOR. Read docs/ROADMAP.md FIRST
+Josaphat (chat) gave a 17-point list and the rule "when a phase is done, go straight to the next one". The whole plan and
+its checklist is docs/ROADMAP.md (night shift = cloud Claude, no downloads; day shift = Claude Code on his laptop).
+- `tools/audit.gd` (`--audit [--auditstep=3] [--auditout=x.json]`): walks the map, counts SINK / FLOAT / ZFIGHT /
+  ROADGAP / ROADEDGE / BURIED / OVERLAP, prints the worst spots. Before N1: ROADGAP 596, BURIED 9. After: ROADGAP ~70
+  (crossings near the market/mall), BURIED 3. ZFIGHT 301 are around the hotel grounds (183,-118) and far south (0,476):
+  not fixed yet (next audit pass).
+- ROADS: `scripts/world/roadnet.gd` + `shaders/road.gdshader` build every road from `godot/data/roads.json`
+  (`node tools/godot/exportroads.mjs`, from public/layout.js): follows the ground, smoothed, 5 cm up, round junction plazas,
+  paint stops at junctions, kerb skirts, trimesh collision. `tools/world_import.gd` drops the web tarmac (256x512 texture) and
+  the old wooden bridges (they stood on the grass beside the moved stream). NEW BRIDGES are built wherever a road really
+  crosses stream/lake/sea water (4: ring, pitchlink, market, hollow), deck arched above the water, posts + solid rails.
+- DOORS: `scripts/world/homes.gd` + `godot/data/homes.json` (`cd tools && node godot/exporthomes.mjs`, playwright): the 48
+  Mini Town houses were solid boxes with painted doors. Now E at the door = Go inside: a seeded, furnished room the size of
+  the house, built on entry 600 m above the house and freed when you leave (Go outside = same front step). Simple box
+  furniture for now; D2 (furniture kit) swaps it.
+- CROWD: `scripts/life/crowd.gd` (class Crowd, `main.crowd`): kinematic capsules on physics layer 4 (value 8) for residents,
+  staff, isle people/pets, animals and other players; the player's mask is 1|8. NPCs near you are pushed apart and step
+  aside for you (never off a ledge or through a wall). `Crowd.pair(a, b)` lets two touch (isle_social uses it for hugs,
+  kisses, fights, dates).
+- FEET: player.gd `foot_lift`: the capsule on a slope put the body origin up to ~12+ cm off the ground; the visible body
+  is now moved to the ground under its centre.
+- Tests: `--n1test` 17/17 (new), g4 35/35, g6 32/32, g7atmos 85/85, skytest 58/58, isletest 42/42, seatest 43/44
+  ("Settings: Sea life off clears it" fails on main before N1 too; not caused by this).
+
 ## 2026-12-19 (late night): JUMPING, EYE VIEW, TORCH, TWO SHIPS, ISLAND SOCIAL LIFE. Read godot/README.md "Jumping, eye view, torch, two ships, island social life"
 Josaphat (chat): "in terms of updates never ask, just push" (and publish) unless something fails and he has to do it.
 His list: natural jumping, umbrella in the way to the ship, rope words only up close, first-person eye view, a second

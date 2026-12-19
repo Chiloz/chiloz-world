@@ -83,6 +83,8 @@ func _post_import(scene: Node) -> Object:
 				mat = mi.material_override
 			if mat == null:
 				mat = mi.mesh.surface_get_material(s)
+			if String(scene.name).begins_with("world_terrain") and _is_tarmac(mat):
+				continue            # N1 2026-12-20: the old web tarmac; scripts/world/roadnet.gd builds the roads now
 			var fmt: int = mi.mesh.surface_get_format(s) & FORMAT_MASK
 			var s_solid := solid and not _is_decal(mat)
 			var key: String = "%s|%d|%d|%s|%d" % [cell, int(small), int(s_solid), _sig(mat), fmt]
@@ -91,7 +93,11 @@ func _post_import(scene: Node) -> Object:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				groups[key] = {"st": st, "mat": mat, "small": small, "solid": s_solid, "n": 0}
 			var terrain := String(scene.name).begins_with("world_terrain")
-			if terrain or _near_cut(box):
+			if terrain and _is_square_tex(mat) and _near_old_bridge(box):
+				var nb := _no_old_bridges(mi.mesh, s, xf)      # N1: the old bridges (merged into one mesh in the web)
+				if nb.get_surface_count() > 0:
+					groups[key].st.append_from(nb, 0, xf)
+			elif terrain or _near_cut(box):
 				var holed := _holed(mi.mesh, s, xf, terrain)
 				if holed.get_surface_count() > 0:
 					groups[key].st.append_from(holed, 0, xf)
@@ -333,6 +339,71 @@ func _is_decal(m: Material) -> bool:
 	if m is BaseMaterial3D:
 		var b := m as BaseMaterial3D
 		return b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and b.albedo_color.a < 0.1
+	return false
+
+
+## N1: the web's wooden bridges stood where public/parkfield.js says the stream is, but the stream mesh moved, so
+## they stood on the grass beside it. Their wood and stone (256 x 256 textures) near those spots are dropped;
+## roadnet.gd lays new bridges wherever a road really crosses water.
+var _bridge_mids: Array = []
+func _near_old_bridge(box: AABB) -> bool:
+	if _bridge_mids.is_empty():
+		var f := FileAccess.open("res://data/roads.json", FileAccess.READ)
+		if f == null:
+			return false
+		var d: Dictionary = JSON.parse_string(f.get_as_text())
+		for nm in d.roads:
+			var r: Dictionary = d.roads[nm]
+			for b in r.bridges:
+				var a: Array = r.pts[int(b[0])]
+				var c: Array = r.pts[int(b[1])]
+				_bridge_mids.append(Vector2((float(a[0]) + float(c[0])) * 0.5, (float(a[1]) + float(c[1])) * 0.5))
+	for m in _bridge_mids:
+		if box.grow(16.0).has_point(Vector3(m.x, box.get_center().y, m.y)):
+			return true
+	return false
+
+
+func _no_old_bridges(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(s)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		for i in v.size():
+			idx.append(i)
+	var keep := PackedInt32Array()
+	var dropped := 0
+	for t in range(0, idx.size() - 2, 3):
+		var c: Vector3 = (xf * v[idx[t]] + xf * v[idx[t + 1]] + xf * v[idx[t + 2]]) / 3.0
+		var near := false
+		for m in _bridge_mids:
+			if Vector2(c.x, c.z).distance_to(m) < 16.0:
+				near = true
+				break
+		if near:
+			dropped += 1
+		else:
+			keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	a[Mesh.ARRAY_INDEX] = keep
+	var out := ArrayMesh.new()
+	if keep.size() > 0:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	print("[world import]   N1: dropped %d triangles of the old bridges" % dropped)
+	return out
+
+
+func _is_square_tex(m: Material) -> bool:
+	if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture:
+		var t: Texture2D = (m as BaseMaterial3D).albedo_texture
+		return t.get_width() == 256 and t.get_height() == 256
+	return false
+
+
+## N1: the web's asphalt (public/roads.js roadTexture(): a 256 x 512 canvas, with or without lane lines)
+func _is_tarmac(m: Material) -> bool:
+	if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture:
+		var t: Texture2D = (m as BaseMaterial3D).albedo_texture
+		return t.get_width() == 256 and t.get_height() == 512
 	return false
 
 

@@ -99,6 +99,7 @@ func start(kind: String) -> Dictionary:
 	a.act = act
 	if b != null:
 		b.act = act
+		Crowd.pair(a.node, b.node)              # N1: these two may touch (hug, kiss, fight, sit together)
 	acts.append(act)
 	stats[kind] = int(stats[kind]) + 1
 	_label(a, kind)
@@ -110,6 +111,8 @@ func start(kind: String) -> Dictionary:
 
 
 func _end(act: Dictionary) -> void:
+	if act.get("b") != null:
+		Crowd.unpair(act.a.node, act.b.node)
 	for k in ["a", "b"]:
 		var g = act.get(k)
 		if g != null:

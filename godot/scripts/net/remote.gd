@@ -112,6 +112,8 @@ func _make_body(r: Dictionary) -> bool:
 	n.add_child(b)
 	r.node = n
 	r.char = c
+	if main and main.crowd:
+		main.crowd.register(n, 0.3, c.height, true, false)       # other players: solid, their own position wins
 	r.tag = tag
 	r.bubble = b
 	return true

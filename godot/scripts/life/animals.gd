@@ -116,6 +116,8 @@ func _spawn(kind: String, scene: PackedScene, home: Vector2) -> void:
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var a := {"kind": kind, "K": K, "root": root, "anim": ap, "home": spot, "state": "", "t": 0.0, "goal": root.rotation.y, "lag": 0.0, "shown": false, "pat": 0.0}
 	animals.append(a)
+	if main and main.crowd:
+		main.crowd.register(root, clampf(float(K.height) * 0.45, 0.2, 0.7), float(K.height))   # N1: you bump into animals too
 	_set_state(a, "idle")
 	if ap:
 		ap.seek(_rng.randf() * 2.0, true)

@@ -67,7 +67,7 @@ signal climbed_out(at: Vector3)
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | Crowd.LAYER      # N1: bump into people (scripts/life/crowd.gd)
 	spring.collision_mask = 1
 	spring.add_excluded_object(get_rid())
 	set_character(Settings.character)
@@ -357,15 +357,33 @@ func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 	pitch = -0.15
 
 
+## N1 (2026-12-20, Josaphat: "some parts of the land the penguin gets under as if the feet got swallowed"): the
+## capsule rests on a slope with the side of its round bottom, so the body's origin (where the feet are drawn) is
+## not where the ground is under the middle of the character: 12 cm off on a 43 deg slope, more on the mountain,
+## and the feet looked half in the hill on one side and floating on the other. The visible body is moved by exactly
+## the gap to the ground under its centre, smoothly, only while standing on ground.
+var foot_lift := 0.0
+func _ground_lift() -> float:
+	if not is_on_floor() or swimming:
+		return 0.0
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, global_position + Vector3.DOWN * 0.3, 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return 0.0
+	return clampf(float(hit.position.y) - global_position.y, -0.2, 0.35)
+
+
 func _animate(delta: float, flat: Vector2) -> void:
 	var sp := flat.length()
-	if body.rotation.x != 0.0 or body.position.y != 0.0:
+	foot_lift = lerpf(foot_lift, _ground_lift(), 1.0 - exp(-14.0 * delta))
+	if body.rotation.x != 0.0 or absf(body.position.y - foot_lift) > 0.001:
 		_lie = 0.0
 		body.rotation.x = lerpf(body.rotation.x, 0.0, 1.0 - exp(-10.0 * delta))
-		body.position.y = lerpf(body.position.y, 0.0, 1.0 - exp(-10.0 * delta))
+		body.position.y = lerpf(body.position.y, foot_lift, 1.0 - exp(-10.0 * delta))
 		if absf(body.rotation.x) < 0.01:
 			body.rotation.x = 0.0
-			body.position.y = 0.0
+		if absf(body.position.y - foot_lift) < 0.004:
+			body.position.y = foot_lift
 	if first_person and not piloting:
 		body.rotation.y = yaw
 	elif sp > 0.2:
