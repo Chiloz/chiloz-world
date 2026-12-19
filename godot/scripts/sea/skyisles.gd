@@ -7,6 +7,9 @@ extends Node3D
 ## * STREAMING: nothing of an island is loaded at the start. Its model is read in the background (threaded) only when
 ##   the camera is within LOAD_R, fades in, and is freed again past FREE_R. So the island files never slow the loading
 ##   screen or weak devices that stay on land, however many islands there are.
+## * LIFE (2026-12-19 UI update, scripts/sea/isle_life.gd): Kenney residents and pets, and the Cloud Steps jump
+##   course with the sky chest. Its few small models are read in the background together with the island.
+## * Islands you have found are remembered (GameData save "skyisles") and listed in the HUD's Travel popup.
 ## * Under each island a buoy floats on the sea with a rope up to the rock: E "Climb the sky rope" takes you up (and
 ##   "Slide down the rope" brings you back to the sea, or onto your ship when it is near). Or just jump off the edge:
 ##   the sea catches you.
@@ -28,6 +31,8 @@ var player: Node3D
 var isles: Array = []          # {file, name, pos, scale, yaw, state (0 off, 1 loading, 2 in), node, buoy, landing, found}
 var _t := 0.0
 var loads := 0                 # tests: how many times an island was read in
+var _life_asked := false
+const LIFE := preload("res://scripts/sea/isle_life.gd")
 var frees := 0
 
 
@@ -64,7 +69,7 @@ func setup(m: Node, p: Node3D) -> void:
 		var pos: Vector3 = SLOTS[slot]
 		var nm := String(e.get("name", fn.get_basename().replace("_", " ").capitalize()))
 		var isle := {"file": DIR + fn, "name": nm, "pos": pos, "scale": float(e.get("scale", 2.0)), "yaw": float(e.get("yaw", 0.0)),
-			"state": 0, "node": null, "landing": Vector3.INF, "found": false}
+			"state": 0, "node": null, "landing": Vector3.INF, "found": false, "life": null}
 		isle.bottom = pos.y - 20.0 * float(isle.scale)      # the rope reaches up into the rock's underside
 		isle.buoy = _buoy(isle)
 		isles.append(isle)
@@ -195,6 +200,7 @@ func _poll(isle: Dictionary) -> void:
 	_find_landing.call_deferred(isle)
 	if not isle.found:
 		isle.found = true
+		_remember(isle.name)
 		if main.hud:
 			main.hud.toast("Look up! %s floats in the sky out here. ☁" % isle.name, 5.0)
 
@@ -241,6 +247,13 @@ func _find_landing(isle: Dictionary) -> void:
 	n.add_child(lab)
 	lab.global_position = best + Vector3(1.2, 2.2, 0)
 	lab.scale = Vector3.ONE / s
+	# people, pets and the Cloud Steps (the island's collision is in place now)
+	var life := Node3D.new()
+	life.set_script(LIFE)
+	life.name = "Life_" + String(isle.name).replace(" ", "")
+	add_child(life)
+	isle.life = life
+	life.setup(self, main, player, isle)
 
 
 ## "press E" offers: the rope at the buoy (swimming, or on a ship right next to it), and the rope's top on the island
@@ -254,6 +267,10 @@ func best(p: Vector3) -> Dictionary:
 				out = {"d": d, "name": isle.name, "actions": [{"label": "Climb the sky rope", "run": climb_up.bind(isle)}]}
 			else:
 				out = {"d": d, "name": isle.name, "actions": [{"label": "The rope is swaying… (loading the island)", "run": func(): pass}]}
+		if isle.get("life") and is_instance_valid(isle.life):
+			var lo: Dictionary = isle.life.best(p)
+			if not lo.is_empty() and (out.is_empty() or lo.d < out.d):
+				out = lo
 		if isle.landing != Vector3.INF and isle.node != null:
 			var dl: float = p.distance_to(isle.landing)
 			if dl < 4.0 and (out.is_empty() or dl < out.d):
@@ -292,3 +309,40 @@ func _fade(f: Callable) -> void:
 			player.set_physics_process(true))
 	else:
 		f.call()
+
+
+# ------------------------------------------------------------------ found islands (HUD Travel popup)
+func _remember(nm: String) -> void:
+	var d = GameData.load_save("skyisles")
+	if not (d is Dictionary):
+		d = {}
+	var f: Array = d.get("found", [])
+	if not f.has(nm):
+		f.append(nm)
+		d.found = f
+		GameData.write_save("skyisles", d)
+
+
+func found_list() -> Array:
+	var d = GameData.load_save("skyisles")
+	var out: Array = []
+	if d is Dictionary:
+		for nm in d.get("found", []):
+			for isle in isles:
+				if isle.name == nm:
+					out.append(nm)
+	return out
+
+
+## Travel popup: put the player in the sea at the island's rope buoy (the island streams in; climb the rope)
+func travel_to(nm: String) -> void:
+	for isle in isles:
+		if isle.name == nm:
+			var b: Vector3 = (isle.buoy as Node3D).global_position
+			if main.sea:
+				main.sea.leave_helm()
+			player.global_position = b + Vector3(-3.0, -0.6, 0.0)
+			player.velocity = Vector3.ZERO
+			if main.hud:
+				main.hud.toast("Splash! You're at the sky rope of %s. Swim to the buoy and climb." % nm, 4.0)
+			return

@@ -211,7 +211,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -243,6 +243,13 @@ func _physics_process(_delta: float) -> void:
 					ts.demo(self, String(_args.seademo))
 				else:
 					ts.run(self)
+			if _args.has("isletest") or _args.has("isledemo"):    # 2026-12-19 UI update: sky isle life + HUD (tools/isle_test.gd)
+				var ti: Node = preload("res://tools/isle_test.gd").new()
+				add_child(ti)
+				if _args.has("isledemo"):
+					ti.demo(self, String(_args.isledemo))
+				else:
+					ti.run(self)
 			if _args.has("poolprobe"):         # dev: get out of every pool (tools/pool_probe.gd)
 				var pp: Node = preload("res://tools/pool_probe.gd").new()
 				add_child(pp)
@@ -296,6 +303,10 @@ func _physics_process(_delta: float) -> void:
 				player.yaw = float(_args.yaw)
 			if _args.has("settings"):
 				hud.toggle_settings()
+				if _args.has("settingstab"):          # UI update screenshots: --settings --settingstab=atmos
+					hud.show_tab(String(_args.settingstab))
+			if _args.has("travel"):                   # UI update screenshots: the Travel popup
+				hud.toggle_travel()
 			if _args.has("eye"):            # test camera: --eye=x,y,z --at=x,y,z
 				var e: PackedFloat64Array = str_to_var("PackedFloat64Array(" + _args.eye + ")")
 				var t: PackedFloat64Array = str_to_var("PackedFloat64Array(" + _args.get("at", "20,0,-140") + ")")

@@ -20,7 +20,8 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 | **Space** jump, **mouse wheel** zoom | **JUMP** button |
 | In water: **Space** swim up, **C** / **Ctrl** dive, look down + **W** to swim down | **UP** (hold) and **DIVE** (hold) |
 | Hold **T** = fast time (watch sunset/night), **F1** hides the HUD | |
-| Buttons on the right teleport to every district | same |
+| **M** or the yellow **TRAVEL** button (top right) opens the Travel popup | **TRAVEL** button |
+| **Esc** closes any open panel | the round **×** |
 
 ## What is in this build
 - **The whole world from the web game**, same coordinates: KOPALA City (JOKACHI Tower, FIN TOWER, 15 buildings, billboards),
@@ -31,7 +32,24 @@ the live version; Firebase only deploys `public/`, so nothing in this folder goe
 - **Water shader** (`shaders/water.gdshader`): see "Atmosphere (G11)" (refraction, depth, foam, storms, deep sea).
 - **Player**: third-person, run/jump, camera that never goes through walls, a simple animated resident (arms/legs swing with speed).
 - **Day and night**: 24-minute days, sun and moon, sky colours, dusk.
-- **HUD**: clock, FPS, district buttons, toasts, touch joystick on phones.
+- **HUD**: clock, FPS, a Travel popup for every district, toasts, touch joystick on phones.
+
+## Sky isle life + new interface (2026-12-19, not released yet)
+Josaphat's Kenney packs (all **CC0**, credits in `kenney/LICENSE.md`) put to work. Test `--isletest` (42/42), screenshots
+`docs/ui/`.
+
+| What | Where | Notes |
+|---|---|---|
+| Interface look | `scripts/ui/uikit.gd` | One Theme on the HUD root: navy glass panels with a gold edge, buttons that sink when pressed, Kenney yellow keys for main actions (`theme_type_variation = "PrimaryButton"`), Kenney check boxes, Kenney Future font for titles, our own toggle switches / slider knob / icons in `ui/kit/` (drawn by `tools/godot/makeuikit.py`, cairo). Variations: `PrimaryButton`, `TabButton`, `SegButton`, `IconButton`. |
+| Travel | `hud.gd _build_travel` | The column of 11 place buttons is gone. Yellow **TRAVEL** button top right (or **M**) opens a popup: one card per place with a colour per group and one line about it, "Back to where I was" after a trip, and **Sky isles you found** (puts you at the island's rope buoy). Fades instead of a hard cut. |
+| Settings | `hud.gd _build_settings` | Tabbed: Graphics, Atmosphere, Sound, Player (character, residents, a controls list), Updates. Quality Low/Medium/High always in the title row. Every on/off is a switch, every row a card with a short help line. Same `_rows` keys as before. **Esc** closes Settings, Travel and the lift panel. Panels pop in and play the Kenney UI sounds (`sound.gd KENNEY_UI`: click, switch, open). |
+| Island residents | `scripts/sea/isle_life.gd` | 8 Kenney Mini Characters with names (Sky Keeper Bwalya, Mwila, Chanda, Bupe, Mutale, Natasha, Bolt the robot, Zib the alien), name tags, idle/walk animations, stroll between open spots on the island (sampled by rays, never off the edge). E "Talk to ..." (they face you, nod, a line each time). |
+| Pets | same | Kenney Cube Pets: Bunny (Penguin always follows her), Bingo the dog (follows you for 25 s after a pat), Shushu the cat, Kasuku the parrot, Nkoko the chick. E "Pet ..." = happy animation + hearts. |
+| Cloud Steps | same | 11 Kenney Platformer blocks off the island's edge (two move: one side to side, one up and down), a coin on each, up to a Kenney Mini Arena platform (columns, banners, statue, trophy with your best time, **sky chest**: K30 + K5 per coin, once a day, saved in `user://chiloz/<slot>/skyisles.json`, a spring home). The clock starts on the first block; fall and the Sky Keeper's net puts you back. Any new island gets all this by itself. |
+| Loading | `skyisles.gd` | The ~30 small Kenney files are asked for in the background together with the first island; nothing is loaded at the start. Settings > Atmosphere "People and pets on sky isles" (`isle_life`) turns residents and pets off; the course stays. |
+
+Not used yet (kept for later): `kenney/characters` aids/wheelchairs/weapons, most Platformer and Arena pieces, and the
+Retro Textures (Liminal) pack (`incoming/kenney/retro-textures-liminal`, textures for a future indoor/backrooms area).
 
 ## The open sea (2026-12-19, not released yet)
 Everything past Samfya Beach you reach by ship or by diving. Code in `scripts/sea/`, test `--seatest` (44/44),

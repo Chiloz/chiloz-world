@@ -1,5 +1,24 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-19 (evening): SKY ISLE LIFE + NEW INTERFACE (not released). Read godot/README.md "Sky isle life + new interface"
+Josaphat (chat) uploaded 6 Kenney packs (all CC0): Mini Characters, Cube Pets, Platformer Kit, Mini Arena, UI Pack,
+Retro Textures (Liminal). Asked: mini people as residents on the floating islands, the UI pack for a properly arranged
+Settings menu, the teleport list replaced by one button that opens the place names, better buttons/popups, and more fun.
+Clouds: Airie is making them, they come after this update.
+- Assets: `godot/kenney/{characters,pets,platformer,arena,ui}` (GLB + colormaps, UI PNGs/font/sounds), credits
+  `godot/kenney/LICENSE.md`; previews + the unused liminal textures in `incoming/kenney/`.
+- `scripts/ui/uikit.gd` (class UIKit): the Theme for the whole HUD + `ui/kit/*.png` from `tools/godot/makeuikit.py`.
+- `hud.gd`: TRAVEL button (top right, or M) + Travel popup (cards, Back to where I was, Sky isles you found); tabbed
+  Settings (Graphics / Atmosphere / Sound / Player / Updates + credits); Esc closes panels; panels pop in; z_index 10.
+- `scripts/sea/isle_life.gd`: residents (8), pets (6), Cloud Steps (11 blocks, 2 moving, coins, arena, sky chest
+  K30 + K5/coin once a day, trophy best time, spring, the net). Made by `skyisles.gd` once the island's collision is in.
+  `skyisles.gd`: found islands saved (GameData "skyisles"), `found_list()`, `travel_to()`, life freed with the island.
+- `settings.gd`: new key `isle_life` (all presets on). `sound.gd`: Kenney UI sounds (click/switch/open/tap).
+- `main.gd`: `--isletest`, `--isledemo=life|pets|steps|arena`, `--settingstab=<id>`, `--travel`.
+- Tests: isletest 42/42 (includes a bot that runs and jumps all 11 blocks with real physics), see the commit for the
+  others. Screenshots `godot/docs/ui/`. Not checked: real fps on his laptop on the island, a real phone.
+- No release, no feed, no deploy.
+
 ## 2026-12-19: THE OPEN SEA (not released). Read godot/README.md "The open sea"
 Josaphat asked (chat): fix the wet sand (wet inland, dry at the water), a floating-islands folder for more islands, islands
 far out in the sky that you only find by ship and that must not slow loading, is the ocean deep enough, can the pirate ship

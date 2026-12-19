@@ -193,12 +193,22 @@ func shot(name: String, vol := 1.0, pitch := 1.0) -> void:
 	s.play()
 
 
-## an interface sound on the UI bus: "click", "open", "coin", "ding"
+## Kenney UI pack sounds (CC0, godot/kenney/ui/Sounds): click = buttons, switch = toggles, open = a panel pops up
+const KENNEY_UI := {"click": "res://kenney/ui/Sounds/click-a.ogg", "switch": "res://kenney/ui/Sounds/switch-a.ogg",
+	"open": "res://kenney/ui/Sounds/tap-a.ogg", "tap": "res://kenney/ui/Sounds/tap-b.ogg"}
+
+
+## an interface sound on the UI bus: "click", "switch", "open", "tap", "coin", "ding"
 func ui(name: String) -> void:
 	var s := AudioStreamPlayer.new()
 	s.bus = "UI"
-	s.stream = _stream("ui_" + name if name in ["click", "open"] else name)
-	s.volume_db = -4.0 if name == "click" else 0.0
+	if KENNEY_UI.has(name):
+		if not _streams.has("k_" + name):
+			_streams["k_" + name] = load(KENNEY_UI[name])
+		s.stream = _streams["k_" + name]
+	else:
+		s.stream = _stream(name)
+	s.volume_db = -6.0 if name == "click" else -3.0
 	add_child(s)
 	s.finished.connect(s.queue_free)
 	s.play()
@@ -250,7 +260,10 @@ func _hook_buttons(root: Node) -> void:
 func _hook_button(b: BaseButton) -> void:
 	if not b.has_meta("snd"):
 		b.set_meta("snd", true)
-		b.pressed.connect(ui.bind("click"))
+		if b is CheckButton or b is CheckBox:
+			b.toggled.connect(func(_on): ui("switch"))
+		else:
+			b.pressed.connect(ui.bind("click"))
 
 
 ## ------------------------------------------------------------------ every frame
