@@ -30,6 +30,7 @@ var terrain: Node
 var built := 0
 var _done := {}                    # 4 m grid -> [[Vector2, y], ...] of road already laid (crossings meet at one height)
 var _space: PhysicsDirectSpaceState3D
+var paths := {}                  # N6: name -> {P: [Vector2], H: PackedFloat32Array, loop} for traffic.gd
 var bridges: Array = []           # {road, from: Vector3, to: Vector3, water_y}  (tests + the audit)
 var wood: ShaderMaterial
 var wood_z: ShaderMaterial
@@ -190,8 +191,11 @@ func _road(nm: String, r: Dictionary) -> void:
 			var i1 := mini(n - 1, k + 2)
 			for q in range(i0 + 1, i1):
 				hide[q] = 2
-			_bridge(nm, P.slice(i0, i1 + 1), T.slice(i0, i1 + 1), H[i0], H[i1], top)
+			var deck_y := _bridge(nm, P.slice(i0, i1 + 1), T.slice(i0, i1 + 1), H[i0], H[i1], top)
+			for q in deck_y.size():
+				H[i0 + q] = deck_y[q]                   # cars drive over the deck
 		wi = k + 1
+	paths[nm] = {"P": P, "H": H, "loop": loop}
 	for i in n:
 		var cell := Vector2i(floori(P[i].x / 4.0), floori(P[i].y / 4.0))
 		if not _done.has(cell):
@@ -269,7 +273,7 @@ func water_at(x: float, z: float) -> float:
 
 
 ## A wooden road bridge: plank deck arched over the water, a beam under each edge, posts and a hand rail both sides.
-func _bridge(nm: String, P: Array, T: Array, ya: float, yb: float, water_y: float) -> void:
+func _bridge(nm: String, P: Array, T: Array, ya: float, yb: float, water_y: float) -> PackedFloat32Array:
 	var n := P.size()
 	var rise := maxf(0.5, water_y + 0.7 - (ya + yb) * 0.5)
 	var Y := PackedFloat32Array()
@@ -340,6 +344,7 @@ func _bridge(nm: String, P: Array, T: Array, ya: float, yb: float, water_y: floa
 	mi.add_child(dbody)
 	mi.add_child(body)
 	bridges.append({"road": nm, "from": Vector3(P[0].x, ya, P[0].y), "to": Vector3(P[n - 1].x, yb, P[n - 1].y), "water_y": water_y})
+	return Y
 
 
 func _box(st: SurfaceTool, c: Vector3, size: Vector3, yaw: float, pitch := 0.0) -> void:

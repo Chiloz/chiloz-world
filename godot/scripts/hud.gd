@@ -709,6 +709,7 @@ func _build_pages() -> void:
 	_slider(g, "view", "View distance", 250.0, 1500.0, 50.0, func(x): return "%d m" % int(x))
 	_slider(g, "props", "Small details", 60.0, 400.0, 10.0, func(x): return "%d m" % int(x), false, "Benches, lamps, cars, signs")
 	_slider(g, "trees", "Trees", 120.0, 600.0, 20.0, func(x): return "%d m" % int(x))
+	_slider(g, "traffic", "Moving cars", 0.0, 24.0, 2.0, func(x): return "%d" % int(x), false, "Cars driving on the roads (0 = none)")
 	_section(g, "RENDERER")
 	var r := OptionButton.new()
 	r.add_item("Compatibility (runs everywhere)")

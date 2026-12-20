@@ -1,5 +1,13 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N6 MOVING CARS
+- `scripts/life/traffic.gd` (`main.traffic`): cars from `godot/data/cars.json` (copy of public/assets/models/cars.json,
+  the web car pack: Cop, Taxi, SUV, 2 saloons, 2 sports cars) drive roadnet.gd's roads (`roadnet.paths`, heights incl.
+  bridge decks) on the LEFT (Zambia), 30-50 km/h; at road ends they turn into a connected road (or turn round); keep
+  distance; stop for you, residents and animals (crowd items) and hoot if you block them > 2.5 s; head/tail lights glow
+  at night, cop beacons flash; solid box on the crowd layer. Sim bubble 260 m. Skips "ring" and "park" paths.
+- Settings -> Graphics -> "Moving cars" (Settings.traffic, default 14, 0 = none). Test `--n6test` 9/9.
+
 ## 2026-12-20 (night shift): N5 KOPALA SOCIAL LIFE
 - `scripts/life/social.gd` (`main.social`): within 70 m of you, every 3-7 s two free residents close together start
   something (max 4 at once): coffee (walk to The Daily Cup / mall coffee bar if within 70 m, "Coffee's on me!", drink),
