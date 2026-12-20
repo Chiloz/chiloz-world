@@ -1,5 +1,16 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N5 KOPALA SOCIAL LIFE
+- `scripts/life/social.gd` (`main.social`): within 70 m of you, every 3-7 s two free residents close together start
+  something (max 4 at once): coffee (walk to The Daily Cup / mall coffee bar if within 70 m, "Coffee's on me!", drink),
+  date (walk to a spot, hearts, ends in a kiss or hug), kiss, hug, play (tag, they swap, cheer), chat, argue (lines about
+  money, parking, secrets...; rivals often turn it into a fight, others make up), fight (cartoon punches, staggers,
+  dust puffs, "This isn't over!"). Relationships per pair (affinity -10..10, seeded from the names, saved in GameData
+  "social") pick what they do: couple / friends / strangers / rivals, and the acts move them. News toasts within 22 m.
+- `character.gd gesture(kind, secs)`: hug, kiss, argue, punch, hit, cheer, drink. residents.gd skips anyone with an act
+  (social.gd moves them); talking to them pauses the act. Voices with moods via residents.speak().
+- Test `--n5test` 20/20 (every kind plays out and ends, spontaneous acts start). Not looked at on screen yet.
+
 ## 2026-12-20 (night shift): N4 VOICES v1 (BABBLE)
 - `tools/godot/makevoice.py` synthesises 70 syllables (formant synthesis, 14 consonants x 5 vowels) into
   `godot/audio/voice/` (716 KB). No download, no API.

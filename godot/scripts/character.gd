@@ -78,6 +78,15 @@ func wave(seconds := 2.0) -> void:
 	_wave = seconds
 
 
+## N5 (2026-12-20): body language for the social life (scripts/life/social.gd): "hug", "kiss", "argue", "punch",
+## "cheer", "drink", "hit" (staggering from a punch), "" = stop.
+var gest := ""
+var _gest_t := 0.0
+func gesture(kind: String, seconds := 2.0) -> void:
+	gest = kind
+	_gest_t = seconds
+
+
 ## speed in m/s on the ground, run true when sprinting, airborne when jumping/falling.
 func animate(dt: float, speed: float, run := false, airborne := false) -> void:
 	_t += dt
@@ -124,6 +133,37 @@ func animate(dt: float, speed: float, run := false, airborne := false) -> void:
 	if _wave > 0.0:
 		_wave -= dt
 		_pose("ARM_R", Vector3(0.0, 0.0, 2.25 + sin(tt * 9.0) * 0.3))
+	if _gest_t > 0.0:
+		_gest_t -= dt
+		match gest:
+			"hug":
+				_pose("ARM_L", Vector3(-1.35, 0.0, -0.35))
+				_pose("ARM_R", Vector3(-1.35, 0.0, 0.35))
+				_pose("BODY", Vector3(0.12, 0.0, 0.0))
+			"kiss":
+				_pose("BODY", Vector3(0.22 + sin(tt * 3.0) * 0.02, 0.0, 0.0))
+				_pose("HEAD", Vector3(0.18, 0.0, 0.12))
+				_pose("ARM_L", Vector3(-0.9, 0.0, -0.2))
+				_pose("ARM_R", Vector3(-0.9, 0.0, 0.2))
+			"argue":
+				_pose("ARM_L", Vector3(-0.6 - absf(sin(tt * 7.0)) * 0.9, 0.0, -0.5))
+				_pose("ARM_R", Vector3(-0.4 - absf(sin(tt * 7.0 + 1.3)) * 1.1, 0.0, 0.5))
+				_pose("HEAD", Vector3(0.1 + sin(tt * 8.0) * 0.08, 0.0, 0.0))
+			"punch":
+				var k := fmod(tt * 2.6, 2.0)
+				_pose("ARM_L", Vector3(-1.55 if k < 0.5 else -0.4, 0.0, -0.15))
+				_pose("ARM_R", Vector3(-1.55 if k > 1.0 and k < 1.5 else -0.4, 0.0, 0.15))
+				_pose("BODY", Vector3(0.15, sin(tt * 5.2) * 0.25, 0.0))
+			"hit":
+				_pose("BODY", Vector3(-0.3, 0.0, sin(tt * 14.0) * 0.12))
+				_pose("HEAD", Vector3(-0.25, 0.0, 0.0))
+			"cheer":
+				_pose("ARM_L", Vector3(0.0, 0.0, -2.5 - sin(tt * 10.0) * 0.2))
+				_pose("ARM_R", Vector3(0.0, 0.0, 2.5 + sin(tt * 10.0) * 0.2))
+				_pose("BODY", Vector3.ZERO, Vector3(0.0, absf(sin(tt * 7.0)) * 0.12, 0.0))
+			"drink":
+				_pose("ARM_R", Vector3(-1.9 if fmod(tt, 3.0) < 1.2 else -0.8, 0.0, 0.45))
+				_pose("HEAD", Vector3(-0.15 if fmod(tt, 3.0) < 1.2 else 0.0, 0.0, 0.0))
 	# ears (bunnies)
 	if bunny:
 		var ex := -(0.2 * m + 0.35 * _lean) - absf(sin(w * 0.5)) * 0.15 * m

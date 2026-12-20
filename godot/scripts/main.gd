@@ -49,6 +49,7 @@ var roadnet: Node3D      # N1 2026-12-20: the road network (scripts/world/roadne
 var homes: Node3D        # N1 2026-12-20: the town house doors work (scripts/world/homes.gd)
 var vitals: Node         # N3 2026-12-20: health + hunger, shark bites, black out + respawn (scripts/game/vitals.gd)
 var voices: Node         # N4 2026-12-20: babble voices (scripts/sound/voices.gd)
+var social: Node         # N5 2026-12-20: residents date, kiss, play, buy coffee, argue, fight (scripts/life/social.gd)
 var crowd: Crowd          # N1 2026-12-20: nobody walks through anybody (scripts/life/crowd.gd)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
@@ -229,6 +230,9 @@ func _physics_process(_delta: float) -> void:
 			clouds.setup(self)
 			_villa_sign()
 			residents.setup(self, player)
+			social = preload("res://scripts/life/social.gd").new()
+			add_child(social)
+			social.setup(self)
 			tower.setup(self, player)
 			lifts.setup(self, player)
 			game.setup(self, player, residents)
@@ -246,7 +250,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("audit"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("audit"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -302,6 +306,10 @@ func _physics_process(_delta: float) -> void:
 				var tn3: Node = preload("res://tools/n3_test.gd").new()
 				add_child(tn3)
 				tn3.run(self)
+			if _args.has("n5test"):            # 2026-12-20 N5: Kopala social life (tools/n5_test.gd)
+				var tn5: Node = preload("res://tools/n5_test.gd").new()
+				add_child(tn5)
+				tn5.run(self)
 			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
 				var au: Node = preload("res://tools/audit.gd").new()
 				add_child(au)

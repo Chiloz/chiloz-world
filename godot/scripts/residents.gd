@@ -173,6 +173,8 @@ func _physics_process(dt: float) -> void:
 			c.animate(dt, 0.0)
 			continue
 		_say_tick(p, dt)
+		if p.get("act") != null:
+			continue                              # N5: busy with someone (scripts/life/social.gd moves and animates them)
 		if p.follow > 0.0:
 			_follow_tick(p, dt, ppos, space)
 			if not far:
