@@ -1,5 +1,13 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): OLD KOPALA, THE CITY UNDER THE SEA (roadmap #12)
+- `scripts/sea/sunken.gd` (`main.sunken`): ~190 m out from the shore at z 40, ~48 m down: broken plaza, a ring of 14
+  columns (some fallen), the old crown monument (tipped bronze crown on a plinth), 12 roofless leaning ruins you can
+  swim into (doorways, window holes, a half-way floor in the tall ones), 4 blue-green lights, 14 drifting jellyfish
+  lights, an OLD KOPALA sign. First visit within 30 m: toast + K100 (GameData "sunken"). Built within 380 m.
+- water.gd: `lit_at(p)` of Old Kopala and the Mweru Queen lowers the deep-water darkness round them (like the reef glow).
+- n8test 10/10 (3 Old Kopala checks), seatest, g6 pass.
+
 ## 2026-12-20 (night shift): STORY CHAPTERS 3 + 4, THE CRYSTAL THROAT INSIDE (roadmap #11, cave part of #6)
 - `story.gd` CHAPTER 3 "The Sky Shard": Kalaba -> sail to the first sky isle (within 45 m of its landing counts) ->
   the shard by the sky chest on top of the Cloud Steps -> Mama Bwalya K400. CHAPTER 4 "The Crystal Throat": the cave

@@ -55,5 +55,17 @@ func run(m: Node) -> void:
 		if P.swimming:
 			break
 	ok(P.swimming, "the pool is deep enough to swim (water %.2f, you %.2f)" % [v.pool.y, P.global_position.y])
+	# Old Kopala under the sea
+	var U: Node = main.sunken
+	ok(U != null and U.spot.y < -40.0, "Old Kopala lies deep (%.0f m)" % (U.spot.y if U else 0.0))
+	U.found = false
+	var k0: int = main.game.inv.k
+	P.global_position = U.spot + Vector3(10, 8, 0)
+	for i in 30:
+		await frames(4)
+		if U.built and U.found:
+			break
+	ok(U.built and U.root.get_child_count() > 60, "the ruins are built when you come near (%d pieces)" % (U.root.get_child_count() if U.root else 0))
+	ok(U.found and main.game.inv.k == k0 + 100, "finding it pays K100")
 	print("[n8test] %d passed, %d failed" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)

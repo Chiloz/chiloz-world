@@ -127,3 +127,11 @@ func _build() -> void:
 				has = true
 		if not has:
 			groups.append({"kind": "shark", "n": 2, "center": spot + Vector3(0, 6.0, 0), "radius": 20.0, "speed": 3.0, "near": 200.0, "wreck": true, "items": []})
+
+
+
+## how much this place lights the water round it (water.gd): 1 near, 0 far
+func lit_at(p: Vector3) -> float:
+	if not built:
+		return 0.0
+	return 1.0 - smoothstep(30.0, 54.0, p.distance_to(spot))

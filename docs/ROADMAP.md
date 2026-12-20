@@ -50,6 +50,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [x] N8 Kopala Heights: 6 modern villas with pools, working doors, a road + loop (2026-12-20)
 - [x] Story chapters 3 (sky isle) + 4 (inside the Crystal Throat, a real cave to walk) (2026-12-20). Chapter 5 = the
       mall vault (comes with the new mall, D2); then the finale (Josaphat writes the message to Corin).
+- [x] Old Kopala, the sunken city you can swim into (2026-12-20). Mermaids + more sea creatures still need D3 models.
 
 ## THEN (cloud Claude, using what the day shift downloaded)
 - 21–22 Dec: interiors/furniture (#7), rich district villas (#8), mall build (#10)

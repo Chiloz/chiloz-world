@@ -235,7 +235,11 @@ func _process(delta: float) -> void:
 		amt = 0.0
 	_tint.visible = amt > 0.0
 	_umat.set_shader_parameter("amount", amt)
-	_umat.set_shader_parameter("depth", under_depth * (1.0 - 0.6 * (main.sea.reef_glow() if main.sea else 0.0)))
+	var lit: float = main.sea.reef_glow() if main.sea else 0.0
+	for z in [main.get("sunken"), main.story.wreck if main.get("story") and main.story else null]:
+		if z and z.has_method("lit_at"):
+			lit = maxf(lit, z.lit_at(cp))           # 2026-12-20: the glowing ruins and the wreck light up the deep round them
+	_umat.set_shader_parameter("depth", under_depth * (1.0 - 0.75 * lit))
 	_umat.set_shader_parameter("tint", under_color())
 	_deep_light(delta)
 	_safety(delta)
