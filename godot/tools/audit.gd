@@ -74,6 +74,13 @@ func _ray(from: Vector3, to: Vector3, mask: int, exclude: Array = []) -> Diction
 	return get_viewport().get_world_3d().direct_space_state.intersect_ray(q)
 
 
+func _chunk(c: Object) -> String:
+	var n := c as Node
+	while n and n.get_parent() and n.get_parent() != main.get_node("World") and n.get_parent() != main:
+		n = n.get_parent()
+	return String(n.name) if n else "?"
+
+
 func _is_road_collider(c: Object) -> bool:
 	return c is Node and (c as Node).get_parent() is MeshInstance3D and road_meshes.has((c as Node).get_parent())
 
@@ -150,7 +157,7 @@ func _sample(p: Vector3) -> void:
 	if not c2.is_empty() and c.normal.y > 0.9 and c2.normal.y > 0.9:
 		var d: float = hc - float(c2.position.y)
 		if d < 0.02:
-			add("ZFIGHT", c.position, d, "road" if (_is_road_collider(c.collider) or _is_road_collider(c2.collider)) else "")
+			add("ZFIGHT", c.position, d, _chunk(c.collider) + " / " + _chunk(c2.collider))
 		elif d < 0.35 and _is_road_collider(c2.collider) and not _is_road_collider(c.collider):
 			add("BURIED", c.position, d, "grass over road")
 

@@ -117,6 +117,8 @@ func _post_import(scene: Node) -> Object:
 		var mesh: ArrayMesh = g.st.commit()
 		if mesh == null or mesh.get_surface_count() == 0:
 			continue
+		if String(scene.name).begins_with("world_hotel"):
+			mesh = _lift_band(mesh, 0.5, 0.7, 0.035)    # N1 audit: the hotel grounds lay 2 cm over the terrain (flicker)
 		mesh = _with_lods(mesh, g.mat)
 		var mi := MeshInstance3D.new()
 		mi.name = "m%d_%s" % [i, "small" if g.small else "big"]
@@ -389,6 +391,25 @@ func _no_old_bridges(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
 	if keep.size() > 0:
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	print("[world import]   N1: dropped %d triangles of the old bridges" % dropped)
+	return out
+
+
+## moves every vertex whose height is in [lo, hi] up by `by` (the hotel's paving: 2 cm over the ground sheet made
+## them z-fight; 277 spots in tools/audit.gd)
+func _lift_band(mesh: ArrayMesh, lo: float, hi: float, by: float) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n := 0
+	for i in v.size():
+		if v[i].y >= lo and v[i].y <= hi:
+			v[i].y += by
+			n += 1
+	if n == 0:
+		return mesh
+	a[Mesh.ARRAY_VERTEX] = v
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	out.surface_set_material(0, mesh.surface_get_material(0))
 	return out
 
 
