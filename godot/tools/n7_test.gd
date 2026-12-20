@@ -52,8 +52,55 @@ func run(m: Node) -> void:
 			S._next()
 			guard += 1
 			await frames(1)
-	ok(S.step == 4 and S.shards == 1, "chapter 1 done, 1 shard of 5 (step %d)" % S.step)
+	ok(S.chapter == 2 and S.step == 0 and S.shards == 1, "chapter 1 done, 1 shard of 5, chapter 2 starts (ch %d step %d)" % [S.chapter, S.step])
 	ok(main.game.inv.k >= k0 + 150, "Mama Bwalya pays K150")
+	# chapter 2: Kalaba, the wreck, the shard on her deck, back to Mama Bwalya
+	var at2: Vector3 = S.goal_pos()
+	P.teleport(at2 + Vector3(1.6, 0.5, 0), 0.0)
+	P.global_position = at2 + Vector3(1.6, 0.3, 0)
+	await frames(3)
+	var o2: Dictionary = S.best(P.global_position)
+	ok(not o2.is_empty() and o2.name == "Old Kalaba", "chapter 2: Kalaba knows about the glow")
+	o2.actions[0].run.call()
+	for i in 6:
+		S._next()
+		await frames(1)
+	ok(S.step == 1, "go to the wreck")
+	var W: Node = S.wreck
+	P.global_position = W.spot + Vector3(30, 6, 0)
+	for i in 30:
+		await frames(4)
+		if W.built and W.deck_spot != Vector3.ZERO:
+			break
+	ok(W.built and W.deck_spot.y > W.spot.y, "the Mweru Queen lies on the sea floor (%s, deck %.1f m)" % [str(W.spot.round()), W.deck_spot.y])
+	P.global_position = W.spot + Vector3(6, 5, 0)
+	await frames(6)
+	for i in 6:
+		S._next()
+		await frames(1)
+	ok(S.step == 2, "reaching her counts")
+	await frames(4)
+	ok(S._shard2.visible, "the second shard glows on her deck")
+	P.global_position = S._shard2.global_position + Vector3(1.0, 0, 0)
+	await frames(2)
+	var o3: Dictionary = S.best(P.global_position)
+	ok(not o3.is_empty(), "next to it: Take it")
+	if not o3.is_empty():
+		o3.actions[0].run.call()
+		for i in 6:
+			S._next()
+			await frames(1)
+	at2 = S.goal_pos()
+	P.teleport(at2 + Vector3(1.6, 0.5, 0), 0.0)
+	P.global_position = at2 + Vector3(1.6, 0.3, 0)
+	await frames(3)
+	var o4: Dictionary = S.best(P.global_position)
+	if not o4.is_empty():
+		o4.actions[0].run.call()
+		for i in 6:
+			S._next()
+			await frames(1)
+	ok(S.shards == 2, "two shards home (%d)" % S.shards)
 	var C: Node = main.challenges
 	C.allow_jumps = true
 	C.paid = {}

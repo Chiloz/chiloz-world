@@ -44,6 +44,10 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [ ] **D4 Piper TTS** (#17): offline voice engine, pre-record story + shopkeeper lines to .ogg.
 - [ ] **D5 New races** (#13): the models Josaphat downloads.
 
+## EXTRA NIGHT-SHIFT WORK (no downloads needed)
+- [x] Story Chapter 2 "The Deep Shard" + the wreck of the Mweru Queen (2026-12-20)
+- [ ] House interiors with the web furniture pack (godot data: public/assets/models/furniture.json, 23 models)
+
 ## THEN (cloud Claude, using what the day shift downloaded)
 - 21–22 Dec: interiors/furniture (#7), rich district villas (#8), mall build (#10)
 - 22–23 Dec: underwater city + sea caves (#12), race cultures/districts (#13), story chapters 2–3

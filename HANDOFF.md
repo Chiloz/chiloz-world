@@ -1,5 +1,15 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): STORY CHAPTER 2 + THE WRECK OF THE MWERU QUEEN (roadmap #11, #12)
+- `scripts/sea/wreck.gd` (made by story.gd): the pirate ship model, darkened and weedy, lying rolled on the sea floor
+  ~92 m out from the shore at z -58 (about 17 m down, top of the drop-off), solid, coral rubble + a sea arch round her,
+  a warm glow on her deck (brighter at night), her name on the hull, 2 guard sharks added to sealife groups ("wreck").
+  Built within 420 m, freed beyond 500 m.
+- `story.gd` CHAPTER 2 "The Deep Shard": Kalaba -> dive to the wreck (within 18 m counts) -> take the shard on her deck
+  -> Mama Bwalya: K250, shards 2/5, Chapter 3 teaser (the sky isles). Chapters roll over by themselves. Fixed: an extra
+  E press after a conversation ran its ending twice (skipped steps).
+- n7test 21/21.
+
 ## 2026-12-20 (night shift): N7 STORY CHAPTER 1 + DAILY CHALLENGES
 - `scripts/game/story.gd` (`main.story`, interaction provider): THE BROKEN CROWN (5 shards; plan in docs/ROADMAP.md).
   Chapter 1 "The Summit Shard": Mama Bwalya (bunny-f-14, gold tag, FIN TOWER plaza next to the spawn) -> Old Kalaba

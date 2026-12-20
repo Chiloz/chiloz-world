@@ -39,8 +39,25 @@ const CH1 := [
 	{"goal": "keeper", "track": "Bring the shard back to Mama Bwalya", "lines": [
 		["Mama Bwalya", "You found it! Oh, look how it shines. One shard home, four to go."],
 		["Mama Bwalya", "Here, K150 for your trouble. And listen: Kalaba says that on still nights the sea past the pier glows from below."],
-		["Mama Bwalya", "The second shard is down there, I am sure of it. When you are ready, the deep is waiting. (Chapter 2 is coming soon.)"]],
+		["Mama Bwalya", "The second shard is down there, I am sure of it. Go and ask Kalaba about the glow when you are ready."]],
 		"reward": 150, "shard": true},
+]
+
+## CHAPTER 2 "The Deep Shard" (the wreck of the Mweru Queen, scripts/sea/wreck.gd)
+const CH2 := [
+	{"goal": "fisher", "track": "Ask Old Kalaba about the glow under the sea", "lines": [
+		["Old Kalaba", "The glow? That is the Mweru Queen. She went down in the storm with a hold full of copper."],
+		["Old Kalaba", "Swim out east, past the end of the pier, then down, down where the water turns dark. She lies on her side at the edge of the deep."],
+		["Old Kalaba", "Take a deep breath. And the sharks... they guard her now. Be quick, and if one comes for you, swim for the pier!"]]},
+	{"goal": "wreck", "track": "Swim out past the pier head and dive to the wreck", "lines": [
+		["", "There she is: the Mweru Queen, lying on her side in the deep, green with weed. Something gold glows on her deck..."]]},
+	{"goal": "shard2", "track": "Take the glowing shard from the wreck's deck", "lines": [
+		["", "The second shard! It hums in the water like a bell. Now get back to the shore before the sharks notice."]]},
+	{"goal": "keeper", "track": "Bring the second shard to Mama Bwalya", "lines": [
+		["Mama Bwalya", "Two shards! The crown remembers the sea now. Can you feel it humming?"],
+		["Mama Bwalya", "K250 for you, brave one. And listen well: the third shard fell into the clouds."],
+		["Mama Bwalya", "Only those who sail far out to sea ever find the sky isles. (Chapter 3 is coming soon.)"]],
+		"reward": 250, "shard": true},
 ]
 
 var main: Node
@@ -59,6 +76,8 @@ var _text: Label
 var _queue: Array = []
 var _on_done: Callable
 var talks := 0                  # tests
+var wreck: Node3D               # scripts/sea/wreck.gd
+var _shard2: Node3D
 
 
 func setup(m: Node, p: Node3D) -> void:
@@ -73,6 +92,12 @@ func setup(m: Node, p: Node3D) -> void:
 	npcs.keeper = _npc(KEEPER)
 	npcs.fisher = _npc(FISHER)
 	_build_beam()
+	wreck = preload("res://scripts/sea/wreck.gd").new()
+	add_child(wreck)
+	wreck.setup(main)
+	_shard2 = _shard.duplicate()
+	add_child(_shard2)
+	_shard2.visible = false
 	_build_ui()
 	_refresh()
 
@@ -122,6 +147,19 @@ func _physics_process(delta: float) -> void:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-4.0 * delta))
 	if _beam and _beam.visible:
 		_beam.rotate_y(delta * 0.6)
+	var st0 := _steps()
+	if step < st0.size():
+		var gk := String(st0[step].goal)
+		if gk == "wreck" and wreck.built and player.global_position.distance_to(wreck.spot + Vector3(0, 4, 0)) < 18.0 and not _panel.visible:
+			reach("wreck")
+		if gk == "shard2" and wreck.built and wreck.deck_spot != Vector3.ZERO:
+			if not _shard2.visible:
+				_shard2.visible = true
+				_shard2.global_position = wreck.deck_spot
+				_shard2.set_meta("y0", _shard2.position.y)
+			_shard2.rotate_y(delta * 1.5)
+		if gk in ["wreck", "shard2"] and _beam.visible:
+			_beam.global_position = goal_pos() + Vector3(0, 30.0, 0)
 	if _shard and _shard.visible:
 		_shard.rotate_y(delta * 1.5)
 		_shard.position.y = _shard.get_meta("y0") + sin(Time.get_ticks_msec() / 400.0) * 0.12
@@ -133,7 +171,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _steps() -> Array:
-	return CH1 if chapter == 1 else []
+	return CH1 if chapter == 1 else (CH2 if chapter == 2 else [])
+
+
+func _chapter_done() -> void:
+	if chapter < 2:                 # the next chapter starts right away (Mama Bwalya's last line points to it)
+		chapter += 1
+		step = 0
+		_save()
+		_refresh()
 
 
 func goal_pos() -> Vector3:
@@ -147,6 +193,10 @@ func goal_pos() -> Vector3:
 			return npcs.fisher.global_position
 		"summit":
 			return _shard.global_position if _shard else SUMMIT
+		"wreck":
+			return wreck.spot + Vector3(0, 4, 0)
+		"shard2":
+			return _shard2.global_position if wreck.built else wreck.spot + Vector3(0, 4, 0)
 	return Vector3.INF
 
 
@@ -157,10 +207,11 @@ func _refresh() -> void:
 		_beam.global_position = g + Vector3(0, 30.0, 0)
 	var st := _steps()
 	_shard.visible = step < st.size() and String(st[step].goal) == "summit"
+	_shard2.visible = step < st.size() and String(st[step].goal) == "shard2" and wreck.built
 	_track.visible = step < st.size()
-	if not _track.visible and chapter == 1 and step >= st.size():
+	if not _track.visible and step >= st.size():
 		_track.visible = true
-		_track.text = "  ★ THE BROKEN CROWN · Chapter 1 done. Shards %d/%d. Chapter 2 is coming soon.  " % [shards, SHARDS]
+		_track.text = "  ★ THE BROKEN CROWN · Chapter %d done. Shards %d/%d. Chapter %d is coming soon.  " % [chapter, shards, SHARDS, chapter + 1]
 
 
 ## Interaction provider (main.gd): talk to the keeper / fisherman, pick up the shard
@@ -174,6 +225,8 @@ func best(p: Vector3) -> Dictionary:
 			var nm: String = (KEEPER if k == "keeper" else FISHER).name
 			var is_goal: bool = step < st.size() and String(st[step].goal) == k
 			return {"d": d, "name": nm, "actions": [{"label": "Talk", "run": func(): talk(k, is_goal)}]}
+	if _shard2.visible and p.distance_to(_shard2.global_position) < 3.5:
+		return {"d": p.distance_to(_shard2.global_position), "name": "The second shard", "actions": [{"label": "Take it", "run": func(): reach("shard2")}]}
 	if _shard.visible and p.distance_to(_shard.global_position) < 3.0:
 		return {"d": p.distance_to(_shard.global_position), "name": "A golden light", "actions": [{"label": "Pick it up", "run": func(): reach("summit")}]}
 	return {}
@@ -207,7 +260,9 @@ func reach(goal: String) -> void:
 		_refresh()
 		progressed.emit(chapter, step)
 		if main.hud:
-			main.hud.toast("Story: " + (String(st[step].track) if step < st.size() else "Chapter 1 complete! +K150"), 3.5))
+			main.hud.toast("Story: " + (String(st[step].track) if step < st.size() else "Chapter %d complete! +K%d" % [chapter, int(cur.get("reward", 0))]), 3.5)
+		if step >= st.size():
+			_chapter_done())
 
 
 # ------------------------------------------------------------------ dialogue panel
@@ -220,9 +275,13 @@ func _say(lines: Array, done: Callable) -> void:
 
 func _next() -> void:
 	if _queue.is_empty():
+		if not _panel.visible:
+			return                                  # already closed: an extra E press must not run the ending twice
 		_panel.visible = false
-		if _on_done.is_valid():
-			_on_done.call()
+		var done := _on_done
+		_on_done = Callable()
+		if done.is_valid():
+			done.call()
 		return
 	var l: Array = _queue.pop_front()
 	_who.text = String(l[0])
