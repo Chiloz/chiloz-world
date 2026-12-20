@@ -793,9 +793,14 @@ func _build_pages() -> void:
 	_row(p, "Character", who)
 	_section(p, "THE WORLD")
 	_slider(p, "residents", "Residents", 0.0, 40.0, 2.0, func(x): return "%d" % int(x), false, "People walking around Kopala")
+	var mm := CheckButton.new()                      # 2026-12-20: the minimap (scripts/ui/minimap.gd)
+	mm.focus_mode = Control.FOCUS_NONE
+	mm.button_pressed = Settings.minimap
+	mm.toggled.connect(func(on): Settings.set_sound("minimap", on))
+	_row(p, "Minimap", mm, "Round map top-right · N or click it for the big map")
 	_section(p, "CONTROLS")
 	var keys := [["W A S D", "Walk"], ["Shift", "Run (Caps Lock: keep running)"], ["Space", "Jump · swim up"], ["C / Ctrl", "Dive"],
-		["E · Shift+E", "Use, talk, open"], ["M", "Travel"], ["Tab", "Bag"], ["Q / J", "Journal"], ["T (hold)", "Fast time"],
+		["E · Shift+E", "Use, talk, open"], ["M", "Travel"], ["N", "Map"], ["H", "Challenges"], ["Tab", "Bag"], ["Q / J", "Journal"], ["T (hold)", "Fast time"],
 		["Wheel", "Zoom"], ["Esc", "Free the mouse · close panels"], ["F1", "Hide the interface"]]
 	if _touch:
 		keys = [["Left thumb", "Walk (push far to run)"], ["Right side", "Look around"], ["JUMP / UP", "Jump · swim up"],

@@ -67,5 +67,26 @@ func run(m: Node) -> void:
 			break
 	ok(U.built and U.root.get_child_count() > 60, "the ruins are built when you come near (%d pieces)" % (U.root.get_child_count() if U.root else 0))
 	ok(U.found and main.game.inv.k == k0 + 100, "finding it pays K100")
+	# the minimap
+	var MM: Control = main.minimap
+	ok(MM != null and MM.tex != null, "the minimap has its map")
+	main.go("town")
+	await frames(6)
+	ok(MM._small.visible, "outdoors: the minimap shows")
+	MM.toggle_big()
+	await frames(2)
+	var names: Array = MM._labels.map(func(b): return String(b.text))
+	ok(MM.big_open and names.size() >= 8, "N: the big map with %d places" % names.size())
+	var sky := false
+	for pl in main.hud.PLACES:
+		if String(pl[3]) == "sky" and names.has(String(pl[1])):
+			sky = true
+	ok(not sky, "no sky isle on the big map")
+	MM.toggle_big()
+	main.homes._go_in(main.homes.homes[0])
+	await frames(4)
+	ok(not MM._small.visible, "inside a home: no minimap")
+	main.homes.inside = null
+	main.homes._free_room()
 	print("[n8test] %d passed, %d failed" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)

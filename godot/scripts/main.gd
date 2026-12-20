@@ -55,6 +55,7 @@ var story: Node3D        # N7 2026-12-20: The Broken Crown, chapter 1 (scripts/g
 var challenges: Node3D   # N7 2026-12-20: daily races and tasks (scripts/game/challenges.gd)
 var villas: Node3D       # N8 2026-12-20: Kopala Heights, six modern villas (scripts/world/villas.gd)
 var sunken: Node3D       # 2026-12-20: Old Kopala, the city under the sea (scripts/sea/sunken.gd)
+var minimap: Control     # 2026-12-20: minimap + big map, N (scripts/ui/minimap.gd)
 var crowd: Crowd          # N1 2026-12-20: nobody walks through anybody (scripts/life/crowd.gd)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
@@ -260,6 +261,8 @@ func _physics_process(_delta: float) -> void:
 			challenges = preload("res://scripts/game/challenges.gd").new()
 			add_child(challenges)
 			challenges.setup(self, player)
+			minimap = preload("res://scripts/ui/minimap.gd").new()
+			minimap.setup(self, hud)
 			remote = preload("res://scripts/net/remote.gd").new()
 			remote.name = "Remote"
 			add_child(remote)
@@ -351,6 +354,12 @@ func _physics_process(_delta: float) -> void:
 				story.cave._dark(true)
 				var ci: int = story.cave._at(float(_args.cavedemo))
 				player.teleport(story.cave.path[ci] + Vector3(0, 0.6, 0), story.cave._yaw_along(ci), true)
+			if _args.has("mapshot"):           # bakes data/minimap.png (tools/mapshot.gd)
+				var ms: Node = load("res://tools/mapshot.gd").new()
+				add_child(ms)
+				ms.run(self)
+			if _args.has("bigmap") and minimap:      # screenshots: the big map open
+				minimap.toggle_big()
 			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
 				var au: Node = preload("res://tools/audit.gd").new()
 				add_child(au)

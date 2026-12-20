@@ -10,7 +10,7 @@ signal changed
 const FILE := "user://settings.cfg"
 const VERSION := 2      # bump to reset everyone's saved settings to the new defaults
 const KEYS := ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked",
-	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute", "voices", "traffic",
+	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute", "voices", "traffic", "minimap",
 	"clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx",
 	"water_q", "under_fx", "ssao", "volfog", "renderer", "falls_fx", "swim_fx", "footprints", "ssr", "beach_sand", "sea_life", "sea_decor", "isle_life", "cloud_banks"]
 ## G11 atmosphere switches, per preset. Keys missing from an older settings file take their preset's value.
@@ -69,6 +69,7 @@ var sea_life := true       # 2026-12-19: fish, mantas, sharks, a whale, dolphins
 var sea_decor := true      # 2026-12-19: seagrass, coral rubble, mud banks, sea arches on the seabed (scripts/sea/opensea.gd)
 var cloud_banks := true   # 2026-12-19 (night): real 3D clouds in the sky and around the sky isles (scripts/atmos/cloudbanks.gd)
 var traffic := 14          # N6 2026-12-20: moving cars on the roads (scripts/life/traffic.gd), 0 = none
+var minimap := true        # 2026-12-20: the minimap top-right (scripts/ui/minimap.gd)
 var voices := true         # N4 2026-12-20: characters talk in babble voices (scripts/sound/voices.gd)
 var isle_life := true      # 2026-12-19 UI update: Kenney residents and pets walking on the sky isles (scripts/sea/isle_life.gd)
 var beach_sand := true     # play-test 1: the wide sand layer on Samfya Beach (off on Low: ~2 fps at the beach on weak GPUs)
