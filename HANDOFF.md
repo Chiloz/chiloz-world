@@ -1,5 +1,16 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (morning): MINIMAP + BIG MAP (Josaphat: "like in the browser, but don't expose the hidden islands")
+- `scripts/ui/minimap.gd` (`main.minimap`): round heading-up minimap top-right under TRAVEL (one canvas shader over
+  `godot/data/minimap.jpg`), N marker, your arrow, story goal star (sticks to the rim; never for sky-isle goals), today's
+  race starts, other players. Click it or N = big north-up map with place buttons (click = travel; sky places skipped),
+  markers, 100 m scale; Esc/N/click closes. Hidden indoors, in the cave, up on the isles, far at sea.
+  Settings -> Player -> "Minimap" (Settings.minimap). Controls list: N Map, H Challenges.
+- The map photo: `tools/mapshot.gd` (`--mapshot`, ortho camera straight down at noon, no clouds/fog/people/shadows,
+  bounds X0 -460, Z0 -470, SIZE 1000) + `tools/godot/mapfinish.py` (fills the empty band, softens, JPEG 570 KB).
+  Re-bake after world changes (commands in mapshot.gd). Hidden places are not in it.
+- n8test 15/15 (5 minimap checks). Not yet published (0.10.8 pending).
+
 ## 2026-12-20 (night shift, end): DAY SHIFT PROMPT + PIPER HOOK
 - `docs/DAYSHIFT_PROMPT.md`: the prompt to paste into Claude Code on the laptop for D1-D5 (mountain, furniture + mall +
   chapter 5 + finale, sea creatures + merfolk, Piper lines, new races).
