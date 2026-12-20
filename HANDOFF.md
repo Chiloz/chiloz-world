@@ -1,5 +1,14 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): FURNISHED HOMES (roadmap #7, first part)
+- `scripts/world/furniture.gd` (class Furniture): the web furniture pack (`godot/data/furniture.json`, 23 pieces, the
+  hotel's) as cached vertex-coloured meshes in 5 colour schemes; `Furniture.place(parent, model, at, face, scale,
+  palette, solid)`. Models face +X (backs at -X).
+- homes.gd rooms now use it: bed / king bed, bedside lamp, closet, plant, double sofa, coffee table + vase, bookcase,
+  dining table + 2 cushioned chairs + vase; TV kept. You now start inside facing the room. `--homedemo=N` screenshot hook.
+- NOTE: a new `class_name` needs the editor scan once (`godot --headless --path godot --editor --quit`) before
+  headless tests see it; the release workflow imports fresh, so builds are fine.
+
 ## 2026-12-20 (night shift): STORY CHAPTER 2 + THE WRECK OF THE MWERU QUEEN (roadmap #11, #12)
 - `scripts/sea/wreck.gd` (made by story.gd): the pirate ship model, darkened and weedy, lying rolled on the sea floor
   ~92 m out from the shore at z -58 (about 17 m down, top of the drop-off), solid, coral rubble + a sea arch round her,

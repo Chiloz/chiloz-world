@@ -46,7 +46,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 
 ## EXTRA NIGHT-SHIFT WORK (no downloads needed)
 - [x] Story Chapter 2 "The Deep Shard" + the wreck of the Mweru Queen (2026-12-20)
-- [ ] House interiors with the web furniture pack (godot data: public/assets/models/furniture.json, 23 models)
+- [x] House interiors with the web furniture pack (2026-12-20; more rooms/buildings next)
 
 ## THEN (cloud Claude, using what the day shift downloaded)
 - 21–22 Dec: interiors/furniture (#7), rich district villas (#8), mall build (#10)

@@ -330,6 +330,9 @@ func _physics_process(_delta: float) -> void:
 				var tn7: Node = preload("res://tools/n7_test.gd").new()
 				add_child(tn7)
 				tn7.run(self)
+			if _args.has("homedemo") and homes:      # screenshots: --homedemo=N walks into Mini Town home N
+				homes._go_in(homes.homes[int(_args.homedemo) % homes.homes.size()])
+				player.pitch = -0.25
 			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
 				var au: Node = preload("res://tools/audit.gd").new()
 				add_child(au)

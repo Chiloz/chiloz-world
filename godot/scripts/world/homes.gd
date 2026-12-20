@@ -8,7 +8,8 @@ extends Node3D
 ## the house (POCKET_Y) so it never clips the world; the door inside takes you back out to the same front step.
 ## Every house is different (seeded): wall colour, floor, which side the bedroom is, rug, sofa colour.
 ## Door spots come from the web (godot/data/homes.json, tools/godot/exporthomes.mjs) so they match the painted doors.
-## The furniture is simple shapes for now; the day shift (D2, docs/ROADMAP.md) swaps in a furniture kit.
+## Furnished with the web furniture pack (scripts/world/furniture.gd): bed, lamp, closet, plant, sofa, coffee table,
+## bookcase, dining table and chairs, vases; five colour schemes.
 
 const POCKET_Y := 600.0
 const RANGE := 2.4
@@ -159,29 +160,31 @@ func _build(h: Dictionary) -> Node3D:
 	for sx in [-1.0, 1.0]:
 		_vis(r, glow, Vector3(sx * (hw - 0.07), 1.5, -hd * 0.3), Vector3(0.02, 0.9, 1.1))
 	var side := -1.0 if dx > 0 else 1.0                         # bedroom on the side away from the door
-	# bed + bedside table + wardrobe (back corner)
-	var bx := side * (hw - 1.05)
-	var bz := -hd + 1.25
-	_solid(r, wood, Vector3(bx, 0.22, bz), Vector3(1.5, 0.44, 2.1))
-	_vis(r, sheet, Vector3(bx, 0.5, bz + 0.15), Vector3(1.4, 0.14, 1.7))
-	_vis(r, sofa, Vector3(bx, 0.62, bz - 0.75), Vector3(1.1, 0.16, 0.4))
-	_solid(r, dark, Vector3(bx, 0.6, -hd + 0.1), Vector3(1.6, 1.2, 0.12))
-	_solid(r, wood, Vector3(bx - side * 1.05, 0.3, -hd + 0.35), Vector3(0.45, 0.6, 0.45))
-	_solid(r, wood, Vector3(-side * (hw - 0.4), 1.0, -hd + 0.35), Vector3(1.2, 2.0, 0.6))
-	# living corner: rug, sofa against the side wall, low table, TV on the other wall
-	var lx := -side * (hw - 0.55)
+	var pal: String = ["classic", "navy", "wine", "forest", "sun"][rng.randi() % 5]
+	var S := 1.3
+	# bedroom (back corner): bed with its headboard to the back wall, a bedside lamp, a closet, a plant
+	var bx := side * (hw - 1.2)
+	var bed := "BedKing" if hw > 4.2 else "Bed"
+	Furniture.place(r, bed, Vector3(bx, 0, -hd + 1.05), Vector3(0, 0, 1), S, pal)
+	Furniture.place(r, "Lamp2", Vector3(bx - side * 1.35, 0, -hd + 0.35), Vector3(0, 0, 1), 1.0, pal)
+	Furniture.place(r, "Closet", Vector3(-side * (hw - 0.35), 0, -hd + 1.0), Vector3(-side, 0, 0), S, pal)
+	Furniture.place(r, "Plant", Vector3(-side * (hw - 0.4), 0, -hd + 2.1), Vector3(1, 0, 0), 1.6, pal, false)
+	# living corner: rug, a double sofa against the side wall facing the room, coffee table, TV on the far wall,
+	# a bookcase, a vase
+	var lx := -side * (hw - 0.62)
 	_vis(r, rug, Vector3(0, 0.01, hd * 0.15), Vector3(minf(2.6, hw * 1.2), 0.02, 1.8))
-	_solid(r, sofa, Vector3(lx, 0.25, hd * 0.15), Vector3(0.8, 0.5, 1.9))
-	_solid(r, sofa, Vector3(lx - side * -0.32, 0.65, hd * 0.15), Vector3(0.18, 0.5, 1.9))
-	_solid(r, wood, Vector3(lx + side * 1.05, 0.22, hd * 0.15), Vector3(0.6, 0.44, 1.0))
+	Furniture.place(r, "SofaDouble", Vector3(lx, 0, hd * 0.15), Vector3(side, 0, 0), S, pal)
+	Furniture.place(r, "CoffeeTable", Vector3(lx + side * 1.4, 0, hd * 0.15), Vector3(side, 0, 0), S, pal)
+	Furniture.place(r, "Vase2", Vector3(lx + side * 1.4, 0.37, hd * 0.15), Vector3(1, 0, 0), 1.2, pal, false)
 	_solid(r, dark, Vector3(side * (hw - 0.3), 0.35, hd * 0.15), Vector3(0.4, 0.7, 1.3))
 	_vis(r, _mat(Color("101418"), 0.2), Vector3(side * (hw - 0.3), 1.05, hd * 0.15), Vector3(0.06, 0.65, 1.15))
-	# table + two chairs by the front wall, away from the door
+	Furniture.place(r, "BookCaseBooks", Vector3(side * (hw - 0.3), 0, hd * 0.15 - 1.4), Vector3(-side, 0, 0), S, pal)
+	# dining: a table and two chairs by the front wall, away from the door
 	var tx := -dx * 0.9 if absf(dx) > 0.3 else hw * 0.5
-	_solid(r, wood, Vector3(tx, 0.38, hd - 1.0), Vector3(1.0, 0.06, 0.7))
-	_solid(r, wood, Vector3(tx, 0.18, hd - 1.0), Vector3(0.1, 0.36, 0.1))
-	for cz in [-0.6, 0.6]:
-		_solid(r, wood, Vector3(tx + cz, 0.22, hd - 1.0), Vector3(0.4, 0.44, 0.4))
+	Furniture.place(r, "Table", Vector3(tx, 0, hd - 1.15), Vector3(1, 0, 0), 1.1, pal)
+	for cz in [-1.0, 1.0]:
+		Furniture.place(r, "ChairCushioned", Vector3(tx + cz * 0.95, 0, hd - 1.15), Vector3(-cz, 0, 0), 1.15, pal)
+	Furniture.place(r, "Vase", Vector3(tx, 0.69, hd - 1.15), Vector3(1, 0, 0), 1.0, pal, false)
 	# warm ceiling light
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0, WALL_H - 0.35, 0)
@@ -193,7 +196,7 @@ func _build(h: Dictionary) -> Node3D:
 	_vis(r, glow, Vector3(0, WALL_H - 0.05, 0), Vector3(0.5, 0.06, 0.5))
 	_exit_at = r.position + Vector3(dx, 0, hd - 0.6)
 	r.set_meta("start", r.position + Vector3(dx, 0.3, hd - 1.1))
-	r.set_meta("yaw", 0.0)              # Godot yaw 0 looks along -Z: into the room
+	r.set_meta("yaw", PI)               # facing into the room (away from the door)
 	return r
 
 
