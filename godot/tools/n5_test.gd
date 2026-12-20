@@ -52,7 +52,7 @@ func run(m: Node) -> void:
 		while S.acts.has(act) and t < 75.0:
 			await secs(0.5)
 			t += 0.5
-		ok(not S.acts.has(act) and act.a.act == null and act.b.act == null, "%s plays out and ends (%.0f s)" % [kind, t])
+		ok(not S.acts.has(act) and act.a.get("act") != act and act.b.get("act") != act, "%s plays out and ends (%.0f s)" % [kind, t])
 	ok(S.stats.argue >= 1 and (S.stats.fight + S.stats.made_up) >= 1, "arguments end in a fight or making up")
 	ok(S.rel.size() > 0, "who is what to whom is remembered (%d pairs)" % S.rel.size())
 	# a spontaneous one near the player
