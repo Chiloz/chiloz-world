@@ -23,6 +23,7 @@ const KEEPER := {"id": "bunny-f-14", "name": "Mama Bwalya", "at": Vector3(25.0, 
 const FISHER := {"id": "penguin-m-12", "name": "Old Kalaba", "at": Vector3(255.5, 0.0, -31.5), "yaw": 1.57}
 const SUMMIT := Vector3(-11.99, 0.0, -390.8)
 const SHARDS := 5
+const LAST_CHAPTER := 4         # the chapters in the game so far (5 + the finale come next)
 
 ## each step: who/where the goal is, the tracker line, and what is said when it is reached
 const CH1 := [
@@ -56,8 +57,38 @@ const CH2 := [
 	{"goal": "keeper", "track": "Bring the second shard to Mama Bwalya", "lines": [
 		["Mama Bwalya", "Two shards! The crown remembers the sea now. Can you feel it humming?"],
 		["Mama Bwalya", "K250 for you, brave one. And listen well: the third shard fell into the clouds."],
-		["Mama Bwalya", "Only those who sail far out to sea ever find the sky isles. (Chapter 3 is coming soon.)"]],
+		["Mama Bwalya", "Only those who sail far out to sea ever find the sky isles. Kalaba knows the way."]],
 		"reward": 250, "shard": true},
+]
+
+## CHAPTER 3 "The Sky Shard" (the first sky isle, scripts/sea/skyisles.gd + isle_life.gd)
+const CH3 := [
+	{"goal": "fisher", "track": "Ask Old Kalaba how to reach the sky isles", "lines": [
+		["Old Kalaba", "The sky isles... I saw them once, when I was young and foolish. Take one of the ships at the pier."],
+		["Old Kalaba", "Sail east, far past where the water turns deep blue, until you see clouds hanging low on the sea. The island hides inside them."],
+		["Old Kalaba", "There is a rope down to the water. Climb it. And mind the people up there: they do not get many visitors."]]},
+	{"goal": "isle", "track": "Sail east to the sky isle and climb up", "lines": [
+		["", "You made it: an island floating in the clouds, with houses, pets and people. Up on the Cloud Steps, past the chest, something gold is shining..."]]},
+	{"goal": "shard3", "track": "Find the shard at the top of the Cloud Steps", "lines": [
+		["", "The third shard! It is light as a feather and cold as the clouds. Three of five. Time to sail home."]]},
+	{"goal": "keeper", "track": "Bring the third shard to Mama Bwalya", "lines": [
+		["Mama Bwalya", "Three! I can hear the crown singing now, faintly. You have a gift, child."],
+		["Mama Bwalya", "K400 for you. The fourth shard is in the Crystal Throat, the first cave on the mountain."],
+		["Mama Bwalya", "Go to its mouth and listen. Something in there has been calling at night."]],
+		"reward": 400, "shard": true},
+]
+
+## CHAPTER 4 "The Crystal Throat" (scripts/world/cave.gd)
+const CH4 := [
+	{"goal": "cave", "track": "Go to the mouth of the Crystal Throat on the mountain", "lines": [
+		["", "A cold wind breathes out of the dark, and from somewhere deep inside comes a chime, like glass. Go in (E at the mouth)."]]},
+	{"goal": "shard4", "track": "Find the fourth shard in the Heart of the Throat", "lines": [
+		["", "In the Heart of the Throat, on a pedestal of rock ringed with crystals: the fourth shard. Four of five!"]]},
+	{"goal": "keeper", "track": "Bring the fourth shard to Mama Bwalya", "lines": [
+		["Mama Bwalya", "Four shards... I never thought I would live to see this day. Look at it glow!"],
+		["Mama Bwalya", "K600, and my thanks. The last shard is locked in the old vault under Riverdale Mall."],
+		["Mama Bwalya", "They are rebuilding the mall right now. When the new mall opens, we will find a way in. (Chapter 5 comes with the new mall.)"]],
+		"reward": 600, "shard": true},
 ]
 
 var main: Node
@@ -78,6 +109,10 @@ var _on_done: Callable
 var talks := 0                  # tests
 var wreck: Node3D               # scripts/sea/wreck.gd
 var _shard2: Node3D
+var _shard3: Node3D
+var _shard4: Node3D
+var cave: Node3D                # scripts/world/cave.gd (the Crystal Throat inside)
+const CAVE_MOUTH := Vector3(-80.912, 0.0, -316.839)
 
 
 func setup(m: Node, p: Node3D) -> void:
@@ -98,6 +133,14 @@ func setup(m: Node, p: Node3D) -> void:
 	_shard2 = _shard.duplicate()
 	add_child(_shard2)
 	_shard2.visible = false
+	_shard3 = _shard.duplicate()
+	add_child(_shard3)
+	_shard3.visible = false
+	cave = preload("res://scripts/world/cave.gd").new()
+	add_child(cave)
+	cave.setup(main, self)
+	_shard4 = _shard.duplicate()
+	_shard4.visible = false
 	_build_ui()
 	_refresh()
 
@@ -158,7 +201,22 @@ func _physics_process(delta: float) -> void:
 				_shard2.global_position = wreck.deck_spot
 				_shard2.set_meta("y0", _shard2.position.y)
 			_shard2.rotate_y(delta * 1.5)
-		if gk in ["wreck", "shard2"] and _beam.visible:
+		if gk == "cave" and player.global_position.distance_to(cave.mouth_pos()) < 9.0 and not _panel.visible:
+			reach("cave")
+		if gk == "isle":
+			var isle := _isle()
+			if not isle.is_empty() and isle.get("landing", Vector3.INF) != Vector3.INF and player.global_position.distance_to(isle.landing) < 45.0 and not _panel.visible:
+				reach("isle")
+		if gk == "shard3":
+			var sp := _isle_spot()
+			if sp != Vector3.INF:
+				_shard3.visible = true
+				_shard3.global_position = sp
+				_shard3.rotate_y(delta * 1.5)
+		if gk in ["shard4"] and _shard4.is_inside_tree():
+			_shard4.visible = true
+			_shard4.rotate_y(delta * 1.5)
+		if gk in ["wreck", "shard2", "isle", "shard3"] and _beam.visible:
 			_beam.global_position = goal_pos() + Vector3(0, 30.0, 0)
 	if _shard and _shard.visible:
 		_shard.rotate_y(delta * 1.5)
@@ -171,11 +229,20 @@ func _physics_process(delta: float) -> void:
 
 
 func _steps() -> Array:
-	return CH1 if chapter == 1 else (CH2 if chapter == 2 else [])
+	match chapter:
+		1:
+			return CH1
+		2:
+			return CH2
+		3:
+			return CH3
+		4:
+			return CH4
+	return []
 
 
 func _chapter_done() -> void:
-	if chapter < 2:                 # the next chapter starts right away (Mama Bwalya's last line points to it)
+	if chapter < LAST_CHAPTER:      # the next chapter starts right away (Mama Bwalya's last line points to it)
 		chapter += 1
 		step = 0
 		_save()
@@ -197,6 +264,15 @@ func goal_pos() -> Vector3:
 			return wreck.spot + Vector3(0, 4, 0)
 		"shard2":
 			return _shard2.global_position if wreck.built else wreck.spot + Vector3(0, 4, 0)
+		"isle":
+			var isle := _isle()
+			return (isle.landing if isle.landing != Vector3.INF else isle.pos) if not isle.is_empty() else Vector3.INF
+		"shard3":
+			return _shard3.global_position if _shard3.visible else _isle_spot()
+		"cave":
+			return cave.mouth_pos()
+		"shard4":
+			return _shard4.global_position if _shard4.is_inside_tree() and cave.inside else cave.mouth_pos()
 	return Vector3.INF
 
 
@@ -208,6 +284,8 @@ func _refresh() -> void:
 	var st := _steps()
 	_shard.visible = step < st.size() and String(st[step].goal) == "summit"
 	_shard2.visible = step < st.size() and String(st[step].goal) == "shard2" and wreck.built
+	_shard3.visible = false
+	_shard4.visible = step < st.size() and String(st[step].goal) == "shard4"
 	_track.visible = step < st.size()
 	if not _track.visible and step >= st.size():
 		_track.visible = true
@@ -218,6 +296,9 @@ func _refresh() -> void:
 func best(p: Vector3) -> Dictionary:
 	if _panel.visible:
 		return {}
+	var co: Dictionary = cave.best(p) if cave else {}
+	if not co.is_empty():
+		return co
 	var st := _steps()
 	for k in npcs:
 		var d: float = p.distance_to((npcs[k] as Node3D).global_position)
@@ -225,6 +306,10 @@ func best(p: Vector3) -> Dictionary:
 			var nm: String = (KEEPER if k == "keeper" else FISHER).name
 			var is_goal: bool = step < st.size() and String(st[step].goal) == k
 			return {"d": d, "name": nm, "actions": [{"label": "Talk", "run": func(): talk(k, is_goal)}]}
+	if _shard3.visible and p.distance_to(_shard3.global_position) < 3.0:
+		return {"d": p.distance_to(_shard3.global_position), "name": "The third shard", "actions": [{"label": "Take it", "run": func(): reach("shard3")}]}
+	if _shard4.is_inside_tree() and _shard4.visible and p.distance_to(_shard4.global_position) < 3.0:
+		return {"d": p.distance_to(_shard4.global_position), "name": "The fourth shard", "actions": [{"label": "Take it", "run": func(): reach("shard4")}]}
 	if _shard2.visible and p.distance_to(_shard2.global_position) < 3.5:
 		return {"d": p.distance_to(_shard2.global_position), "name": "The second shard", "actions": [{"label": "Take it", "run": func(): reach("shard2")}]}
 	if _shard.visible and p.distance_to(_shard.global_position) < 3.0:
@@ -390,3 +475,22 @@ func _build_beam() -> void:
 	lt.light_energy = 2.0
 	lt.omni_range = 6.0
 	_shard.add_child(lt)
+
+
+
+# ------------------------------------------------------------------ chapter 3 helpers: the first sky isle
+func _isle() -> Dictionary:
+	if main.sea and main.sea.get("isles") and main.sea.isles and main.sea.isles.isles.size() > 0:
+		return main.sea.isles.isles[0]
+	return {}
+
+
+## the shard waits on top of the Cloud Steps arena, by the sky chest (only once the island's life is built)
+func _isle_spot() -> Vector3:
+	var isle := _isle()
+	if isle.is_empty() or isle.get("life") == null or not is_instance_valid(isle.life):
+		return Vector3.INF
+	var ch = isle.life.get("chest")
+	if ch == null or not is_instance_valid(ch):
+		return Vector3.INF
+	return (ch as Node3D).global_position + Vector3(-1.6, 1.2, 0)

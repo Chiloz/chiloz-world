@@ -1,5 +1,17 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): STORY CHAPTERS 3 + 4, THE CRYSTAL THROAT INSIDE (roadmap #11, cave part of #6)
+- `story.gd` CHAPTER 3 "The Sky Shard": Kalaba -> sail to the first sky isle (within 45 m of its landing counts) ->
+  the shard by the sky chest on top of the Cloud Steps -> Mama Bwalya K400. CHAPTER 4 "The Crystal Throat": the cave
+  mouth (-80.9, -316.8) -> inside, the shard in the Heart -> Mama Bwalya K600, shards 4/5, Chapter 5 teaser (the vault
+  under Riverdale Mall, comes with the new mall). LAST_CHAPTER = 4.
+- `scripts/world/cave.gd` (made by story.gd; its best() is asked first): E at the mouth = "Go into the cave": a ~140 m
+  spline tunnel built on entry high in the sky (POCKET y 900: below -70 m water.gd would rescue you), freed on exit.
+  Rooms (toasts): the Webbed Gate (webs), the Glowworm Gallery (900 blue lights, one MultiMesh), the Crystal Hall
+  (wide, glowing crystal clusters), the Narrow Throat, the Heart (pedestal + crystals). Sun and ambient light are turned
+  down inside and restored outside. `--cavedemo=0.0..1.0` screenshot hook.
+- n7test 36/36 (all four chapters + challenges).
+
 ## 2026-12-20 (night shift): N8 KOPALA HEIGHTS (roadmap #8: expensive villas)
 - `scripts/world/villas.gd` (`main.villas`): a rich district on open land SW of Mini Town (loop centre -298, 322):
   `godot/data/roads_extra.json` (Godot-only roads, merged by roadnet.gd: "heights" from the market road's west end +

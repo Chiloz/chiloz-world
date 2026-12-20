@@ -24,6 +24,19 @@ func secs(s: float) -> void:
 	await frames(int(s * Engine.physics_ticks_per_second))
 
 
+func _talk_at_goal(S: Node, P: Node3D) -> void:
+	var at: Vector3 = S.goal_pos()
+	P.teleport(at + Vector3(1.6, 0.5, 0), 0.0)
+	P.global_position = at + Vector3(1.6, 0.3, 0)
+	await frames(3)
+	var o: Dictionary = S.best(P.global_position)
+	if not o.is_empty():
+		o.actions[0].run.call()
+		for i in 6:
+			S._next()
+			await frames(1)
+
+
 func run(m: Node) -> void:
 	main = m
 	await frames(20)
@@ -101,6 +114,77 @@ func run(m: Node) -> void:
 			S._next()
 			await frames(1)
 	ok(S.shards == 2, "two shards home (%d)" % S.shards)
+	# chapter 3: the sky isle
+	ok(S.chapter == 3 and S.step == 0, "chapter 3 starts")
+	await _talk_at_goal(S, P)
+	ok(S.step == 1, "Kalaba tells you the way to the sky isles")
+	var isle: Dictionary = S._isle()
+	ok(not isle.is_empty(), "there is a sky isle")
+	var Is: Node = main.sea.isles
+	Is.travel_to(String(isle.name))
+	for i in 120:
+		await frames(6)
+		if isle.get("landing", Vector3.INF) != Vector3.INF and isle.get("life") != null:
+			break
+	ok(isle.get("landing", Vector3.INF) != Vector3.INF, "the island is read in and has a landing")
+	if isle.get("landing", Vector3.INF) != Vector3.INF:
+		Is.climb_up(isle)
+		await frames(40)
+		P.global_position = isle.landing + Vector3(0, 1.0, 0)
+		await frames(4)
+		for i in 6:
+			S._next()
+			await frames(1)
+		ok(S.step == 2, "on the island: the goal is the shard by the chest")
+		for i in 60:
+			await frames(4)
+			if S._shard3.visible:
+				break
+		ok(S._shard3.visible, "the third shard shines by the sky chest")
+		P.global_position = S._shard3.global_position + Vector3(0.8, -0.5, 0)
+		await frames(2)
+		var o5: Dictionary = S.best(P.global_position)
+		if not o5.is_empty():
+			o5.actions[0].run.call()
+			for i in 6:
+				S._next()
+				await frames(1)
+		ok(S.step == 3, "taken")
+		await _talk_at_goal(S, P)
+	ok(S.shards == 3 and S.chapter == 4, "three shards home, chapter 4 starts")
+	# chapter 4: the Crystal Throat
+	var m4: Vector3 = S.cave.mouth_pos()
+	P.teleport(m4 + Vector3(2, 0.5, 2), 0.0)
+	await frames(6)
+	for i in 6:
+		S._next()
+		await frames(1)
+	ok(S.step == 1, "at the cave mouth (step %d)" % S.step)
+	var oc: Dictionary = S.best(P.global_position)
+	ok(not oc.is_empty() and oc.actions[0].label == "Go into the cave", "E: Go into the cave")
+	S.cave._build()
+	S.cave.inside = true
+	P.teleport(S.cave.entry + Vector3(0, 0.6, 0), 0.0, true)
+	await frames(10)
+	ok(P.is_on_floor() and P.global_position.y > 880.0, "inside the Crystal Throat, standing on its floor")
+	ok(S._shard4.is_inside_tree() and S._shard4.visible, "the fourth shard waits in the Heart")
+	P.global_position = S._shard4.global_position + Vector3(0.8, -0.8, 0)
+	await frames(2)
+	var o6: Dictionary = S.best(P.global_position)
+	if not o6.is_empty():
+		o6.actions[0].run.call()
+		for i in 6:
+			S._next()
+			await frames(1)
+	ok(S.step == 2, "taken (step %d)" % S.step)
+	P.global_position = S.cave.entry + Vector3(0, 0.5, 0)
+	await frames(2)
+	var ol: Dictionary = S.best(P.global_position)
+	ok(not ol.is_empty() and ol.actions[0].label == "Leave the cave", "the way out")
+	S.cave.inside = false
+	S.cave._dark(false)
+	await _talk_at_goal(S, P)
+	ok(S.shards == 4, "four shards home (%d)" % S.shards)
 	var C: Node = main.challenges
 	C.allow_jumps = true
 	C.paid = {}

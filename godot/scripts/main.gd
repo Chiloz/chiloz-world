@@ -341,6 +341,12 @@ func _physics_process(_delta: float) -> void:
 				var tn8: Node = preload("res://tools/n8_test.gd").new()
 				add_child(tn8)
 				tn8.run(self)
+			if _args.has("cavedemo") and story:      # screenshots: --cavedemo=0.5 stands you that far into the Crystal Throat
+				story.cave._build()
+				story.cave.inside = true
+				story.cave._dark(true)
+				var ci: int = story.cave._at(float(_args.cavedemo))
+				player.teleport(story.cave.path[ci] + Vector3(0, 0.6, 0), story.cave._yaw_along(ci), true)
 			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
 				var au: Node = preload("res://tools/audit.gd").new()
 				add_child(au)
