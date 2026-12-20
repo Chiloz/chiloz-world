@@ -9,7 +9,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 - The map photo: `tools/mapshot.gd` (`--mapshot`, ortho camera straight down at noon, no clouds/fog/people/shadows,
   bounds X0 -460, Z0 -470, SIZE 1000) + `tools/godot/mapfinish.py` (fills the empty band, softens, JPEG 570 KB).
   Re-bake after world changes (commands in mapshot.gd). Hidden places are not in it.
-- n8test 15/15 (5 minimap checks). Not yet published (0.10.8 pending).
+- n8test 15/15 (5 minimap checks). PUBLISHED 2026-12-20 09:57 as app patch 0.10.8 (Actions run 50598890822).
 
 ## 2026-12-20 (night shift, end): DAY SHIFT PROMPT + PIPER HOOK
 - `docs/DAYSHIFT_PROMPT.md`: the prompt to paste into Claude Code on the laptop for D1-D5 (mountain, furniture + mall +
