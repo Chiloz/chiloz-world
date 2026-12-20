@@ -36,7 +36,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [x] **N6 Moving cars** (done 2026-12-20) (#15): cars drive the road network, stop at junctions/for the player; cheap far away.
 - [x] **N7 Challenges v1 + Story Chapter 1 "The Broken Crown"** (done 2026-12-20) (#16, #11).
 
-## DAY SHIFT (Claude Code on the laptop, needs internet)
+## DAY SHIFT (Claude Code on the laptop, needs internet) — ready-to-paste prompt: docs/DAYSHIFT_PROMPT.md
 - [ ] **D1 Real mountain** (#6): Terrain3D addon (TokisanGames, MIT), sculpted mountain, trails in the ground texture,
       tunnel cut into the rock; caves/waterfall/lake re-seated.
 - [ ] **D2 Furniture + mall kits** (#7, #10): Kenney Furniture Kit, food/shop packs (CC0). Confirm size before download.

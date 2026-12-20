@@ -55,6 +55,21 @@ func speak(who: Node3D, text: String, kind := "human", sex := "m", id := "", moo
 	active = active.filter(func(a): return a.left > 0 and is_instance_valid(a.pl))
 	if active.size() >= MAX_ON:
 		return
+	# D4 (day shift): a line that has a recording (tools/godot/makelines.py -> res://audio/lines/<md5 of the text>.ogg,
+	# Piper TTS made offline) is played as it is instead of babble
+	var rec := "res://audio/lines/%s.ogg" % text.strip_edges().md5_text()
+	if ResourceLoader.exists(rec):
+		var lp := AudioStreamPlayer3D.new()
+		lp.bus = "Effects"
+		lp.unit_size = 5.0
+		lp.max_distance = HEAR
+		lp.stream = load(rec)
+		lp.position = Vector3(0, 1.3, 0)
+		who.add_child(lp)
+		lp.play()
+		lp.finished.connect(lp.queue_free)
+		spoken += 1
+		return
 	var md: Array = MOODS.get(mood, MOODS.neutral)
 	var h := float(hash(id if id != "" else str(who.get_instance_id())) % 1000) / 1000.0
 	var pitch := float(BASE.get(kind, 1.0)) * (1.12 if sex == "f" else 0.94) * (0.92 + h * 0.16) * float(md[0])

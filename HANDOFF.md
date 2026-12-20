@@ -1,5 +1,13 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift, end): DAY SHIFT PROMPT + PIPER HOOK
+- `docs/DAYSHIFT_PROMPT.md`: the prompt to paste into Claude Code on the laptop for D1-D5 (mountain, furniture + mall +
+  chapter 5 + finale, sea creatures + merfolk, Piper lines, new races).
+- voices.gd plays `res://audio/lines/<md5 of the line>.ogg` instead of babble when it exists;
+  `tools/godot/makelines.py` records every story line with Piper (day shift D4).
+- NOT PUBLISHED: the chat session was not allowed to start the release workflow. Everything from N1 on is on main;
+  Josaphat runs Actions > "Chiloz World app release" (version 0.10.7, kind patch) or tells a session to.
+
 ## 2026-12-20 (night shift): OLD KOPALA, THE CITY UNDER THE SEA (roadmap #12)
 - `scripts/sea/sunken.gd` (`main.sunken`): ~190 m out from the shore at z 40, ~48 m down: broken plaza, a ring of 14
   columns (some fallen), the old crown monument (tipped bronze crown on a plinth), 12 roofless leaning ruins you can
