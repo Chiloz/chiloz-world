@@ -5,8 +5,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
   chapter 5 + finale, sea creatures + merfolk, Piper lines, new races).
 - voices.gd plays `res://audio/lines/<md5 of the line>.ogg` instead of babble when it exists;
   `tools/godot/makelines.py` records every story line with Piper (day shift D4).
-- NOT PUBLISHED: the chat session was not allowed to start the release workflow. Everything from N1 on is on main;
-  Josaphat runs Actions > "Chiloz World app release" (version 0.10.7, kind patch) or tells a session to.
+- PUBLISHED 2026-12-20 08:26 as app patch 0.10.7 (Actions run 50590937665, on Josaphat's request; 41 MB patch).
 
 ## 2026-12-20 (night shift): OLD KOPALA, THE CITY UNDER THE SEA (roadmap #12)
 - `scripts/sea/sunken.gd` (`main.sunken`): ~190 m out from the shore at z 40, ~48 m down: broken plaza, a ring of 14
