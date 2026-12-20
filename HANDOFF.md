@@ -1,5 +1,18 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N7 STORY CHAPTER 1 + DAILY CHALLENGES
+- `scripts/game/story.gd` (`main.story`, interaction provider): THE BROKEN CROWN (5 shards; plan in docs/ROADMAP.md).
+  Chapter 1 "The Summit Shard": Mama Bwalya (bunny-f-14, gold tag, FIN TOWER plaza next to the spawn) -> Old Kalaba
+  (penguin-m-12, Samfya Pier) -> the golden shard on the summit (-12, -390.8) -> back to Mama Bwalya: K150, shard 1/5,
+  Chapter 2 teaser (the glow under the sea past the pier). Gold goal beam, tracker line under the health bars with the
+  distance, dialogue panel (Next / E) with voices. Save GameData "story". `finale_message` stays empty: Josaphat writes it.
+- `scripts/game/challenges.gd` (`main.challenges`, top bar CHALLENGES or H): 3 a day (picked from the date: one race,
+  one task, one more). Races (Kopala Sprint, Samfya Swim round the pier head, Summit Dash, Mini Town Loop): gold START
+  ring, 3-2-1-GO, clock, FINISH ring, par time pays, best times kept, travelling cancels. Tasks: fish, coins, buy, eat.
+  Save GameData "challenges". "Take me to the start" button per race.
+- Test `--n7test` 14/14. All suites: n1 17, n3 15, n5 20, n6 9, n7 14, g4 35, g6 32, g7atmos 85, seatest 44, skytest 58,
+  isletest 42 (skytest's "someone caught a fish out of the clouds" and n5 are a little random: re-run once if they fail).
+
 ## 2026-12-20 (night shift): N6 MOVING CARS
 - `scripts/life/traffic.gd` (`main.traffic`): cars from `godot/data/cars.json` (copy of public/assets/models/cars.json,
   the web car pack: Cop, Taxi, SUV, 2 saloons, 2 sports cars) drive roadnet.gd's roads (`roadnet.paths`, heights incl.

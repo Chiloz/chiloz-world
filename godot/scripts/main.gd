@@ -51,6 +51,8 @@ var vitals: Node         # N3 2026-12-20: health + hunger, shark bites, black ou
 var voices: Node         # N4 2026-12-20: babble voices (scripts/sound/voices.gd)
 var social: Node         # N5 2026-12-20: residents date, kiss, play, buy coffee, argue, fight (scripts/life/social.gd)
 var traffic: Node3D      # N6 2026-12-20: moving cars (scripts/life/traffic.gd)
+var story: Node3D        # N7 2026-12-20: The Broken Crown, chapter 1 (scripts/game/story.gd)
+var challenges: Node3D   # N7 2026-12-20: daily races and tasks (scripts/game/challenges.gd)
 var crowd: Crowd          # N1 2026-12-20: nobody walks through anybody (scripts/life/crowd.gd)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
@@ -244,6 +246,12 @@ func _physics_process(_delta: float) -> void:
 			add_child(vitals)
 			vitals.setup(self, player)
 			hud.vitals_bars(vitals)
+			story = preload("res://scripts/game/story.gd").new()
+			add_child(story)
+			story.setup(self, player)
+			challenges = preload("res://scripts/game/challenges.gd").new()
+			add_child(challenges)
+			challenges.setup(self, player)
 			remote = preload("res://scripts/net/remote.gd").new()
 			remote.name = "Remote"
 			add_child(remote)
@@ -254,7 +262,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("audit"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("audit"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -318,6 +326,10 @@ func _physics_process(_delta: float) -> void:
 				var tn6: Node = preload("res://tools/n6_test.gd").new()
 				add_child(tn6)
 				tn6.run(self)
+			if _args.has("n7test"):            # 2026-12-20 N7: story chapter 1 + challenges (tools/n7_test.gd)
+				var tn7: Node = preload("res://tools/n7_test.gd").new()
+				add_child(tn7)
+				tn7.run(self)
 			if _args.has("audit"):             # 2026-12-20 N1: the World Auditor (tools/audit.gd, docs/ROADMAP.md)
 				var au: Node = preload("res://tools/audit.gd").new()
 				add_child(au)
@@ -395,7 +407,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea, homes]:
+		for prov in [tower, lifts, residents, game, life, sea, homes, story]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o

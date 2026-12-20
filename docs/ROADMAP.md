@@ -34,7 +34,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [x] **N5 Kopala social life** (done 2026-12-20) (#9): city/town residents pair up: coffee treats (real kwacha at the coffee shop),
       dates, cartoon kiss, play, arguments, cartoon scuffles; relationships remembered (isle_social.gd is the model).
 - [x] **N6 Moving cars** (done 2026-12-20) (#15): cars drive the road network, stop at junctions/for the player; cheap far away.
-- [ ] **N7 Challenges v1 + Story Chapter 1 "The Broken Crown"** (#16, #11).
+- [x] **N7 Challenges v1 + Story Chapter 1 "The Broken Crown"** (done 2026-12-20) (#16, #11).
 
 ## DAY SHIFT (Claude Code on the laptop, needs internet)
 - [ ] **D1 Real mountain** (#6): Terrain3D addon (TokisanGames, MIT), sculpted mountain, trails in the ground texture,
