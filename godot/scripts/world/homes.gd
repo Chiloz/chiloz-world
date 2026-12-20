@@ -51,12 +51,18 @@ func setup(m: Node, p: Node3D) -> void:
 		homes.append({"id": h.id, "n": n, "door": Vector3(door.x, gy, door.z), "step": Vector3(step.x, gy, step.z), "yaw": yaw, "box": h.box})
 
 
+## N8: other houses with a working door (the Kopala Heights villas: scripts/world/villas.gd). h = {id, n, label, door,
+## step, yaw, lux, box: {x, z, hw, hd, fy, doorX, seed}}
+func add_home(h: Dictionary) -> void:
+	homes.append(h)
+
+
 ## Interaction provider (main.gd _interactions)
 func best(p: Vector3) -> Dictionary:
 	if inside != null:
 		var d := p.distance_to(_exit_at)
 		if d < RANGE:
-			return {"d": d, "name": "Home %d" % inside.n, "actions": [{"label": "Go outside", "run": leave}]}
+			return {"d": d, "name": String(inside.get("label", "Home %d" % inside.n)), "actions": [{"label": "Go outside", "run": leave}]}
 		return {}
 	var bd := RANGE
 	var bh = null
@@ -68,7 +74,8 @@ func best(p: Vector3) -> Dictionary:
 	if bh == null:
 		return {}
 	var hh: Dictionary = bh
-	return {"d": bd, "name": "Home %d · Mini Town" % hh.n, "actions": [{"label": "Go inside", "run": func(): enter(hh)}]}
+	var label: String = String(hh.get("label", "Home %d · Mini Town" % hh.n))
+	return {"d": bd, "name": label, "actions": [{"label": "Go inside", "run": func(): enter(hh)}]}
 
 
 func enter(h: Dictionary) -> void:
@@ -185,6 +192,13 @@ func _build(h: Dictionary) -> Node3D:
 	for cz in [-1.0, 1.0]:
 		Furniture.place(r, "ChairCushioned", Vector3(tx + cz * 0.95, 0, hd - 1.15), Vector3(-cz, 0, 0), 1.15, pal)
 	Furniture.place(r, "Vase", Vector3(tx, 0.69, hd - 1.15), Vector3(1, 0, 0), 1.0, pal, false)
+	if h.get("lux", false):                     # a villa: a long sofa, the big bookcase, plants, a lamp, a glass wall
+		Furniture.place(r, "SofaLong", Vector3(0, 0, -0.6), Vector3(0, 0, 1), S, pal)
+		Furniture.place(r, "BookCaseLargeBooks", Vector3(-side * (hw - 0.3), 0, 0.6), Vector3(side, 0, 0), S, pal)
+		Furniture.place(r, "Lamp", Vector3(-1.9, 0, -0.6), Vector3(0, 0, 1), 1.2, pal)
+		for k in 3:
+			Furniture.place(r, "Plant", Vector3(-hw + 0.5 + k * (hw - 0.5), 0, hd - 0.4), Vector3(1, 0, 0), 1.9, pal, false)
+		_vis(r, glow, Vector3(0, 1.6, -hd + 0.09), Vector3(hw * 1.6, 2.2, 0.02))          # the view through the back glass
 	# warm ceiling light
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0, WALL_H - 0.35, 0)

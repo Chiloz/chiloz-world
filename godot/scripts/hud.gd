@@ -20,6 +20,7 @@ const PLACES := [
 	["hollow", "The Hollow", "Creepy woods... go at night", "nature"],
 	["town", "Mini Town", "Quiet streets and homes", "home"],
 	["villa", "The Villa", "Pool, aquarium, private home", "home"],
+	["heights", "Kopala Heights", "Six modern villas with pools", "home"],
 ]
 const GROUP_COL := {"city": Color(0.98, 0.78, 0.25), "water": Color(0.3, 0.8, 0.95), "nature": Color(0.45, 0.85, 0.45),
 	"home": Color(0.95, 0.55, 0.7), "sky": Color(0.75, 0.7, 1.0)}

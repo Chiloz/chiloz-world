@@ -1,0 +1,59 @@
+extends Node
+## N8 test (2026-12-20): Kopala Heights: six villas with working doors (luxury rooms) and real pools, a road + loop.
+##   godot --headless --path godot -- --n8test --noupdate
+var main: Node
+var passed := 0
+var failed := 0
+
+
+func ok(cond: bool, what: String) -> void:
+	if cond:
+		passed += 1
+		print("[n8test] PASS ", what)
+	else:
+		failed += 1
+		print("[n8test] FAIL ", what)
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func run(m: Node) -> void:
+	main = m
+	await frames(20)
+	var V: Node = main.villas
+	var P: CharacterBody3D = main.player
+	ok(V != null and V.villas.size() == 6, "six villas in Kopala Heights")
+	ok(main.roadnet.paths.has("heights") and main.roadnet.paths.has("heightsloop"), "a road up from the market and a loop")
+	ok(main.spots.has("heights"), "Travel: Kopala Heights")
+	main.go("heights")
+	await frames(5)
+	ok(P.global_position.distance_to(Vector3(V.center.x, P.global_position.y, V.center.y)) < 40.0, "travel lands in the district")
+	var v: Dictionary = V.villas[2]
+	P.teleport(v.step, 0.0)
+	await frames(4)
+	P.global_position = v.door + (v.step - v.door).normalized() * 1.0
+	var o: Dictionary = main.homes.best(P.global_position)
+	ok(not o.is_empty() and String(o.name) == String(v.name), "at the front door: %s" % o.get("name", "-"))
+	if not o.is_empty():
+		var hh = null
+		for h in main.homes.homes:
+			if h.get("label", "") == v.name:
+				hh = h
+		main.homes._go_in(hh)
+		await frames(6)
+		ok(P.global_position.y > 590.0 and main.homes.room.get_child_count() > 30, "inside: a big furnished room (%d pieces)" % main.homes.room.get_child_count())
+		main.homes.inside = null
+		main.homes._free_room()
+	# the pool
+	P.global_position = v.pool + Vector3(0, 0.3, 0)
+	P.velocity = Vector3.ZERO
+	for i in 60:
+		await frames(2)
+		if P.swimming:
+			break
+	ok(P.swimming, "the pool is deep enough to swim (water %.2f, you %.2f)" % [v.pool.y, P.global_position.y])
+	print("[n8test] %d passed, %d failed" % [passed, failed])
+	get_tree().quit(0 if failed == 0 else 1)

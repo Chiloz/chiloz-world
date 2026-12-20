@@ -36,7 +36,7 @@ func run(m: Node) -> void:
 
 	# ---- 1. roads
 	ok(R != null and R.built >= 25, "the road network is built from roads.json (%d road meshes)" % (R.built if R else 0))
-	ok(R.junctions.size() == 12, "12 junction plazas")
+	ok(R.junctions.size() >= 12, "junction plazas (%d)" % R.junctions.size())
 	ok(R.bridges.size() >= 3, "bridges wherever a road crosses the stream (%d)" % R.bridges.size())
 	var dry := 0
 	for b in R.bridges:
@@ -67,7 +67,7 @@ func run(m: Node) -> void:
 
 	# ---- 2. house doors
 	var H: Node = main.homes
-	ok(H != null and H.homes.size() >= 40, "the town houses have working doors (%d)" % (H.homes.size() if H else 0))
+	ok(H != null and H.homes.size() >= 48, "the town houses have working doors (%d)" % (H.homes.size() if H else 0))
 	var h: Dictionary = H.homes[3]
 	player.teleport(h.step, h.yaw)
 	await frames(3)

@@ -1,5 +1,15 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N8 KOPALA HEIGHTS (roadmap #8: expensive villas)
+- `scripts/world/villas.gd` (`main.villas`): a rich district on open land SW of Mini Town (loop centre -298, 322):
+  `godot/data/roads_extra.json` (Godot-only roads, merged by roadnet.gd: "heights" from the market road's west end +
+  the "heightsloop" loop, 2 junctions) and 6 modern villas on raised stone terraces facing the loop: glass ground floor,
+  cantilevered timber upper floor, flat roofs, a real 1.6 m swimmable pool (water.add_body), deck + loungers, garage with
+  a car (traffic._make_car), garden lights (glow at night), name sign, FOR SALE board (K250,000-K410,000; buying later).
+  Front doors work through homes.gd `add_home()` with `lux: true` (big room: long sofa, big bookcase, lamp, plants,
+  glass wall). Travel: "Kopala Heights" (spot "heights", added at runtime).
+- Test `--n8test` 7/7; n1test updated (>= 12 junctions, >= 48 homes) 17/17, n6 9/9.
+
 ## 2026-12-20 (night shift): FURNISHED HOMES (roadmap #7, first part)
 - `scripts/world/furniture.gd` (class Furniture): the web furniture pack (`godot/data/furniture.json`, 23 pieces, the
   hotel's) as cached vertex-coloured meshes in 5 colour schemes; `Furniture.place(parent, model, at, face, scale,

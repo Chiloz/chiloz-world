@@ -47,6 +47,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 ## EXTRA NIGHT-SHIFT WORK (no downloads needed)
 - [x] Story Chapter 2 "The Deep Shard" + the wreck of the Mweru Queen (2026-12-20)
 - [x] House interiors with the web furniture pack (2026-12-20; more rooms/buildings next)
+- [x] N8 Kopala Heights: 6 modern villas with pools, working doors, a road + loop (2026-12-20)
 
 ## THEN (cloud Claude, using what the day shift downloaded)
 - 21–22 Dec: interiors/furniture (#7), rich district villas (#8), mall build (#10)

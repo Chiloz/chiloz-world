@@ -46,6 +46,13 @@ func build(m: Node) -> void:
 		return
 	data = JSON.parse_string(f.get_as_text())
 	halfW = float(data.get("halfW", 2.6))
+	var fx := FileAccess.open("res://data/roads_extra.json", FileAccess.READ)   # Godot-only roads (Kopala Heights)
+	if fx:
+		var ex: Dictionary = JSON.parse_string(fx.get_as_text())
+		for nm in ex.get("roads", {}):
+			data.roads[nm] = ex.roads[nm]
+		for j in ex.get("junctions", []):
+			data.junctions.append(j)
 	mat = ShaderMaterial.new()
 	mat.shader = ROAD_SHADER
 	wood = ShaderMaterial.new()
