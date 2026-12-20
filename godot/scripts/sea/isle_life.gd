@@ -248,7 +248,7 @@ func _people() -> void:
 		_tag(h, p.name, 1.95)
 		agents.append({"node": h, "ap": _anim(h), "name": p.name, "kind": "person", "lines": p.lines, "li": 0,
 			"home": home, "target": home, "wait": rng.randf_range(0.5, 4.0), "talk": 0.0, "speed": rng.randf_range(0.9, 1.3),
-			"keeper": p.get("keeper", false), "follow": "", "buddy": false, "h": 1.55, "act": null})
+			"keeper": p.get("keeper", false), "follow": "", "buddy": false, "h": 1.55, "act": null, "f": String(p.f)})
 		if main.crowd:
 			main.crowd.register(h, 0.28, 1.5, true, not p.get("keeper", false))
 
@@ -690,6 +690,8 @@ func talk(a: Dictionary) -> void:
 	if a.kind == "pet":
 		_play(a.ap, "gesture-positive" if (a.ap as AnimationPlayer).has_animation("gesture-positive") else "dance")
 		main.hud.toast(String(a.say), 3.5)
+		if main.voices:
+			main.voices.speak(a.node, String(a.say), "pet", "f", String(a.name), "happy")
 		_burst((a.node as Node3D).global_position + Vector3(0, float(a.h) + 0.2, 0), "heart", 3)
 		if a.buddy:
 			a.buddy_t = 25.0
@@ -699,6 +701,13 @@ func talk(a: Dictionary) -> void:
 	a.li = int(a.li) + 1
 	_play(a.ap, "emote-yes")
 	main.hud.toast("%s: \"%s\"" % [a.name, line], 5.0)
+	if main.voices:
+		main.voices.speak(a.node, line, "human", voice_sex(a), String(a.name))
+
+
+## N4: the Kenney mini people: female models have "female" in their file name
+func voice_sex(a: Dictionary) -> String:
+	return "f" if String(a.get("f", "")).contains("female") else "m"
 
 
 func to_start() -> void:

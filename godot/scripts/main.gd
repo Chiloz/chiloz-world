@@ -48,6 +48,7 @@ var night := 0.0          # 0 day .. 1 full night (lamps, crickets, fireflies)
 var roadnet: Node3D      # N1 2026-12-20: the road network (scripts/world/roadnet.gd)
 var homes: Node3D        # N1 2026-12-20: the town house doors work (scripts/world/homes.gd)
 var vitals: Node         # N3 2026-12-20: health + hunger, shark bites, black out + respawn (scripts/game/vitals.gd)
+var voices: Node         # N4 2026-12-20: babble voices (scripts/sound/voices.gd)
 var crowd: Crowd          # N1 2026-12-20: nobody walks through anybody (scripts/life/crowd.gd)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
 var _offer := {}          # the "press E" offer on screen right now
@@ -101,6 +102,9 @@ func _ready() -> void:
 	if f:
 		spots = JSON.parse_string(f.get_as_text())
 	_build_sky()
+	voices = preload("res://scripts/sound/voices.gd").new()
+	add_child(voices)
+	voices.setup(self)
 	crowd = Crowd.new()
 	add_child(crowd)
 	crowd.setup(self, player)

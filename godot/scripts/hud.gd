@@ -766,6 +766,11 @@ func _build_pages() -> void:
 	mute.toggled.connect(func(on): Settings.set_sound("mute", on))
 	_rows["mute"] = mute
 	_row(s, "Mute all sound", mute)
+	var vo := CheckButton.new()                     # N4: babble voices (scripts/sound/voices.gd)
+	vo.focus_mode = Control.FOCUS_NONE
+	vo.button_pressed = Settings.voices
+	vo.toggled.connect(func(on): Settings.set_sound("voices", on))
+	_row(s, "Character voices", vo, "Babble voices when people talk")
 	# ---- Player
 	var p: VBoxContainer = _pages.player
 	_section(p, "WHO YOU ARE")

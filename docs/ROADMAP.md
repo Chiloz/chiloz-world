@@ -30,7 +30,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
       count driven by the weather (few on clear days, a ceiling when cloudy, low and dark in rain).
 - [x] **N3 Health, hunger, shark bites, respawn** (done 2026-12-20) (#14): health + hunger bars, eating heals, sharks circle then bite,
       death = wake at the hospital/nearest beach minus a small kwacha fee.
-- [ ] **N4 Voices v1** (#17): "babble" voices synthesised in code, a pitch/timbre per race, angry/happy/sad moods.
+- [x] **N4 Voices v1** (done 2026-12-20) (#17): "babble" voices synthesised in code, a pitch/timbre per race, angry/happy/sad moods.
 - [ ] **N5 Kopala social life** (#9): city/town residents pair up: coffee treats (real kwacha at the coffee shop),
       dates, cartoon kiss, play, arguments, cartoon scuffles; relationships remembered (isle_social.gd is the model).
 - [ ] **N6 Moving cars** (#15): cars drive the road network, stop at junctions/for the player; cheap far away.

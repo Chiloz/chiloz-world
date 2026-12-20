@@ -1,5 +1,15 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-20 (night shift): N4 VOICES v1 (BABBLE)
+- `tools/godot/makevoice.py` synthesises 70 syllables (formant synthesis, 14 consonants x 5 vowels) into
+  `godot/audio/voice/` (716 KB). No download, no API.
+- `scripts/sound/voices.gd` (`main.voices.speak(node, text, kind, sex, id, mood)`): 3D babble per line; pitch from species
+  (penguin high, bunny soft, human low, pet squeaky) x sex x a fixed per-character offset; moods neutral/happy/angry/sad/
+  shout/shy/love change pitch, speed and loudness; questions go up at the end; 28 m, max 5 at once, "Effects" bus.
+- Hooked into residents.speak (talk sheet passes the line's mood), sky isle people/pets (talk), isle_social acts (date/
+  kiss = love, play/hug = happy, fight = angry). Settings -> Sound -> "Character voices" (Settings.voices).
+- n3test now 15/15 (3 voice checks). Next: D4 Piper lines for the story (day shift).
+
 ## 2026-12-20 (night shift): N3 HEALTH, HUNGER, SHARK ATTACKS, BLACK OUT + RESPAWN
 - `scripts/game/vitals.gd` (`main.vitals`): health + hunger 0..100, saved per slot (GameData "vitals"). Hunger empties in
   ~45 min; fed (>40) = health regenerates, starving = slow loss. Eating from the Bag: meal +45/+25, snack +22/+10, drink

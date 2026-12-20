@@ -239,11 +239,14 @@ func hold(p: Dictionary, secs: float) -> void:
 	p.follow = 0.0
 
 
-func speak(p: Dictionary, text: String, secs := 5.0) -> void:
+func speak(p: Dictionary, text: String, secs := 5.0, mood := "neutral") -> void:
 	var s := p.say as Label3D
 	s.text = text.left(140) + ("…" if text.length() > 140 else "")
 	s.visible = true
 	p.say_t = secs
+	if main and main.voices:                   # N4: they say it out loud (babble)
+		var info: Dictionary = p.get("info", {})
+		main.voices.speak(p.node, text, String(info.get("species", "penguin")), String(info.get("sex", "m")), String(info.get("id", "")), mood)
 
 
 func _say_tick(p: Dictionary, dt: float) -> void:

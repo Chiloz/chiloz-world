@@ -102,6 +102,9 @@ func start(kind: String) -> Dictionary:
 		Crowd.pair(a.node, b.node)              # N1: these two may touch (hug, kiss, fight, sit together)
 	acts.append(act)
 	stats[kind] = int(stats[kind]) + 1
+	_voice(a, kind)
+	if b != null:
+		_voice(b, kind)
 	_label(a, kind)
 	if b != null:
 		_label(b, kind)
@@ -139,6 +142,15 @@ func _edge_spot(from: Vector3) -> Vector3:
 			bd = d
 			best = g
 	return best
+
+
+## N4: they talk while they do it (babble): sweet on a date, giggly at play, shouting in a fight
+const SAY := {"date": ["Shall we sit here?", "love"], "hug": ["Come here, you!", "happy"], "kiss": ["Mwah!", "love"],
+	"play": ["You're it! Catch me!", "happy"], "fight": ["What did you say to me?!", "angry"], "fish": ["Let's catch a big one", "neutral"]}
+func _voice(a: Dictionary, kind: String) -> void:
+	var v: Node = life.main.get("voices")
+	if v and SAY.has(kind):
+		v.speak(a.node, String(SAY[kind][0]), "human", life.voice_sex(a), String(a.name), String(SAY[kind][1]))
 
 
 func _label(a: Dictionary, kind: String) -> void:

@@ -872,7 +872,7 @@ func say(player_text: String, r: Dictionary, topic: Dictionary) -> void:
 	if not topic.is_empty():
 		rel.note(id, {"last": topic.id})
 	ui.talk_line(player_text, r.say, r.get("mood", "neutral"))
-	residents.speak(person, r.say)
+	residents.speak(person, r.say, 5.0, String(r.get("mood", "neutral")))
 	var act: String = r.get("action", "")
 	if act == "wave":
 		(person.char as ChilozCharacter).wave(1.6)

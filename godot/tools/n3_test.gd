@@ -85,5 +85,20 @@ func run(m: Node) -> void:
 				player.global_position = Vector3(g.center.x + 8.0, -1.4, g.center.z)
 		ok(S.attacks > 0, "a shark sees you in the water and comes for you")
 		ok(bitten and V.health < 100.0, "it bites: health %d" % int(V.health))
+	# N4 voices (babble)
+	var VO: Node = main.voices
+	ok(VO != null and VO.syl.size() == 70, "70 babble syllables loaded (%d)" % (VO.syl.size() if VO else 0))
+	player.teleport(Vector3(20, 0, -128), 0.0)
+	await frames(3)
+	var r: Dictionary = main.residents.people[0]
+	(r.node as Node3D).global_position = player.global_position + Vector3(2, 0, 0)
+	var n0: int = VO.spoken
+	main.residents.speak(r, "Hello there, how are you today?", 3.0, "happy")
+	await frames(2)
+	ok(VO.spoken == n0 + 1 and VO.active.size() > 0, "a resident speaks out loud (babble voice)")
+	Settings.voices = false
+	main.residents.speak(r, "Quiet now", 3.0)
+	ok(VO.spoken == n0 + 1, "Settings: voices off = silent")
+	Settings.voices = true
 	print("[n3test] %d passed, %d failed" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)
