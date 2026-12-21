@@ -38,10 +38,17 @@ const DEEP_CUTS := [
 	["box", 228.0, 240.0, -126.0, -96.0, 0.5],
 	["box", 179.8, 192.6, 329.2, 333.4, 0.2],
 ]
+## 2026-12-22 KOPALA STADIUM (scripts/world/stadium.gd) stands where the town football pitch was. Everything baked inside its
+## footprint in the town chunk (the old pitch, its small stand, the floodlight tower, the gate, lamp posts, murram paths) is
+## dropped at import, mesh and collision alike. [x0, x1, z0, z1] = stadium.gd BOUNDS_MIN/BOUNDS_MAX.
+const STADIUM_CUT := [-271.0, -131.0, -169.0, -51.0]
+var _cut_stadium := false
+
 const FORMAT_MASK := Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2
 
 
 func _post_import(scene: Node) -> Object:
+	_cut_stadium = String(scene.name).begins_with("world_town")
 	var groups := {}
 	var keep := {}
 	var before := 0
@@ -97,7 +104,7 @@ func _post_import(scene: Node) -> Object:
 				var nb := _no_old_bridges(mi.mesh, s, xf)      # N1: the old bridges (merged into one mesh in the web)
 				if nb.get_surface_count() > 0:
 					groups[key].st.append_from(nb, 0, xf)
-			elif terrain or _near_cut(box):
+			elif terrain or _near_cut(box) or _near_stadium(box):
 				var holed := _holed(mi.mesh, s, xf, terrain)
 				if holed.get_surface_count() > 0:
 					groups[key].st.append_from(holed, 0, xf)
@@ -205,6 +212,10 @@ func _meshes(n: Node) -> Array:
 	return out
 
 
+func _near_stadium(box: AABB) -> bool:
+	return _cut_stadium and box.end.x > STADIUM_CUT[0] and box.position.x < STADIUM_CUT[1] and box.end.z > STADIUM_CUT[2] and box.position.z < STADIUM_CUT[3]
+
+
 ## One surface of a ground mesh without the triangles that lie over a HOLE (see HOLES).
 func _near_cut(box: AABB) -> bool:
 	if box.end.x > 265.0 and box.position.y < -0.3:
@@ -260,6 +271,8 @@ func _holed(mesh: Mesh, s: int, xf: Transform3D, terrain := true) -> ArrayMesh:
 		var c := (p0 + p1 + p2) / 3.0
 		var top := maxf(p0.y, maxf(p1.y, p2.y))
 		var inside := _in_deep_cut(c, top, terrain)
+		if not inside and _cut_stadium:
+			inside = c.x > STADIUM_CUT[0] and c.x < STADIUM_CUT[1] and c.z > STADIUM_CUT[2] and c.z < STADIUM_CUT[3]
 		for h in (HOLES if terrain and not inside else []):
 			if h[0] == "box":
 				inside = c.x > h[1] and c.x < h[2] and c.z > h[3] and c.z < h[4] and top < h[5]
@@ -278,7 +291,7 @@ func _holed(mesh: Mesh, s: int, xf: Transform3D, terrain := true) -> ArrayMesh:
 	if keep.size() > 0:
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	if dropped > 0:
-		print("[world import]   holes: dropped %d ground triangles over water" % dropped)
+		print("[world import]   holes: dropped %d triangles (water holes / stadium footprint)" % dropped)
 	return out
 
 

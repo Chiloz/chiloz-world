@@ -117,7 +117,7 @@ func run(m: Node) -> void:
 
 	# ---- 4. street lights
 	var L: Node = main.lamps
-	ok(L.lamps.size() == 256, "256 street lamps (%d)" % L.lamps.size())
+	ok(L.lamps.size() == 251, "251 street lamps, 5 old pitch lamps gave way to the stadium (%d)" % L.lamps.size())
 	main.hour = 12.0
 	await secs(1.2)
 	ok(L._halo_mat.get_shader_parameter("amount") < 0.01, "lamps off at noon")

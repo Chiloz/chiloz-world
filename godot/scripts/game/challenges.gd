@@ -12,11 +12,12 @@ const POOL := [
 	{"id": "sprint", "kind": "race", "title": "Kopala Sprint", "text": "From the KOPALA CITY sign to The Daily Cup", "from": Vector3(60.0, 0, -62.0), "to": Vector3(191.5, 0, 1.5), "par": 45.0, "k": 40},
 	{"id": "swim", "kind": "race", "title": "Samfya Swim", "text": "Off the beach, round the pier head and back to the sand", "from": Vector3(242.5, 0, -74.0), "to": Vector3(244.0, 0, -20.0), "via": Vector3(266.0, 0, -31.5), "par": 75.0, "k": 60},
 	{"id": "climb", "kind": "race", "title": "Summit Dash", "text": "From the foot of the trail to the summit", "from": Vector3(-43.96, 0, -279.3), "to": Vector3(-11.99, 0, -390.8), "par": 150.0, "k": 80},
-	{"id": "town", "kind": "race", "title": "Mini Town Loop", "text": "From the clinic to the football pitch", "from": Vector3(-145.0, 0, 97.5), "to": Vector3(-200.0, 0, -110.0), "par": 60.0, "k": 40},
+	{"id": "town", "kind": "race", "title": "Mini Town Loop", "text": "From the clinic to Kopala Stadium", "from": Vector3(-145.0, 0, 97.5), "to": Vector3(-200.0, 0, -110.0), "par": 60.0, "k": 40},
 	{"id": "fish3", "kind": "task", "title": "Fisher's Morning", "text": "Catch 3 fish", "ev": "fish", "n": 3, "k": 35},
 	{"id": "coins8", "kind": "task", "title": "Coin Rush", "text": "Pick up 8 gold coins", "ev": "coin", "n": 8, "k": 30},
 	{"id": "buy3", "kind": "task", "title": "Shop Local", "text": "Buy 3 things from shops or residents", "ev": "buy", "n": 3, "k": 25},
 	{"id": "eat2", "kind": "task", "title": "Hungry Hippo", "text": "Eat or drink 2 times", "ev": "use", "n": 2, "k": 20},
+	{"id": "penalty3", "kind": "task", "title": "Penalty King", "text": "Score 3 penalties at Kopala Stadium", "ev": "penalty", "n": 3, "k": 45},
 ]
 
 var main: Node

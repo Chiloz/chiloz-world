@@ -4,6 +4,7 @@ extends Node3D
 ## and cells far from the camera switch off (visibility range).
 
 const MODELS := preload("res://world/trees_v1.glb")
+const STADIUM := preload("res://scripts/world/stadium.gd")
 const CELL := 80.0     # small cells so far groves switch to simpler models and switch off sooner
 
 ## web species -> model in trees_v1.glb, and its height in metres (manifest.json uses the same numbers)
@@ -37,6 +38,8 @@ func _ready() -> void:
 	bodies.name = "Trunks"
 	add_child(bodies)
 	for t in list:
+		if STADIUM.covers(float(t.x), float(t.z)):
+			continue                       # 2026-12-22: Kopala Stadium stands where the trees round the old pitch were
 		var sp: Array = SPECIES.get(t.id, ["CommonTree_1", 0.0])
 		var model: String = sp[0]
 		if not meshes.has(model):

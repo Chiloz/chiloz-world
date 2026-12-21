@@ -72,9 +72,18 @@ const out = {
   hotel_at: { x: r3((H.x0 + H.x1) / 2), z: r3((H.z0 + H.z1) / 2) },
   parity
 };
+/* 2026-12-22 Godot only: the football pitch became KOPALA STADIUM (godot/scripts/world/stadium.gd). The web keeps its pitch,
+   so the names, lore and the coin area are changed here, for the app (parity texts too, so the favour test still matches). */
+const godotOnly = (s) => s.replace(/[Tt]he football pitch/g, 'Kopala Stadium');
+const pitchLm = out.landmarks.find(l => l.id === 'pitch');
+if (pitchLm) { pitchLm.lore = 'Fifteen thousand green and gold seats, four floodlight masts, and a match every Saturday afternoon.'; pitchLm.r = 60; }
+const pitchPl = out.places.find(p => p.id === 'pitch');
+if (pitchPl) pitchPl.how = 'West of the city, inside the loop road. You cannot miss the floodlights.';
+const sportCoins = out.coin_places.find(c => c.id === 'sport');
+if (sportCoins) Object.assign(sportCoins, { hx: 50, hz: 30, name: 'the stadium pitch' });   // coins on the grass, not in the seats
 const dir = path.join(ROOT, 'godot', 'data');
 fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, 'gameplay.json'), JSON.stringify(out, null, 1));
+fs.writeFileSync(path.join(dir, 'gameplay.json'), godotOnly(JSON.stringify(out, null, 1)));
 /* G5: what the app needs to sign in and go online (the same project, database and owner accounts as the web game) */
 const web = 'https://' + FB.FIREBASE_CONFIG.projectId + '.web.app';
 fs.writeFileSync(path.join(dir, 'firebase.json'), JSON.stringify({

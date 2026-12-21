@@ -53,6 +53,7 @@ var social: Node         # N5 2026-12-20: residents date, kiss, play, buy coffee
 var traffic: Node3D      # N6 2026-12-20: moving cars (scripts/life/traffic.gd)
 var story: Node3D        # N7 2026-12-20: The Broken Crown, chapter 1 (scripts/game/story.gd)
 var challenges: Node3D   # N7 2026-12-20: daily races and tasks (scripts/game/challenges.gd)
+var stadium: Node3D      # Kopala Stadium (scripts/world/stadium.gd), Sonnet + Claude 2026-12-22
 var villas: Node3D       # N8 2026-12-20: Kopala Heights, six modern villas (scripts/world/villas.gd)
 var sunken: Node3D       # 2026-12-20: Old Kopala, the city under the sea (scripts/sea/sunken.gd)
 var minimap: Control     # 2026-12-20: minimap + big map, N (scripts/ui/minimap.gd)
@@ -245,6 +246,9 @@ func _physics_process(_delta: float) -> void:
 			villas = preload("res://scripts/world/villas.gd").new()
 			add_child(villas)
 			villas.setup(self)
+			stadium = preload("res://scripts/world/stadium.gd").new()
+			add_child(stadium)
+			stadium.setup(self)
 			tower.setup(self, player)
 			lifts.setup(self, player)
 			game.setup(self, player, residents)
@@ -273,7 +277,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -319,6 +323,10 @@ func _physics_process(_delta: float) -> void:
 					ti.demo(self, String(_args.isledemo))
 				else:
 					ti.run(self)
+			if _args.has("stadiumtest"):       # 2026-12-22 Kopala Stadium (tools/stadium_test.gd)
+				var tst: Node = preload("res://tools/stadium_test.gd").new()
+				add_child(tst)
+				tst.run(self)
 			if _args.has("n1test"):            # 2026-12-20 N1: roads, doors, crowd, feet (tools/n1_test.gd)
 				var tn1: Node = preload("res://tools/n1_test.gd").new()
 				add_child(tn1)
@@ -437,7 +445,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea, homes, story]:
+		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o

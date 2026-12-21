@@ -1,5 +1,23 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-22 (night): KOPALA STADIUM replaces the football pitch (Josaphat: "a well built stadium, not that small pitch")
+- Built by Sonnet (free claude.ai chat, from a brief + 4 reference files + Airie's pictures), wired in, fixed and tested
+  by cloud Claude. `scripts/world/stadium.gd` (`main.stadium`): FIFA 105 x 68 pitch, 4 stands (11,956 MultiMesh seats,
+  KOPALA spelled in the south stand), steel roofs, 4 floodlight masts (SpotLights at night), scoreboard, north entrance
+  facade + 3 more gates, kiosks, flags. Footprint stays inside the old `pitch` loop road (`stadium.gd covers()`).
+- Life: match day every in-game Saturday 15:00-17:00 (crowd, 22 players + keepers, scoreboard, cheers), otherwise a ball to
+  kick (E: Kick / Blast it) and a penalty shoot-out with a keeper on both spots. New challenge Penalty King (penalty3).
+- The old pitch, stand, floodlight tower, gate, lamps and murram are cut out of the town chunk at import
+  (`tools/world_import.gd` STADIUM_CUT); trees and street lights inside are skipped (`trees.gd`, `lamps.gd`: 251 lamps now).
+  App names: landmark/place "Kopala Stadium", coins only on the grass (`tools/godot/exportgameplay.mjs`, Godot-only renames).
+  `PAVE_Y` 0.06 -> 0.12 (the ground rose 6 cm at the SE corner, flicker). Settings -> Atmosphere: "Stadium floodlights at
+  night", "Stadium crowd on match day" (low: off). Travel: `spots.stadium`. Minimap re-baked.
+- Tests: `--stadiumtest` 16/16 (walk in from the gate to the pitch, kick, match, goal, lights day/night, nothing old left
+  inside); g4 35/35, g5 42/42, g6 32/32, n1 17/17, n7 36/36; audit: no new findings (2 old BURIED gone). Shot:
+  `godot/docs/stadium/aerial_match.png`. Force a match: `-- --match`.
+- Villas next: Josaphat is downloading CC-BY villa models (Sketchfab "Modern House Environment 2017" looks like a game rip:
+  look reference only; "Modern Coastal Hillside Villa" 949k tris needs decimating to ~100k). Airie makes the references.
+
 ## 2026-12-20 (morning): MINIMAP + BIG MAP (Josaphat: "like in the browser, but don't expose the hidden islands")
 - `scripts/ui/minimap.gd` (`main.minimap`): round heading-up minimap top-right under TRAVEL (one canvas shader over
   `godot/data/minimap.jpg`), N marker, your arrow, story goal star (sticks to the rim; never for sky-isle goals), today's

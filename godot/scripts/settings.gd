@@ -12,12 +12,12 @@ const VERSION := 2      # bump to reset everyone's saved settings to the new def
 const KEYS := ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked",
 	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute", "voices", "traffic", "minimap",
 	"clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx",
-	"water_q", "under_fx", "ssao", "volfog", "renderer", "falls_fx", "swim_fx", "footprints", "ssr", "beach_sand", "sea_life", "sea_decor", "isle_life", "cloud_banks"]
+	"water_q", "under_fx", "ssao", "volfog", "renderer", "falls_fx", "swim_fx", "footprints", "ssr", "beach_sand", "sea_life", "sea_decor", "isle_life", "cloud_banks", "stadium_lights", "stadium_crowd"]
 ## G11 atmosphere switches, per preset. Keys missing from an older settings file take their preset's value.
 const ATMOS := {
-	"low":    {"clouds": 1, "stars": true, "sky_reflect": false, "glow": false, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": false, "wet": false, "lightning": true, "wind_fx": false, "water_q": 0, "under_fx": false, "ssao": false, "volfog": false, "falls_fx": false, "swim_fx": false, "footprints": false, "ssr": false, "beach_sand": false, "sea_life": true, "sea_decor": false, "isle_life": true, "cloud_banks": false},
-	"medium": {"clouds": 1, "stars": true, "sky_reflect": false, "glow": true, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 1, "under_fx": true, "ssao": false, "volfog": false, "falls_fx": true, "swim_fx": true, "footprints": true, "ssr": false, "beach_sand": true, "sea_life": true, "sea_decor": true, "isle_life": true, "cloud_banks": true},
-	"high":   {"clouds": 2, "stars": true, "sky_reflect": true, "glow": true, "fog_fx": true, "moon_shadows": true, "weather": true, "rain_fx": 2, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 2, "under_fx": true, "ssao": true, "volfog": true, "falls_fx": true, "swim_fx": true, "footprints": true, "ssr": true, "beach_sand": true, "sea_life": true, "sea_decor": true, "isle_life": true, "cloud_banks": true},
+	"low":    {"clouds": 1, "stars": true, "sky_reflect": false, "glow": false, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": false, "wet": false, "lightning": true, "wind_fx": false, "water_q": 0, "under_fx": false, "ssao": false, "volfog": false, "falls_fx": false, "swim_fx": false, "footprints": false, "ssr": false, "beach_sand": false, "sea_life": true, "sea_decor": false, "isle_life": true, "cloud_banks": false, "stadium_lights": false, "stadium_crowd": false},
+	"medium": {"clouds": 1, "stars": true, "sky_reflect": false, "glow": true, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 1, "under_fx": true, "ssao": false, "volfog": false, "falls_fx": true, "swim_fx": true, "footprints": true, "ssr": false, "beach_sand": true, "sea_life": true, "sea_decor": true, "isle_life": true, "cloud_banks": true, "stadium_lights": true, "stadium_crowd": true},
+	"high":   {"clouds": 2, "stars": true, "sky_reflect": true, "glow": true, "fog_fx": true, "moon_shadows": true, "weather": true, "rain_fx": 2, "splashes": true, "wet": true, "lightning": true, "wind_fx": true, "water_q": 2, "under_fx": true, "ssao": true, "volfog": true, "falls_fx": true, "swim_fx": true, "footprints": true, "ssr": true, "beach_sand": true, "sea_life": true, "sea_decor": true, "isle_life": true, "cloud_banks": true, "stadium_lights": true, "stadium_crowd": true},
 }
 const PRESETS := {
 	"low":    {"residents": 6,  "scale": 0.6,  "lod": 6.0, "vertex": true,  "shadows": 0, "view": 380.0,  "props": 110.0, "trees": 200.0, "msaa": 0, "density": 0.002},
@@ -70,6 +70,8 @@ var sea_decor := true      # 2026-12-19: seagrass, coral rubble, mud banks, sea 
 var cloud_banks := true   # 2026-12-19 (night): real 3D clouds in the sky and around the sky isles (scripts/atmos/cloudbanks.gd)
 var traffic := 14          # N6 2026-12-20: moving cars on the roads (scripts/life/traffic.gd), 0 = none
 var minimap := true        # 2026-12-20: the minimap top-right (scripts/ui/minimap.gd)
+var stadium_lights := true   # Kopala Stadium floodlights at night
+var stadium_crowd := true    # match day crowd
 var voices := true         # N4 2026-12-20: characters talk in babble voices (scripts/sound/voices.gd)
 var isle_life := true      # 2026-12-19 UI update: Kenney residents and pets walking on the sky isles (scripts/sea/isle_life.gd)
 var beach_sand := true     # play-test 1: the wide sand layer on Samfya Beach (off on Low: ~2 fps at the beach on weak GPUs)

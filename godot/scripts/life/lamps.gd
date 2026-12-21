@@ -50,6 +50,8 @@ func setup(m: Node, p: Node) -> void:
 	if f == null:
 		return
 	for a in JSON.parse_string(f.get_as_text()):
+		if preload("res://scripts/world/stadium.gd").covers(float(a[0]), float(a[2])):
+			continue                       # 2026-12-22: the old pitch lamps; the stadium has its own floodlights
 		lamps.append(Vector3(a[0], a[1], a[2]))
 	var space := get_world_3d().direct_space_state
 	for b: Vector3 in lamps:

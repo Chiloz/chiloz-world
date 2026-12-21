@@ -463,3 +463,11 @@ Before pushing run g4, g5 (with the mock), g6 and g7atmos.
 See HANDOFF.md 2026-12-20 and docs/ROADMAP.md. Files: scripts/world/roadnet.gd, scripts/world/homes.gd,
 scripts/life/crowd.gd, shaders/road.gdshader, data/roads.json (tools/godot/exportroads.mjs), data/homes.json
 (tools/godot/exporthomes.mjs), tools/audit.gd (`--audit`), tools/n1_test.gd (`--n1test`).
+
+
+## Kopala Stadium (2026-12-22)
+`scripts/world/stadium.gd` replaces the town football pitch at (-200, -110), inside the `pitch` loop road. Pitch 105 x 68,
+four stands (~12k seats as MultiMesh), roofs, floodlights, scoreboard, gates and kiosks; built in code, no outside assets.
+Match day every in-game Saturday 15:00-17:00; any other time kick the ball (E) or take penalties (Penalty King challenge).
+Old baked pitch pieces are cut at import (`tools/world_import.gd` STADIUM_CUT). Test `--stadiumtest`; force a match `--match`.
+Settings: `stadium_lights`, `stadium_crowd`.

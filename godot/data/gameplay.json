@@ -781,10 +781,10 @@
   },
   {
    "id": "pitch",
-   "name": "the football pitch",
+   "name": "Kopala Stadium",
    "x": -200,
    "z": -110,
-   "how": "West of the city, floodlights and everything."
+   "how": "West of the city, inside the loop road. You cannot miss the floodlights."
   },
   {
    "id": "villa",
@@ -910,12 +910,12 @@
   {
    "id": "pitch",
    "region": "Riverdale",
-   "name": "The football pitch",
+   "name": "Kopala Stadium",
    "x": -200,
    "z": -110,
-   "r": 40,
+   "r": 60,
    "k": 10,
-   "lore": "Floodlit and freshly marked. Somebody always has a ball."
+   "lore": "Fifteen thousand green and gold seats, four floodlight masts, and a match every Saturday afternoon."
   },
   {
    "id": "coffee",
@@ -2188,10 +2188,10 @@
    "id": "sport",
    "x": -200,
    "z": -110,
-   "hx": 58,
-   "hz": 44,
+   "hx": 50,
+   "hz": 30,
    "coins": 8,
-   "name": "the sports ground"
+   "name": "the stadium pitch"
   },
   {
    "id": "villa",
@@ -2336,11 +2336,11 @@
    "id": "amara",
    "count": 2,
    "title": "A favour for Amara",
-   "offer": "I could use a hand, if you have a minute. I never get to see The football pitch. Go there for me, and I will want to hear about it.",
+   "offer": "I could use a hand, if you have a minute. I never get to see Kopala Stadium. Go there for me, and I will want to hear about it.",
    "step": {
     "t": "visit",
     "id": "pitch",
-    "text": "Visit The football pitch"
+    "text": "Visit Kopala Stadium"
    },
    "reward": {
     "k": 30,
@@ -2684,11 +2684,11 @@
    "id": "tane",
    "count": 2,
    "title": "A favour for Tane",
-   "offer": "I could use a hand, if you have a minute. I never get to see The football pitch. Go there for me, and I will want to hear about it.",
+   "offer": "I could use a hand, if you have a minute. I never get to see Kopala Stadium. Go there for me, and I will want to hear about it.",
    "step": {
     "t": "visit",
     "id": "pitch",
-    "text": "Visit The football pitch"
+    "text": "Visit Kopala Stadium"
    },
    "reward": {
     "k": 30,
