@@ -759,6 +759,7 @@ func _build_pages() -> void:
 	_check(a, "stadium_lights", "Stadium floodlights at night")
 	_check(a, "stadium_crowd", "Stadium crowd on match day")
 	_check(a, "villa_lights", "Villa lamps at night")
+	_check(a, "gardens", "Gardens round the mini houses")
 	# ---- Sound
 	var s: VBoxContainer = _pages.sound
 	_section(s, "VOLUME")

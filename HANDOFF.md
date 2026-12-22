@@ -1,5 +1,27 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-22 (afternoon): FIVE NEW VILLAS, JOKACHI TOWER FURNISHED, GARDENS FOR THE MINI HOUSES
+Josaphat: "The five villas we need more designs ... JOKACHI fill it up ... fix the mini houses, we have assets we can use on them."
+App patch **0.11.0** (the night shift) was published with his OK before this work. **This work is not published yet** (needs his OK).
+- **Villas**: `scripts/world/villa_base.gd` holds what they share (walls from a short text "P4 D4 G2", floors with holes, slopes, pools, sliding
+  doors, lamps, fires, garden walls, `mirror`). Designs: `villa_lodge.gd` (No. 1, and No. 5 = grand + mirrored), `villa_courtyard.gd` (2),
+  `villa_mansion.gd` (3, Mansion 01), `villa_white.gd` (4), `villa_cross.gd` (6, the bridge house, own design). All walk-in, no pocket rooms.
+  A new villa = one file with `design()` + `tour`, then DESIGNS/MIRROR in `villas.gd` and DRIVE in `tools/godot/makeplan.py` (+ freshworld).
+  Trap: `firepit_sunken_4x4m` has its pivot in the middle, most other parts at a corner.
+- **JOKACHI TOWER**: `scripts/world/tower_fit.gd` furnishes only the level you are on (table FLOORS = what each floor is). Placing goes through
+  `fits()/claim()` (keeps lift, stairs, columns, aisles free). 4-7 people of the cast who are not outside walk about and say a line.
+  Fixed on the way: the ceilings flickered (underside of the floor above in the same plane: neighbours are now hidden) and sun/moon no longer light
+  the rooms (render layer 10, `INDOORS`). Floor 24 is only furnished for the owners.
+- **Mini houses**: `scripts/world/yards.gd`. The houses stay where they are; each plot grows until it meets the neighbour, the pavement or 7-10 m.
+  Fences are on physics layer 11: they stop the player, not the residents. Settings -> Atmosphere: "Gardens round the mini houses".
+- **Existing assets first**: everything uses the villa kit, the trees/bushes pack, the car pack and simple shapes. No downloads.
+- `tools/photos.gd` (`--photos=list.json`): many pictures in one run. Pictures: `godot/docs/villas/2026-12-22_*.jpg`; eight of them hang in the
+  tower's gallery (`godot/tower/gallery/`).
+- **Roads**: he still hates their look, wants own assets later. The order for Airie (pictures) and Sonnet (kit) is ready: `docs/ASSET_ORDER_ROADS.md`.
+- Tests, all green: g4 36, g5 42, g6 32, n1 17, n3 15, n5 20, n6 15, n7 36, n8 15, stadium 17, fin 16, sea 44, isle 42, lifetest2 10, roads 4, villa 52,
+  tower 31, yards 4. n6 "a car drives" and lifetest2 "no jams" can fail once by chance (a car waiting at a junction); run them again.
+  `--roadstest` now ignores the garden fences and feeds the walker (it used to faint of hunger and "teleport" to the clinic).
+
 ## 2026-12-22 (night shift): THE MASTER PLAN, TRAFFIC WITH A PURPOSE, RAIN SHELTER, CHILOZ TOWER INSIDE
 Josaphat's list of 02:36. Picture: `godot/docs/villas/night_shift_2026-12-22.jpg`. **Not published as an app patch yet** (his OK pending).
 - **One plan for the whole map**: `tools/godot/makeplan.py` -> `godot/data/plan.json` + `godot/data/ground.bin` (Godot only; the web map is

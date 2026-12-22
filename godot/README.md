@@ -444,8 +444,11 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 daily cap, the Receptionist's quest end to end with the real staff, favours, coins, the Atlas, fishing at Samfya Beach; exit code 0 = all
 passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headless --path godot -- --netbase=http://127.0.0.1:9199 --g5test`
 (35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
-**White villa:** `--villatest` (15 checks: walks the drive, door, both stairs, roof, balcony, pool).
-**Map, traffic, rain, tower (add `--fixed-fps 60`):** `--roadstest`, `--lifetest2`, `--fintest`.
+**Villas:** `--villatest` (walks through all six villas of Kopala Heights and swims in every pool; each design brings its own walk, `tour` in scripts/world/villa_*.gd).
+**JOKACHI TOWER:** `--towertest` (all 26 furnished levels: lift and stairs free, everywhere reachable on foot, people walk).
+**Mini houses:** `--yardstest` (48 gardens: from the street through the gate to every front door).
+**Many pictures in one run:** `--photos=/tmp/list.json` (tools/photos.gd: camera places in the world, in a villa's own frame or on a tower floor).
+**Map, traffic, rain, tower (add `--fixed-fps 60`):** `--roadstest`, `--lifetest2`, `--fintest` (also `--towertest`, `--villatest`, `--yardstest`).
 `--g4demo=talk|shop|prompt|bag|quests|atlas|counter` sets up a screen for a screenshot; `--shotframes=N` takes it sooner.
 **G6:** `--g6test` (32 checks). **G11:** `--g7atmos` (85 checks: sky, moon, weather, rain, wind, water, deep water, rescue, footsteps, settings, and the play-test 1 fixes).
 **Play-test 1 probes:** `--oceanprobe`, `--villaprobe`, `--poolprobe`.

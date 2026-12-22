@@ -20,6 +20,8 @@ var meta := {}
 var base := Vector3(20, -1.166, -172)     # tower origin: plan centre at ground level (spots.json "tower")
 var level := -1                           # -1 = outside
 var loaded := {}                          # level -> Node3D
+var fit: Node3D                           # 2026-12-22: what fills the floor you are on (scripts/world/tower_fit.gd)
+const Fit := preload("res://scripts/world/tower_fit.gd")
 var owner_access := false                 # becomes true when the signed-in account is Josaphat's or Corin's (G5)
 
 
@@ -44,7 +46,7 @@ static func label_of(n: int) -> String:
 func name_of(n: int) -> String:
 	var L: Dictionary = meta.levels[n]
 	var nm := "Ground lobby" if n == 0 else ("Rooftop" if n == ROOF else ("Owners' floor" if n == OWNERS_LEVEL else "Floor %d" % n))
-	return "%s · %s" % [nm, STYLE.get(L.style, String(L.style).capitalize())] if n != ROOF and n != 0 else nm
+	return "%s · %s" % [nm, Fit.title(n) if n != OWNERS_LEVEL else STYLE.get(L.style, "")] if n != ROOF and n != 0 else nm
 
 
 func may_be(n: int) -> bool:
@@ -75,22 +77,62 @@ func _want(n: int) -> void:
 			_light(node, k)
 			add_child(node)
 			loaded[k] = node
+			_indoors(node, k)
 	for k in loaded.keys():
 		if absi(k - n) > 1:
 			loaded[k].queue_free()
 			loaded.erase(k)
+	for k in loaded:                                            # the floor above has its underside exactly at this ceiling: they flickered
+		loaded[k].visible = k == n
+	_furnish(n)
+
+
+## Only the floor you stand on is furnished.
+func _furnish(n: int) -> void:
+	if fit and is_instance_valid(fit):
+		if fit.n == n:
+			return
+		fit.queue_free()
+	fit = null
+	if not may_be(n):
+		return
+	fit = Fit.new()
+	fit.position = base + Vector3(0, elev_of(n) + (0.035 if n == 0 else 0.0), 0)      # the lobby has the town's paving on top
+	add_child(fit)
+	fit.setup(main, n, meta.levels[n])
+	_indoors(fit, n)
+	if loaded.has(n):                                          # the cinema is dark, the sky bar is dim
+		for o in loaded[n].get_children():
+			if o is OmniLight3D:
+				o.light_energy = float(o.get_meta("e", 0.8)) * fit.dim
+
+
+## The sun and the moon do not light these rooms (their shadows striped every ceiling); the lamps do. They live on their own
+## render layer, which the directional lights leave out. The rooftop is outside.
+const INDOORS := 1 << 9
+func _indoors(node: Node, k: int) -> void:
+	if k == ROOF:
+		return
+	for g in node.find_children("*", "GeometryInstance3D", true, false):
+		if not g is Label3D:
+			(g as GeometryInstance3D).layers = INDOORS
+	for l in main.find_children("*", "DirectionalLight3D", true, false):
+		(l as DirectionalLight3D).light_cull_mask &= ~INDOORS
 
 
 ## Warm ceiling lights: a centre light and a ring under the ceiling, so floors are not lit by the sky alone.
 func _light(node: Node3D, k: int) -> void:
 	var h: float = float(meta.levels[k].h)
-	var ring: Array = [Vector2(0, 0), Vector2(13, 0), Vector2(-13, 0), Vector2(0, 13), Vector2(0, -13)]
+	var c := Vector2(float(meta.levels[k].c[0]), float(meta.levels[k].c[1]))
+	var r: float = maxf(float(meta.levels[k].r) * 0.62, 8.0)
+	var ring: Array = [Vector2(0, 4.0), c + Vector2(r, 0), c + Vector2(-r, 0), c + Vector2(0, r), c + Vector2(0, -r)]
 	for i in ring.size():
 		var o := OmniLight3D.new()
 		o.position = Vector3(ring[i].x, h - 0.6, ring[i].y)
-		o.omni_range = 16.0
-		o.light_energy = 1.1 if i == 0 else 0.8
-		o.light_color = Color(1.0, 0.92, 0.8)
+		o.omni_range = 18.0
+		o.light_energy = 1.7 if i == 0 else 1.5
+		o.set_meta("e", o.light_energy)
+		o.light_color = Color(1.0, 0.88, 0.7)
 		o.shadow_enabled = false
 		node.add_child(o)
 
@@ -99,6 +141,9 @@ func _release() -> void:
 	for k in loaded:
 		loaded[k].queue_free()
 	loaded.clear()
+	if fit:
+		fit.queue_free()
+		fit = null
 
 
 # --------------------------------------------------------------------------- moving around

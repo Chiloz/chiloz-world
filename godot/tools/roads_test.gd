@@ -77,7 +77,8 @@ func run(m: Node) -> void:
 					low += 1
 	ok(high <= n / 200, "roads touch the ground (%d of %d points more than 30 cm up, worst %.2f m)" % [high, n, worst])
 	ok(low <= n / 200, "no grass over the tarmac (%d of %d points)" % [low, n])
-	# across
+	# across (from verge to verge: the garden fences beyond the pavement are allowed to stop you, so they are off here)
+	P.collision_mask &= ~main.yards.LAYER
 	var tries := 0
 	var stuck: Array = []
 	for nm in N.paths:
@@ -102,6 +103,8 @@ func run(m: Node) -> void:
 			for i in range(1, r.P.size() - 1, 3):
 				var t := (Vector2(r.P[i + 1]) - Vector2(r.P[i - 1])).normalized()
 				way.append(r.P[i] + Vector2(-t.y, t.x) * lane)
+			main.vitals.hunger = 100.0                        # a long walk: it used to faint and wake up at the clinic
+			main.vitals.health = 100.0
 			if not await walk(way, 4.0, r.H[1]):
 				stuck.append("%s %s" % [nm, Vector2(P.global_position.x, P.global_position.z).round()])
 	ok(stuck.is_empty(), "walked every road end to end, twice, without getting stuck %s" % str(stuck))
