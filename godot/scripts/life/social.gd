@@ -92,7 +92,7 @@ func busy(p: Dictionary) -> bool:
 
 
 func _free(p: Dictionary) -> bool:
-	return not busy(p) and not p.hidden and float(p.talk) <= 0.0 and float(p.follow) <= 0.0
+	return p.get("cover", "") == "" and not (main.shelter and main.shelter.raining() > 0.6) and not busy(p) and not p.hidden and float(p.talk) <= 0.0 and float(p.follow) <= 0.0
 
 
 func _physics_process(delta: float) -> void:

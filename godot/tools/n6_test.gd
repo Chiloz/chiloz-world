@@ -30,7 +30,21 @@ func run(m: Node) -> void:
 	var T: Node = main.traffic
 	ok(T != null and T.cars.size() == Settings.traffic, "%d cars on the roads" % (T.cars.size() if T else 0))
 	ok(T.roads.size() >= 12, "they use the road network (%d roads)" % T.roads.size())
-	var c: Dictionary = T.cars[0]
+	ok(T.places.size() >= 40, "%d places to go, each with its own parking" % T.places.size())
+	var lost := 0
+	for p in T.places:                                      # every place can be reached from the city
+		if T._astar.get_id_path(int(T.roads[0].first) + 5, int(T.roads[p.spots[0].road].first) + int(p.spots[0].i)).is_empty():
+			lost += 1
+			print("[n6test]   no way to ", p.name, p.door)
+	ok(lost == 0, "the road network connects all of them")
+	var c: Dictionary = {}
+	for i in 60:                                            # someone on the open road
+		await frames(30)
+		for k in T.cars:
+			if k.state == "drive" and k.s > 20.0 and k.path.len - k.s > 90.0:
+				c = k
+		if not c.is_empty():
+			break
 	main.player.teleport((c.node as Node3D).global_position + Vector3(0, 0, 40), 0.0)
 	await frames(5)
 	var p0: Vector3 = (c.node as Node3D).global_position
@@ -50,6 +64,29 @@ func run(m: Node) -> void:
 	ok(T.stops > 0, "stops counted (%d)" % T.stops)
 	main.player.teleport(Vector3(20, 0, -128), 0.0)
 	await secs(25.0)
+	Engine.time_scale = 4.0
+	for i in 40:
+		await secs(5.0)
+		if T.trips >= 6:
+			break
+	Engine.time_scale = 1.0
+	ok(T.trips >= 6, "drivers arrive where they were going and park (%d trips done)" % T.trips)
+	var P: Dictionary = {}
+	for k in T.cars:
+		if k.state == "inside" and k.place != null:
+			P = k
+	ok(not P.is_empty() and (P.node as Node3D).global_position.distance_to(P.spot.at) < 0.5, "a parked car stands exactly in its spot")
+	if not P.is_empty():
+		main.player.teleport(P.spot.at + Vector3(6, 0, 6), 0.0)
+		await frames(10)
+		P.t = 0.0
+		await frames(10)
+		ok(P.man.visible and P.state == "to_car", "%s comes out of the door and walks to the car" % P.who.name)
+		for i in 60:
+			await secs(1.0)
+			if P.state == "drive":
+				break
+		ok(P.state == "drive" and P.tag.visible, "gets in and drives off (%s)" % String(P.tag.text).replace("\n", ": "))
 	ok(T.turns > 0, "cars turn into other roads at the ends (%d turns)" % T.turns)
 	var close := 0
 	for a in T.cars:

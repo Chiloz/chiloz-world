@@ -12,6 +12,7 @@ const DISTRICTS := {   # spot name -> [weight, wander radius m]
 	"mall": [3, 24.0], "coffee": [2, 14.0], "hotel": [2, 16.0], "villa": [1, 12.0],
 }
 const TALK_RANGE := 3.2
+const Plan := preload("res://scripts/world/worldplan.gd")
 
 var main: Node
 var player: Node3D
@@ -118,6 +119,12 @@ func _in_water(v: Vector3) -> bool:
 	return false
 
 
+## is there swimmable water right here (a pool edge, the lake)? The boxes above are too rough for that.
+func _in_pool(v: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(v + Vector3.UP * 1.5, v + Vector3.DOWN * 0.6, 16)
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
 func _random_point(p: Dictionary) -> Vector3:
 	for i in 8:
 		var a := randf() * TAU
@@ -127,7 +134,7 @@ func _random_point(p: Dictionary) -> Vector3:
 		var g = _ground(x, z, p.center.y + 25.0, p.center.y - 25.0)
 		if g != null and absf(g - p.center.y) < 1.5:   # street level only (no strolling on canopy roofs)
 			var v := Vector3(x, g, z)
-			if not _in_water(v) and (player == null or v.distance_to(player.global_position) > 4.0):
+			if not _in_water(v) and (i > 6 or not Plan.on_road(x, z)) and (player == null or v.distance_to(player.global_position) > 4.0):
 				return v
 	return p.center
 
@@ -155,12 +162,12 @@ func _physics_process(dt: float) -> void:
 		var hide: bool = night and not p.night_owl
 		if hide != p.hidden:
 			p.hidden = hide
-			n.visible = not hide
+			n.visible = not hide and not (p.get("cover", "") == "in" and p.cover_door)
 		if hide:
 			continue
 		var c: ChilozCharacter = p.char
 		var d := n.global_position.distance_to(ppos)
-		if d < nearest_d:
+		if d < nearest_d and n.visible:
 			nearest_d = d
 			nearest = p
 		var far := d > 90.0
@@ -173,6 +180,8 @@ func _physics_process(dt: float) -> void:
 			c.animate(dt, 0.0)
 			continue
 		_say_tick(p, dt)
+		if main.shelter and main.shelter.tick(p, dt, far, space):
+			continue                              # running from the rain, or waiting it out (scripts/life/shelter.gd)
 		if p.get("act") != null:
 			continue                              # N5: busy with someone (scripts/life/social.gd moves and animates them)
 		if p.follow > 0.0:
@@ -182,6 +191,8 @@ func _physics_process(dt: float) -> void:
 			continue
 		if p.wait > 0.0:
 			p.wait -= dt
+			if (_tick + i) % 30 == 0 and Plan.on_road(n.global_position.x, n.global_position.z):
+				p.wait = 0.0                  # not in the middle of the road
 			if not far:
 				c.animate(dt, 0.0)
 			continue

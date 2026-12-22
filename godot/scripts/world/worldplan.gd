@@ -56,6 +56,19 @@ static func road_dist(x: float, z: float) -> float:
 	return best
 
 
+## on the tarmac of any road or Mini Town street (people do not stop to chat there)
+static func on_road(x: float, z: float, m := 0.6) -> bool:
+	if road_dist(x, z) < 2.6 + m:
+		return true
+	for nm in data().get("streets", {}):
+		var s: Array = data().streets[nm]
+		var a := Vector2(float(s[0][0]), float(s[0][1]))
+		var b := Vector2(float(s[1][0]), float(s[1][1]))
+		if Geometry2D.get_closest_point_to_segment(Vector2(x, z), a, b).distance_to(Vector2(x, z)) < 3.6 + m:
+			return true
+	return false
+
+
 ## True where trees and loose things must not stand: roads, villa plots and their drives, the moved houses, the stadium forecourt.
 static func blocked(x: float, z: float, m := 0.0) -> bool:
 	if road_dist(x, z) < 3.6 + m:

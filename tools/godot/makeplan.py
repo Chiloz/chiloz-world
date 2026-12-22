@@ -274,6 +274,7 @@ def blocked(x, z, m=0.0):
         if abs(x-h["x"]) < 7.5+m and abs(z-h["z"]) < 7.5+m: return True
     return abs(x-FORE["x"]) < FORE["hx"]+m and abs(z-FORE["z"]) < FORE["hz"]+m
 drops = []                                   # [x0, x1, z0, z1]: loose baked pieces (benches, stalls) standing in the way
+drops.append([-119.0, -116.0, 178.0, 184.0])   # the fuel station's price board stood on Mini Town's eastern street
 def pieces(T):
     """connected groups of triangles"""
     key = {}; par = list(range(len(T)))
