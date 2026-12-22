@@ -5,7 +5,7 @@ extends Node3D
 
 const MODELS := preload("res://world/trees_v1.glb")
 const STADIUM := preload("res://scripts/world/stadium.gd")
-const VILLA := preload("res://scripts/world/villa_white.gd")
+const PLAN := preload("res://scripts/world/worldplan.gd")
 const CELL := 80.0     # small cells so far groves switch to simpler models and switch off sooner
 
 ## web species -> model in trees_v1.glb, and its height in metres (manifest.json uses the same numbers)
@@ -41,8 +41,8 @@ func _ready() -> void:
 	for t in list:
 		if STADIUM.covers(float(t.x), float(t.z)):
 			continue                       # 2026-12-22: Kopala Stadium stands where the trees round the old pitch were
-		if VILLA.covers(float(t.x), float(t.z)):
-			continue                       # 2026-12-22: the white kit villa's plot and drive
+		if PLAN.blocked(float(t.x), float(t.z), 1.2):
+			continue                       # 2026-12-22: the master plan's roads, villa plots, moved houses, stadium forecourt
 		var sp: Array = SPECIES.get(t.id, ["CommonTree_1", 0.0])
 		var model: String = sp[0]
 		if not meshes.has(model):
@@ -52,7 +52,7 @@ func _ready() -> void:
 			meshes[model] = {"mesh": _fix_leaves(mi.mesh, false), "tint": null, "top": mi.mesh.get_aabb().end.y}
 		var h: float = sp[1] if sp[1] > 0.0 else max(6.0, float(t.h))
 		var s: float = h / meshes[model].top * float(t.sc)
-		var xf := Transform3D(Basis(Vector3.UP, float(t.yaw)).scaled(Vector3(s, s, s)), Vector3(t.x, t.y, t.z))
+		var xf := Transform3D(Basis(Vector3.UP, float(t.yaw)).scaled(Vector3(s, s, s)), Vector3(t.x, float(t.y) + PLAN.delta(float(t.x), float(t.z)), t.z))
 		var tint := "j" if t.id == "jacaranda" else ""
 		var key := "%d,%d|%s|%s" % [floori(t.x / CELL), floori(t.z / CELL), model, tint]
 		if not cells.has(key):
@@ -64,7 +64,7 @@ func _ready() -> void:
 		cyl.radius = 0.28 * float(t.sc)
 		cyl.height = 4.0
 		cs.shape = cyl
-		cs.position = Vector3(t.x, t.y + 2.0, t.z)
+		cs.position = Vector3(t.x, float(t.y) + 2.0 + PLAN.delta(float(t.x), float(t.z)), t.z)
 		bodies.add_child(cs)
 		count += 1
 	var tinted := {}

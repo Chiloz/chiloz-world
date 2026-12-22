@@ -86,6 +86,8 @@ fi
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 size() { stat -c%s "$1"; }
 
+# the baked world must be imported with the newest plan, or players get the old map (2026-12-22)
+"$ROOT/tools/godot/freshworld.sh" --check || exit 1
 echo "== importing"
 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
 

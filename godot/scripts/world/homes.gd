@@ -37,10 +37,24 @@ func setup(m: Node, p: Node3D) -> void:
 	var d: Dictionary = JSON.parse_string(f.get_as_text())
 	var space := get_world_3d().direct_space_state
 	var n := 0
+	var moves := {}
+	for mv in preload("res://scripts/world/worldplan.gd").data().moves:      # 2026-12-22: West End and Riverside Crescent
+		moves[mv.id] = mv
 	for h in d.homes:
 		if h.kind != "town" or h.door == null:
 			continue
 		n += 1
+		if moves.has(h.id):
+			var mv: Dictionary = moves[h.id]
+			var turn := float(mv.rot) - float(mv.orot)
+			var off := Vector3(float(h.door.x) - float(mv.ox), 0, float(h.door.z) - float(mv.oz)).rotated(Vector3.UP, turn)
+			h.door.x = float(mv.x) + off.x
+			h.door.z = float(mv.z) + off.z
+			h.door.yaw = float(h.door.yaw) + turn
+			h.box.x = mv.x
+			h.box.z = mv.z
+			h.box.rot = mv.rot
+			h.box.fy = float(mv.y) + float(mv.up)
 		var yaw := float(h.door.yaw)
 		var fwd := Vector3(-sin(yaw), 0, -cos(yaw))              # web yaw: looking along -Z at 0
 		var step := Vector3(float(h.door.x), 0, float(h.door.z))

@@ -1,8 +1,8 @@
 extends Node3D
 ## N8 KOPALA HEIGHTS (2026-12-20, Josaphat: "we need more real expensive villas and houses").
 ##
-## A new rich district on the open land south-west of Mini Town: a private road from the market (roads_extra.json)
-## up to a loop, and SIX modern villas round it, each on its own walled plot facing the loop:
+## 2026-12-22 moved next to Josaphat's own Villa: a curving drive climbs two round hills (master plan, data/plan.json) and SIX
+## modern villas stand along it, neighbours close together, each on its own walled plot facing the drive:
 ##   * two storeys: a white rendered ground floor with a full glass front, a dark timber-clad upper floor that
 ##     cantilevers over the terrace, flat roofs with parapets, a roof terrace rail
 ##   * a real swimming pool (swimmable, lit blue at night) on a stone deck with loungers
@@ -20,7 +20,8 @@ const CLAD := [Color("5a3d28"), Color("3b3f45"), Color("6e4a2f"), Color("2f2a26"
 const CARS := ["SportsCar", "SUV", "SportsCar2", "NormalCar2", "SUV", "SportsCar"]
 
 var main: Node
-var center := Vector2(-298, 322)
+var center := Vector2(150, 385)
+const Plan := preload("res://scripts/world/worldplan.gd")
 var villas: Array = []           # {name, at: Vector3, yaw, door, step, pool}
 var _night_mats: Array = []
 var _glass: StandardMaterial3D
@@ -31,33 +32,44 @@ const WHITE := 3                 # its plot: No. 4, Villa Tiyende
 func setup(m: Node) -> void:
 	main = m
 	name = "KopalaHeights"
-	var f := FileAccess.open("res://data/roads_extra.json", FileAccess.READ)
-	if f:
-		var d: Dictionary = JSON.parse_string(f.get_as_text())
-		center = Vector2(float(d.center[0]), float(d.center[1]))
 	_glass = StandardMaterial3D.new()
 	_glass.albedo_color = Color(0.55, 0.7, 0.78, 0.45)
 	_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_glass.metallic = 0.6
 	_glass.roughness = 0.05
-	var angles := [15.0, 70.0, 125.0, 180.0, 235.0, 290.0]
-	for i in 6:
-		var a := deg_to_rad(angles[i])
-		var p := center + Vector2(cos(a), sin(a)) * 50.0
-		var face := (center - p).normalized()                 # the front looks at the loop road
+	var lots: Array = Plan.data().lots                          # master plan: along the drive, on the hills
+	center = Vector2.ZERO
+	for i in mini(6, lots.size()):
+		var l: Dictionary = lots[i]
+		var p := Vector2(float(l.x), float(l.z))
+		center += p / minf(6.0, lots.size())
+		var face := Vector2(sin(float(l.yaw)), cos(float(l.yaw)))   # the front looks at the drive
 		if i == WHITE:
-			_kit_villa(i, Vector3(p.x, _ground(p), p.y), face)
+			_kit_villa(i, Vector3(p.x, float(l.y), p.y), face)
 		else:
-			_villa(i, Vector3(p.x, _ground(p), p.y), face)
+			_villa(i, Vector3(p.x, float(l.y), p.y), face)
 	if main.spots is Dictionary:
-		var s := center + Vector2(0, 0)
-		main.spots["heights"] = {"x": s.x + 18.0, "y": 0.0, "z": s.y - 18.0, "yaw": 0.8}
+		var P: Array = Plan.data().roads.heights.pts
+		var a := Vector2(float(P[14][0]), float(P[14][1]))
+		var b := Vector2(float(P[20][0]), float(P[20][1]))
+		main.spots["heights"] = {"x": a.x, "y": float(Plan.data().roads.heights.h[14]) + 0.1, "z": a.y, "yaw": atan2(-(b - a).x, -(b - a).y)}
 
 
 func _ground(p: Vector2) -> float:
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, 150, p.y), Vector3(p.x, -40, p.y), 1)
 	var h := get_world_3d().direct_space_state.intersect_ray(q)
 	return float(h.position.y) if not h.is_empty() else 0.0
+
+
+## A drive from the plot's edge down to the road, whatever the hill does: it measures the ground where it lands.
+func _drive(v: Node3D, m: Material, top: Vector3, dir: float) -> void:
+	var from := v.to_global(top)
+	var to := v.to_global(top + Vector3(0, 0, dir * 7.6))
+	to.y = maxf(_ground(Vector2(to.x, to.z)), from.y - 4.0)
+	var d := from.distance_to(to) + 0.3
+	var r := _box(v, m, Vector3.ZERO, Vector3(5.0, 0.4, d))
+	r.global_transform = Transform3D(Basis.looking_at(to - from, Vector3.UP), (from + to) * 0.5)
+	r.global_position -= r.global_basis.y * 0.19
 
 
 func _mat(c: Color, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
@@ -130,8 +142,7 @@ func _villa(i: int, at: Vector3, face: Vector2) -> void:
 		var cz: float = (r[2] + r[3]) * 0.5
 		_box(v, stone, Vector3(cx, B * 0.5 - 0.3, cz), Vector3(r[1] - r[0], B + 0.6, r[3] - r[2]))
 		_box(v, lawn, Vector3(cx, B + 0.02, cz), Vector3(r[1] - r[0], 0.06, r[3] - r[2]), false)
-	var ramp := _box(v, stone, Vector3(0, B * 0.5 - 0.25, 15.0 + 3.4), Vector3(5.0, 0.4, 7.2))   # the drive up from the road
-	ramp.rotation.x = atan2(B, 6.8)
+	_drive(v, stone, Vector3(0, B, 15.0), 1.0)                  # the drive up from the road
 	var b := Node3D.new()
 	b.position.y = B
 	v.add_child(b)
@@ -263,8 +274,7 @@ func _kit_villa(i: int, at: Vector3, face: Vector2) -> void:
 	white.rotation.y = atan2(face.x, face.y) + PI              # the kit's front is -Z
 	white.setup(main, _pool_material())
 	# the drive up from the road, on the right of the pool
-	var ramp := _box(white, _mat(Color("6d6a67"), 0.95), Vector3(11.5, -white.B * 0.5 - 0.17, -15.0 - 3.4), Vector3(5.0, 0.4, 7.2))
-	ramp.rotation.x = -atan2(white.B, 6.8)
+	_drive(white, _mat(Color("6d6a67"), 0.95), Vector3(11.5, 0.0, -15.0), -1.0)
 	if main.traffic and main.traffic.get("_models") and main.traffic._models.has(CARS[i]):
 		var car: Node3D = main.traffic._make_car(CARS[i], Color("15161a"))
 		white.add_child(car)

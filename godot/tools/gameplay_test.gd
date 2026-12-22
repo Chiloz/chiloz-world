@@ -164,15 +164,31 @@ func run(m: Node) -> void:
 	main.player.teleport(Vector3(sea.position.x - 1.5, 0.0, float(main.spots.beach.z)), 0.0)
 	await frames(10)
 	var facing := -1
-	for k in 16:
-		main.player.body.rotation.y = k * TAU / 16.0
-		if not game._water_ahead().is_empty():
-			facing = k
+	for step in 12:                              # the wide sandy beach: walk down it to where the water really starts
+		for k in 16:
+			main.player.body.rotation.y = k * TAU / 16.0
+			if not game._water_ahead().is_empty():
+				facing = k
+				break
+		if facing >= 0:
 			break
+		main.player.teleport(main.player.global_position + Vector3(1.5, 0.0, 0.0), 0.0)
+		await frames(8)
 	if facing < 0:
 		print("[g4test]   player at ", main.player.global_position, " floor=", main.player.is_on_floor())
 		for wa in game._water:
 			print("[g4test]   water ", wa)
+	var here: Vector3 = main.player.global_position
+	main.player.teleport(Vector3(-200.0, 0.0, -100.0), 0.0)
+	await frames(10)
+	var dry := true
+	for k in 16:
+		main.player.body.rotation.y = k * TAU / 16.0
+		dry = dry and game._water_ahead().is_empty()
+	ok(dry, "no fishing on the football pitch")
+	main.player.teleport(here, 0.0)
+	await frames(10)
+	main.player.body.rotation.y = facing * TAU / 16.0
 	ok(facing >= 0, "Cast a line is offered at the shore of Samfya Beach")
 	if facing >= 0:
 		var fish_before: int = inv.count_kind("fish") + inv.count_kind("junk")

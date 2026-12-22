@@ -12,13 +12,6 @@ const B := 1.8                     # height of the plot above the road
 const F := 3.6                     # floor to floor
 
 var main: Node
-
-
-## No trees on the plot or its drive (scripts/trees.gd). World metres; the plot is No. 4 at (-348, 322), facing east.
-static func covers(x: float, z: float) -> bool:
-	return (absf(x + 348.0) < 15.5 and absf(z - 322.0) < 15.5) or (x > -336.0 and x < -324.0 and z > 327.0 and z < 340.0)
-
-
 var kit: VillaKit
 var doors: Array = []              # {node, shut: x, at: Vector3, k}
 var lamps: Array = []              # OmniLights, on at night

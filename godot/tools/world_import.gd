@@ -43,6 +43,11 @@ const DEEP_CUTS := [
 ## dropped at import, mesh and collision alike. [x0, x1, z0, z1] = stadium.gd BOUNDS_MIN/BOUNDS_MAX.
 const STADIUM_CUT := [-271.0, -131.0, -169.0, -51.0]
 var _cut_stadium := false
+## 2026-12-22 THE MASTER PLAN (data/plan.json, data/ground.bin; tools/godot/makeplan.py): the hills, the ground levelled under
+## roads and plots, the moved mini houses, and everything that stood in the way. Godot does NOT notice when this script or the
+## plan changes: run tools/godot/freshworld.sh, which gives every chunk a new root name so it is imported again.
+const Plan := preload("res://scripts/world/worldplan.gd")
+var _lamp_cells := {}
 
 const FORMAT_MASK := Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2
 
@@ -51,6 +56,10 @@ func _post_import(scene: Node) -> Object:
 	_cut_stadium = String(scene.name).begins_with("world_town")
 	var groups := {}
 	var keep := {}
+	var chunk := String(scene.name).trim_prefix("world_").get_slice("_", 0)
+	if chunk == "town" or chunk == "terrain":
+		for l in Plan.data().lamp_drops:
+			_lamp_cells[Vector2i(floori(float(l[0]) / 4.0), floori(float(l[1]) / 4.0))] = Vector2(float(l[0]), float(l[1]))
 	var before := 0
 	var water := 0
 	for mi: MeshInstance3D in _meshes(scene):
@@ -95,22 +104,29 @@ func _post_import(scene: Node) -> Object:
 			var fmt: int = mi.mesh.surface_get_format(s) & FORMAT_MASK
 			var s_solid := solid and not _is_decal(mat)
 			var key: String = "%s|%d|%d|%s|%d" % [cell, int(small), int(s_solid), _sig(mat), fmt]
-			if not groups.has(key):
-				var st := SurfaceTool.new()
-				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				groups[key] = {"st": st, "mat": mat, "small": small, "solid": s_solid, "n": 0}
 			var terrain := String(scene.name).begins_with("world_terrain")
+			var src: Mesh = mi.mesh
+			var ss := s
+			var sx := xf
 			if terrain and _is_square_tex(mat) and _near_old_bridge(box):
-				var nb := _no_old_bridges(mi.mesh, s, xf)      # N1: the old bridges (merged into one mesh in the web)
-				if nb.get_surface_count() > 0:
-					groups[key].st.append_from(nb, 0, xf)
+				src = _no_old_bridges(mi.mesh, s, xf)      # N1: the old bridges (merged into one mesh in the web)
+				ss = 0
 			elif terrain or _near_cut(box) or _near_stadium(box):
-				var holed := _holed(mi.mesh, s, xf, terrain)
-				if holed.get_surface_count() > 0:
-					groups[key].st.append_from(holed, 0, xf)
-			else:
-				groups[key].st.append_from(mi.mesh, s, xf)
-			groups[key].n += 1
+				src = _holed(mi.mesh, s, xf, terrain)
+				ss = 0
+			if src.get_surface_count() == 0:
+				continue
+			var parts := _planned(src, ss, sx, String(mi.name), chunk, small)      # the master plan
+			for part in parts:
+				var k2 := key
+				if part[1] != "":                                    # a moved house: merged where it stands now
+					k2 = "%s|%s" % [part[1], key.get_slice("|", 1) + "|" + key.get_slice("|", 2) + "|" + key.get_slice("|", 3) + "|" + str(fmt)]
+				if not groups.has(k2):
+					var st2 := SurfaceTool.new()
+					st2.begin(Mesh.PRIMITIVE_TRIANGLES)
+					groups[k2] = {"st": st2, "mat": mat, "small": small, "solid": s_solid, "n": 0}
+				groups[k2].st.append_from(part[0], 0, part[2])
+				groups[k2].n += 1
 
 	# build the merged world
 	var merged := Node3D.new()
@@ -214,6 +230,207 @@ func _meshes(n: Node) -> Array:
 
 func _near_stadium(box: AABB) -> bool:
 	return _cut_stadium and box.end.x > STADIUM_CUT[0] and box.position.x < STADIUM_CUT[1] and box.end.z > STADIUM_CUT[2] and box.position.z < STADIUM_CUT[3]
+
+
+## The master plan applied to one surface. Returns [[mesh, new cell or "", transform], ...] (empty = all of it went).
+func _planned(mesh: Mesh, s: int, xf: Transform3D, nm: String, chunk: String, _small: bool) -> Array:
+	if chunk != "town" and chunk != "terrain" and chunk != "park":
+		return [[_one(mesh, s), "", xf]]
+	if chunk == "town" and nm.contains("murram"):
+		return []                                                  # the dirt lanes are real streets now (roadnet.gd)
+	if chunk == "terrain" and nm.begins_with("terrain"):
+		return [[_shaped_ground(mesh, s, xf), "", Transform3D()]]
+	var a := mesh.surface_get_arrays(s)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		for i in v.size():
+			idx.append(i)
+	for i in v.size():
+		v[i] = xf * v[i]
+	var nb := xf.basis.inverse().transposed()
+	for i in nr.size():
+		nr[i] = (nb * nr[i]).normalized()
+	var houses := chunk == "town" and (nm.contains("houseKit") or nm.contains("trim"))
+	var lampy := nm.contains("streetlights") or (chunk == "terrain" and nm.begins_with("roads"))
+	var movers: Array = []
+	if houses:
+		var box := AABB(v[0], Vector3.ZERO)
+		for p in v:
+			box = box.expand(p)
+		for h in Plan.data().moves:
+			if box.grow(9.0).has_point(Vector3(float(h.ox), box.get_center().y, float(h.oz))):
+				movers.append(h)
+	var stay := PackedInt32Array()
+	var moved := {}
+	for t in range(0, idx.size() - 2, 3):
+		var c: Vector3 = (v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0
+		var tri := [idx[t], idx[t + 1], idx[t + 2]]
+		var gone := false
+		for h in movers:
+			var rot := float(h.orot)
+			var q := Vector2(c.x - float(h.ox), c.z - float(h.oz))
+			var lx := q.x * cos(rot) - q.y * sin(rot)
+			var lz := q.x * sin(rot) + q.y * cos(rot)
+			if absf(lx) < 8.5 and lz > -7.5 and lz < 8.7:
+				if not moved.has(h.id):
+					moved[h.id] = [h, PackedInt32Array()]
+				moved[h.id][1].append_array(tri)
+				gone = true
+				break
+		if gone:
+			continue
+		if lampy:
+			var cc := Vector2i(floori(c.x / 4.0), floori(c.z / 4.0))
+			for dx in [-1, 0, 1]:
+				for dz in [-1, 0, 1]:
+					var lp = _lamp_cells.get(cc + Vector2i(dx, dz))
+					if lp != null and (lp as Vector2).distance_to(Vector2(c.x, c.z)) < 2.4:
+						gone = true
+			if not gone and chunk == "terrain" and Plan.road_dist(c.x, c.z) > 9.0 and not _by_old_road(c.x, c.z):
+				gone = true                                          # a sign or post of a road that is not there any more
+		else:
+			for d in Plan.data().drops:
+				if c.x > float(d[0]) and c.x < float(d[1]) and c.z > float(d[2]) and c.z < float(d[3]):
+					gone = true
+					break
+		if not gone:
+			stay.append_array(tri)
+	var out: Array = []
+	for id in moved:
+		var h: Dictionary = moved[id][0]
+		var from := Transform3D(Basis(Vector3.UP, float(h.orot)), Vector3(float(h.ox), float(h.ofy), float(h.oz)))
+		var to := Transform3D(Basis(Vector3.UP, float(h.rot)), Vector3(float(h.x), float(h.y) + float(h.up), float(h.z)))
+		out.append([_pick(a, v, nr, moved[id][1], false), "%d,%d" % [floori(float(h.x) / CELL), floori(float(h.z) / CELL)], to * from.affine_inverse()])
+	if stay.size() > 0:
+		out.append([_pick(a, v, nr, stay, true), "", Transform3D()])
+	return out
+
+
+## signs and posts of the web's own network stay where they are, unless that road is gone (then _planned drops them)
+func _by_old_road(x: float, z: float) -> bool:
+	return Vector2(x, z).distance_to(Vector2(112, 5.5)) < 14.0      # the old house's front path
+
+
+func _one(mesh: Mesh, s: int) -> Mesh:
+	if s == 0 and mesh.get_surface_count() == 1:
+		return mesh
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(s))
+	return out
+
+
+## the triangles `idx` of a surface already in world space; ground = things standing on the ground follow it up or down
+func _pick(a: Array, v: PackedVector3Array, nr: PackedVector3Array, idx: PackedInt32Array, ground: bool) -> ArrayMesh:
+	var b := a.duplicate()
+	var w := v.duplicate()
+	if ground:
+		for i in w.size():
+			w[i].y += Plan.delta(w[i].x, w[i].z)
+	b[Mesh.ARRAY_VERTEX] = w
+	if nr.size() > 0:
+		b[Mesh.ARRAY_NORMAL] = nr
+	b[Mesh.ARRAY_INDEX] = idx
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+	return out
+
+
+## The ground with its hills and level road beds: 4 m triangles are split to 2 m where the plan changes something (an edge is
+## split or not by its own ends only, so neighbours always agree and no cracks open), then every point moves by delta().
+func _shaped_ground(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
+	var a := mesh.surface_get_arrays(s)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var tg := a[Mesh.ARRAY_TANGENT] != null
+	for i in v.size():
+		v[i] = xf * v[i]
+	var mids := {}
+	var split := func(i: int, j: int) -> int:
+		var key := Vector2i(mini(i, j), maxi(i, j))
+		if mids.has(key):
+			return mids[key]
+		var p := v[i]
+		var q := v[j]
+		var r := -1
+		var d := Vector2(p.x - q.x, p.z - q.z).length()
+		if d > 3.0 and d < 6.5:
+			var m := (p + q) * 0.5
+			var touched := false
+			for o in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
+				if absf(Plan.delta(m.x + o.x, m.z + o.y)) > 0.01:
+					touched = true
+			if touched:
+				r = v.size()
+				v.append(m)
+				nr.append((nr[i] + nr[j]).normalized())
+				if uv.size() > 0:
+					uv.append((uv[i] + uv[j]) * 0.5)
+		mids[key] = r
+		return r
+	var out := PackedInt32Array()
+	for t in range(0, idx.size() - 2, 3):
+		var A := idx[t]
+		var B := idx[t + 1]
+		var C := idx[t + 2]
+		var ab: int = split.call(A, B)
+		var bc: int = split.call(B, C)
+		var ca: int = split.call(C, A)
+		var n := int(ab >= 0) + int(bc >= 0) + int(ca >= 0)
+		if n == 0:
+			out.append_array([A, B, C])
+		elif n == 3:
+			out.append_array([A, ab, ca, ab, B, bc, ca, bc, C, ab, bc, ca])
+		else:
+			# turn the triangle so the odd edge is first
+			for k in 3:
+				if (n == 1 and ab >= 0) or (n == 2 and ab < 0):
+					break
+				var T := A
+				A = B
+				B = C
+				C = T
+				var E := ab
+				ab = bc
+				bc = ca
+				ca = E
+			if n == 1:
+				out.append_array([A, ab, C, ab, B, C])
+			else:
+				out.append_array([A, B, bc, A, bc, ca, ca, bc, C])
+	for i in v.size():
+		var p := v[i]
+		var d0 := Plan.delta(p.x, p.z)
+		v[i].y += d0
+		var gx := (Plan.delta(p.x + 1.0, p.z) - Plan.delta(p.x - 1.0, p.z)) * 0.5
+		var gz := (Plan.delta(p.x, p.z + 1.0) - Plan.delta(p.x, p.z - 1.0)) * 0.5
+		if gx != 0.0 or gz != 0.0:
+			var n0 := nr[i]
+			var ny := maxf(0.2, n0.y)
+			nr[i] = Vector3(n0.x / ny - gx, 1.0, n0.z / ny - gz).normalized()
+	var b: Array = []
+	b.resize(Mesh.ARRAY_MAX)
+	b[Mesh.ARRAY_VERTEX] = v
+	b[Mesh.ARRAY_NORMAL] = nr
+	if uv.size() > 0:
+		b[Mesh.ARRAY_TEX_UV] = uv
+	if tg:
+		var tan := PackedFloat32Array()
+		tan.resize(v.size() * 4)
+		for i in v.size():
+			var tv := Vector3(1, 0, 0).slide(nr[i]).normalized()
+			tan[i * 4] = tv.x
+			tan[i * 4 + 1] = tv.y
+			tan[i * 4 + 2] = tv.z
+			tan[i * 4 + 3] = 1.0
+		b[Mesh.ARRAY_TANGENT] = tan
+	b[Mesh.ARRAY_INDEX] = out
+	var m2 := ArrayMesh.new()
+	m2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+	return m2
 
 
 ## One surface of a ground mesh without the triangles that lie over a HOLE (see HOLES).

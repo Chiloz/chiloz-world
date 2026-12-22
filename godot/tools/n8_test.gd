@@ -26,11 +26,11 @@ func run(m: Node) -> void:
 	var V: Node = main.villas
 	var P: CharacterBody3D = main.player
 	ok(V != null and V.villas.size() == 6, "six villas in Kopala Heights")
-	ok(main.roadnet.paths.has("heights") and main.roadnet.paths.has("heightsloop"), "a road up from the market and a loop")
+	ok(main.roadnet.paths.has("heights") and V.center.distance_to(Vector2(187, 337)) < 90.0, "Kopala Heights lies beside the main Villa, with its own drive")
 	ok(main.spots.has("heights"), "Travel: Kopala Heights")
 	main.go("heights")
 	await frames(5)
-	ok(P.global_position.distance_to(Vector3(V.center.x, P.global_position.y, V.center.y)) < 40.0, "travel lands in the district")
+	ok(P.global_position.distance_to(Vector3(V.center.x, P.global_position.y, V.center.y)) < 75.0, "travel lands in the district")
 	var v: Dictionary = V.villas[2]
 	P.teleport(v.step, 0.0)
 	await frames(4)

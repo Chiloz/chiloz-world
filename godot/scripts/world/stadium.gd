@@ -48,7 +48,7 @@ const FONT := {
 	"L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
 }
 
-## True where the stadium stands (its whole footprint inside the loop road). Trees, street lights and the baked old pitch,
+## True where the stadium stands (its whole footprint). Trees, street lights and the baked old pitch,
 ## stand and floodlight tower are kept out of here (scripts/trees.gd, scripts/life/lamps.gd, tools/world_import.gd).
 static func covers(x: float, z: float) -> bool:
 	return x > BOUNDS_MIN.x and x < BOUNDS_MAX.x and z > BOUNDS_MIN.y and z < BOUNDS_MAX.y
@@ -63,6 +63,7 @@ var force_match := false               # testing: play a match now (also `-- --m
 var match_on := false
 var lights_on := false
 var ball: RigidBody3D
+var forecourt: Node3D                  # the entrance square on Stadium Avenue (forecourt.gd)
 
 var _base := 0.0
 var _pitch_node: Node3D                # the old town_pitch, if found
@@ -114,6 +115,9 @@ func setup(m: Node) -> void:
 	_build_stand("West", Vector3(-APRON_X, 0, 0), -PI * 0.5, APRON_Z * 2.0, ROWS_END)
 	_build_pitchside()
 	_build_outside()
+	forecourt = preload("res://scripts/world/forecourt.gd").new()
+	add_child(forecourt)
+	forecourt.setup(m, _ball_material())
 	_build_floodlights()
 	_build_scoreboard()
 	_commit_geometry()
@@ -122,7 +126,7 @@ func setup(m: Node) -> void:
 	_build_players()
 	force_match = force_match or OS.get_cmdline_user_args().has("--match")
 	if main.spots is Dictionary:
-		main.spots["stadium"] = {"x": CENTER.x, "y": _base, "z": CENTER.y + 58.6, "yaw": 0.0}
+		main.spots["stadium"] = {"x": CENTER.x, "y": _base, "z": CENTER.y + 71.0, "yaw": 0.0}
 	if not Settings.changed.is_connected(_apply_settings):
 		Settings.changed.connect(_apply_settings)
 	_apply_settings()
@@ -989,7 +993,7 @@ func _facing() -> Vector3:
 	var body: Variant = main.player.get("body")
 	if body is Node3D:
 		var yaw: float = (body as Node3D).global_rotation.y
-		return Vector3(sin(yaw), 0, cos(yaw))
+		return Vector3(-sin(yaw), 0, -cos(yaw))      # Godot faces -Z (2026-12-22: it was the other way round, so kicks flew backwards)
 	return -(main.player as Node3D).global_basis.z
 
 
@@ -1275,6 +1279,8 @@ func self_test() -> Array:
 	# 1. everything drawn is inside the loop road
 	for n in find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D
+		if forecourt and forecourt.is_ancestor_of(g):
+			continue                                   # the entrance square lies between the bounds and the avenue
 		var box := g.global_transform * g.get_aabb()
 		if box.position.x < BOUNDS_MIN.x or box.end.x > BOUNDS_MAX.x or box.position.z < BOUNDS_MIN.y or box.end.z > BOUNDS_MAX.y:
 			fails.append("outside bounds: %s %s" % [g.name, box])

@@ -35,6 +35,7 @@ func run(m: Node) -> void:
 	await frames(30)
 	var st: Node = main.stadium
 	ok(st != null, "the stadium is built")
+	print("[stadiumtest]   base y ", st.global_position.y if st else 0.0)
 	if st == null:
 		_done()
 		return
@@ -80,7 +81,7 @@ func run(m: Node) -> void:
 	await secs(1.0)
 	var start: Vector3 = player.global_position
 	Input.action_press("move_forward")
-	await secs(9.0)
+	await secs(17.0)
 	Input.action_release("move_forward")
 	var p: Vector3 = player.global_position
 	var lp := Vector2(p.x - STADIUM.CENTER.x, p.z - STADIUM.CENTER.y)
@@ -94,7 +95,11 @@ func run(m: Node) -> void:
 	var offer: Dictionary = st.best(player.global_position)
 	ok(not offer.is_empty(), "E offer next to the ball (%s)" % offer.get("name", "none"))
 	var before: Vector3 = st.ball.global_position
-	st.kick(Vector3(0, 0, -1), 14.0)
+	var fwd: Vector3 = -(player.body as Node3D).global_basis.z
+	st._player_kick(14.0)
+	await frames(6)
+	var flew: Vector3 = st.ball.linear_velocity
+	ok(Vector2(flew.x, flew.z).normalized().dot(Vector2(fwd.x, fwd.z).normalized()) > 0.95, "the ball goes where the penguin looks, not behind it")
 	await secs(1.0)
 	ok(st.ball.global_position.distance_to(before) > 3.0, "the ball flies when kicked (%.1f m)" % st.ball.global_position.distance_to(before))
 

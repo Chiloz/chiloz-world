@@ -31,6 +31,8 @@ void fragment() {
 }
 """
 
+const PLAN := preload("res://scripts/world/worldplan.gd")
+
 var main: Node
 var player: Node
 var lamps: Array = []         # Vector3 bulb positions
@@ -43,6 +45,51 @@ var _assign_t := 0.0
 var _on := -1.0
 
 
+## The posts of the new streets (master plan "lamps": [x, z, yaw towards the road]): one MultiMesh, thin solid poles.
+func _new_posts(space: PhysicsDirectSpaceState3D) -> void:
+	var list: Array = PLAN.data().lamps
+	if list.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b in [[Vector3(0, 0.15, 0), Vector3(0.3, 0.5, 0.3)], [Vector3(0, 2.8, 0), Vector3(0.12, 5.6, 0.12)], [Vector3(0, 5.55, 0.65), Vector3(0.08, 0.08, 1.4)], [Vector3(0, 5.45, 1.3), Vector3(0.24, 0.12, 0.5)]]:
+		var bm := BoxMesh.new()
+		bm.size = b[1]
+		st.append_from(bm, 0, Transform3D(Basis(), b[0]))
+	var mesh := st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("2b2f33")
+	m.metallic = 0.5
+	m.roughness = 0.5
+	mesh.surface_set_material(0, m)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = list.size()
+	var body := StaticBody3D.new()
+	add_child(body)
+	for i in list.size():
+		var x := float(list[i][0])
+		var z := float(list[i][1])
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 60, z), Vector3(x, -20, z), 1))
+		var y: float = hit.position.y if not hit.is_empty() else 0.0
+		var t := Transform3D(Basis(Vector3.UP, float(list[i][2])), Vector3(x, y, z))
+		mm.set_instance_transform(i, t)
+		lamps.append(t * Vector3(0, 5.3, 1.3))
+		var cs := CollisionShape3D.new()
+		var cy := CylinderShape3D.new()
+		cy.radius = 0.12
+		cy.height = 5.0
+		cs.shape = cy
+		cs.position = Vector3(x, y + 2.5, z)
+		body.add_child(cs)
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "NewPosts"
+	mi.multimesh = mm
+	mi.add_to_group("world_small", true)
+	add_child(mi)
+
+
 func setup(m: Node, p: Node) -> void:
 	main = m
 	player = p
@@ -52,8 +99,11 @@ func setup(m: Node, p: Node) -> void:
 	for a in JSON.parse_string(f.get_as_text()):
 		if preload("res://scripts/world/stadium.gd").covers(float(a[0]), float(a[2])):
 			continue                       # 2026-12-22: the old pitch lamps; the stadium has its own floodlights
-		lamps.append(Vector3(a[0], a[1], a[2]))
+		if PLAN.lamp_dropped(float(a[0]), float(a[2])):
+			continue                       # its road is gone (master plan)
+		lamps.append(Vector3(a[0], float(a[1]) + PLAN.delta(float(a[0]), float(a[2])), a[2]))
 	var space := get_world_3d().direct_space_state
+	_new_posts(space)
 	for b: Vector3 in lamps:
 		var q := PhysicsRayQueryParameters3D.create(b + Vector3(0.0, -0.4, 0.0), b + Vector3(0.0, -30.0, 0.0), 1)
 		var hit := space.intersect_ray(q)

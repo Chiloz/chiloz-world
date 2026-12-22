@@ -118,13 +118,30 @@ func _water_ahead() -> Dictionary:
 	var p := player.global_position
 	var f := _forward()
 	for a: AABB in _water:
-		if p.y < a.end.y - 0.15:
+		if p.y < a.position.y - 0.15:
 			continue
 		for dist in [1.8, 3.0, 4.2]:
 			var q: Vector3 = p + f * dist
 			if q.x > a.position.x and q.x < a.end.x and q.z > a.position.z and q.z < a.end.z:
-				return {"pt": Vector3(q.x, a.end.y, q.z)}
+				# 2026-12-22: the box round a winding stream covers half the map (you could fish in the stadium), so look
+				# straight down: there has to be real water there, with the ground well under it
+				var y := _real_water(q)
+				if not is_nan(y) and p.y > y - 0.15:
+					return {"pt": Vector3(q.x, y, q.z)}
 	return {}
+
+
+func _real_water(q: Vector3) -> float:
+	var space := player.get_world_3d().direct_space_state
+	var rq := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 3.0, q + Vector3.DOWN * 8.0, 16)      # water.gd LAYER
+	var w := space.intersect_ray(rq)
+	if w.is_empty():
+		return NAN
+	rq.collision_mask = 1
+	var g := space.intersect_ray(rq)
+	if not g.is_empty() and g.position.y > w.position.y - 0.08:
+		return NAN
+	return w.position.y
 
 
 func start_fishing() -> void:

@@ -7,7 +7,9 @@ extends Node3D
 ## from the same centre lines (godot/data/roads.json, from public/layout.js by tools/godot/exportroads.mjs):
 ##   * every road follows the ground (5 samples across, 2 m apart along) and is smoothed so it never bumps or
 ##     dips into the grass; it is always 5 cm above the ground under it
-##   * junctions are round plazas at one height; roads blend into them and their paint stops at the plaza edge
+##   * 2026-12-22: the network comes from the master plan (data/plan.json, tools/godot/makeplan.py) and the ground under it is
+##     levelled at import, so roads lie flat on the land. Junctions are real corners (each arm flows into the next with a
+##     rounded kerb) instead of round discs, and nothing overlaps, so there is no edge left to get stuck on.
 ##   * a dark kerb skirt hangs 35 cm down each side, so a road on a slope never shows a gap
 ##   * the wooden bridges baked in world_terrain.glb are kept; the tarmac stops and starts exactly at their ends
 ##   * one trimesh collision per road (layer 1), so you walk on exactly what you see
@@ -15,8 +17,10 @@ extends Node3D
 
 const ROAD_SHADER := preload("res://shaders/road.gdshader")
 const LIFT := 0.05
-const J_R := 5.4                  # junction plaza radius (road half width 2.6)
-const J_BLEND := 9.0              # roads ease to the plaza height over this distance
+const J_R := 7.2                  # a junction reaches this far into each arm (road half width 2.6)
+const J_BLEND := 12.0             # roads ease to the junction height over this distance
+const CIRCLE_R := 8.0             # turning circle at the end of a drive
+const Plan := preload("res://scripts/world/worldplan.gd")
 const SKIRT := 0.35
 const WATER_LAYER := 16           # scripts/life/water.gd: water surfaces only
 const PLANKS := preload("res://shaders/planks.gdshader")
@@ -40,19 +44,11 @@ func build(m: Node) -> void:
 	main = m
 	name = "RoadNet"
 	terrain = main.get_node_or_null("World/Terrain")
-	var f := FileAccess.open("res://data/roads.json", FileAccess.READ)
-	if f == null or terrain == null:
-		push_warning("roadnet: no data/roads.json or World/Terrain")
+	data = Plan.data()
+	if terrain == null or data.roads.is_empty():
+		push_warning("roadnet: no data/plan.json or World/Terrain")
 		return
-	data = JSON.parse_string(f.get_as_text())
 	halfW = float(data.get("halfW", 2.6))
-	var fx := FileAccess.open("res://data/roads_extra.json", FileAccess.READ)   # Godot-only roads (Kopala Heights)
-	if fx:
-		var ex: Dictionary = JSON.parse_string(fx.get_as_text())
-		for nm in ex.get("roads", {}):
-			data.roads[nm] = ex.roads[nm]
-		for j in ex.get("junctions", []):
-			data.junctions.append(j)
 	mat = ShaderMaterial.new()
 	mat.shader = ROAD_SHADER
 	wood = ShaderMaterial.new()
@@ -65,20 +61,32 @@ func build(m: Node) -> void:
 		var p := Vector2(float(j[0]), float(j[1]))
 		var y := -INF
 		for k in 13:
-			var o := Vector2.ZERO if k == 0 else Vector2(J_R * (0.5 if k < 7 else 0.95), 0).rotated(TAU * k / 6.0)
-			y = maxf(y, ground(p.x + o.x, p.y + o.y))
-		junctions.append({"p": p, "y": y + LIFT})
+			var o := Vector2.ZERO if k == 0 else Vector2(J_R * (0.35 if k < 7 else 0.6), 0).rotated(TAU * k / 6.0)
+			y = maxf(y, ground(p.x + o.x, p.y + o.y, _plan_h(p)))
+		junctions.append({"p": p, "y": y + LIFT, "arms": [], "r": J_R})
+	for c in data.get("circles", []):
+		var cp := Vector2(float(c[0]), float(c[1]))
+		var cy := -INF
+		for k in 9:
+			var o2 := Vector2.ZERO if k == 0 else Vector2(CIRCLE_R * 0.9, 0).rotated(TAU * k / 8.0)
+			cy = maxf(cy, ground(cp.x + o2.x, cp.y + o2.y, _plan_h(cp)))
+		junctions.append({"p": cp, "y": cy + LIFT, "arms": [], "r": CIRCLE_R, "circle": true})
 	for nm in data.roads:
 		_road(String(nm), data.roads[nm])
 	for j in junctions:
-		_plaza(j)
+		if j.get("circle", false):
+			_circle(j)
+		else:
+			_corner(j)
+	_done.clear()
 	print("[roadnet] %d roads, %d junctions, %d bridges %s" % [built, junctions.size(), bridges.size(), str(bridges.map(func(b): return [b.road, Vector2(b.from.x, b.from.z).round()]))])
 
 
 ## The ground under (x, z): the terrain chunk (grass, pads, the wooden bridges), or a flat paved surface that sits
 ## just on top of it (a plaza, a car park) so the road meets it instead of disappearing under it.
-func ground(x: float, z: float) -> float:
-	var from := Vector3(x, 160.0, z)
+## `near` = roughly how high the ground is (from the plan), so lamp arms, signs and roofs above the road are never taken for it.
+func ground(x: float, z: float, near := NAN) -> float:
+	var from := Vector3(x, 160.0 if is_nan(near) else near + 0.9, z)
 	var to := Vector3(x, -40.0, z)
 	var ex: Array = []
 	var first := NAN
@@ -96,6 +104,20 @@ func ground(x: float, z: float) -> float:
 			return y
 		ex.append(h.rid)
 	return 0.0 if is_nan(first) else first
+
+
+## the planned road height nearest to p
+func _plan_h(p: Vector2) -> float:
+	var best := INF
+	var y := NAN
+	for nm in data.roads:
+		var r: Dictionary = data.roads[nm]
+		for i in r.pts.size():
+			var d := p.distance_squared_to(Vector2(float(r.pts[i][0]), float(r.pts[i][1])))
+			if d < best:
+				best = d
+				y = float(r.h[i])
+	return y
 
 
 func _road(nm: String, r: Dictionary) -> void:
@@ -121,7 +143,7 @@ func _road(nm: String, r: Dictionary) -> void:
 		var y := -INF
 		for o in [-halfW, -halfW * 0.5, 0.0, halfW * 0.5, halfW]:
 			var s: Vector2 = P[i] + side * o
-			y = maxf(y, ground(s.x, s.y))
+			y = maxf(y, ground(s.x, s.y, float(r.h[i]) if r.has("h") else NAN))
 		raw_h[i] = y + LIFT
 	var H := raw_h.duplicate()
 	for pass_i in 3:
@@ -165,9 +187,16 @@ func _road(nm: String, r: Dictionary) -> void:
 			if d < J_BLEND:
 				var k := smoothstep(J_BLEND, J_R * 0.8, d)
 				H[i] = lerpf(H[i], maxf(j.y, raw_h[i]), k)
-				paint[i] = minf(paint[i], smoothstep(J_R - 0.2, J_R + 1.2, d))
-			if d < J_R - 1.0:
+				paint[i] = minf(paint[i], smoothstep(j.r - 0.2, j.r + 1.6, d))
+			if d < j.r:
 				hide[i] = 1
+	# the arms: the first visible sample on each side of a junction; the corner is built onto exactly that edge
+	for j in junctions:
+		for i in range(0, n - 1):
+			if hide[i] != hide[i + 1] and ((P[i] as Vector2).distance_to(j.p) < j.r) != ((P[i + 1] as Vector2).distance_to(j.p) < j.r):
+				var o: int = i if hide[i] == 0 else i + 1
+				var out: Vector2 = T[o] if o == i + 1 else -T[o]
+				j.arms.append({"p": P[o], "out": out, "y": o, "road": nm})
 	# bridges: wherever the road really crosses water (the stream moved since the web placed its bridges, so the old
 	# baked bridges stood on the grass next to it; world_import.gd drops them). The deck arcs over the water.
 	var wet := PackedByteArray()
@@ -202,6 +231,10 @@ func _road(nm: String, r: Dictionary) -> void:
 			for q in deck_y.size():
 				H[i0 + q] = deck_y[q]                   # cars drive over the deck
 		wi = k + 1
+	for j in junctions:
+		for arm in j.arms:
+			if arm.road == nm and arm.y is int:
+				arm.y = H[arm.y]
 	paths[nm] = {"P": P, "H": H, "loop": loop}
 	for i in n:
 		var cell := Vector2i(floori(P[i].x / 4.0), floori(P[i].y / 4.0))
@@ -219,7 +252,7 @@ func _road(nm: String, r: Dictionary) -> void:
 	for i in segs:
 		var i2 := (i + 1) % n
 		var len := (P[i2] as Vector2).distance_to(P[i])
-		if hide[i] != 0 and hide[i2] != 0:
+		if hide[i] != 0 or hide[i2] != 0:
 			dist += len
 			continue
 		if hide[i] == 2 or hide[i2] == 2:
@@ -367,27 +400,78 @@ func _box(st: SurfaceTool, c: Vector3, size: Vector3, yaw: float, pitch := 0.0) 
 		_tri(st, [corners[q[0]], corners[q[2]], corners[q[3]]], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], [black, black, black])
 
 
-func _plaza(j: Dictionary) -> void:
+## A junction: one flat piece whose outline runs along the end of every arm and rounds the corner to the next arm.
+func _corner(j: Dictionary) -> void:
+	var arms: Array = j.arms
+	if arms.is_empty():
+		return
+	arms.sort_custom(func(a, b): return (a.p - j.p).angle() < (b.p - j.p).angle())
+	var ring: Array = []                                      # outline, going round by rising angle
+	for i in arms.size():
+		var a: Dictionary = arms[i]
+		var b: Dictionary = arms[(i + 1) % arms.size()]
+		var sa := Vector2(-a.out.y, a.out.x)                   # towards rising angle
+		var sb := Vector2(-b.out.y, b.out.x)
+		var p0: Vector2 = a.p - sa * halfW
+		var p1: Vector2 = a.p + sa * halfW
+		var q0: Vector2 = b.p - sb * halfW
+		ring.append(Vector3(p0.x, a.y, p0.y))
+		ring.append(Vector3(p1.x, a.y, p1.y))
+		if arms.size() == 1:
+			for k in range(1, 8):                               # a road that simply ends: a round end
+				var e: Vector2 = (j.p as Vector2) + (p1 - j.p).normalized().rotated((TAU - absf((p0 - j.p).angle_to(p1 - j.p))) * k / 8.0) * halfW * 1.4
+				ring.append(Vector3(e.x, j.y, e.y))
+			continue
+		# the corner: from p1 to q0, pulled towards where the two kerb lines meet
+		var cross: float = a.out.cross(b.out)
+		var ctrl := (p1 + q0) * 0.5
+		if absf(cross) > 0.2:
+			var t: float = (q0 - p1).cross(b.out) / (-(a.out as Vector2)).cross(b.out)
+			if t > 0.0 and t < 14.0:
+				ctrl = p1 - a.out * t
+		for k in range(1, 8):
+			var u := k / 8.0
+			var e := p1.lerp(ctrl, u).lerp(ctrl.lerp(q0, u), u)
+			ring.append(Vector3(e.x, lerpf(a.y, b.y, u), e.y))
+	_fan(j, ring, "junction")
+
+
+## A turning circle with a planted island in the middle.
+func _circle(j: Dictionary) -> void:
+	var ring: Array = []
+	for i in 40:
+		var p: Vector2 = (j.p as Vector2) + Vector2(j.r, 0).rotated(TAU * i / 40.0)
+		ring.append(Vector3(p.x, j.y, p.y))
+	_fan(j, ring, "circle")
+	for arm in j.arms:                                       # the last metre between the road's end and the circle
+		var s := Vector2(-arm.out.y, arm.out.x) * halfW
+		var quad: Array = []
+		for v in [arm.p - s, arm.p + s, arm.p + s - arm.out * 2.4, arm.p - s - arm.out * 2.4]:
+			quad.append(Vector3(v.x, arm.y if quad.size() < 2 else j.y, v.y))
+		_fan({"p": arm.p - arm.out * 1.2, "y": (float(arm.y) + float(j.y)) * 0.5 - 0.008}, quad, "junction")
+
+
+func _fan(j: Dictionary, ring: Array, nm: String) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)                                  # flat: no dark smears from the kerb onto the tarmac
 	var col := SurfaceTool.new()
 	col.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var c := Vector3(j.p.x, j.y + 0.004, j.p.y)
-	var N := 36
+	var c := Vector3(j.p.x, j.y, j.p.y)
 	var none := Color(0, 0, 0)
 	var dk := Color(0, 1, 0)
-	for i in N:
-		var a0 := TAU * i / N
-		var a1 := TAU * (i + 1) / N
-		var p0 := c + Vector3(cos(a0), 0, sin(a0)) * J_R
-		var p1 := c + Vector3(cos(a1), 0, sin(a1)) * J_R
-		_tri(st, [c, p0, p1], [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)], [none, none, none])
-		for v in [c, p1, p0]:
-			col.add_vertex(v)
+	for i in ring.size():
+		var p0: Vector3 = ring[i]
+		var p1: Vector3 = ring[(i + 1) % ring.size()]
+		if p0.distance_to(p1) < 0.01:
+			continue
+		_tri(st, [c, p0, p1], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], [none, none, none])
+		for v in [c, p0, p1]:                                  # facing UP. Until 2026-12-22 the round junctions faced down, so
+			col.add_vertex(v)                                  # you sank through them and got wedged between road and ground
 		var d := Vector3.DOWN * SKIRT
-		_tri(st, [p0, p0 + d, p1 + d], [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)], [dk, dk, dk])
-		_tri(st, [p0, p1 + d, p1], [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)], [dk, dk, dk])
-	_add(st, col, "junction")
+		_tri(st, [p0, p0 + d, p1 + d], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], [dk, dk, dk])
+		_tri(st, [p0, p1 + d, p1], [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], [dk, dk, dk])
+	_add(st, col, nm)
 
 
 func _add(st: SurfaceTool, col: SurfaceTool, nm: String) -> void:
@@ -403,6 +487,7 @@ func _add(st: SurfaceTool, col: SurfaceTool, nm: String) -> void:
 	var cm := col.commit()
 	var shape := cm.create_trimesh_shape() if cm else null
 	if shape:
+		shape.backface_collision = true
 		var body := StaticBody3D.new()
 		body.name = "col"
 		body.collision_layer = 1
