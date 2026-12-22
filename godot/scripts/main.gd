@@ -50,6 +50,7 @@ var homes: Node3D        # N1 2026-12-20: the town house doors work (scripts/wor
 var vitals: Node         # N3 2026-12-20: health + hunger, shark bites, black out + respawn (scripts/game/vitals.gd)
 var voices: Node         # N4 2026-12-20: babble voices (scripts/sound/voices.gd)
 var social: Node         # N5 2026-12-20: residents date, kiss, play, buy coffee, argue, fight (scripts/life/social.gd)
+var fin: Node3D          # 2026-12-22: FIN TOWER inside (scripts/world/fin_tower.gd)
 var shelter: Node        # 2026-12-22: people run for cover when it pours (scripts/life/shelter.gd)
 var traffic: Node3D      # N6 2026-12-20: moving cars (scripts/life/traffic.gd)
 var story: Node3D        # N7 2026-12-20: The Broken Crown, chapter 1 (scripts/game/story.gd)
@@ -250,6 +251,9 @@ func _physics_process(_delta: float) -> void:
 			stadium = preload("res://scripts/world/stadium.gd").new()
 			add_child(stadium)
 			stadium.setup(self)
+			fin = preload("res://scripts/world/fin_tower.gd").new()
+			add_child(fin)
+			fin.setup(self, player)
 			traffic.open_places()              # the drivers need the houses, villas and the stadium to go to
 			shelter = preload("res://scripts/life/shelter.gd").new()
 			add_child(shelter)
@@ -282,7 +286,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2"):
+			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest"):
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -332,6 +336,12 @@ func _physics_process(_delta: float) -> void:
 				var tkl: Node = preload("res://tools/kopala_life_test.gd").new()
 				add_child(tkl)
 				tkl.run(self)
+			if _args.has("fintest"):           # 2026-12-22 FIN TOWER inside (tools/fin_test.gd)
+				var tfn: Node = preload("res://tools/fin_test.gd").new()
+				add_child(tfn)
+				tfn.run(self)
+			if _args.has("finlevel"):          # screenshots: --finlevel=1 (labs) or 2 (sky lounge), with --eye/--at
+				fin.go.call_deferred(int(_args.finlevel))
 			if _args.has("roadstest"):         # 2026-12-22 the master plan's roads (tools/roads_test.gd)
 				var trd: Node = preload("res://tools/roads_test.gd").new()
 				add_child(trd)
@@ -462,7 +472,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium]:
+		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o

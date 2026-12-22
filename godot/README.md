@@ -445,6 +445,7 @@ daily cap, the Receptionist's quest end to end with the real staff, favours, coi
 passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headless --path godot -- --netbase=http://127.0.0.1:9199 --g5test`
 (35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
 **White villa:** `--villatest` (15 checks: walks the drive, door, both stairs, roof, balcony, pool).
+**Map, traffic, rain, tower (add `--fixed-fps 60`):** `--roadstest`, `--lifetest2`, `--fintest`.
 `--g4demo=talk|shop|prompt|bag|quests|atlas|counter` sets up a screen for a screenshot; `--shotframes=N` takes it sooner.
 **G6:** `--g6test` (32 checks). **G11:** `--g7atmos` (85 checks: sky, moon, weather, rain, wind, water, deep water, rescue, footsteps, settings, and the play-test 1 fixes).
 **Play-test 1 probes:** `--oceanprobe`, `--villaprobe`, `--poolprobe`.

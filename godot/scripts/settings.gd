@@ -210,7 +210,7 @@ func set_sound(k: String, v) -> void:
 
 ## test and bench runs (--g4test, --bench, --quality=... and friends) never write the player's settings file
 var keep := false
-const NO_SAVE_ARGS := ["--villatest", "--stadiumtest", "--roadstest", "--lifetest2", "--n8test", "--g4test", "--g5test", "--g6test", "--g7test", "--g7atmos", "--bench", "--tour", "--waterprobe", "--quality", "--g6demo", "--shot", "--oceanprobe", "--g8play", "--villaprobe", "--poolprobe", "--seatest", "--seademo", "--isletest", "--isledemo"]
+const NO_SAVE_ARGS := ["--villatest", "--stadiumtest", "--roadstest", "--lifetest2", "--fintest", "--n8test", "--g4test", "--g5test", "--g6test", "--g7test", "--g7atmos", "--bench", "--tour", "--waterprobe", "--quality", "--g6demo", "--shot", "--oceanprobe", "--g8play", "--villaprobe", "--poolprobe", "--seatest", "--seademo", "--isletest", "--isledemo"]
 
 
 func save() -> void:

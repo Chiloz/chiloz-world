@@ -1,5 +1,29 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-22 (night shift): THE MASTER PLAN, TRAFFIC WITH A PURPOSE, RAIN SHELTER, CHILOZ TOWER INSIDE
+Josaphat's list of 02:36. Picture: `godot/docs/villas/night_shift_2026-12-22.jpg`. **Not published as an app patch yet** (his OK pending).
+- **One plan for the whole map**: `tools/godot/makeplan.py` -> `godot/data/plan.json` + `godot/data/ground.bin` (Godot only; the web map is
+  unchanged). To move a road, plot or house edit makeplan.py, run it, then `tools/godot/freshworld.sh`, `godot --headless --path godot --import`,
+  `--roadstest`, and re-bake the minimap (tools/mapshot.gd takes ~20 min on a software renderer).
+  Roads: no ring round the stadium, no closed park ring, no villa ring; Stadium Avenue, West End, Riverside Crescent, Heights drive.
+  32 mini houses moved (ids/numbers/owners unchanged): 22 to West End behind Mini Town (incl. the 8 by the Villa), 10 to Riverside Crescent,
+  15 m apart. Kopala Heights: 6 plots on two hills beside the main Villa. The ground is levelled under every road and plot at import.
+- **Stale world in releases (root cause of the swings on the pitch in 0.10.9)**: Godot does not re-import a .glb when the import SCRIPT
+  changes, and the release machine caches imports. `freshworld.sh` stamps the chunks; `release.sh` refuses to build with old stamps.
+- **"Stuck in a loop on round roads"**: the round junction pieces had their collision upside down since N1. Now real rounded corners.
+- **Stadium** `scripts/world/forecourt.gd`: gateway, palm walk, 16 bays the traffic uses; ground raised to the gates. Kick went backwards
+  (sign), fixed. "Cast a line" on dry land (box round the stream), fixed: it looks for real water.
+- **Traffic** `scripts/life/traffic.gd` rewritten: named drivers with homes; A* over roads + town streets, kerb parking, walk to the door,
+  stay, next place by time of day (work, shops, fun, match, home). People step out of the road.
+- **Rain** `scripts/life/shelter.gd`: umbrellas in light rain; above 0.6 everyone runs under a real roof or indoors, back out after.
+- **Chiloz Tower (FIN TOWER)** `scripts/world/fin_tower.gd` (+ `fishtank.gd`): real doors, lobby, 2 mezzanines, lift to JOKACHI Labs (12) and
+  Sky Lounge (20). JOKACHI TOWER's own floors are still unfurnished.
+- Tests: new `--roadstest` 4/4, `--lifetest2` 10/10 (12 min of 24 cars), `--fintest` 16/16; g4 36, g5 42, g6 32, n1 17, n3 15, n5 20, n6 15,
+  n7 36, n8 15, stadium 17, villa 15, sea 44, isle 42, all green. Run the new ones with `--fixed-fps 60`. isletest is flaky if another
+  Godot runs at the same time.
+- Next: Mansion 01 and the other kit villas in place of the 5 box villas on the Heights; Mini Town's inner blocks (houses 22 m apart) could be
+  tightened the same way (add them to MOVES).
+
 ## 2026-12-22 (late night): THE VILLA KIT + THE WHITE VILLA (Josaphat's 5 villa pictures: "one shared kit, then the villas one by one")
 - **Kit**: `godot/world/villakit/villa_kit.glb` (58 parts, 12 materials, 8.9k tris; list in PARTS.md there), made by
   `tools/villakit/build_villa_kit.py` (written by free Sonnet from a brief + the pictures). Cloud Claude fixed the stair beam, the

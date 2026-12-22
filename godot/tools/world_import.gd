@@ -234,6 +234,8 @@ func _near_stadium(box: AABB) -> bool:
 
 ## The master plan applied to one surface. Returns [[mesh, new cell or "", transform], ...] (empty = all of it went).
 func _planned(mesh: Mesh, s: int, xf: Transform3D, nm: String, chunk: String, _small: bool) -> Array:
+	if chunk == "city":
+		return _fin_front(mesh, s, xf)
 	if chunk != "town" and chunk != "terrain" and chunk != "park":
 		return [[_one(mesh, s), "", xf]]
 	if chunk == "town" and nm.contains("murram"):
@@ -306,6 +308,32 @@ func _planned(mesh: Mesh, s: int, xf: Transform3D, nm: String, chunk: String, _s
 	if stay.size() > 0:
 		out.append([_pick(a, v, nr, stay, true), "", Transform3D()])
 	return out
+
+
+## FIN TOWER's front (painted glass, painted door, the blind wall behind them) goes: scripts/world/fin_tower.gd builds a real one.
+## Its columns, bronze door frame, canopy and sign stay.
+func _fin_front(mesh: Mesh, s: int, xf: Transform3D) -> Array:
+	var box: AABB = xf * mesh.get_aabb()
+	if box.position.x > 48.1 or box.end.x < -8.1 or box.position.z > -109.9 or box.end.z < -110.3 or box.position.z < -112.0:
+		return [[_one(mesh, s), "", xf]]
+	var a := mesh.surface_get_arrays(s)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+	var keep := PackedInt32Array()
+	for t in range(0, idx.size() - 2, 3):
+		var q := AABB(xf * v[idx[t]], Vector3.ZERO).expand(xf * v[idx[t + 1]]).expand(xf * v[idx[t + 2]])
+		var sign: bool = q.position.y > 3.7 and q.position.x > 13.9 and q.end.x < 26.1
+		if q.position.x > 19.9 and q.end.x < 20.1 and q.position.z > -110.4 and q.end.y < 2.1:
+			continue                                             # the post in the middle of the doorway
+		if q.size.z < 0.02 and q.position.z > -110.2 and q.position.z < -109.98 and q.end.y < 6.1 and q.size.x > 1.0 and q.size.y > 0.4 and q.position.x > -8.1 and q.end.x < 48.1 and not sign:
+			continue
+		keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	if keep.is_empty():
+		return []
+	a[Mesh.ARRAY_INDEX] = keep
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return [[out, "", xf]]
 
 
 ## signs and posts of the web's own network stay where they are, unless that road is gone (then _planned drops them)

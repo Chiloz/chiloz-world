@@ -23,7 +23,7 @@ const PARTS := {"glass": Color("16222e"), "tyre": Color("0d0e10"), "trim": Color
 const Plan := preload("res://scripts/world/worldplan.gd")
 ## Where people go: [name, what the tag says, the door (x, z), when: work / shop / fun / patrol / match]
 const PLACES := [
-	["FIN TOWER", "to work at FIN TOWER", 20.0, -66.0, "work"], ["the city", "to the office", -66.0, -120.0, "work"],
+	["Chiloz Tower", "to work at Chiloz Tower", 20.0, -73.4, "work"], ["the city", "to the office", -66.0, -120.0, "work"],
 	["the city east side", "to work in the city", 106.0, -150.0, "work"], ["JOKACHI Tower", "to JOKACHI Tower", 20.0, -222.0, "work"],
 	["Riverdale Mall", "shopping at Riverdale Mall", -51.0, 45.0, "shop"], ["the mall market", "to the mall", -51.0, 96.0, "shop"],
 	["The Daily Cup", "for coffee at The Daily Cup", 187.0, 3.0, "shop"], ["JOKACHI Grand", "to work at the hotel", 184.0, -56.0, "work"],
