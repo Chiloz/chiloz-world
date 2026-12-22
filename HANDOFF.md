@@ -20,7 +20,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 - Cost in a Mini Town view (High): +14% draw calls, +5% triangles. Real fps was not measured (no GPU here).
 - Tests, all green: g4 36, g5 42, g6 32, n1 17, n3 15, n5 20, n6 15, n7 36, n8 15, stadium 17, fin 16, sea 44, isle 42, lifetest2 10, roads 4, villa 52, tower 31,
   yards 4. `--roadstest` now walks round the roundabout islands and allows 1 in 120 points (was 1 in 200) over 30 cm: the mall car park's edge.
-- **Not published yet**: needs Josaphat's OK (0.12.0 is live without it).
+- **Published as app patch 0.13.0** (2026-12-22, 102.6 MB, feed live) on Josaphat's word: "when done just upload".
 
 ## 2026-12-22 (afternoon): FIVE NEW VILLAS, JOKACHI TOWER FURNISHED, GARDENS FOR THE MINI HOUSES
 Josaphat: "The five villas we need more designs ... JOKACHI fill it up ... fix the mini houses, we have assets we can use on them."
