@@ -24,6 +24,8 @@ var center := Vector2(-298, 322)
 var villas: Array = []           # {name, at: Vector3, yaw, door, step, pool}
 var _night_mats: Array = []
 var _glass: StandardMaterial3D
+var white: Node3D                # the first villa built from the villa kit (scripts/world/villa_white.gd, 2026-12-22)
+const WHITE := 3                 # its plot: No. 4, Villa Tiyende
 
 
 func setup(m: Node) -> void:
@@ -43,7 +45,10 @@ func setup(m: Node) -> void:
 		var a := deg_to_rad(angles[i])
 		var p := center + Vector2(cos(a), sin(a)) * 50.0
 		var face := (center - p).normalized()                 # the front looks at the loop road
-		_villa(i, Vector3(p.x, _ground(p), p.y), face)
+		if i == WHITE:
+			_kit_villa(i, Vector3(p.x, _ground(p), p.y), face)
+		else:
+			_villa(i, Vector3(p.x, _ground(p), p.y), face)
 	if main.spots is Dictionary:
 		var s := center + Vector2(0, 0)
 		main.spots["heights"] = {"x": s.x + 18.0, "y": 0.0, "z": s.y - 18.0, "yaw": 0.8}
@@ -250,6 +255,36 @@ func _villa(i: int, at: Vector3, face: Vector2) -> void:
 			"box": {"x": door.x, "z": door.z, "hw": 6.5, "hd": 4.6, "fy": door.y, "doorX": 0.0, "seed": 500 + i}})
 
 
+## A villa from the kit: no pocket room, you walk in through the sliding doors.
+func _kit_villa(i: int, at: Vector3, face: Vector2) -> void:
+	white = preload("res://scripts/world/villa_white.gd").new()
+	add_child(white)
+	white.global_position = at + Vector3(0, white.B, 0)
+	white.rotation.y = atan2(face.x, face.y) + PI              # the kit's front is -Z
+	white.setup(main, _pool_material())
+	# the drive up from the road, on the right of the pool
+	var ramp := _box(white, _mat(Color("6d6a67"), 0.95), Vector3(11.5, -white.B * 0.5 - 0.17, -15.0 - 3.4), Vector3(5.0, 0.4, 7.2))
+	ramp.rotation.x = -atan2(white.B, 6.8)
+	if main.traffic and main.traffic.get("_models") and main.traffic._models.has(CARS[i]):
+		var car: Node3D = main.traffic._make_car(CARS[i], Color("15161a"))
+		white.add_child(car)
+		car.position = Vector3(11.5, 0.0, 3.5)
+	for t in [["%s\nKOPALA HEIGHTS · No. %d" % [NAMES[i], i + 1], 44, Color(0.95, 0.85, 0.6), Vector3(8.6, 2.85, -14.75)],
+			["FOR SALE\nK %s" % _money(PRICES[i]), 40, Color(1.0, 0.45, 0.35), Vector3(14.3, 2.85, -14.75)]]:
+		var l := Label3D.new()
+		l.text = t[0]
+		l.font_size = t[1]
+		l.pixel_size = 0.006
+		l.outline_size = 8
+		l.modulate = t[2]
+		l.position = t[3]
+		l.rotation.y = PI
+		l.visibility_range_end = 40.0
+		white.add_child(l)
+	villas.append({"name": NAMES[i], "at": at, "door": white.to_global(Vector3(0, 0, -2)), "step": white.to_global(Vector3(0, 0.05, -4.8)),
+		"pool": white.pool.global_position, "kit": true})
+
+
 func _pool_material() -> Material:
 	for w in get_tree().get_nodes_in_group("water_body"):
 		var mi := w as MeshInstance3D
@@ -271,7 +306,9 @@ func _money(n: int) -> String:
 	return out
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	var night: float = float(main.get("night")) if main.get("night") != null else 0.0
 	for m in _night_mats:
 		(m as StandardMaterial3D).emission_energy_multiplier = 0.15 + night * 2.6
+	if white and main.player:
+		white.update(dt, night, main.player.global_position)

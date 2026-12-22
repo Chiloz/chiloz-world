@@ -49,6 +49,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [x] House interiors with the web furniture pack (2026-12-20; more rooms/buildings next)
 - [x] N8 Kopala Heights: 6 modern villas with pools, working doors, a road + loop (2026-12-20)
 - [x] Kopala Stadium replaces the football pitch (Sonnet + cloud Claude, 2026-12-22, `--stadiumtest`)
+- [x] Villa kit (58 parts) + the white villa on Kopala Heights No. 4 (Sonnet + cloud Claude, 2026-12-22, `--villatest`)
 - [ ] Villas that deserve the name: downloaded villa models + Airie references (in progress)
 - [x] Story chapters 3 (sky isle) + 4 (inside the Crystal Throat, a real cave to walk) (2026-12-20). Chapter 5 = the
       mall vault (comes with the new mall, D2); then the finale (Josaphat writes the message to Corin).

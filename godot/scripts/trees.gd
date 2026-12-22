@@ -5,6 +5,7 @@ extends Node3D
 
 const MODELS := preload("res://world/trees_v1.glb")
 const STADIUM := preload("res://scripts/world/stadium.gd")
+const VILLA := preload("res://scripts/world/villa_white.gd")
 const CELL := 80.0     # small cells so far groves switch to simpler models and switch off sooner
 
 ## web species -> model in trees_v1.glb, and its height in metres (manifest.json uses the same numbers)
@@ -40,6 +41,8 @@ func _ready() -> void:
 	for t in list:
 		if STADIUM.covers(float(t.x), float(t.z)):
 			continue                       # 2026-12-22: Kopala Stadium stands where the trees round the old pitch were
+		if VILLA.covers(float(t.x), float(t.z)):
+			continue                       # 2026-12-22: the white kit villa's plot and drive
 		var sp: Array = SPECIES.get(t.id, ["CommonTree_1", 0.0])
 		var model: String = sp[0]
 		if not meshes.has(model):

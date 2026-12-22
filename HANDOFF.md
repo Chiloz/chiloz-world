@@ -1,5 +1,22 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-22 (late night): THE VILLA KIT + THE WHITE VILLA (Josaphat's 5 villa pictures: "one shared kit, then the villas one by one")
+- **Kit**: `godot/world/villakit/villa_kit.glb` (58 parts, 12 materials, 8.9k tris; list in PARTS.md there), made by
+  `tools/villakit/build_villa_kit.py` (written by free Sonnet from a brief + the pictures). Cloud Claude fixed the stair beam, the
+  stair ramps (feet sank up to 20 cm), pool depth (1.38 m of water, swimmable), colours, vertex sharing. `check_kit.py` = flicker/normals.
+  Own kit instead of a downloaded one: Josaphat's choice, so all five villas match his pictures.
+- **Assembler**: `scripts/world/villakit.gd`: `put(part, at, yaw)`, `box(material, a, b)`, `build(parent)`. Bakes everything into one
+  mesh per material + one collision body (the white villa: 300+ parts -> 24 meshes). Furniture is hidden beyond 70 m. Front = -Z.
+- **White villa** (`scripts/world/villa_white.gd`, picture "Modern Villa with Infinity Pool Retreat"): replaces the old box villa on
+  Kopala Heights No. 4 (Villa Tiyende). No pocket room: sliding doors open by themselves, stairs to the bedrooms and the roof terrace
+  (fire, pergola), swimmable infinity pool with a spill (`shaders/villa_spill.gdshader`), carport. Settings -> Atmosphere: "Villa lamps
+  at night" (low: off). Trees on its plot are skipped (`covers()`).
+- Tests: `--villatest` 15/15 (walks the whole house), n8 15/15, g4 35/35, g5 42/42, g6 32/32, n1 17/17, n6 9/9, n7 36/36,
+  stadium 16/16; audit: nothing at the villa. Pictures: `godot/docs/villas/white_villa.jpg` (software renderer, so real PCs look better).
+- **Not published** as an app patch yet. The old 0.10.9 (stadium) patch is not out either: one patch can carry both.
+- Next, same kit, one file each like villa_white.gd: Mansion 01 (aquarium wall, double-height lounge, garage; planned for the main
+  Villa), courtyard villa, two sloped-roof lodges (roof_slope_2x4m, roof_gable_glass_4m, firepit_sunken_4x4m are ready).
+
 ## 2026-12-22 (night): KOPALA STADIUM replaces the football pitch (Josaphat: "a well built stadium, not that small pitch")
 - Built by Sonnet (free claude.ai chat, from a brief + 4 reference files + Airie's pictures), wired in, fixed and tested
   by cloud Claude. `scripts/world/stadium.gd` (`main.stadium`): FIFA 105 x 68 pitch, 4 stands (11,956 MultiMesh seats,
