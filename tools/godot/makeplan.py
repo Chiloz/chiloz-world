@@ -140,6 +140,7 @@ def overlap(A, B, gap=0.0):
 def road_dist(x, z, names=None):
     q = np.array([x, z]); return min(np.linalg.norm(R[k]-q, axis=1).min() for k in (names or R))
 
+DRIVE = [1, 1, -1, 1, -1, -1]
 LOTS = []                                    # Kopala Heights: 30 x 30 m plots, fronts on the drive
 VILLA_PLOT = rect(187, 337.5, 0, 28, 19.5)
 hp = R["heights"]
@@ -223,9 +224,10 @@ def rect_d(cx, cz, yaw, hx, hz):
     return np.hypot(np.maximum(a, 0), np.maximum(b, 0))
 pads = []
 for l in LOTS:
-    # the plot sits at the height of the road where its drive comes out (the kit villa's drive is on the right of its pool)
+    # the plot sits at the height of the road where its drive comes out (DRIVE: on which side of its pool, +1 or -1;
+    # keep in step with MIRROR in scripts/world/villas.gd)
     f, r = np.array([math.sin(l["yaw"]), math.cos(l["yaw"])]), np.array([math.cos(l["yaw"]), -math.sin(l["yaw"])])
-    dr = np.array([l["x"], l["z"]])+f*22-r*(11.5 if LOTS.index(l) == 3 else 0)
+    dr = np.array([l["x"], l["z"]])+f*22-r*11.5*DRIVE[LOTS.index(l)]
     l["y"] = float(prof["heights"][at(dr, R["heights"])]); pads.append((rect_d(l["x"], l["z"], l["yaw"], 15.5, 15.5), l["y"], 9.0))
 for m in MOVES:
     st = min(R, key=lambda k: np.linalg.norm(R[k]-np.array([m["x"], m["z"]]), axis=1).min())

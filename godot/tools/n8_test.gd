@@ -1,5 +1,5 @@
 extends Node
-## N8 test (2026-12-20): Kopala Heights: six villas with working doors (luxury rooms) and real pools, a road + loop.
+## N8 test (2026-12-20): Kopala Heights: six walk-in villas with sliding doors and real pools, a road + loop.
 ##   godot --headless --path godot -- --n8test --noupdate
 var main: Node
 var passed := 0
@@ -32,21 +32,12 @@ func run(m: Node) -> void:
 	await frames(5)
 	ok(P.global_position.distance_to(Vector3(V.center.x, P.global_position.y, V.center.y)) < 75.0, "travel lands in the district")
 	var v: Dictionary = V.villas[2]
+	# 2026-12-22: no pocket rooms any more, the sliding door opens and you walk in (the full walks are in villa_test.gd)
 	P.teleport(v.step, 0.0)
-	await frames(4)
-	P.global_position = v.door + (v.step - v.door).normalized() * 1.0
-	var o: Dictionary = main.homes.best(P.global_position)
-	ok(not o.is_empty() and String(o.name) == String(v.name), "at the front door: %s" % o.get("name", "-"))
-	if not o.is_empty():
-		var hh = null
-		for h in main.homes.homes:
-			if h.get("label", "") == v.name:
-				hh = h
-		main.homes._go_in(hh)
-		await frames(6)
-		ok(P.global_position.y > 590.0 and main.homes.room.get_child_count() > 30, "inside: a big furnished room (%d pieces)" % main.homes.room.get_child_count())
-		main.homes.inside = null
-		main.homes._free_room()
+	await frames(80)
+	var H: Node3D = V.houses[2]
+	ok(H.doors.any(func(d): return d.k > 0.9), "at the front door of %s: it slides open" % v.name)
+	ok(H.kit.count > 150, "inside: a big furnished house (%d parts)" % H.kit.count)
 	# the pool
 	P.global_position = v.pool + Vector3(0, 0.3, 0)
 	P.velocity = Vector3.ZERO

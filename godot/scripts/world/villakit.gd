@@ -17,6 +17,7 @@ static var _parts := {}          # name -> {mesh, faces: PackedVector3Array, emp
 var led: StandardMaterial3D      # the LED strips of this building (villas.gd dims them by day)
 var lights: Array = []           # [part name, Transform3D] of every LIGHT_ marker
 var count := 0
+var mirror := false              # build the whole thing the other way round (x -> -x)
 var _st := {"shell": {}, "inside": {}}
 var _mats := {}
 var _faces := PackedVector3Array()
@@ -96,6 +97,31 @@ func box(mat: String, a: Vector3, b: Vector3, solid := true) -> void:
 		_faces.append_array(x * bm.get_faces())
 
 
+## A box standing on `at` (its bottom middle), turned by yaw. Any material name; build() gets the ones that are not in the kit.
+func block(mat: String, at: Vector3, size: Vector3, yaw := 0.0, inside := false, solid := true) -> void:
+	var bm := BoxMesh.new()
+	bm.size = size
+	shape(mat, bm, Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at + Vector3(0, size.y * 0.5, 0)), inside, solid)
+
+
+## Any simple mesh (cylinder, sphere, box).
+func shape(mat: String, m: PrimitiveMesh, x: Transform3D, inside := false, solid := false) -> void:
+	var group: Dictionary = _st["inside" if inside else "shell"]
+	var arr := m.get_mesh_arrays()
+	var col := PackedColorArray()
+	col.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	col.fill(Color.WHITE)
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TANGENT] = null
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if not group.has(mat):
+		group[mat] = SurfaceTool.new()
+	(group[mat] as SurfaceTool).append_from(am, 0, x)
+	if solid:
+		_faces.append_array(x * m.get_faces())
+
+
 ## extra: materials that are not in the kit, by name (e.g. {"lawn": ...})
 func build(parent: Node3D, extra := {}, inside_range := 70.0) -> void:
 	for p in parts().values():                                 # box() may use a material no placed part brought along
@@ -106,6 +132,14 @@ func build(parent: Node3D, extra := {}, inside_range := 70.0) -> void:
 	led = (_mats["led_warm"] as StandardMaterial3D).duplicate()
 	_mats["led_warm"] = led
 	_mats.merge(extra, true)
+	var holder := parent
+	if mirror:
+		holder = Node3D.new()
+		holder.name = "Mirrored"
+		holder.scale = Vector3(-1, 1, 1)
+		parent.add_child(holder)
+		for i in _faces.size():
+			_faces[i].x = -_faces[i].x
 	for g in _st:
 		for key in _st[g]:
 			var mi := MeshInstance3D.new()
@@ -116,7 +150,7 @@ func build(parent: Node3D, extra := {}, inside_range := 70.0) -> void:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if g == "inside":                                   # furniture: only drawn when you are near
 				mi.visibility_range_end = inside_range
-			parent.add_child(mi)
+			holder.add_child(mi)
 	var body := StaticBody3D.new()
 	body.name = "Solid"
 	body.collision_layer = 1

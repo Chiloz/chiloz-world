@@ -40,6 +40,34 @@ func walk(to: Vector3, secs := 12.0) -> bool:
 	return hit and absf(l.y - to.y) < 0.35
 
 
+## The other five: each design brings its own walk (villa_base.gd `tour`). And you can swim in every pool.
+func tours() -> void:
+	for i in main.villas.houses.size():
+		W = main.villas.houses[i]
+		if W.tour.is_empty():
+			continue
+		var nm := "%s (%s)" % [main.villas.villas[i].name, W.name]
+		var meshes: int = W.find_children("*", "MeshInstance3D", true, false).size()
+		print("[villatest] --- %s: %d parts, %d meshes, %d lamps" % [nm, W.kit.count, meshes, W.lamps.size()])
+		P.teleport(W.to_global(W.P(Vector3(11.5, -1.4, -24.0))), 0.0)
+		await frames(40)
+		for leg in W.tour:
+			var good := true
+			for p in leg[1]:
+				good = good and await walk(W.P(p), 14.0)
+			ok(good, nm + ": " + String(leg[0]))
+			if not good:                                       # carry on from where the leg should have ended
+				P.teleport(W.to_global(W.P(leg[1][-1]) + Vector3(0, 0.1, 0)), 0.0, true)
+				await frames(6)
+		P.global_position = W.pool.global_position + Vector3(0, 0.3, 0)
+		P.velocity = Vector3.ZERO
+		for k in 60:
+			await frames(2)
+			if P.swimming:
+				break
+		ok(P.swimming, nm + ": you swim in the pool")
+
+
 func run(m: Node) -> void:
 	main = m
 	P = m.player
@@ -87,5 +115,6 @@ func run(m: Node) -> void:
 	Input.action_release("move_forward")
 	await frames(20)
 	ok(W.to_local(P.global_position).y > -0.1 and not P.swimming, "and climb out up the steps")
+	await tours()
 	print("[villatest] %d passed, %d failed" % [passed, failed])
 	get_tree().quit(0 if failed == 0 else 1)
