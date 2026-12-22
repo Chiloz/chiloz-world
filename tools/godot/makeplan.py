@@ -121,7 +121,8 @@ R["riverside"] = smooth_line([near("east", 104, 44), (121, 45), (134, 50), (140,
 # Kopala Heights: a curving drive between Josaphat's villa and the hills, ending in a turning circle above the beach
 R["heights"] = smooth_line([near("villa", 128, 300), (127, 316), (131, 336), (146, 356), (166, 371), (180, 390), (183, 414), (172, 438), (150, 454)])
 
-J = [(-72, -60), (112, -60), (-72, -228), (112, -228), (158, -40), (104, 5.5), PNW, PNE, PSE, PW]
+ROUNDS = [(-72, -60), (112, -60)]              # roundabouts at the city's southern corners (roadnet.gd, traffic.gd)
+J = [(-72, -228), (112, -228), (158, -40), (104, 5.5), PNW, PNE, PSE, PW]
 J += [near("stadium", -170, -28), near("westend", -367, 110), near("east", 104, 44), near("east", 97, 146), near("villa", 128, 300)]
 CIRCLES = [tuple(R["heights"][-1])]          # turning circles at the end of a drive
 
@@ -196,7 +197,7 @@ def profile(P):
     s = np.convolve(e, k, "valid"); d = np.minimum(np.arange(n), np.arange(n)[::-1])*2.0
     return h+(s-h)*ss(0, 14, d)                       # the ends stay where they are (they meet something)
 for k in R: prof[k] = profile(R[k])
-for j in J:                                           # everything meets at one height at a junction
+for j in J+ROUNDS:                                    # everything meets at one height at a junction
     v = [(k, int(np.argmin(np.linalg.norm(R[k]-np.array(j), axis=1)))) for k in R]
     v = [(k, i) for k, i in v if np.linalg.norm(R[k][i]-np.array(j)) < 5]
     y = np.mean([prof[k][i] for k, i in v])
@@ -205,10 +206,10 @@ for j in J:                                           # everything meets at one 
         w = 1-ss(9, 34, near_i); prof[k] = prof[k]*(1-w)+y*w          # flat for 9 m, then ease out
 
 A = np.c_[np.vstack([R[k] for k in R]), np.concatenate([prof[k] for k in R])]
-for j in J+CIRCLES:                                   # level ground under the whole junction
+for j in J+CIRCLES+ROUNDS:                                   # level ground under the whole junction
     y = min((np.linalg.norm(R[k][i]-np.array(j)), prof[k][i]) for k in R for i in range(len(R[k])))[1]
-    rr = 8.5 if j in CIRCLES else 6.0
-    A = np.vstack([A]+[[j[0]+r*math.cos(t), j[1]+r*math.sin(t), y] for r in (0, rr/2, rr) for t in np.linspace(0, 2*math.pi, 10)])
+    rr = 11.0 if j in ROUNDS else 8.5 if j in CIRCLES else 6.0
+    A = np.vstack([A]+[[j[0]+r*math.cos(t), j[1]+r*math.sin(t), y] for r in (0, rr/2, rr) for t in np.linspace(0, 2*math.pi, 20)])
 W = np.zeros((N, N)); acc_h = np.zeros((N, N)); near_d = np.full((N, N), 1e9)
 for x, z, h in A:
     i0, i1 = max(0, int((x-16-S0)/STEP)), min(N, int((x+16-S0)/STEP)+2); k0, k1 = max(0, int((z-16-S0)/STEP)), min(N, int((z+16-S0)/STEP)+2)
@@ -328,16 +329,53 @@ for k, gap in (("stadium", 26), ("town", 24), ("westend", 26), ("westmid", 28), 
 STREETS = {f"ave{i}": [[x, a], [x, 200]] for i, (x, a) in enumerate(((-120, 20), (-170, 20), (-220, 20), (-270, 65)))}
 STREETS.update({f"str{i}": [[a, z], [-120, z]] for i, (z, a) in enumerate(((20, -220), (65, -282), (110, -282), (155, -282), (200, -282)))})
 
+# ------------------------------------------------------------------------------------------------ jacarandas along the town roads
+# in the footpath, 1.3 m from the kerb (roadnet.gd PAVE); never before a gate, near a crossing, a lamp or a wall
+solid = set()
+for f in ("town", "city", "mall", "hotel", "villa", "park", "terrain"):
+    for nm, T in tris(f"{G}/world/world_{f}.glb"):
+        if nm in ("terrain", "town_tar", "town_tarPlain", "town_market") or "streetlights" in nm or "WATER" in nm: continue
+        c = np.vstack([T[:, 0], T[:, 1], T[:, 2], T.mean(1), (T[:, 0]+T[:, 1])/2, (T[:, 1]+T[:, 2])/2, (T[:, 0]+T[:, 2])/2])
+        c = c[c[:, 1] > base(c[:, 0], c[:, 2])+delta_at(c[:, 0], c[:, 2])+.9]
+        solid.update(map(tuple, np.unique((c[:, [0, 2]]/2).round().astype(int), axis=0)))
+def door_of(h):
+    m = next((m for m in MOVES if m["id"] == h["id"]), None); x, z = h["door"]["x"], h["door"]["z"]
+    if not m: return x, z
+    a = m["rot"]-m["orot"]; dx, dz = x-m["ox"], z-m["oz"]; return m["x"]+dx*math.cos(a)+dz*math.sin(a), m["z"]-dx*math.sin(a)+dz*math.cos(a)
+doors = [door_of(h) for h in json.load(open(f"{G}/data/homes.json"))["homes"]]+[(l["x"]+math.sin(l["yaw"])*21+math.cos(l["yaw"])*11.5*s, l["z"]+math.cos(l["yaw"])*21-math.sin(l["yaw"])*11.5*s) for l in LOTS for s in (1, -1)]
+cross = [(s[0][0], t[0][1]) for a, s in STREETS.items() if a[0] == "a" for b, t in STREETS.items() if b[0] == "s"]
+street_trees = []
+def tree_row(P, h, gap, off, names, first=7, both=True):
+    T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); s = 1; run = {1: 0.0, -1: gap/2}
+    for i in range(first, len(P)-first):
+        for side in ((1, -1) if both else (1,)):
+            run[side] += 2.0
+            if run[side] < gap: continue
+            q = P[i]+np.array([-T[i][1], T[i][0]])*side*off
+            if any(math.hypot(q[0]-a, q[1]-b) < 14 for a, b in J+CIRCLES+cross) or any(math.hypot(q[0]-a, q[1]-b) < 20 for a, b in ROUNDS): continue
+            if any(math.hypot(q[0]-a, q[1]-b) < 5.5 for a, b in doors) or abs(q[0]-FORE["x"]) < FORE["hx"]+2 and abs(q[1]-FORE["z"]) < FORE["hz"]+2: continue
+            if any(math.hypot(q[0]-l[0], q[1]-l[-1]) < 5 for l in [(l[0], l[2]) for l in old_l]+[(l[0], l[1]) for l in lamps]): continue
+            if road_dist(*q, [k for k in R if k not in names]) < 6: continue
+            if ss(5, 14, wet[int((q[1]-S0)/STEP), int((q[0]-S0)/STEP)]) < .8: continue
+            k = (q/2).round().astype(int)
+            if any((k[0]+a, k[1]+b) in solid for a in (-1, 0, 1) for b in (-1, 0, 1)): continue
+            street_trees.append([round(float(q[0]), 2), round(float(q[1]), 2), round(float(h[i])+.17, 3), round(.68+.16*((i*7+side) % 5)/5, 2)]); run[side] = 0.0
+for k, gap in (("stadium", 15), ("cityS", 16), ("cityE", 16), ("cityN", 18), ("cityW", 16), ("town", 13), ("mall", 20), ("hotel", 17), ("heights", 17), ("market", 18), ("westend", 22), ("riverside", 24)):
+    tree_row(R[k], prof[k]+.05, gap, 4.35, [k])
+for k, s in STREETS.items():
+    a, b = np.array(s[0], float), np.array(s[1], float); n = int(np.linalg.norm(b-a)/2); P = a+(b-a)*np.linspace(0, 1, n+1)[:, None]
+    tree_row(P, np.full(n+1, -.53), 17, 4.5, [], 5)
+
 r2 = lambda v: round(float(v), 3)
 plan = {"note": "Generated by tools/godot/makeplan.py. Do not edit by hand.", "halfW": HALF,
     "roads": {k: {"pts": [[r2(p[0]), r2(p[1])] for p in R[k]], "h": [r2(v) for v in prof[k]], "loop": False} for k in R},
-    "streets": STREETS, "junctions": [[r2(a), r2(b)] for a, b in J], "circles": [[r2(a), r2(b)] for a, b in CIRCLES],
+    "streets": STREETS, "junctions": [[r2(a), r2(b)] for a, b in J], "circles": [[r2(a), r2(b)] for a, b in CIRCLES], "rounds": ROUNDS, "street_trees": street_trees,
     "lots": [{"x": r2(l["x"]), "z": r2(l["z"]), "y": r2(l["y"]), "yaw": r2(l["yaw"])} for l in LOTS],
     "moves": [{k: (v if isinstance(v, str) else r2(v)) for k, v in m.items()} for m in MOVES],
     "forecourt": {k: r2(v) for k, v in FORE.items()}, "lanes": LANES, "drops": drops, "lamps": lamps, "lamp_drops": lamp_drops}
 json.dump(plan, open(f"{G}/data/plan.json", "w"), separators=(",", ":"))
 km = sum(len(R[k])*2 for k in R)/1000
-print(f"{len(R)} roads {km:.1f} km, {len(J)} junctions, {len(LOTS)} lots, {len(MOVES)} houses moved, {len(drops)} pieces dropped, {len(lamps)} new lamps, {len(lamp_drops)} old lamps dropped")
+print(f"{len(R)} roads {km:.1f} km, {len(J)} junctions, {len(LOTS)} lots, {len(MOVES)} houses moved, {len(drops)} pieces dropped, {len(street_trees)} street trees, {len(lamps)} new lamps, {len(lamp_drops)} old lamps dropped")
 print("ground moved: %.2f .. %.2f m, %d nodes" % (delta.min(), delta.max(), (delta != 0).sum()))
 for k in R:
     g = np.abs(np.diff(prof[k]))/2; print(f"  {k:10s} {len(R[k])*2:4d} m  steepest {g.max()*100:4.1f}%")

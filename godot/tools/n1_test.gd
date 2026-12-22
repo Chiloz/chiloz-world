@@ -55,7 +55,7 @@ func run(m: Node) -> void:
 			var z := float(pts[i][1])
 			var near_j := false
 			for j in R.junctions:
-				if (j.p as Vector2).distance_to(Vector2(x, z)) < 8.0:
+				if (j.p as Vector2).distance_to(Vector2(x, z)) < maxf(8.0, j.r):
 					near_j = true
 			if near_j or not is_nan(R.water_at(x, z)):
 				continue

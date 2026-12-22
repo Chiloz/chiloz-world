@@ -17,7 +17,7 @@ const SPECIES := {
 	"willow": ["CommonTree_3", 0.0], "cypress": ["Pine_1", 0.0], "acacia": ["CommonTree_5", 0.0],
 	"palm": ["TwistedTree_1", 0.0], "baobab": ["TwistedTree_1", 0.0],
 }
-const JACARANDA := Color(0.56, 0.36, 0.79)
+const BLOSSOM := preload("res://world/leaves_jacaranda.png")
 
 @export var view_distance := 320.0
 var count := 0
@@ -38,12 +38,14 @@ func _ready() -> void:
 	var bodies := StaticBody3D.new()
 	bodies.name = "Trunks"
 	add_child(bodies)
+	for s in PLAN.data().get("street_trees", []):       # jacarandas along the town roads (makeplan.py): x, z, y, size
+		list.append({"id": "jacaranda", "x": s[0], "z": s[1], "y": float(s[2]) - PLAN.delta(float(s[0]), float(s[1])), "sc": s[3], "yaw": fmod(float(s[0]) * 7.3 + float(s[1]), TAU), "h": 9, "street": true})
 	for t in list:
 		if STADIUM.covers(float(t.x), float(t.z)):
 			continue                       # 2026-12-22: Kopala Stadium stands where the trees round the old pitch were
-		if PLAN.blocked(float(t.x), float(t.z), 1.2):
+		if not t.has("street") and PLAN.blocked(float(t.x), float(t.z), 2.2):
 			continue                       # 2026-12-22: the master plan's roads, villa plots, moved houses, stadium forecourt
-		var sp: Array = SPECIES.get(t.id, ["CommonTree_1", 0.0])
+		var sp: Array = SPECIES.get(t.id, ["CommonTree_1", 0.0]) if not t.has("street") else ["CommonTree_3", 9.5]
 		var model: String = sp[0]
 		if not meshes.has(model):
 			var mi := lib.find_child(model, true, false) as MeshInstance3D
@@ -54,6 +56,8 @@ func _ready() -> void:
 		var s: float = h / meshes[model].top * float(t.sc)
 		var xf := Transform3D(Basis(Vector3.UP, float(t.yaw)).scaled(Vector3(s, s, s)), Vector3(t.x, float(t.y) + PLAN.delta(float(t.x), float(t.z)), t.z))
 		var tint := "j" if t.id == "jacaranda" else ""
+		if t.has("street"):
+			tint = "s"                         # slim trunk, wide crown: it stands in a 1 m square of the footpath
 		var key := "%d,%d|%s|%s" % [floori(t.x / CELL), floori(t.z / CELL), model, tint]
 		if not cells.has(key):
 			cells[key] = []
@@ -61,7 +65,7 @@ func _ready() -> void:
 		# trunk you bump into
 		var cs := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.28 * float(t.sc)
+		cyl.radius = (0.28 if not t.has("street") else 0.22) * float(t.sc)
 		cyl.height = 4.0
 		cs.shape = cyl
 		cs.position = Vector3(t.x, float(t.y) + 2.0 + PLAN.delta(float(t.x), float(t.z)), t.z)
@@ -76,6 +80,10 @@ func _ready() -> void:
 			if not tinted.has(model):
 				tinted[model] = _fix_leaves(meshes[model].mesh, true)
 			mesh = tinted[model]
+		elif parts[2] == "s":
+			if not tinted.has("street"):
+				tinted["street"] = _street_tree(_fix_leaves(meshes[model].mesh, true))
+			mesh = tinted["street"]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
@@ -95,6 +103,21 @@ func _ready() -> void:
 	print("[trees] %d trees in %d groups" % [count, cells.size()])
 	Settings.changed.connect(_apply_wind)
 	_apply_wind()
+
+
+## The street jacaranda: the same model with a slim trunk and a crown spread like an umbrella over the road.
+func _street_tree(src: Mesh) -> Mesh:
+	var out := ImporterMesh.new()                              # makes the simpler versions for a distance too
+	for s in src.get_surface_count():
+		var a := src.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for i in v.size():
+			var k := lerpf(0.42, 1.3, smoothstep(1.2, 4.6, v[i].y))
+			v[i] = Vector3(v[i].x * k, v[i].y, v[i].z * k)
+		a[Mesh.ARRAY_VERTEX] = v
+		out.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, src.surface_get_material(s))
+	out.generate_lods(60.0, 25.0, [])
+	return out.get_mesh()
 
 
 ## G11: trees sway with the wind (shaders/foliage.gdshader) unless Settings -> Wind sway is off
@@ -139,7 +162,8 @@ func _fix_leaves(src: Mesh, purple: bool) -> Mesh:
 			leaf.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 			leaf.alpha_scissor_threshold = 0.4
 			leaf.cull_mode = BaseMaterial3D.CULL_DISABLED
-			if purple:
-				leaf.albedo_color = JACARANDA
+			if purple:                             # tinting the green leaves made them black: real purple blossom now
+				leaf.albedo_texture = BLOSSOM
+				leaf.albedo_color = Color.WHITE
 			m.surface_set_material(i, leaf)
 	return m

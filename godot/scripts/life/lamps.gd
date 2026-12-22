@@ -1,7 +1,7 @@
 extends Node3D
 ## G6: the street lights come on at night (the web's streetlights.js cost model, in Godot).
 ##
-## The posts and the dark bulbs are already in the baked world. This adds, for all 256 lamps (world/lamps.json, made by
+## The posts along roads are the road kit's (_kit_posts); a few others are still baked in the world. This adds, for all 256 lamps (world/lamps.json, made by
 ## tools/godot/exportlamps.py):
 ##   bulbs  one MultiMesh of glowing globes                      1 draw call
 ##   halos  one MultiMesh of soft glows that always face you    1 draw call
@@ -36,6 +36,7 @@ const PLAN := preload("res://scripts/world/worldplan.gd")
 var main: Node
 var player: Node
 var lamps: Array = []         # Vector3 bulb positions
+var bases: Array = []         # where the kit's posts stand (streetprops.gd keeps clear of them)
 var grounds: Array = []       # ground height under each bulb
 var lights: Array = []        # the real OmniLight3Ds
 var _bulb_mat: StandardMaterial3D
@@ -45,49 +46,59 @@ var _assign_t := 0.0
 var _on := -1.0
 
 
-## The posts of the new streets (master plan "lamps": [x, z, yaw towards the road]): one MultiMesh, thin solid poles.
-func _new_posts(space: PhysicsDirectSpaceState3D) -> void:
-	var list: Array = PLAN.data().lamps
-	if list.is_empty():
-		return
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for b in [[Vector3(0, 0.15, 0), Vector3(0.3, 0.5, 0.3)], [Vector3(0, 2.8, 0), Vector3(0.12, 5.6, 0.12)], [Vector3(0, 5.55, 0.65), Vector3(0.08, 0.08, 1.4)], [Vector3(0, 5.45, 1.3), Vector3(0.24, 0.12, 0.5)]]:
-		var bm := BoxMesh.new()
-		bm.size = b[1]
-		st.append_from(bm, 0, Transform3D(Basis(), b[0]))
-	var mesh := st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("2b2f33")
-	m.metallic = 0.5
-	m.roughness = 0.5
-	mesh.surface_set_material(0, m)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = list.size()
+## Every lamp along a road or street is the road kit's (2026-12-22): it stands in the footpath, 0.7 m from the kerb, or on the
+## shoulder of a country road, its arm over the lane. One MultiMesh per 160 m cell, thin solid poles.
+func _kit_posts(want: Array, apart: float) -> void:
+	var net: Node = main.roadnet
+	var part: Dictionary = preload("res://scripts/world/streetprops.gd").lib()["street_lamp"]
 	var body := StaticBody3D.new()
+	body.name = "Poles"
 	add_child(body)
-	for i in list.size():
-		var x := float(list[i][0])
-		var z := float(list[i][1])
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 60, z), Vector3(x, -20, z), 1))
-		var y: float = hit.position.y if not hit.is_empty() else 0.0
-		var t := Transform3D(Basis(Vector3.UP, float(list[i][2])), Vector3(x, y, z))
-		mm.set_instance_transform(i, t)
-		lamps.append(t * Vector3(0, 5.3, 1.3))
+	var cells := {}
+	for w: Vector2 in want:
+		var k: Dictionary = net.kerb_at(w, 0.7, 11.0)
+		if k.is_empty():
+			continue
+		if not k.town:
+			k = net.kerb_at(w, 1.15, 11.0)
+		var at: Vector3 = k.at
+		for h in main.homes.homes:                                # not in front of somebody's gate
+			var s := Vector2(h.step.x, h.step.z)
+			if s.distance_squared_to(w) < 200.0:
+				var q := Geometry2D.get_closest_point_to_segment(Vector2(at.x, at.z), s, s - (k.out as Vector2) * 8.0)
+				if q.distance_to(Vector2(at.x, at.z)) < 1.7:
+					var k2: Dictionary = net.kerb_at(Vector2(at.x, at.z) + Vector2(-k.out.y, k.out.x) * 3.2, 0.7 if k.town else 1.15, 11.0)
+					if not k2.is_empty():
+						k = k2
+						at = k.at
+		if bases.any(func(b): return b.distance_squared_to(at) < apart * apart):
+			continue
+		bases.append(at)
+		var t := Transform3D(Basis(Vector3.UP, atan2(k.out.x, k.out.y)), at)
+		lamps.append(t * Vector3(0, 5.95, -1.5))
+		var c := Vector2i(floori(at.x / 160.0), floori(at.z / 160.0))
+		if not cells.has(c):
+			cells[c] = []
+		cells[c].append(t)
 		var cs := CollisionShape3D.new()
 		var cy := CylinderShape3D.new()
-		cy.radius = 0.12
-		cy.height = 5.0
+		cy.radius = 0.14
+		cy.height = 5.6
 		cs.shape = cy
-		cs.position = Vector3(x, y + 2.5, z)
+		cs.position = at + Vector3(0, 2.8, 0)
 		body.add_child(cs)
-	var mi := MultiMeshInstance3D.new()
-	mi.name = "NewPosts"
-	mi.multimesh = mm
-	mi.add_to_group("world_small", true)
-	add_child(mi)
+	for c in cells:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part.mesh
+		mm.instance_count = cells[c].size()
+		for n in mm.instance_count:
+			mm.set_instance_transform(n, cells[c][n])
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Posts_%d_%d" % [c.x, c.y]
+		mi.multimesh = mm
+		mi.visibility_range_end = 420.0
+		add_child(mi)
 
 
 func setup(m: Node, p: Node) -> void:
@@ -96,14 +107,34 @@ func setup(m: Node, p: Node) -> void:
 	var f := FileAccess.open("res://world/lamps.json", FileAccess.READ)
 	if f == null:
 		return
+	var want: Array = []
+	var fill: Array = []
 	for a in JSON.parse_string(f.get_as_text()):
 		if preload("res://scripts/world/stadium.gd").covers(float(a[0]), float(a[2])):
 			continue                       # 2026-12-22: the old pitch lamps; the stadium has its own floodlights
 		if PLAN.lamp_dropped(float(a[0]), float(a[2])):
 			continue                       # its road is gone (master plan)
+		if PLAN.street_dist(float(a[0]), float(a[2])) < 9.0:
+			want.append(Vector2(a[0], a[2]))
+			continue
 		lamps.append(Vector3(a[0], float(a[1]) + PLAN.delta(float(a[0]), float(a[2])), a[2]))
+	for a in PLAN.data().lamps:
+		want.append(Vector2(float(a[0]), float(a[1])))
+	# a town road without a dark stretch: a lamp at least every 26 m, now on one side, now on the other
+	var flip := false
+	for r in [main.roadnet.paths, main.roadnet.streets]:
+		for nm in r:
+			if r == main.roadnet.paths and not main.roadnet.TOWN.has(nm):
+				continue
+			var P: Array = r[nm].P
+			for i in range(5, P.size() - 5, 13):
+				var t := (Vector2(P[i + 1]) - Vector2(P[i - 1])).normalized()
+				flip = not flip
+				if main.roadnet.junctions.all(func(j): return (j.p as Vector2).distance_to(P[i]) > float(j.r) + 3.0):
+					fill.append(Vector2(P[i]) + Vector2(-t.y, t.x) * (4.0 if flip else -4.0))
+	_kit_posts(want, 9.0)
+	_kit_posts(fill, 19.0)
 	var space := get_world_3d().direct_space_state
-	_new_posts(space)
 	for b: Vector3 in lamps:
 		var q := PhysicsRayQueryParameters3D.create(b + Vector3(0.0, -0.4, 0.0), b + Vector3(0.0, -30.0, 0.0), 1)
 		var hit := space.intersect_ray(q)
@@ -134,7 +165,7 @@ func setup(m: Node, p: Node) -> void:
 	_multi("Pools", disc, func(i):
 		var hgt: float = lamps[i].y - grounds[i]
 		var r := clampf(hgt * 1.5, 6.0, 22.0)
-		return Transform3D(Basis().scaled(Vector3(r, 1.0, r)), Vector3(lamps[i].x, grounds[i] + 0.06, lamps[i].z)), 260.0)
+		return Transform3D(Basis().scaled(Vector3(r, 1.0, r)), Vector3(lamps[i].x, grounds[i] + 0.18, lamps[i].z)), 260.0)
 	_make_lights()
 	Settings.changed.connect(_make_lights)
 

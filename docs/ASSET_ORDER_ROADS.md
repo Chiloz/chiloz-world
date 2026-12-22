@@ -1,3 +1,6 @@
+> **Done on 2026-12-22**: Airie drew the pictures and cloud Claude built the kit itself (`tools/roadkit/`), so section 2 does not have to go to Sonnet any more.
+> Section 3 (extra villa parts) is still open.
+
 # Asset order: Kopala road kit (and extra villa parts)
 
 Same pipeline as the villa kit: **Airie draws, Sonnet builds a generator script, cloud Claude checks it and puts it in the game.**

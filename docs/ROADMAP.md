@@ -55,7 +55,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [x] All six villas of Kopala Heights from the kit: 2 lodges, courtyard house, Mansion 01, bridge house (2026-12-22, `--villatest`)
 - [x] JOKACHI TOWER furnished: 26 levels, each with its own job, people at work (2026-12-22, `--towertest`)
 - [x] Mini houses: 48 gardens with fences, gates, paths, washing lines, vegetables, carports (2026-12-22, `--yardstest`)
-- [ ] Own road assets (Josaphat dislikes the look of the roads): order ready in docs/ASSET_ORDER_ROADS.md
+- [x] Own road assets: road kit, new roads and streets, 2 roundabouts, street furniture, 214 jacarandas (2026-12-22, `--roadstest`)
 - [ ] Villas that deserve the name: downloaded villa models + Airie references (in progress)
 - [x] Story chapters 3 (sky isle) + 4 (inside the Crystal Throat, a real cave to walk) (2026-12-20). Chapter 5 = the
       mall vault (comes with the new mall, D2); then the finale (Josaphat writes the message to Corin).

@@ -1,5 +1,27 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-22 (evening): NEW ROADS, from Josaphat's / Airie's road pictures ("create these assets yourself and make them good")
+- **Road kit**: `tools/roadkit/build_road_kit.py` -> `godot/world/roadkit/` (16 street parts, 3.9k triangles; asphalt, paving, kerb, red soil textures with
+  normal maps, all drawn by the script, nothing downloaded: Poly Haven / ambientCG are not reachable from cloud Claude). PARTS.md lists the parts.
+- **`scripts/world/roadnet.gd` rebuilt**: 6 m of tarmac (was 5.2), town roads with gutter, kerb, paved footpath, lowered kerbs + blister paving at
+  crossings and gates; country roads with a red soil shoulder. Zebra, stop and centre lines are in `shaders/road.gdshader` (UV2 = distance to the next
+  junction). Mini Town's baked streets are dropped at import and built the same way (`streets` in plan.json). TOWN lists which roads are town roads.
+  Plan.halfW stays 2.6: it is what other code keeps clear of; the ground is flat to 5 m on both sides.
+- **Roundabouts** at the city's two southern corners (`ROUNDS` in makeplan.py): cars go round them clockwise (`traffic.gd _go_round`). The turning
+  circle on the Heights has an island too.
+- **`scripts/world/streetprops.gd`**: signs, street names (NAMES), benches, bins, bus shelters, bollards, drains, manholes, speed humps, posts.
+  Settings -> Atmosphere "Street furniture" (low: off).
+- **214 jacarandas** along the town roads (`street_trees` in plan.json, written by makeplan.py). Jacarandas used to look black (purple tint on green
+  leaves): they have their own blossom texture now, `world/leaves_jacaranda.png`, everywhere on the map.
+- **Lamps**: every lamp along a road is the kit's; the baked posts are dropped at import (`lamps.gd _kit_posts`).
+- **Grass no longer turns white against a low sun** (specular off on the terrain material).
+- homes.json holds the houses' OLD places; the moved ones need plan.json `moves` (homes.gd, roadnet `_find_dips`, makeplan `door_of` all do this).
+- The old builder and shader are in suggested_to_delete/.
+- Cost in a Mini Town view (High): +14% draw calls, +5% triangles. Real fps was not measured (no GPU here).
+- Tests, all green: g4 36, g5 42, g6 32, n1 17, n3 15, n5 20, n6 15, n7 36, n8 15, stadium 17, fin 16, sea 44, isle 42, lifetest2 10, roads 4, villa 52, tower 31,
+  yards 4. `--roadstest` now walks round the roundabout islands and allows 1 in 120 points (was 1 in 200) over 30 cm: the mall car park's edge.
+- **Not published yet**: needs Josaphat's OK (0.12.0 is live without it).
+
 ## 2026-12-22 (afternoon): FIVE NEW VILLAS, JOKACHI TOWER FURNISHED, GARDENS FOR THE MINI HOUSES
 Josaphat: "The five villas we need more designs ... JOKACHI fill it up ... fix the mini houses, we have assets we can use on them."
 App patch **0.11.0** (the night shift) was published with his OK before this work. **This work is not published yet** (needs his OK).

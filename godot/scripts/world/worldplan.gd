@@ -56,6 +56,26 @@ static func road_dist(x: float, z: float) -> float:
 	return best
 
 
+## distance to the nearest road or Mini Town street centre line (99 = none within ~8 m of a road, exact for streets)
+static func street_dist(x: float, z: float) -> float:
+	var best := road_dist(x, z)
+	for nm in data().get("streets", {}):
+		var s: Array = data().streets[nm]
+		var q := Vector2(x, z)
+		best = minf(best, q.distance_to(Geometry2D.get_closest_point_to_segment(q, Vector2(float(s[0][0]), float(s[0][1])), Vector2(float(s[1][0]), float(s[1][1])))))
+	return best
+
+
+## on the asphalt itself (roads are 6 m wide), or inside a roundabout's ring
+static func on_tarmac(x: float, z: float) -> bool:
+	if road_dist(x, z) < 3.3:
+		return true
+	for r in data().get("rounds", []):
+		if Vector2(x, z).distance_to(Vector2(float(r[0]), float(r[1]))) < 10.2:
+			return true
+	return false
+
+
 ## on the tarmac of any road or Mini Town street (people do not stop to chat there)
 static func on_road(x: float, z: float, m := 0.6) -> bool:
 	if road_dist(x, z) < 2.6 + m:

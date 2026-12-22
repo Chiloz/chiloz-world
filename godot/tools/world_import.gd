@@ -58,6 +58,10 @@ func _post_import(scene: Node) -> Object:
 	var keep := {}
 	var chunk := String(scene.name).trim_prefix("world_").get_slice("_", 0)
 	if chunk == "town" or chunk == "terrain":
+		# 2026-12-22 (evening): every baked post along a road goes; lamps.gd sets the road kit's lamp there instead
+		for l in JSON.parse_string(FileAccess.get_file_as_string("res://world/lamps.json")):
+			if Plan.street_dist(float(l[0]), float(l[2])) < 9.0:
+				_lamp_cells[Vector2i(floori(float(l[0]) / 4.0), floori(float(l[2]) / 4.0))] = Vector2(float(l[0]), float(l[2]))
 		for l in Plan.data().lamp_drops:
 			_lamp_cells[Vector2i(floori(float(l[0]) / 4.0), floori(float(l[1]) / 4.0))] = Vector2(float(l[0]), float(l[1]))
 	var before := 0
@@ -238,7 +242,7 @@ func _planned(mesh: Mesh, s: int, xf: Transform3D, nm: String, chunk: String, _s
 		return _fin_front(mesh, s, xf)
 	if chunk != "town" and chunk != "terrain" and chunk != "park":
 		return [[_one(mesh, s), "", xf]]
-	if chunk == "town" and nm.contains("murram"):
+	if chunk == "town" and (nm.contains("murram") or nm == "town_tar" or nm == "town_tarPlain" or nm == "town_market" or nm.contains("streetlights")):
 		return []                                                  # the dirt lanes are real streets now (roadnet.gd)
 	if chunk == "terrain" and nm.begins_with("terrain"):
 		return [[_shaped_ground(mesh, s, xf), "", Transform3D()]]
@@ -292,6 +296,8 @@ func _planned(mesh: Mesh, s: int, xf: Transform3D, nm: String, chunk: String, _s
 						gone = true
 			if not gone and chunk == "terrain" and Plan.road_dist(c.x, c.z) > 9.0 and not _by_old_road(c.x, c.z):
 				gone = true                                          # a sign or post of a road that is not there any more
+			if not gone and chunk == "terrain" and Plan.on_tarmac(c.x, c.z):
+				gone = true                                          # it would stand in the wider road or on a roundabout
 		else:
 			for d in Plan.data().drops:
 				if c.x > float(d[0]) and c.x < float(d[1]) and c.z > float(d[2]) and c.z < float(d[3]):

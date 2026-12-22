@@ -14,8 +14,8 @@ extends Node3D
 ## Settings -> Graphics -> "Moving cars" (Settings.traffic: 0 = none .. 24).
 
 const SIM_R := 260.0
-const LANE := 1.3                    # metres left of the centre line (keep left)
-const KERB := 3.75                   # parked: just off the tarmac, on the levelled verge
+const LANE := 1.5                    # metres left of the centre line (keep left)
+const KERB := 4.0                    # parked: up on the footpath or the red shoulder, out of the lane
 const MODELS := ["NormalCar1", "NormalCar2", "SUV", "Taxi", "SportsCar", "SportsCar2", "Cop", "NormalCar1", "Taxi", "SUV"]
 const PAINTS := [Color("a8231c"), Color("e8e8e4"), Color("15161a"), Color("1f4f9a"), Color("aab0b8"), Color("2f6b45"), Color("e8b012"), Color("d4621a")]
 const OWN := {"Cop": Color("e8e8e4"), "Taxi": Color("e8b012")}
@@ -114,7 +114,7 @@ func _graph() -> void:
 			P.append(p)
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, 3.0, p.y), Vector3(p.x, -12.0, p.y), 1))
 			H.append(float(hit.position.y) if not hit.is_empty() else (H[H.size() - 1] if H.size() > 0 else -0.8))
-		roads.append({"name": nm, "P": P, "H": H, "lane": 1.45, "kerb": 3.55, "town": true})
+		roads.append({"name": nm, "P": P, "H": H, "lane": 1.5, "kerb": 4.1, "town": true})
 	for k in roads.size():
 		var r: Dictionary = roads[k]
 		r.first = _of.size()
@@ -453,6 +453,7 @@ func _line(from: Dictionary, goal: Dictionary, ids: PackedInt64Array) -> Diction
 		var nose2 := Vector3(-sin(float(goal.yaw)), 0, -cos(float(goal.yaw)))
 		pts.append((goal.at as Vector3) - nose2 * 3.0)
 	pts.append(goal.at)
+	pts = _go_round(pts)
 	# to points 1 m apart, then rounded: corners become bends
 	var out2 := PackedVector3Array()
 	var carry := 0.0
@@ -507,6 +508,36 @@ func _line(from: Dictionary, goal: Dictionary, ids: PackedInt64Array) -> Diction
 		V[i] = minf(V[i], sqrt(V[i + 1] * V[i + 1] + 2.0 * 2.2 * (L[i + 1] - L[i])))
 	V[out2.size() - 1] = 0.6
 	return {"P": out2, "L": L, "V": V, "len": L[L.size() - 1], "back": L[back_n] if back_n > 0 else 0.0, "ids": ids}
+
+
+## Roundabouts (roadnet.gd `rounds`): a line that crosses one goes round its island, clockwise, as you do when you keep left.
+func _go_round(pts: Array) -> Array:
+	const RING := 6.7
+	for r in net.rounds:
+		if r.get("end", false):
+			continue
+		var a := -1
+		var b := -1
+		for i in pts.size():
+			if Vector2(pts[i].x, pts[i].z).distance_to(r.p) < 9.5:
+				if a < 0:
+					a = i
+				b = i
+		if a < 1 or b > pts.size() - 2:
+			continue
+		var a0: float = (Vector2(pts[a - 1].x, pts[a - 1].z) - r.p).angle()
+		var a1: float = (Vector2(pts[b + 1].x, pts[b + 1].z) - r.p).angle()
+		# x east, z south: a rising angle is clockwise seen from above
+		var sweep := fposmod(a1 - a0, TAU)
+		if sweep < 0.35:
+			sweep += TAU
+		var arc: Array = []
+		var n := maxi(2, int(sweep / 0.22))
+		for k in range(1, n):
+			var q: Vector2 = r.p + Vector2(RING, 0).rotated(a0 + sweep * k / n)
+			arc.append(Vector3(q.x, r.y, q.y))
+		pts = pts.slice(0, a) + arc + pts.slice(b + 1)
+	return pts
 
 
 func _at_path(path: Dictionary, s: float) -> int:

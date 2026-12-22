@@ -49,7 +49,10 @@ func run(m: Node) -> void:
 			await get_tree().physics_frame
 		Input.action_release("move_forward")
 		if not hit or m.homes.best(P.global_position).is_empty():
-			stuck.append([y.id, y.w, P.global_position, y.step])
+			var by := []
+			for c in P.get_slide_collision_count():
+				by.append(P.get_slide_collision(c).get_collider().get_path())
+			stuck.append([y.id, y.w, P.global_position, y.step, by])
 	ok(stuck.is_empty(), "through every gate to every front door %s" % [stuck])
 	ok(area / 48.0 > 120.0, "a garden is %.0f m2 on average, house included" % (area / 48.0))
 	# a fence stops you (not at the gate)

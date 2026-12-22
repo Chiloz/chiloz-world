@@ -258,6 +258,7 @@ func _physics_process(_delta: float) -> void:
 			yards = preload("res://scripts/world/yards.gd").new()
 			add_child(yards)
 			yards.setup(self)
+			roadnet.props()                    # benches, signs, drains, islands (scripts/world/streetprops.gd)
 			traffic.open_places()              # the drivers need the houses, villas and the stadium to go to
 			shelter = preload("res://scripts/life/shelter.gd").new()
 			add_child(shelter)
