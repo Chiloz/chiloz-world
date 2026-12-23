@@ -1,5 +1,17 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (night, later): KOPALA OCEANARIUM ASSETS (Batch 3; assets only, NOT placed in the world, nothing published)
+- `tools/oceankit/build_ocean_kit.py` -> `godot/world/oceankit/ocean_exterior.glb` (building 54k triangles, pier, ferry) and `ocean_kit.glb` (30 parts,
+  51k: domes, tunnel, tank wall, arch, spiral ramp, balcony, pillar, floors, railing, desk, shop, tables, corals, jellyfish, whale skeleton...). All drawn
+  in code from Airie's 19 pictures, no downloads. PARTS.md = sizes, pivots, where signs go. Picture: `godot/docs/oceanarium/2026-12-24_kit.jpg`.
+- `tools/kitshot.gd` photographs a kit without starting the game (~1 min): `godot --path godot -s tools/kitshot.gd -- /tmp/out [ext]`.
+- Next: (1) place `oceanarium` in the sea at the NORTH, in the middle (he said so 2026-12-22), deck ~3.5 m over the water, pier to a ferry or a bridge;
+  it must stream in/out like the sky isles and needs a far LOD. (2) lobby inside the main hall (radius 20.4, middle z +9): ticket desk, whale skeleton, tall
+  round tank, halls. (3) spiral ramp down to the domes and tunnels on the seabed. `ocean`/`clear` materials -> FishKit.water(), schools from fishkit.gd.
+  Doors: tower.gd's sliding doors in the 6 m doorway. Signs with Label3D.
+- Sharks/whale/manta/dolphin models exist in life/sea. Whale shark, turtle, lionfish and Zambian fish (tiger fish, bream, vundu) are still missing.
+- Animations: he wants Claude Code on his laptop to fetch them from marrowrig.com (GLB). Check its "Usage and credits" page first; files go to ~/Documents/ideas.
+
 ## 2026-12-24 (night): THE TOWER DOORS AND THE LIFT RIDE (first part of Batch 2)
 - **JOKACHI TOWER is walk-in**: sliding glass doors (`tower.gd _build_doors/_entrance`), the lobby loads when you come within 16 m, no E, no fade. The
   doorway is cut out of the baked city at import (`world_import.gd TOWER`) and out of the lobby at load (`scripts/world/cutter.gd`, clips triangles).
