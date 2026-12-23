@@ -362,6 +362,10 @@ func _pick(a: Array, v: PackedVector3Array, nr: PackedVector3Array, idx: PackedI
 	if ground:
 		for i in w.size():
 			w[i].y += Plan.delta(w[i].x, w[i].z)
+			for k in (Plan.data().get("round_top", []) as Array).size():       # the city's paving stays under the roundabout too
+				var c: Array = Plan.data().rounds[k]
+				if Vector2(w[i].x - float(c[0]), w[i].z - float(c[1])).length() < 16.0 and absf(w[i].y - float(Plan.data().round_top[k])) < 0.2:
+					w[i].y = minf(w[i].y, float(Plan.data().round_top[k]) - 0.02)
 	b[Mesh.ARRAY_VERTEX] = w
 	if nr.size() > 0:
 		b[Mesh.ARRAY_NORMAL] = nr
@@ -439,6 +443,10 @@ func _shaped_ground(mesh: Mesh, s: int, xf: Transform3D) -> ArrayMesh:
 		var p := v[i]
 		var d0 := Plan.delta(p.x, p.z)
 		v[i].y += d0
+		for k in (Plan.data().get("round_top", []) as Array).size():       # little bumps came up through the roundabouts as tufts of grass
+			var c: Array = Plan.data().rounds[k]
+			if Vector2(p.x - float(c[0]), p.z - float(c[1])).length() < 16.0 and Plan.road_dist(p.x, p.z) < 11.0:
+				v[i].y = minf(v[i].y, float(Plan.data().round_top[k]))
 		var gx := (Plan.delta(p.x + 1.0, p.z) - Plan.delta(p.x - 1.0, p.z)) * 0.5
 		var gz := (Plan.delta(p.x, p.z + 1.0) - Plan.delta(p.x, p.z - 1.0)) * 0.5
 		if gx != 0.0 or gz != 0.0:

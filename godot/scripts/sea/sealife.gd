@@ -58,8 +58,8 @@ func setup(m: Node, p: Node3D, s: Node) -> void:
 		for isle in sea.isles.isles:
 			var b: Vector3 = isle.pos
 			groups.append({"kind": "shark", "n": 2, "center": Vector3(b.x + 6.0, FIN_Y, b.z + 4.0), "radius": 26.0, "speed": 2.8, "near": 240.0, "fin": true})
-	# two that come to circle your ship far out at sea
-	groups.append({"kind": "shark", "n": 2, "center": Vector3.INF, "radius": 22.0, "speed": 3.0, "near": 0.0, "escort": true})
+	# one that comes to look at your ship far out at sea (it was two, always)
+	groups.append({"kind": "shark", "n": 1, "center": Vector3.INF, "radius": 22.0, "speed": 3.0, "near": 0.0, "escort": true})
 	for g in groups:
 		g.items = []
 	Settings.changed.connect(_apply)
@@ -296,13 +296,34 @@ func _prey() -> Vector3:
 	return player.global_position + Vector3(0, 0.6, 0)
 
 
+## 2026-12-23 (Josaphat: "they are everywhere I go"). A shark used to follow you for as long as you were within 52 m of IT, so it
+## came along to the beach and never left. Now it keeps to its own water: it turns back LEASH m from its round, never comes
+## closer to the sand than BEACH_SAFE, and after a bite or CHASE_MAX seconds it loses interest for CALM seconds.
+const LEASH := 45.0
+const BEACH_SAFE := 60.0
+const CHASE_MAX := 22.0
+const CALM := 40.0
+
+
+func beach_safe(p: Vector3) -> bool:
+	return p.x - float(sea.sea_x(p.z)) < BEACH_SAFE
+
+
 func _hunt(it: Dictionary, n: Node3D, path_p: Vector3, prey: Vector3, delta: float) -> Vector3:
 	var cur := n.global_position
 	var mode := String(it.get("mode", ""))
+	it.calm = maxf(0.0, float(it.get("calm", 0.0)) - delta)
+	if mode != "":
+		it.chase = float(it.get("chase", 0.0)) + delta
+		if float(it.chase) > CHASE_MAX and mode != "lunge":
+			it.calm = CALM
+	if float(it.calm) > 0.0 and mode != "back" or prey != Vector3.INF and (beach_safe(prey) or prey.distance_to(path_p) > LEASH + HUNT_R):
+		prey = Vector3.INF
 	if prey == Vector3.INF or (mode == "" and cur.distance_to(prey) > HUNT_R) or cur.distance_to(prey) > HUNT_R * 2.0:
 		if mode != "":
 			it.mode = ""
 			it.back = 1.0
+			it.chase = 0.0
 		if float(it.get("back", 0.0)) > 0.0:               # glide back to the patrol instead of jumping there
 			it.back = maxf(0.0, float(it.back) - delta * 0.25)
 			return cur.lerp(path_p, clampf(delta * 1.5, 0.0, 1.0))
@@ -342,6 +363,7 @@ func _hunt(it: Dictionary, n: Node3D, path_p: Vector3, prey: Vector3, delta: flo
 			it.mode = "back"
 			it.t = 0.0
 			it.cd = 4.0
+			it.calm = CALM                                    # one bite and it has had enough of you for a while
 	elif it.mode == "back":
 		aim = cur - to.normalized() * 10.0
 		speed = 7.0

@@ -1,11 +1,12 @@
 extends Node3D
 ## Water, light and fish for one "aquarium_wall_4m" of the villa kit (its glass looks to local -Z). 2026-12-22.
+## 2026-12-23: the ocean's own fish (scripts/world/fishkit.gd) and moving water instead of flat paper fish in a blue box.
 
-var _fish: MultiMeshInstance3D
+const FishKit := preload("res://scripts/world/fishkit.gd")
+var _schools: Array = []
 var _t := 0.0
 var _seed := 0.0
-const N := 14
-const COL := [Color("ffb52e"), Color("4fc3ff"), Color("ff6f61"), Color("f4f4f0"), Color("ffd83d")]
+const N := 15
 
 
 func _ready() -> void:
@@ -15,43 +16,15 @@ func _ready() -> void:
 	bm.size = Vector3(3.76, 1.92, 0.7)
 	w.mesh = bm
 	w.position = Vector3(0, 1.86, 0.0)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.1, 0.5, 0.8, 0.28)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.emission_enabled = true
-	m.emission = Color(0.05, 0.4, 0.75)
-	m.emission_energy_multiplier = 0.55
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := FishKit.water()
 	w.material_override = m
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(w)
-	var st := SurfaceTool.new()                                    # a small flat fish, nose to +X
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var ring := [Vector3(0.13, 0, 0), Vector3(0.03, 0.06, 0), Vector3(-0.08, 0.015, 0), Vector3(-0.15, 0.06, 0), Vector3(-0.15, -0.06, 0), Vector3(-0.08, -0.015, 0), Vector3(0.03, -0.06, 0)]
-	for s in [1.0, -1.0]:
-		var mid := Vector3(0.01, 0, 0.022 * s)
-		for i in ring.size():
-			st.add_vertex(mid)
-			st.add_vertex(ring[i])
-			st.add_vertex(ring[(i + 1) % ring.size()])
-	st.generate_normals()
-	var fm := StandardMaterial3D.new()
-	fm.vertex_color_use_as_albedo = true
-	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	fm.emission_enabled = true
-	fm.emission = Color(0.25, 0.25, 0.25)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = st.commit()
-	mm.instance_count = N
-	for i in N:
-		mm.set_instance_color(i, COL[i % COL.size()])
-	_fish = MultiMeshInstance3D.new()
-	_fish.multimesh = mm
-	_fish.material_override = fm
-	_fish.visibility_range_end = 45.0
-	add_child(_fish)
+	for k in FishKit.KINDS.size():
+		var mm := FishKit.school(k, N / 3)
+		mm.visibility_range_end = 45.0
+		add_child(mm)
+		_schools.append(mm)
 	var o := OmniLight3D.new()
 	o.position = Vector3(0, 2.2, -1.2)
 	o.omni_range = 6.0
@@ -66,10 +39,11 @@ func _process(dt: float) -> void:
 		return
 	_t += dt
 	for i in N:
-		var sp := 0.25 + fmod(i * 0.37 + _seed, 0.3)
+		var sp := 0.16 + fmod(i * 0.37 + _seed, 0.22)
 		var a := _t * sp + i * 2.1 + _seed
-		var x := sin(a) * 1.55
-		var dir := signf(cos(a))
-		var b := Basis(Vector3.UP, 0.0 if dir > 0 else PI)
-		_fish.multimesh.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * (0.8 + fmod(i * 0.53, 0.9))),
-			Vector3(x, 1.15 + fmod(i * 0.61, 1.35) + sin(a * 2.3) * 0.06, -0.16 + fmod(i * 0.29, 0.34))))
+		var c := cos(a)
+		# out and back along the glass; turning round takes a moment (the nose swings through, no flipping)
+		var dir := Vector3(signf(c) * maxf(absf(c), 0.05), 0.0, 0.45 * (1.0 - absf(c)) * signf(sin(a)))
+		var pos := Vector3(sin(a) * 1.45, 1.15 + fmod(i * 0.61, 1.3) + sin(a * 2.3) * 0.06, -0.12 + fmod(i * 0.29, 0.26))
+		var size := 0.26 + 0.2 * fmod(i * 0.53, 1.0)
+		(_schools[i % 3] as MultiMeshInstance3D).multimesh.set_instance_transform(i / 3, Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP).scaled(Vector3.ONE * size), pos))

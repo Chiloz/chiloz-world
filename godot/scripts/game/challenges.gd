@@ -10,7 +10,7 @@ extends Node3D
 
 const POOL := [
 	{"id": "sprint", "kind": "race", "title": "Kopala Sprint", "text": "From the KOPALA CITY sign to The Daily Cup", "from": Vector3(60.0, 0, -62.0), "to": Vector3(191.5, 0, 1.5), "par": 45.0, "k": 40},
-	{"id": "swim", "kind": "race", "title": "Samfya Swim", "text": "Off the beach, round the pier head and back to the sand", "from": Vector3(242.5, 0, -74.0), "to": Vector3(244.0, 0, -20.0), "via": Vector3(266.0, 0, -31.5), "par": 75.0, "k": 60},
+	{"id": "swim", "kind": "race", "title": "Samfya Swim", "text": "Swim to the BLUE light at the pier head, then back to the GREEN light on the sand", "from": Vector3(242.5, 0, -74.0), "to": Vector3(244.0, 0, -20.0), "via": Vector3(266.0, 0, -31.5), "par": 75.0, "k": 60},
 	{"id": "climb", "kind": "race", "title": "Summit Dash", "text": "From the foot of the trail to the summit", "from": Vector3(-43.96, 0, -279.3), "to": Vector3(-11.99, 0, -390.8), "par": 150.0, "k": 80},
 	{"id": "town", "kind": "race", "title": "Mini Town Loop", "text": "From the clinic to Kopala Stadium", "from": Vector3(-145.0, 0, 97.5), "to": Vector3(-200.0, 0, -110.0), "par": 60.0, "k": 40},
 	{"id": "fish3", "kind": "task", "title": "Fisher's Morning", "text": "Catch 3 fish", "ev": "fish", "n": 3, "k": 35},
@@ -26,6 +26,7 @@ var today: Array = []                 # the three of today
 var day := ""
 var prog := {}                        # id -> count today
 var paid := {}                        # id -> day it paid
+var tried := {}                       # race id -> day you finished it over par (a small prize)
 var best := {}                        # race id -> best seconds
 var race = null                       # {def, t, stage: "ready"|"count"|"run", via_done}
 var _rings := {}
@@ -46,6 +47,7 @@ func setup(m: Node, p: Node3D) -> void:
 		prog = s.get("prog", {})
 		paid = s.get("paid", {})
 		best = s.get("best", {})
+		tried = s.get("tried", {})
 		day = String(s.get("day", ""))
 	_roll()
 	if main.game and main.game.inv:
@@ -74,7 +76,7 @@ func _roll() -> void:
 
 
 func _save() -> void:
-	GameData.write_save("challenges", {"day": day, "prog": prog, "paid": paid, "best": best})
+	GameData.write_save("challenges", {"day": day, "prog": prog, "paid": paid, "best": best, "tried": tried})
 
 
 func _on_inv(ev: String, data: Dictionary) -> void:
@@ -143,6 +145,25 @@ func _ring(at: Vector3, col: Color, label: String) -> Node3D:
 	mi.material_override = m
 	mi.position.y = 0.15
 	n.add_child(mi)
+	var beam := MeshInstance3D.new()                               # a column of light: you can see where to go from far away
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.9
+	cy.bottom_radius = 0.9
+	cy.height = 40.0
+	cy.radial_segments = 12
+	cy.cap_top = false
+	cy.cap_bottom = false
+	beam.mesh = cy
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(col, 0.28)
+	bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.material_override = bm
+	beam.position.y = 20.0
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(beam)
 	var l := Label3D.new()
 	l.text = label
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -196,19 +217,28 @@ func _physics_process(delta: float) -> void:
 			race.stage = "run"
 			race.t = 0.0
 		return
-	_clock.text = "  %s   %.1f s   (par %d s%s)  " % [def.title, race.t, int(def.par), (", best %.1f" % best[def.id]) if best.has(def.id) else ""]
+	var goal: Node3D = _rings[def.id + (":via" if def.has("via") and not race.via_done else ":finish")]
+	_clock.text = "  %s   %.1f / %d s   %s %s light: %d m  " % [def.title, race.t, int(def.par), _arrow(goal.global_position),
+		"BLUE" if def.has("via") and not race.via_done else "GREEN", int(Vector2(p.x - goal.global_position.x, p.z - goal.global_position.z).length())]
 	if def.has("via") and not race.via_done:
 		var v: Node3D = _rings[def.id + ":via"]
 		if Vector2(p.x - v.global_position.x, p.z - v.global_position.z).length() < 4.0:
 			race.via_done = true
 			v.visible = false
-			main.hud.toast("Round the pier head! Now back to the sand!", 2.0)
+			main.hud.toast("Got it! Now back to the GREEN light!", 2.0)
 		return
 	var f: Node3D = _rings[def.id + ":finish"]
 	if Vector2(p.x - f.global_position.x, p.z - f.global_position.z).length() < 3.0:
 		finish_race()
 	elif float(race.t) > float(def.par) * 3.0:
 		_end_race("Too slow this time. Try again!")
+
+
+## which way the next light is, seen from where you look
+func _arrow(to: Vector3) -> String:
+	var d := to - player.global_position
+	var a := wrapf(atan2(-d.x, -d.z) - float(player.yaw), -PI, PI)      # 0 = straight ahead, + = left
+	return ["↑", "↖", "←", "↙", "↓", "↘", "→", "↗"][posmod(int(round(a / (PI / 4))), 8)]
 
 
 func start_race(c: Dictionary) -> void:
@@ -232,7 +262,13 @@ func finish_race() -> void:
 	if t <= float(def.par):
 		_pay(def, msg + " Under par! +K%d" % int(def.k))
 	else:
-		main.hud.toast(msg + " (par %d s: try again for the prize)" % int(def.par), 4.0)
+		var k := int(float(def.k) * 0.25)
+		if String(tried.get(def.id, "")) != day and not is_paid(def):       # you made it: a little something, once a day
+			tried[def.id] = day
+			if main.game and main.game.inv:
+				main.game.inv.add_money(k, "challenge")
+			msg += " +K%d for finishing." % k
+		main.hud.toast(msg + " Under %d s wins K%d!" % [int(def.par), int(def.k)], 5.0)
 	_end_race("")
 	_save()
 	_fill()

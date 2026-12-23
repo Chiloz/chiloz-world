@@ -22,6 +22,8 @@ var level := -1                           # -1 = outside
 var loaded := {}                          # level -> Node3D
 var fit: Node3D                           # 2026-12-22: what fills the floor you are on (scripts/world/tower_fit.gd)
 const Fit := preload("res://scripts/world/tower_fit.gd")
+const Shell := preload("res://scripts/world/outer_shell.gd")
+var shell := Shell.new()
 var owner_access := false                 # becomes true when the signed-in account is Josaphat's or Corin's (G5)
 
 
@@ -100,6 +102,11 @@ func _furnish(n: int) -> void:
 	fit.position = base + Vector3(0, elev_of(n) + (0.035 if n == 0 else 0.0), 0)      # the lobby has the town's paving on top
 	add_child(fit)
 	fit.setup(main, n, meta.levels[n])
+	if n != ROOF:
+		var L: Dictionary = meta.levels[n]
+		shell.open(main, at(n, [L.c[0], 0.0, L.c[1]]), float(L.r))
+	else:
+		shell.close()
 	_indoors(fit, n)
 	if loaded.has(n):                                          # the cinema is dark, the sky bar is dim
 		for o in loaded[n].get_children():
@@ -138,6 +145,7 @@ func _light(node: Node3D, k: int) -> void:
 
 
 func _release() -> void:
+	shell.close()
 	for k in loaded:
 		loaded[k].queue_free()
 	loaded.clear()
@@ -163,7 +171,7 @@ func leave() -> void:
 		level = -1
 		_release()
 		var trig: Array = meta.exterior.main_entrance_trigger_world
-		player.teleport(base + Vector3(float(trig[0]), 0.0, float(trig[2]) + 1.5), PI)
+		player.teleport(base + Vector3(float(trig[0]), 0.0, float(trig[2]) + 1.5), PI, true)      # true: look for the ground from head height, not from the sky (that put you on top of the entrance canopy)
 		main.hud.toast("KOPALA City"))
 
 

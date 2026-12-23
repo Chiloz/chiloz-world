@@ -8,6 +8,7 @@ extends Node3D
 ## lift, the stairs, the columns and the other furniture free, so the same rooms work on wide and on narrow floors.
 
 const VillaKit := preload("res://scripts/world/villakit.gd")
+const FishKit := preload("res://scripts/world/fishkit.gd")
 const Plan := preload("res://scripts/world/worldplan.gd")
 const FLOORS := [
 	["lobby", "Ground lobby"], ["studio", "JOKACHI Web Studio"], ["cafe", "The Canteen"], ["gallery", "Kopala Gallery"],
@@ -304,6 +305,8 @@ func counter(p: Vector2, d: Vector2, length := 6.0, shelves := true) -> void:
 ## a big wall screen on feet, looking to -Z
 func bigscreen(p: Vector2, d: Vector2, w := 4.0, key := "screen") -> void:
 	var s := spot(p, d)
+	for q in [-0.36, 0.0, 0.36]:                                  # nothing grows through the screen, or stands right in front of it
+		_used.append([p + Vector2(-d.y, d.x) * w * q, w * 0.2 + 0.55])
 	s.block("black_metal", 0, 0, 0.12, Vector3(w * 0.6, 0.12, 0.5))
 	s.block("black_metal", 0, 0.1, 0.1, Vector3(0.3, 1.0, 0.1), false)
 	if key == "screen":
@@ -655,13 +658,13 @@ func _cinema() -> void:
 	var s := spot(at(0, R - 3.0), -_dir(0))
 	_used.append([at(0, R - 2.0), 2.4])
 	s.block("black_metal", 0, 0.3, 0.1, Vector3(w * 0.72 + 0.4, 3.6, 0.15))
-	frame(s, picture("res://tower/gallery/mansion.jpg"), 0, 2.1, 0.02, minf(w * 0.7, 6.0))
+	_slides(s, 2.1, minf(w * 0.7, 6.0))
 	for x in [-1.0, 1.0]:
 		s.block("cloth", x * (w * 0.36 + 0.7), 0.0, 0.05, Vector3(1.0, 4.0, 0.3))
 	glow(at(0, R - 5.5), 2.0, Color(0.6, 0.75, 1.0), 1.4, 9.0)
-	for z in [R - 7.4, R - 10.2]:                               # rows of sofas with a lit step
-		for x in [-4.1, 0.0, 4.1]:
-			if Vector2(x, z).length() < R - 2.5 and z > 4.6 and claim(Vector2(x, z), 1.35):
+	for z in [R - 6.8, R - 9.2, R - 11.6]:             # rows of sofas with a lit step
+		for x in [-9.4, -4.7, 0.0, 4.7, 9.4]:
+			if Vector2(x, z).length() < R - 2.5 and z > 4.6 and _row_fits(Vector2(x, z)):
 				var q := spot(Vector2(x, z), Vector2(0, 1))
 				q.block("cloth", 0, 0.12, 0, Vector3(3.4, 0.35, 1.0))
 				q.block("cloth", 0, 0.12, 0.5, Vector3(3.4, 1.0, 0.25))
@@ -676,6 +679,40 @@ func _cinema() -> void:
 	for a in range(20, 341, 20):
 		kit.block("led_warm", Vector3(at(a, R - 0.75).x, 0.03, at(a, R - 0.75).y), Vector3(1.2, 0.04, 0.05), face(_dir(a)), false, false)
 	plants(R - 1.6, 5.0)
+
+
+## a sofa is 3.4 x 1.1 m: as a circle it would keep the rows far apart
+func _row_fits(p: Vector2) -> bool:
+	for x in [-1.3, 0.0, 1.3]:
+		if not fits(p + Vector2(x, 0), 0.62):
+			return false
+	for x in [-1.3, 0.0, 1.3]:
+		_used.append([p + Vector2(x, 0), 0.7])
+	return true
+
+
+## The cinema shows pictures of Kopala one after the other, each sliding in from the right over the last one.
+var _show: ShaderMaterial
+var _show_pics: Array = []
+const SLIDE_SECS := 6.0
+func _slides(s: Spot, y: float, w: float) -> void:
+	for f in ["mansion", "bridge", "villa_white", "courtyard", "lodge", "lounge", "firepit", "roof"]:
+		_show_pics.append(load("res://tower/gallery/%s.jpg" % f))
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded;\nuniform sampler2D a : source_color, filter_linear_mipmap;\nuniform sampler2D b : source_color, filter_linear_mipmap;\nuniform float k = 0.0;\nvoid fragment() {\n\tfloat e = 1.0 - k;\n\tALBEDO = UV.x < e ? texture(a, vec2(UV.x + k * 0.35, UV.y)).rgb * (1.0 - k * 0.6) : texture(b, vec2(UV.x - e, UV.y)).rgb;\n}"
+	_show = ShaderMaterial.new()
+	_show.shader = sh
+	_mats["cinema_show"] = _show
+	_show.set_shader_parameter("a", _show_pics[0])
+	_show.set_shader_parameter("b", _show_pics[1])
+	frame(s, "cinema_show", 0, y, 0.02, w)
+
+
+func _run_show() -> void:
+	var i := int(_t / SLIDE_SECS)
+	_show.set_shader_parameter("a", _show_pics[i % _show_pics.size()])
+	_show.set_shader_parameter("b", _show_pics[(i + 1) % _show_pics.size()])
+	_show.set_shader_parameter("k", smoothstep(SLIDE_SECS - 1.1, SLIDE_SECS, fmod(_t, SLIDE_SECS)))
 
 
 func _garden() -> void:
@@ -825,29 +862,20 @@ func _aquarium() -> void:
 		c.height = H - 0.9
 		w.mesh = c
 		w.position = Vector3(p.x, 0.5 + c.height * 0.5, p.y)
-		var m := _mat(Color(0.1, 0.55, 0.85, 0.3), 0.05, 0.0, 0.5)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		w.material_override = m
+		w.material_override = FishKit.water()
 		w.create_convex_collision()
 		add_child(w)
 		var school := Node3D.new()
 		school.position = Vector3(p.x, 0, p.y)
 		add_child(school)
-		var fm := [_mat(Color("ffb52e"), 0.5, 0, 0.3), _mat(Color("ff6f61"), 0.5, 0, 0.3), _mat(Color("f4f4f0"), 0.5, 0, 0.3)]
-		for i in 26:
-			var f := MeshInstance3D.new()
-			var b := SphereMesh.new()
-			b.radius = 0.1
-			b.height = 0.2
-			b.radial_segments = 8
-			b.rings = 4
-			f.mesh = b
-			f.material_override = fm[i % 3]
-			f.scale = Vector3(0.35, 0.7, 1.4) * (0.8 + 0.5 * fmod(i * 0.37, 1.0))
-			var a := i * 2.4
-			f.position = Vector3(sin(a), 0, cos(a)) * (0.7 + 0.6 * fmod(i * 0.61, 1.0)) + Vector3(0, 0.9 + (H - 1.8) * fmod(i * 0.277, 1.0), 0)
-			f.rotation.y = a + PI / 2
-			school.add_child(f)
+		for k in 3:                                                # a real school, each fish nose first on its own ring
+			var mm := FishKit.school(k, 9)
+			for i in 9:
+				var a := i * 0.7 + k * 0.23
+				var rr := 0.55 + 0.7 * fmod(i * 0.61 + k * 0.3, 1.0)
+				var q := Vector3(sin(a) * rr, 0.9 + (H - 1.9) * fmod(i * 0.277 + k * 0.33, 1.0), cos(a) * rr)
+				mm.multimesh.set_instance_transform(i, Transform3D(Basis.looking_at(Vector3(cos(a), 0, -sin(a)), Vector3.UP).scaled(Vector3.ONE * (0.3 + 0.2 * fmod(i * 0.37, 1.0))), q))
+			school.add_child(mm)
 		_live.append([school, 0.45])
 		glow(p, 2.2, Color(0.3, 0.7, 1.0), 1.6, 9.0)
 	bays(R - 2.4, 1.6, func(p, a): _tank(p, -_dir(a)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
@@ -1074,6 +1102,8 @@ func _process(dt: float) -> void:
 	_t += dt
 	for l in _live:
 		(l[0] as Node3D).rotation.y += float(l[1]) * dt
+	if _show:
+		_run_show()
 	if kit.led:
 		kit.led.emission_energy_multiplier = 0.9
 	var me := to_local(main.player.global_position)

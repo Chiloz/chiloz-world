@@ -1,5 +1,25 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (after midnight): BATCH 1 of Josaphat's "ideas" folder (~/Documents/ideas on his laptop: notes + screenshots)
+- **Stuck in windows** (`player.gd _unwedge`, `scripts/world/outer_shell.gd`): reproduced with the new `--stucktest` (873 runs and jumps into the glass
+  of both towers: 169 stuck before, 0 after). Cause: thin double walls wedge the capsule and Godot Physics then refuses every move. Now the outer baked
+  building is not solid while you are inside a tower, and a wedged player goes back to the last place with room. `--stucktest --short --why` explains one.
+  Jolt was tried (project setting): better in JOKACHI TOWER, not in Chiloz Tower, and it cannot go out in a patch. Not used.
+- **JOKACHI TOWER exit**: `teleport()` looked for the ground from 400 m up and found the entrance canopy. Now from head height.
+- **Chiloz Tower**: the strip of daylight between the two storeys of wall panels is closed.
+- **TV / cinema** (`tower_fit.gd`): nothing is placed through or right in front of a screen; cinema has 3 rows and sliding pictures.
+- **Tanks**: `scripts/world/fishkit.gd` = the ocean's own fish as cheap MultiMeshes + rippling water; used in both towers.
+- **Sharks** (`sealife.gd`): leash 45 m, never within 60 m of the sand, 40 s calm after a bite or a 22 s chase; one escort instead of two.
+- **Races** (`challenges.gd`): light columns, the clock shows which light, how far and which way; finishing over par pays 25% once a day.
+- **Roundabouts**: tarmac lies over the city's paving slab; ground is held under it (`round_top` in plan.json); road "east" is a town road (footpath).
+- Tests: stuck (see above), fin 16, tower 31, roads 4, g4 36, g5 42, g6 32, g7 85, n1 17, n3 15, n7 36, sea 44, all green. Real fps not measured (no GPU).
+- **Next (Batch 2)**: opening doors + visible lift ride (no black screen, no stairs button), more Chiloz Tower floors, working computers + residents who
+  know secrets, river from the mountain pool to the park with life, city corners/pavements, other buildings filled, parachute.
+  Fps is 3-7 on his laptop in his screenshots: measure there first (Claude Code). Batch 3: Kopala Oceanarium (19 reference pictures in ideas/Oceanerium).
+  Batch 4: the secret update (idea file in his folder). NEVER name or hint at it in release notes.
+- Agreed limits: no nudity or sex anywhere (club = clothed dancers, bar, money, 18+ gate); falling off buildings = no blood.
+  Silent Music turtle and the Silent Gamer jokes: he has not decided yet whether they wait until after Christmas; ask him.
+
 ## 2026-12-22 (evening): NEW ROADS, from Josaphat's / Airie's road pictures ("create these assets yourself and make them good")
 - **Road kit**: `tools/roadkit/build_road_kit.py` -> `godot/world/roadkit/` (16 street parts, 3.9k triangles; asphalt, paving, kerb, red soil textures with
   normal maps, all drawn by the script, nothing downloaded: Poly Haven / ambientCG are not reachable from cloud Claude). PARTS.md lists the parts.

@@ -24,6 +24,8 @@ var up_kit: VillaKit
 var at := 0                                # index in FLOORS
 var doors: Array = []
 var lamps: Array = []
+const Shell := preload("res://scripts/world/outer_shell.gd")
+var shell := Shell.new()
 var opened := 0.0
 
 
@@ -97,6 +99,10 @@ func _shell() -> void:
 		for z in range(0, 36, 4):
 			kit.put("wall_plaster_4m", Vector3(-27.95, y, z + 4 - (0.2 if z == 32 else 0.0)), 90)
 			kit.put("wall_plaster_4m", Vector3(27.95, y, z - (0.2 if z == 32 else 0.0)), -90)
+	kit.box("white_plaster", Vector3(-28.0, 3.34, 0.0), Vector3(-27.68, 3.66, 35.9))
+	kit.box("white_plaster", Vector3(27.68, 3.34, 0.0), Vector3(28.0, 3.66, 35.9))
+	kit.box("white_plaster", Vector3(-28.0, 3.34, 35.52), Vector3(28.0, 3.66, 35.9))
+	kit.box("black_metal", Vector3(-4.0, 3.36, -0.06), Vector3(4.0, 3.64, 0.06))
 	for x in [-14.0, 14.0]:                                       # columns along the hall
 		for z in [4.0, 12.0, 28.0, 34.0]:
 			kit.put("column_stone", Vector3(x, 0, z), 90, Vector3(0.9, 1.94, 1.6))
@@ -303,6 +309,7 @@ func _build_floor(i: int) -> void:
 		k.put("ottoman", Vector3(0.8, 0, 12.0))
 		_label("SKY LOUNGE", Vector3(0, 2.95, 25.6), 60, Color("ffd98a"), PI, up)
 	k.build(up, {"screen": _screen()}, 200.0)
+	shell.open(main, to_global(Vector3(0, y, 21)), 19.0)
 	for q in [Vector3(-8, 2.9, 15), Vector3(8, 2.9, 15), Vector3(-8, 2.9, 27), Vector3(8, 2.9, 27)]:
 		var o := OmniLight3D.new()
 		o.position = q
@@ -322,6 +329,7 @@ func _screen() -> StandardMaterial3D:
 
 
 func _drop_floor() -> void:
+	shell.close()
 	if up:
 		up.queue_free()
 		up = null

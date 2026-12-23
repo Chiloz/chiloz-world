@@ -191,7 +191,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = maxf(velocity.y - g * delta, -TERMINAL)
 	touch_jump = false
 	_step_up(delta)
+	var before := global_position
 	move_and_slide()
+	_unwedge(delta, before, dir)
 	if is_on_floor():
 		_last_safe = global_position
 	if global_position.y < -90.0 and not swimming:          # G11: the sea is ~55 m deep now
@@ -315,6 +317,82 @@ func _ledge_step(delta: float) -> void:
 		_climb = 0.3
 		_last_safe = global_position
 		climbed_out.emit(global_position)
+
+
+## 2026-12-23 (Josaphat: "I don't want stuck characters in my game"). Pushed or jumped hard into thin double walls (glass in a
+## frame, a room inside a baked building) the physics engine can wedge the capsule: every move in every direction is refused.
+## So: while you can move, remember where (every 0.05 s); if you want to move (or hang in the air) and nothing at all happens
+## for 5 steps and every side is blocked, go back to the last of those places, a step or so behind you.
+var rescues := 0                # tests
+var _free: Array = []           # the last places with room round them, newest at the end
+var _free_t := 0.0
+var _held := 0
+var _open := Vector3.INF          # the last place on a floor with nothing at all round you
+var _trap_at := Vector3.INF
+var _trap_n := 0
+func _sides_free() -> int:
+	var n := 0
+	for k in 8:
+		if not test_move(global_transform, Vector3(0.12, 0.0, 0.0).rotated(Vector3.UP, k * PI / 4)):
+			n += 1
+	return n
+
+
+func _unwedge(delta: float, before: Vector3, dir: Vector3) -> void:
+	if global_position.distance_squared_to(before) > 0.000001:
+		_held = 0
+		_free_t += delta
+		if _free_t > 0.05:
+			_free_t = 0.0
+			if not _free.is_empty() and global_position.distance_to(_free[-1]) > 6.0:
+				_free.clear()                                  # teleported
+				_open = Vector3.INF
+			if (_free.is_empty() or global_position.distance_to(_free[-1]) > 0.06) and _sides_free() >= 4:
+				_free.append(global_position)
+				if is_on_floor() and _sides_free() == 8:
+					_open = global_position
+				if _free.size() > 24:
+					_free.pop_front()
+		return
+	if dir.length() < 0.1 and is_on_floor():
+		return
+	_held += 1
+	if _held < 5:
+		return
+	_held = 0
+	var want := dir.normalized() * 0.12
+	if dir.length() > 0.1 and not test_move(global_transform, want):
+		global_position += want                                # the way is free, only the slide got stuck: take the step
+		velocity = Vector3(dir.x, 0.0, dir.z) * walk_speed
+		return
+	var sides := _sides_free()
+	if sides <= 1 or not is_on_floor():                        # again and again in the same corner: all the way back to open floor
+		_trap_n = _trap_n + 1 if global_position.distance_to(_trap_at) < 1.0 else 0
+		if _trap_n == 0:
+			_trap_at = global_position
+		elif _trap_n >= 8 and _open != Vector3.INF and _open.distance_to(global_position) < 12.0:
+			global_position = _open
+			velocity = Vector3.ZERO
+			_trap_n = 0
+			rescues += 1
+			return
+	if sides > 1:
+		if not is_on_floor():
+			velocity.y = minf(velocity.y, 0.0) * 0.1           # hanging in a corner: start the fall again, gently
+		return                                                 # just walking against a wall
+	while not _free.is_empty():
+		var p: Vector3 = _free.pop_back()
+		if p.distance_to(global_position) > 6.0:
+			break
+		global_position = p
+		if _sides_free() >= 4:
+			velocity = Vector3.ZERO
+			rescues += 1
+			return
+	velocity = Vector3.ZERO
+	if _last_safe != Vector3.ZERO and _last_safe.distance_to(before) > 0.3 and _last_safe.distance_to(before) < 12.0:
+		global_position = _last_safe
+		rescues += 1
 
 
 ## Climbs stairs and kerbs: if walking into something no taller than STEP, lift the body onto it.
