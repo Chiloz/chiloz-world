@@ -6,7 +6,7 @@
 #   tools/godot/freshworld.sh [--check]     --check: only say whether the stamps are up to date (exit 1 when not)
 set -e
 cd "$(dirname "$0")/../../godot"
-STAMP="$(cat tools/world_import.gd data/plan.json data/ground.bin scripts/world/worldplan.gd data/roads.json | sha256sum | cut -c1-8)"
+STAMP="$(cat tools/world_import.gd scripts/world/cutter.gd data/plan.json data/ground.bin scripts/world/worldplan.gd data/roads.json | sha256sum | cut -c1-8)"
 OLD=0
 for f in world/world_*.glb.import; do
   n="$(basename "$f" .glb.import)"

@@ -26,6 +26,8 @@ var doors: Array = []
 var lamps: Array = []
 const Shell := preload("res://scripts/world/outer_shell.gd")
 var shell := Shell.new()
+const Lift := preload("res://scripts/world/lift_ride.gd")
+var lift: Lift
 var opened := 0.0
 
 
@@ -46,6 +48,20 @@ func setup(m: Node, p: Node3D) -> void:
 		t.position = q
 		t.rotation.y = PI / 2
 		add_child(t)
+	lift = Lift.new()
+	add_child(lift)
+	lift.setup(main, player, "CHILOZ TOWER", 2.6, 2.4)
+	lift.stops = func():
+		var L := []
+		for i in range(FLOORS.size() - 1, -1, -1):
+			L.append({"n": i, "label": FLOORS[i].label, "tip": FLOORS[i].name, "y": FLOORS[i].y})
+		return L
+	lift.here = func(): return at
+	lift.arrive = func(i: int):
+		_build_floor(i)
+		at = i
+		_place_lift()
+	_place_lift()
 	_label("CHILOZ TOWER", Vector3(0, 5.35, 25.55), 130, Color("ffd98a"))
 	_label("HOME OF JOKACHI LABS · FINDECO HOUSE", Vector3(0, 4.5, 25.55), 46, Color("e8e2d4"))
 	_label("LIFT", Vector3(0, 2.8, 25.55), 48, Color("ffd98a"))
@@ -61,6 +77,18 @@ func setup(m: Node, p: Node3D) -> void:
 		o.distance_fade_length = 20.0
 		add_child(o)
 		lamps.append(o)
+
+
+func _place_lift() -> void:
+	lift.place(to_global(Vector3(0, float(FLOORS[at].y), 25.78)), PI)
+
+
+## the lift core with a doorway and room for the cabin behind it
+func _core(k: VillaKit, hw: float, h: float, z1: float) -> void:
+	for s in [-1.0, 1.0]:
+		k.box("dark_concrete", Vector3(minf(s * 1.3, s * hw), 0, 25.8), Vector3(maxf(s * 1.3, s * hw), h, z1))
+	k.box("dark_concrete", Vector3(-1.3, 2.4, 25.8), Vector3(1.3, h, z1))
+	k.box("dark_concrete", Vector3(-1.3, 0, 28.75), Vector3(1.3, 2.4, z1))
 
 
 func _label(t: String, pos: Vector3, size: int, c: Color, yaw := PI, parent: Node3D = self) -> void:
@@ -113,7 +141,7 @@ func _shell() -> void:
 
 func _lobby() -> void:
 	# the lift core
-	kit.box("dark_concrete", Vector3(-6, 0, 25.8), Vector3(6, 6.95, 33.0))
+	_core(kit, 6.0, 6.95, 33.0)
 	for s in [-1.0, 1.0]:
 		for k in 2:
 			kit.put("wood_slat_panel_2m", Vector3(s * 4.0 - 1.0 + (k - 0.5) * 2.0, 0, 25.8), 0, Vector3(1, 2.04, 1), true)
@@ -141,12 +169,11 @@ func _lobby() -> void:
 
 
 func _lift_doors(k: VillaKit, y: float) -> void:
-	k.box("black_metal", Vector3(-1.5, y, 25.66), Vector3(1.5, y + 2.5, 25.8))
+	for s in [-1.0, 1.0]:
+		k.box("black_metal", Vector3(minf(s * 1.3, s * 1.5), y, 25.66), Vector3(maxf(s * 1.3, s * 1.5), y + 2.5, 25.8), false)
 	k.box("led_warm", Vector3(-1.62, y, 25.68), Vector3(-1.5, y + 2.6, 25.78), false)
 	k.box("led_warm", Vector3(1.5, y, 25.68), Vector3(1.62, y + 2.6, 25.78), false)
 	k.box("led_warm", Vector3(-1.62, y + 2.5, 25.68), Vector3(1.62, y + 2.6, 25.78), false)
-	for x in [-0.72, 0.72]:
-		k.box("marble", Vector3(x - 0.68, y + 0.03, 25.6), Vector3(x + 0.68, y + 2.42, 25.66), false)
 
 
 ## one side of the building: the ground floor under the mezzanine, the mezzanine and its stairs. s = -1 cafe side, 1 aquarium side
@@ -269,7 +296,7 @@ func _build_floor(i: int) -> void:
 	for z in range(9, 33, 4):
 		k.put("glass_panel_4m", Vector3(-14, 0, z + 4), 90)
 		k.put("glass_panel_4m", Vector3(14, 0, z), -90)
-	k.box("dark_concrete", Vector3(-3.5, 0, 25.8), Vector3(3.5, 3.42, 30.5))
+	_core(k, 3.5, 3.42, 30.5)
 	_lift_doors(k, 0.0)
 	for z in [12.0, 17.0, 22.0]:
 		k.box("led_warm", Vector3(-12, 3.38, z - 0.05), Vector3(12, 3.42, z + 0.05), false)
@@ -351,6 +378,7 @@ func ride(i: int) -> void:
 func go(i: int) -> void:
 	_build_floor(i)
 	at = i
+	_place_lift()
 	player.teleport(to_global(LIFT + Vector3(0, float(FLOORS[i].y) + 0.1, -0.6)), 0.0, true)
 
 
@@ -367,8 +395,8 @@ func best(p: Vector3) -> Dictionary:
 	if absf(q.x) > 30.0 or q.z < -4.0 or q.z > 38.0:
 		return {}
 	var d := q.distance_to(LIFT + Vector3(0, float(FLOORS[at].y), 0))
-	if d < 2.4:
-		return {"d": d, "name": "CHILOZ TOWER · " + String(FLOORS[at].name), "actions": [{"label": "Call the lift", "run": _panel}]}
+	if d < 2.4 and not lift.busy:
+		return {"d": d, "name": "CHILOZ TOWER · " + String(FLOORS[at].name), "actions": [{"label": "Call the lift", "run": lift.board}]}
 	return {}
 
 
@@ -391,9 +419,10 @@ func _process(dt: float) -> void:
 	if not is_equal_approx(opened, want):
 		opened = move_toward(opened, want, dt * 1.8)
 		doors[0].position.x = -0.97 + 1.85 * smoothstep(0.0, 1.0, opened)
-	if at > 0 and (q.y < float(FLOORS[at].y) - 4.0 or q.length() > 120.0):       # teleported away, or fell: the floor goes, you are outside
+	if at > 0 and not lift.busy and (q.y < float(FLOORS[at].y) - 4.0 or q.length() > 120.0):       # teleported away, or fell: the floor goes, you are outside
 		if q.length() < 120.0 and q.y > -20.0 and absf(q.x) < 16.0 and q.z > 7.0 and q.z < 35.0 and q.y > 8.0:
 			player.teleport(to_global(LIFT + Vector3(0, float(FLOORS[at].y) + 0.1, -0.6)), 0.0, true)
 		else:
 			at = 0
 			_drop_floor()
+			_place_lift()

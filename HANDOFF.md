@@ -1,5 +1,17 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (night): THE TOWER DOORS AND THE LIFT RIDE (first part of Batch 2)
+- **JOKACHI TOWER is walk-in**: sliding glass doors (`tower.gd _build_doors/_entrance`), the lobby loads when you come within 16 m, no E, no fade. The
+  doorway is cut out of the baked city at import (`world_import.gd TOWER`) and out of the lobby at load (`scripts/world/cutter.gd`, clips triangles).
+- **The lift** (`scripts/world/lift_ride.gd`, both towers): doors open, you walk in and turn, buttons on the right, doors close, lights run past the
+  windows, the display counts, the floor is loaded mid-ride and the cabin moves there with you, ding, you walk out. JOKACHI's level files load in the
+  background (`_preload`). Leaves of the package's painted doors are cut away on every floor.
+- The stairs button is gone (the door is still there as decoration; `stairs()` is unused). The old `enter()/leave()/ride_to()` stay for tests.
+- Test: `--lifttest` 18/18 (`--shots=/tmp/dir`, `--fin` for pictures). All others green; seatest "Sea life off clears it" failed once by chance
+  (a leaping fish), 2 reruns green. stucktest: one tight corner behind a desk in the Labs where you squeeze out slowly.
+- Left of Batch 2: other lifts (Samfya Grand, scripts/lifts.gd) still fade; other Chiloz Tower floors; computers + nerds; river; city look; parachute
+  (he is downloading character animations himself on 2026-12-24).
+
 ## 2026-12-24 (after midnight): BATCH 1 of Josaphat's "ideas" folder (~/Documents/ideas on his laptop: notes + screenshots)
 - **Stuck in windows** (`player.gd _unwedge`, `scripts/world/outer_shell.gd`): reproduced with the new `--stucktest` (873 runs and jumps into the glass
   of both towers: 169 stuck before, 0 after). Cause: thin double walls wedge the capsule and Godot Physics then refuses every move. Now the outer baked

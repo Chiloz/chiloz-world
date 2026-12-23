@@ -46,6 +46,8 @@ var _cut_stadium := false
 ## 2026-12-22 THE MASTER PLAN (data/plan.json, data/ground.bin; tools/godot/makeplan.py): the hills, the ground levelled under
 ## roads and plots, the moved mini houses, and everything that stood in the way. Godot does NOT notice when this script or the
 ## plan changes: run tools/godot/freshworld.sh, which gives every chunk a new root name so it is imported again.
+const Cutter := preload("res://scripts/world/cutter.gd")
+const TOWER := Vector3(20, -1.166, -172)
 const Plan := preload("res://scripts/world/worldplan.gd")
 var _lamp_cells := {}
 
@@ -239,6 +241,10 @@ func _near_stadium(box: AABB) -> bool:
 ## The master plan applied to one surface. Returns [[mesh, new cell or "", transform], ...] (empty = all of it went).
 func _planned(mesh: Mesh, s: int, xf: Transform3D, nm: String, chunk: String, _small: bool) -> Array:
 	if chunk == "city":
+		var box := AABB(TOWER + Vector3(-2.15, 0.08, 25.7), Vector3(4.3, 3.27, 2.9))      # JOKACHI TOWER's doorway (tower.gd DOOR_BOX)
+		if (xf * mesh.get_aabb()).intersects(box):
+			var cut: Mesh = Cutter.surface(mesh, s, xf, box)
+			return [] if cut == null else [[cut, "", xf]]
 		return _fin_front(mesh, s, xf)
 	if chunk != "town" and chunk != "terrain" and chunk != "park":
 		return [[_one(mesh, s), "", xf]]

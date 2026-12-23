@@ -2,9 +2,9 @@ extends Node3D
 ## JOKACHI TOWER inside: ground lobby, 24 floors and the rooftop, from the tower package
 ## (tower/lvlNN_v1.glb + tower/tower_v1.json, the same files the web game streams).
 ##
-##  * Enter at the main doors (E) -> lobby. Leave the same way.
-##  * LIFT: E at the lift doors opens the panel; pick a floor, the doors close, it rides, ding, you step out.
-##  * STAIRS: E at the stair door takes you one floor up or down.
+##  * 2026-12-24: you walk in and out through real sliding doors (the lobby stands exactly where the baked tower stands; the
+##    doorway is cut out of both, scripts/world/cutter.gd). It loads when you come near. No button, no black screen.
+##  * LIFT: scripts/world/lift_ride.gd. The stairs button is gone (Josaphat: "how can stairs be loading").
 ##  * Streaming: only the floor you are on and the ones next to it are loaded; everything is released when you leave.
 ##  * Floor 24 (owners' floor) belongs to Josaphat and Corin. It has no button and no stairs for anybody else.
 ##    Until sign-in exists in the app (phase G5) nobody counts as an owner, so it stays locked for everyone.
@@ -24,6 +24,13 @@ var fit: Node3D                           # 2026-12-22: what fills the floor you
 const Fit := preload("res://scripts/world/tower_fit.gd")
 const Shell := preload("res://scripts/world/outer_shell.gd")
 var shell := Shell.new()
+const Cutter := preload("res://scripts/world/cutter.gd")
+const Lift := preload("res://scripts/world/lift_ride.gd")
+var lift: Lift
+var doorway: Node3D
+var _leaves: Array = []
+var _door_k := 0.0
+const DOOR_BOX := AABB(Vector3(-2.15, 0.08, 25.7), Vector3(4.3, 3.27, 2.9))      # tools/world_import.gd cuts the same box out of the city
 var owner_access := false                 # becomes true when the signed-in account is Josaphat's or Corin's (G5)
 
 
@@ -35,6 +42,105 @@ func setup(m: Node, p: CharacterBody3D) -> void:
 	var t: Dictionary = main.spots.get("tower", {})
 	if t.has("y"):
 		base = Vector3(float(t.x), float(t.y), float(t.z))
+	_build_doors()
+	lift = Lift.new()
+	add_child(lift)
+	lift.setup(main, player, "JOKACHI TOWER")
+	lift.stops = func(): return floors().map(func(n): return {"n": n, "label": label_of(n), "tip": name_of(n), "y": elev_of(n)})
+	lift.here = func(): return level
+	lift.prepare = _preload
+	lift.arrive = func(n: int):
+		level = n
+		_want(n)
+	lift.visible = false
+
+
+## two tall glass leaves in a gold frame at the main entrance; they open for you
+func _build_doors() -> void:
+	doorway = Node3D.new()
+	doorway.position = base + Vector3(0, 0.03, 27.0)
+	add_child(doorway)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color("d8b068")
+	gold.metallic = 0.6
+	gold.roughness = 0.35
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.6, 0.82, 0.95, 0.25)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	var bx := func(par: Node3D, a: Vector3, b: Vector3, m: Material):
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = b - a
+		mi.mesh = bm
+		mi.material_override = m
+		mi.position = (a + b) * 0.5
+		par.add_child(mi)
+	for s in [-1.0, 1.0]:
+		bx.call(doorway, Vector3(s * 2.17 - 0.08, 0, -0.14), Vector3(s * 2.17 + 0.08, 3.4, 0.14), gold)
+		var b := AnimatableBody3D.new()
+		b.sync_to_physics = false
+		doorway.add_child(b)
+		bx.call(b, Vector3(-1.04, 0.05, -0.015), Vector3(1.04, 3.2, 0.015), glass)
+		for q in [[-1.05, -0.97, 0.0, 3.26], [0.97, 1.05, 0.0, 3.26], [-1.05, 1.05, 0.0, 0.14], [-1.05, 1.05, 3.16, 3.26]]:
+			bx.call(b, Vector3(q[0], q[2], -0.03), Vector3(q[1], q[3], 0.03), gold)
+		bx.call(b, Vector3(-s * 0.86 - 0.025, 0.8, 0.03), Vector3(-s * 0.86 + 0.025, 1.8, 0.08), gold)
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(2.1, 3.26, 0.08)
+		cs.shape = sh
+		cs.position.y = 1.63
+		b.add_child(cs)
+		b.position.x = s * 1.05
+		_leaves.append([b, s])
+	bx.call(doorway, Vector3(-2.25, 3.26, -0.14), Vector3(2.25, 3.42, 0.14), gold)
+	var l := Label3D.new()
+	l.text = "JOKACHI TOWER"
+	l.font_size = 96
+	l.pixel_size = 0.004
+	l.modulate = Color("ffd98a")
+	l.outline_size = 0
+	l.position = Vector3(0, 3.66, 0.2)
+	doorway.add_child(l)
+
+
+func _preload(n: int) -> void:
+	for k in [n - 1, n, n + 1]:
+		if k >= 0 and k <= ROOF and not loaded.has(k) and may_be(k):
+			ResourceLoader.load_threaded_request("res://tower/" + String(meta.levels[k].glb))
+
+
+## The entrance, every frame: load the lobby when you come near, slide the doors, know whether you are in or out.
+func _entrance(dt: float) -> void:
+	if lift.busy or level > 0:
+		return
+	var q := player.global_position - base
+	var d := Vector2(q.x, q.z - 27.0).length()
+	var near_y := q.y > -2.0 and q.y < 6.0
+	if level < 0:
+		if near_y and d < 34.0 and not loaded.has(0) and not has_meta("asked"):
+			set_meta("asked", true)
+			_preload(0)
+		if near_y and d < 16.0 and not loaded.has(0):
+			_want(0)
+			shell.close()                                          # you are still outside
+		elif loaded.has(0) and d > 30.0:
+			_release()
+			remove_meta("asked")
+		if near_y and loaded.has(0) and absf(q.x) < 2.2 and q.z < 26.6 and q.z > 20.0:
+			level = 0
+			_want(0)
+			shell.open(main, at(0, [0, 0, 0]), float(meta.levels[0].r))
+			main.hud.toast("JOKACHI TOWER · Ground lobby")
+	elif near_y and q.z > 27.5 and Vector2(q.x, q.z).length() > 27.4:
+		level = -1
+		shell.close()
+		main.hud.toast("KOPALA City")
+	var want := 1.0 if near_y and d < 4.6 and loaded.has(0) else 0.0
+	if not is_equal_approx(want, _door_k):
+		_door_k = move_toward(_door_k, want, dt * 1.7)
+		for l in _leaves:
+			(l[0] as Node3D).position.x = float(l[1]) * (1.05 + 1.98 * smoothstep(0.0, 1.0, _door_k))
 
 
 static func elev_of(n: int) -> float:
@@ -76,6 +182,9 @@ func _want(n: int) -> void:
 			var node: Node3D = scn.instantiate()
 			node.name = "JT_LEVEL_%d" % k
 			node.position = base + Vector3(0, elev_of(k), 0)
+			if k == 0:
+				Cutter.tree(node, DOOR_BOX)
+			_open_shaft(node)
 			_light(node, k)
 			add_child(node)
 			loaded[k] = node
@@ -87,6 +196,14 @@ func _want(n: int) -> void:
 	for k in loaded:                                            # the floor above has its underside exactly at this ceiling: they flickered
 		loaded[k].visible = k == n
 	_furnish(n)
+	lift.visible = n != ROOF or loaded.has(n)
+	lift.place(at(n, [-1.9, 0.0, -1.1]), 0.0)
+
+
+## the package's painted lift doors go: the cabin of lift_ride.gd stands behind them
+func _open_shaft(node: Node3D) -> void:
+	Cutter.tree(node, AABB(Vector3(-2.79, 0.06, -1.5), Vector3(1.78, 2.34, 0.62)))      # the doorway
+	Cutter.tree(node, AABB(Vector3(-3.3, 0.06, -4.05), Vector3(2.8, 2.6, 2.75)))         # the room the cabin needs
 
 
 ## Only the floor you stand on is furnished.
@@ -146,6 +263,7 @@ func _light(node: Node3D, k: int) -> void:
 
 func _release() -> void:
 	shell.close()
+	lift.visible = false
 	for k in loaded:
 		loaded[k].queue_free()
 	loaded.clear()
@@ -228,23 +346,22 @@ func best(p: Vector3) -> Dictionary:
 	if meta.is_empty():
 		return {}
 	if level < 0:
-		var trig: Array = meta.exterior.main_entrance_trigger_world
-		var d := p.distance_to(base + Vector3(float(trig[0]), 0.0, float(trig[2])))
-		return {"d": d, "text": "Enter JOKACHI TOWER", "action": enter} if d < 4.5 else {}
+		return {}
+	if lift.busy:
+		return {}
 	var opts := []
-	opts.append([p.distance_to(at(level, meta.elevator.exit_spawn_local)), "Call the lift", open_lift_panel])
-	opts.append([p.distance_to(at(level, meta.stairs.exit_spawn_local)), "Take the stairs", open_stairs_panel])
-	if level == 0:
-		var door: Array = meta.exterior.main_entrance_door_world
-		opts.append([p.distance_to(at(0, [door[0], 0.0, float(door[2]) - 2.0])), "Leave the tower", leave])
+	opts.append([p.distance_to(at(level, meta.elevator.exit_spawn_local)), "Call the lift", lift.board])
 	opts.sort_custom(func(a, b): return a[0] < b[0])
 	if opts[0][0] < 2.6:
 		return {"d": opts[0][0], "text": opts[0][1], "action": opts[0][2]}
 	return {}
 
 
-func _physics_process(_dt: float) -> void:
-	if level < 0 or player == null:
+func _physics_process(dt: float) -> void:
+	if player == null or lift == null:
+		return
+	_entrance(dt)
+	if lift.busy or level < 0 or player == null:
 		return
 	# walked out of the floor somehow (fell down a stair well, glitch): put them back on this floor
 	var fy := player.global_position.y - base.y
