@@ -5,7 +5,8 @@ extends Node3D
 ## ashore at its pier; the ferry brings you home if your ship is gone. Travel only lists it once you have been there.
 ## The building of world/oceankit/ocean_kit.glb loads in the background when you sail near and goes when you leave; the hall is furnished
 ## only while you are close. Local frame: the front looks to -Z, the plaza is y 0.
-## The halls under the sea (spiral ramp, tunnels, domes) come later: their parts are in the kit.
+## Under the sea (2026-12-24, second round: "I never found the underground and I didn't find any characters"): the lift right of the doors
+## goes 46 m down to oceanarium_below.gd (a great dome, three tunnels, three small domes). People: ocean_crew.gd.
 
 const FILE := "res://world/oceankit/ocean_kit.glb"
 const FishKit := preload("res://scripts/world/fishkit.gd")
@@ -16,6 +17,13 @@ const DECK := 4.2                      # height of the plaza (the sea is at -0.3
 const FLOOR := 1.6                     # the hall's floor over the plaza
 const HALL := Vector3(0, FLOOR, 9)
 const NEAR := 85.0
+const Below := preload("res://scripts/world/oceanarium_below.gd")
+const Crew := preload("res://scripts/world/ocean_crew.gd")
+const Lift := preload("res://scripts/world/lift_ride.gd")
+const DOWN := -50.2                    # the halls' floor from the plaza: 46 m under the sea
+const LIFT_A := 22.0                   # the lift stands right of the doors as you come in
+const LIFT_R := 16.4
+const STOPS := [{"n": 0, "label": "G", "tip": "Main hall", "y": 0.0}, {"n": 1, "label": "-1", "tip": "Halls under the sea", "y": -46.0}]
 
 var main: Node
 var player: Node3D
@@ -35,6 +43,11 @@ var _lamps: Array = []
 var _night := -1.0
 var _sign_mat: StandardMaterial3D
 var _t := 0.0
+var lift: Lift                         # made once, stays (its buttons live in the HUD)
+var at := 0                            # 0 the hall, 1 under the sea
+var below: Below = null
+var crew: Crew = null                  # upstairs; the ones below are below.crew
+var crew_down: Crew = null
 
 
 func setup(m: Node, p: Node3D) -> void:
@@ -68,8 +81,11 @@ func arrive() -> void:
 	player.teleport(to_global(PIER + Vector3(0, 0.3, 0)), rotation.y + PI, true)
 	if not found:
 		found = true
-		GameData.write_save("oceanarium", {"found": true})
-		main.hud.toast("You found the KOPALA OCEANARIUM, far out at sea!", 5.0)
+		var sv = GameData.load_save("oceanarium")
+		var o: Dictionary = sv if sv is Dictionary else {}
+		o.found = true
+		GameData.write_save("oceanarium", o)
+		main.hud.toast("You found the KOPALA OCEANARIUM! Inside, the lift right of the doors goes under the sea.", 7.0)
 	else:
 		main.hud.toast("Kopala Oceanarium", 3.0)
 
@@ -105,8 +121,16 @@ func _home() -> void:
 
 ## Interaction provider (main.gd)
 func best(p: Vector3) -> Dictionary:
-	if not ready_:
+	if not ready_ or lift.busy:
 		return {}
+	if inside or at == 1:
+		var dl := p.distance_to(lift.to_global(Vector3(0, 0, 1.2)))
+		var people: Crew = crew_down if at == 1 else crew
+		var o: Dictionary = people.best(p) if people else {}
+		if dl < 1.9 or (dl < 2.6 and o.is_empty()):
+			return {"d": minf(dl, 0.2), "name": "Lift", "actions": [{"label": "Down to the halls under the sea" if at == 0 else "Up to the main hall", "run": lift.board.bind(1 - at)}]}
+		if not o.is_empty() or at == 1:
+			return o
 	var sh := _ship_near()
 	if sh and (sh.piloting or sh.has_on_deck(p)):
 		var acts := [{"label": "Go ashore", "run": _ashore}]
@@ -160,6 +184,7 @@ func _load() -> void:
 			_put(self, "lamp_post", Vector3(s * q.x, 0, q.z))
 		_put(self, "bench_lit", Vector3(s * 24.5, 0, -30.5), PI * 0.5 * s + PI)
 		_put(self, "jelly_column", Vector3(s * 36, 0.5, -1), 0.0, 1.45)
+	_build_lift()
 	for q in [[Vector3(0, 6, -26), 26.0, Color(1.0, 0.8, 0.52)], [Vector3(-24, 5, -12), 24.0, Color(1.0, 0.74, 0.44)], [Vector3(24, 5, -12), 24.0, Color(1.0, 0.74, 0.44)]]:
 		_lamp(self, q[0], q[1], q[2], 1.6)
 
@@ -194,14 +219,127 @@ func _unload() -> void:
 	ready_ = false
 	_asked = false
 	inside = null
+	crew = null
+	_go_down(false)
+	at = 0
+	_eyes(null)
 	for c in get_children():
-		c.queue_free()
+		if c != lift:
+			c.queue_free()
+	lift.visible = false
 	for n in _parts.values():
 		(n as Node).queue_free()
 	for a in [_parts, _mats, _schools, _walls, _doors, _lamps]:
 		a.clear()
 	_night = -1.0
 	_open = 0.0
+
+
+# ------------------------------------------------------------------ the lift and what is under the sea
+func _build_lift() -> void:
+	if lift == null:
+		lift = Lift.new()
+		add_child(lift)
+		lift.setup(main, player, "KOPALA OCEANARIUM")
+		lift.stops = func(): return [STOPS[0], STOPS[1]]
+		lift.here = func(): return at
+		lift.arrive = _arrive
+	lift.visible = true
+	_place_lift()
+	_housing(self, _at(LIFT_R, LIFT_A), -deg_to_rad(LIFT_A))
+
+
+func _place_lift() -> void:
+	if at == 1:
+		lift.place(to_global(Vector3(0, DOWN, 0) + Below.LIFT_AT), PI)
+	else:
+		lift.place(to_global(_at(LIFT_R, LIFT_A)), -deg_to_rad(LIFT_A))
+	lift.label_out("▲ MAIN HALL" if at == 1 else "▼ UNDER THE SEA")
+
+
+func _arrive(n: int) -> void:
+	if n == 1:
+		_go_down(true)
+	at = n
+	_place_lift()
+	_eyes(below.env if at == 1 else null)
+	if inside:
+		inside.visible = at == 0
+	if crew:
+		crew.process_mode = Node.PROCESS_MODE_INHERIT if at == 0 else Node.PROCESS_MODE_DISABLED
+
+
+func _eyes(e: Environment) -> void:
+	player.camera.environment = e
+	lift._cam.environment = e
+
+
+## makes or drops the halls
+func _go_down(on: bool) -> void:
+	if on and below == null:
+		below = Below.new()
+		add_child(below)
+		below.position.y = DOWN
+		below.setup(self)
+		_housing(below, Below.LIFT_AT, PI)
+		crew_down = Crew.new()
+		below.add_child(crew_down)
+		crew_down.setup(self, "sea")
+	elif not on and below:
+		below.queue_free()
+		below = null
+		crew_down = null
+
+
+## the sea asks (water.gd): is this point inside the halls, or in the lift?
+func dry(p: Vector3) -> bool:
+	return below != null and p.y < -20.0 and Below.holds(below.to_local(p))
+
+
+func down() -> bool:
+	return at == 1
+
+
+## stone and copper round the cabin; at = its doorway, +Z of `yaw` = the room
+func _housing(parent: Node3D, where: Vector3, yaw: float) -> void:
+	var b := StaticBody3D.new()
+	parent.add_child(b)
+	b.transform = Transform3D(Basis(Vector3.UP, yaw), where)
+	for q in [["stone_dark", -1.62, -1.34, 0.0, 3.2, -3.0, 0.1, true], ["stone_dark", 1.34, 1.62, 0.0, 3.2, -3.0, 0.1, true], ["stone_dark", -1.62, 1.62, 0.0, 3.2, -3.2, -2.95, true],
+			["stone_dark", -1.34, -0.95, 0.0, 2.45, -0.05, 0.1, true], ["stone_dark", 0.95, 1.34, 0.0, 2.45, -0.05, 0.1, true], ["stone_dark", -1.34, 1.34, 2.45, 3.2, -0.05, 0.1, true],
+			["stone_dark", -1.62, 1.62, 3.2, 3.3, -3.2, 0.1, true], ["copper", -1.72, 1.72, 3.3, 3.42, -3.3, 0.2, false], ["copper", -1.0, -0.93, 0.0, 2.5, 0.08, 0.14, false],
+			["copper", 0.93, 1.0, 0.0, 2.5, 0.08, 0.14, false], ["copper", -1.0, 1.0, 2.44, 2.5, 0.08, 0.14, false], ["led_warm", -1.5, 1.5, 3.12, 3.2, 0.1, 0.14, false]]:
+		var lo := Vector3(q[1], q[3], q[5])
+		var hi := Vector3(q[2], q[4], q[6])
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = hi - lo
+		mi.mesh = bm
+		mi.material_override = _mats[q[0]]
+		mi.position = (lo + hi) * 0.5
+		b.add_child(mi)
+		if q[7]:
+			var cs := CollisionShape3D.new()
+			var sh := BoxShape3D.new()
+			sh.size = bm.size
+			cs.shape = sh
+			cs.position = mi.position
+			b.add_child(cs)
+
+
+## words on the slanted screen of an info stand (part info_stand at `where`, front to its -Z)
+func board(parent: Node3D, where: Vector3, yaw: float, text: String) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 44
+	l.pixel_size = 0.00092
+	l.outline_size = 5
+	l.outline_modulate = Color("04141d")
+	l.modulate = Color("04141d")
+	l.double_sided = false
+	l.visibility_range_end = 9.0
+	parent.add_child(l)
+	l.transform = Transform3D(Basis(Vector3.UP, yaw + PI) * Basis(Vector3.RIGHT, deg_to_rad(-58.7)), where + Basis(Vector3.UP, yaw) * Vector3(0, 1.325, -0.066))
 
 
 ## gold letters standing on the curved name band, one by one
@@ -272,6 +410,10 @@ func _at(r: float, deg: float, y := 0.0) -> Vector3:           # round the middl
 	return HALL + Vector3(sin(a) * r, y, -cos(a) * r)
 
 
+const TEXTS := ["CLOWNFISH\nLives in a house that stings everyone\nbut him. The landlord dream.", "REEF FISH\nThey sleep with their eyes open.\nLike a night guard, but reliable.",
+	"CORAL\nLooks like a plant, is an animal,\nbuilds like a contractor. On time, too.", "SCHOOLS\nNobody leads. Everybody turns at once.\nNo meeting was held.", "THE SEA\nZambia has no coast.\nKopala did not let that stop it."]
+
+
 ## Everything in the hall
 func _furnish() -> void:
 	inside = Node3D.new()
@@ -314,6 +456,7 @@ func _furnish() -> void:
 		_walls.append([trio, d])
 		_put(inside, "bench_lit", _at(12.6, d), -deg_to_rad(d))
 		_put(inside, "info_stand", _at(15.0, d + 13.0), PI - deg_to_rad(d + 13.0))
+		board(inside, _at(15.0, d + 13.0), PI - deg_to_rad(d + 13.0), TEXTS[int((d - 110.0) / 35.0)])
 	for d in [92.5, 127.5, 162.5, 197.5, 232.5, 267.5]:
 		_put(inside, "pillar_5m", _at(18.4, d), -deg_to_rad(d))
 	for d in [48.0, 76.0, 284.0, 312.0]:
@@ -325,8 +468,17 @@ func _furnish() -> void:
 	_put(inside, "gift_stand", _at(13.4, 40.0), -deg_to_rad(40.0) + PI)
 	_put(inside, "touch_pool", _at(10.4, 82.0))
 	_put(inside, "touch_pool", _at(10.4, 278.0))
-	for d in [22.0, 338.0]:
-		_put(inside, "coral_planter", _at(17.4, d))
+	_put(inside, "coral_planter", _at(17.4, 338.0))                # its twin made room for the lift
+	var big := _at(LIFT_R - 0.25, LIFT_A)
+	_text("HALLS UNDER THE SEA", big + Vector3(0, 3.95, 0), -deg_to_rad(LIFT_A), 104)
+	_text("▼ sharks · jellyfish · food ▼", big + Vector3(0, 3.6, 0), -deg_to_rad(LIFT_A), 56)
+	for q in [["UNDER", 2.62, 150], ["THE SEA", 2.02, 150], ["lift this way ▶", 1.5, 74]]:   # on the side you see from the doors
+		_text(q[0], _at(LIFT_R, LIFT_A) + Basis(Vector3.UP, -deg_to_rad(LIFT_A)) * Vector3(-1.64, q[1], -1.5), -deg_to_rad(LIFT_A) - PI * 0.5, q[2])
+	_lamp(inside, _at(LIFT_R - 2.6, LIFT_A - 14.0, 3.2), 7.0, Color(1.0, 0.86, 0.62), 1.6)
+	_lamp(inside, _at(LIFT_R - 2.2, LIFT_A, 3.4), 7.0, Color(0.4, 0.85, 1.0), 2.0)
+	crew = Crew.new()
+	inside.add_child(crew)
+	crew.setup(self, "hall")
 	for q in [[_at(9.0, 0, 7.5), 17.0], [_at(11.0, 120, 7.0), 16.0], [_at(11.0, 240, 7.0), 16.0]]:
 		_lamp(inside, q[0], q[1], Color(1.0, 0.84, 0.6), 1.5)
 	_lamp(inside, HALL + Vector3(0, 6.0, 5.4), 13.0, Color(0.35, 0.75, 1.0), 1.6)
@@ -361,11 +513,21 @@ func _process(dt: float) -> void:
 		return
 	var q := to_local(player.global_position)
 	var d := Vector2(q.x, q.z).length()
+	if not lift.busy:
+		if at == 1 and not dry(player.global_position + Vector3.UP * 0.6):   # you left some other way (Travel, a black out)
+			_arrive(0)
+		if at == 0:                                                 # a diver sees the halls from outside
+			var deep := d < 80.0 and player.global_position.y < -16.0
+			if deep and below == null:
+				_go_down(true)
+			elif below and not deep and (d > 95.0 or player.global_position.y > -10.0):
+				_go_down(false)
 	if inside == null and d < NEAR:
 		_furnish()
 	elif inside and d > NEAR + 45.0:
 		inside.queue_free()
 		inside = null
+		crew = null
 		_schools.clear()
 		_walls.clear()
 	var want := 1.0 if Vector2(q.x, q.z + 11.9).length() < 6.0 and q.y > -1.0 and q.y < 8.0 else 0.0
@@ -382,7 +544,7 @@ func _process(dt: float) -> void:
 		for o in _lamps:
 			o.light_energy = float(o.get_meta("e")) * _night
 			o.visible = _night > 0.05 and Settings.villa_lights
-	if inside == null or d > 60.0:
+	if inside == null or d > 60.0 or at == 1:
 		return
 	_t += dt
 	for s in _schools:

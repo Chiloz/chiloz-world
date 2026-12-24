@@ -189,6 +189,8 @@ func view_spot(which: String, fallback: Array) -> Array:
 ## reach: how far above p to look. The default looks all the way up (play-test bug 9: it used to stop 30 m up, so a
 ## diver deeper than 30 m in the sea was suddenly "not in water", sank, walked on the seabed and lost the underwater view).
 func surface_at(p: Vector3, reach := 400.0) -> float:
+	if main and main.oceanarium and main.oceanarium.dry(p):      # 2026-12-24: the halls under the sea
+		return NAN
 	var space := get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, minf(p.y + reach, 300.0), p.z), Vector3(p.x, p.y - 0.6, p.z), LAYER)
 	q.hit_from_inside = true
@@ -299,6 +301,8 @@ func _safety(delta: float) -> void:
 	if main.get("fleet") and main.fleet.free_to_swim(p):          # 2026-12-24: in the pool of a liner, or next to one
 		return
 	if main.sea and main.sea.current_free(p):
+		return
+	if main.oceanarium and (main.oceanarium.down() or main.oceanarium.dry(p)):   # 2026-12-24: dry feet, 46 m down
 		return
 	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)
 	var out := p.x - sx - BOUNDARY

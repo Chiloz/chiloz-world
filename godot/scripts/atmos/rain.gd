@@ -131,7 +131,7 @@ func _process(delta: float) -> void:
 	_now += delta
 	var quality: float = [0.0, 0.45, 1.0][clampi(int(Settings.rain_fx), 0, 2)]
 	var rain: float = weather.rain
-	var under: bool = main.water != null and main.water.underwater
+	var under: bool = main.water != null and (main.water.underwater or (main.oceanarium != null and main.oceanarium.down()))
 	var indoor: float = main.sound.indoor if main.sound else 0.0
 	var amount: float = clampf(rain * 1.15, 0.0, 1.0) * quality
 	streaks.visible = amount > 0.005 and not under

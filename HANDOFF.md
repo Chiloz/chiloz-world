@@ -1,5 +1,17 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (afternoon): KOPALA OCEANARIUM, THE HALLS UNDER THE SEA + PEOPLE (Josaphat: "I never found the underground and I didn't find any characters")
+- He missed nothing: neither had been built. Now: a lift right of the doors ("UNDER THE SEA, lift this way") goes 46 m down (`lift_ride.gd`, no black screen).
+- `scripts/world/oceanarium_below.gd`: great dome (jelly column, lift), three glass tunnels, Shark Theatre / Jelly Garden / Deep Cafe; own reef, corals, light shafts,
+  bubbles, sharks, mantas, dolphins, whale, schools. Made on the way down (or when a diver comes near), gone when you leave. Doorways are cut into the domes
+  with cutter.gd. The blue is a camera environment (`env`), the world outside is not touched. `sea_life` off = no animals, `under_fx` off = no bubbles.
+- `scripts/world/ocean_crew.gd`: 4 staff + 9 visitors upstairs, 3 + 9 below (5 visitors when Residents is under 20); routes computed, no physics. E talk,
+  Shift+E service (sharks K15, nshima K35, carved fish K50, touch pool, facts). Sea stamps: tickets + 3 keepers in a day = K60 (save `oceanarium`).
+- `water.gd` asks `oceanarium.dry(p)`: no swimming, no current down there. Info stands have text (`board()`).
+- Tests: `--oceantest` 43/43; sea 44, fleet 84, isle 42, g4 36, g6 32, lift 18 green. photos.gd: `"ocean": "hall"|"sea"`. Picture: godot/docs/oceanarium/2026-12-24_under_the_sea.jpg.
+- NOT PUBLISHED yet. Real fps on his laptop not measured. Friends still cannot see each other out there (net.gd clamp).
+- Next: whale shark / turtle / Zambian fish, the two small halls upstairs, corals that sway.
+
 ## 2026-12-24 (morning, later): THE PEOPLE OF JOKACHI TOWER, a species per floor (Josaphat + Airie's 27 turnaround sheets)
 - **26 workers** (`godot/characters/staff/*.glb`, 10-35k triangles, 0.3-1.1 MB, real skeletons, no animation files): lobby Mwaisi, 1 Tabbo, 2 Chikando, 3 Smudja,
   4 Kwachi, 5 Polyko, 6 Dubbu, 7 Tabomo, 8 Nodi, 9 Swatcha, 10 Makamo, 11 Fundi, 12 Smoovi, 13 Bugzi, 14 Popoko, 15 Mutiko, 16 Nshimi + Bwalli, 17 Ngomo,

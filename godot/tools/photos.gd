@@ -36,6 +36,22 @@ func run(m: Node) -> void:
 			var off: Vector3 = m.tower.base + Vector3(0, m.tower.elev_of(int(s.level)), 0)
 			e += off
 			t += off
+		if s.has("ocean"):                                      # eye and at in the Oceanarium: "hall" or "sea" (the halls under it)
+			var O: Node3D = m.oceanarium
+			if not O.ready_:
+				ResourceLoader.load_threaded_request(O.FILE)
+				O._load()
+			if O.inside == null:
+				O._furnish()
+			if O.at != (1 if s.ocean == "sea" else 0):
+				O._arrive(1 if s.ocean == "sea" else 0)
+			O.set_process(false)
+			cam.environment = O.below.env if s.ocean == "sea" else null
+			if s.has("feed") and O.below:
+				O.below.feeding = 20.0
+			var F: Node3D = O.below if s.ocean == "sea" else O
+			e = F.to_global(e)
+			t = F.to_global(t)
 		if s.has("clock"):                                      # the fleet at this second of its 20 minute round
 			m.fleet.frozen = float(s.clock)
 			m.fleet._physics_process(0.016)
