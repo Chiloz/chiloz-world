@@ -9,7 +9,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
   Shift+E service (sharks K15, nshima K35, carved fish K50, touch pool, facts). Sea stamps: tickets + 3 keepers in a day = K60 (save `oceanarium`).
 - `water.gd` asks `oceanarium.dry(p)`: no swimming, no current down there. Info stands have text (`board()`).
 - Tests: `--oceantest` 43/43; sea 44, fleet 84, isle 42, g4 36, g6 32, lift 18 green. photos.gd: `"ocean": "hall"|"sea"`. Picture: godot/docs/oceanarium/2026-12-24_under_the_sea.jpg.
-- NOT PUBLISHED yet. Real fps on his laptop not measured. Friends still cannot see each other out there (net.gd clamp).
+- PUBLISHED 2026-12-24 as app patch **0.17.0** (Actions run 51582765472, with his OK; base still 0.10.2). Real fps on his laptop not measured. Friends still cannot see each other out there (net.gd clamp).
 - Next: whale shark / turtle / Zambian fish, the two small halls upstairs, corals that sway.
 
 ## 2026-12-24 (morning, later): THE PEOPLE OF JOKACHI TOWER, a species per floor (Josaphat + Airie's 27 turnaround sheets)
