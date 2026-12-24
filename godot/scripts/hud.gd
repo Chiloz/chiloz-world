@@ -15,6 +15,7 @@ const PLACES := [
 	["coffee", "Daily Cup", "Coffee near the beach", "city"],
 	["beach", "Samfya Beach", "Sand, sea and sunsets", "water"],
 	["pier", "Samfya Pier", "The pirate ship waits here", "water"],
+	["cruise", "Cruise Terminal", "Six ships, one of them 200 m long", "water"],
 	["park", "Park & Lake", "Trees, fishing and the lake", "nature"],
 	["mountain", "The Mountain", "Waterfall, lake and caves", "nature"],
 	["hollow", "The Hollow", "Creepy woods... go at night", "nature"],
@@ -761,6 +762,7 @@ func _build_pages() -> void:
 	_check(a, "sea_decor", "Seabed details", "Seagrass, coral, arches")
 	_check(a, "isle_life", "People and pets on sky isles")
 	_check(a, "cloud_banks", "3D clouds (sky and sky isles)")
+	_check(a, "ship_fx", "Ships' wake, foam and smoke")
 	_check(a, "stadium_lights", "Stadium floodlights at night")
 	_check(a, "stadium_crowd", "Stadium crowd on match day")
 	_check(a, "villa_lights", "Villa lamps at night")
@@ -858,7 +860,7 @@ func _build_pages() -> void:
 	uv.add_child(uh)
 	_section(u, "CREDITS")
 	var cr := _card(u)
-	var cl := UIKit.small("Chiloz World by Josaphat · JOKACHI.\nSky isle people, pets, Cloud Steps and interface pieces: Kenney (www.kenney.nl, CC0).\nSounds and other assets: see the credits files in the game folder.", UIKit.TEXT, 13)
+	var cl := UIKit.small("Chiloz World by Josaphat · JOKACHI.\nSky isle people, pets, Cloud Steps and interface pieces: Kenney (www.kenney.nl, CC0).\nShips: vinish.dev (CC BY 4.0, changed by us). Pirates: Quaternius (CC0).\nSounds and other assets: see the credits files in the game folder.", UIKit.TEXT, 13)
 	cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cl.custom_minimum_size = Vector2(420, 0)
 	cr.add_child(cl)

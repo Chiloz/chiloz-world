@@ -94,8 +94,8 @@ func _far_ocean() -> void:
 	if src == null:
 		return
 	var box: AABB = main.water.bodies.filter(func(b): return b.mi == src)[0].box
-	var x_end: float = box.end.x - 1.0                   # the old sea's far edge (~986)
-	var z_end: float = box.end.z - 1.0                   # and its north / south edges (~720)
+	var x_end: float = box.end.x - 16.0  # 2026-12-24: 16 m over each other; with 1 m the waves pulled a crack open                   # the old sea's far edge (~986)
+	var z_end: float = box.end.z - 16.0                   # and its north / south edges (~720)
 	var x_in: float = sea_x(0.0) + 430.0                 # strips beside the land's end start here (seabed exists there)
 	# A: everything past the old sea; B / C: north and south of it, beyond the land's end
 	var parts := [
@@ -447,6 +447,8 @@ func reef_glow() -> float:
 
 # ------------------------------------------------------------------ the player and the ship
 func on_ship() -> bool:
+	if main.get("fleet") and main.fleet.on:                   # 2026-12-24: on one of the big ships
+		return true
 	for sh in ships:
 		if sh.piloting or sh.has_on_deck(player.global_position):
 			return true

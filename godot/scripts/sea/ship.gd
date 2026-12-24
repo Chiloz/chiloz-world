@@ -355,6 +355,10 @@ func _blocked(p: Vector3) -> String:
 		return "Careful, the pier!"
 	if main.get("oceanarium") and main.oceanarium.blocks(p):
 		return "Careful, the Oceanarium! Press E at its pier to go ashore."
+	if main.get("fleet"):                                     # 2026-12-24: the cruise terminal and the big ships
+		var big: String = main.fleet.blocks(p)
+		if big != "" and main.fleet.blocks(_pos) == "":
+			return big
 	for o in sea.get("ships") if sea.get("ships") else []:
 		if o != self and Vector2(p.x - o._pos.x, p.z - o._pos.z).length() < 13.0 and Vector2(p.x - o._pos.x, p.z - o._pos.z).length() < Vector2(_pos.x - o._pos.x, _pos.z - o._pos.z).length():
 			return "Careful, %s is right there!" % o.ship_name

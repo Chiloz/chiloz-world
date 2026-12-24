@@ -296,6 +296,8 @@ func _safety(delta: float) -> void:
 	# the soft edge at sea: a current pushes you back toward the beach (swimming or walking on the seabed).
 	# 2026-12-19 open sea: out past the edge with your ship near (you jumped off it, or dived from it), there is no
 	# current; stray too far from the ship out there and the current carries you back to the SHIP, not the beach.
+	if main.get("fleet") and main.fleet.free_to_swim(p):          # 2026-12-24: in the pool of a liner, or next to one
+		return
 	if main.sea and main.sea.current_free(p):
 		return
 	var sx := 276.0 + 7.0 * sin(p.z * 0.028) + 3.0 * sin(p.z * 0.071 + 1.0)

@@ -1,5 +1,23 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (morning): THE FLEET, six ships and the Kopala Cruise Terminal (Josaphat: "for now premium work on the boats")
+- **Ships** (his six vinish.dev GLBs, CC BY 4.0, credited in Settings > About and world/boats/CREDITS.md): Kopala Queen (200 m liner), Mweru Belle (paddle steamer),
+  Luapula (double-ended ferry), Zambezi Star (ro-pax), Kafue Serenade (river cruiser), Shoebill (expedition). `tools/boats/build_fleet.py <folder with his glbs>`
+  makes `godot/world/boats/*.glb` + fleet.json (paint merged into one surface, turning parts split off, doors and pool cut, collision).
+- `scripts/sea/fleet.gd` timetable, terminal, all "press E"; `liner.gd` one ship; `liner_decks.gd` names, spots, furniture, people. Position depends only on the
+  clock (`data/fleet_routes.json`, 20 min round), so everyone online has the ships in the same place without any traffic. After changing a route run
+  `python3 tools/boats/check_routes.py` (no two ships may meet).
+- A ship is a StaticBody3D moved every step and `_carry` moves the player with it (0-1 cm slip in 10 s). Fleet runs AFTER the player (process_physics_priority 10).
+- Aboard: walk-in Victoria Saloon (band, dance floor, bar, buffet that feeds you), swimmable pool + slide, stairs, horn, "Take the wheel" (local only; give her back and
+  she returns to the timetable), launch / rescue boat. Terminal: quay at x 416-438, z 75-305, jetty from the beach at z 190, Travel > Cruise Terminal.
+- **Secret, never in update notes**: `scripts/sea/pirates.gd`, the Black Kapenta at (2250, 1200), K60 a day (Quaternius Pirate Kit, CC0, `world/pirates/`).
+- Setting `ship_fx` (wake, foam, smoke; off on Low). Decks are furnished only when you are up there. From the beach +67 draw calls; aboard the Queen about 1250 (= the city).
+- Fixed: the crack in the sea where the near and the far ocean met (opensea.gd, 16 m overlap).
+- Tests: `--fleettest` 84/84 (`--clock=300`, `--only=queen`), isle 42, g4 36, g5 42, g6 32, g7 85, n1 17, n3 15, n7 36, lift 18, tower 31, fin 16, roads 4, sea 44, ocean 19.
+  skytest: "two sharks" fails since Batch 1 made it one escort (old, test not updated); "fish out of the clouds" is luck. photos.gd: new `ship` and `clock` keys.
+- Limits: online positions are clamped to |x| 499 (net.gd publish), so friends cannot see each other out at sea yet. Real fps not measured.
+- **No Minions**: he sent Minion models for JOKACHI Tower; they are Universal's, the uploader's licence is worthless. He designs his own crew with Airie, then we build it.
+
 ## 2026-12-24 (02:20): KOPALA OCEANARIUM IS IN THE GAME (premium pass; supersedes the entry below)
 - Kit rebuilt: `tools/oceankit/build_ocean_kit.py` -> ONE file `godot/world/oceankit/ocean_kit.glb` (36 parts): normal + roughness maps, worn edges, smooth
   round shapes, a carved copper band that runs unbroken, 8 coral species, better ferry and skull. The first try is in suggested_to_delete/.

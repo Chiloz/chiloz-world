@@ -437,6 +437,7 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `addons/godot_mcp/` | Godot Editor MCP addon (editor only, not exported) |
 
 ## Test hooks
+- `--fleettest` (the six ships and the cruise terminal, 84 checks; use `--headless --fixed-fps 60`, `--clock=300`, `--only=queen`).
 - `--seatest` (open sea, 44 checks), `--seademo=pier|helm|sailing|isle|ontop|reef|sand --shot=x.png --shotframes=999999` (screenshots).
 `godot --path godot -- --spot=beach --hour=18.5 --shot=/tmp/beach.png` starts at a spot and time, saves a screenshot and quits.
 `--eye=x,y,z --at=x,y,z` adds a free camera for overview shots, `--quality=low` forces a preset, `--stats` prints draw calls, `--settings` opens the panel, `--talktest` has a resident walk up and talk, `--tower=N` starts on tower level N, `--at=x,y,z --yaw=r` starts indoors at a point.

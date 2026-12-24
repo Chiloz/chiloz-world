@@ -2,6 +2,7 @@ extends Node
 ## Many pictures in one run (2026-12-22), for checking looks without starting the game for each one.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility
 ##     --resolution 1280x720 -- --photos=/tmp/list.json --noupdate --offline
+##   ship: "queen" (scripts/sea/fleet.gd): in that liner's frame, clock: seconds into the fleet's 20 minute round.
 ## list.json: [{"out": "/tmp/a.png", "hour": 18.4, "eye": [x,y,z], "at": [x,y,z], "house": 2, "level": 3, "fov": 70}]
 ##   house: eye/at are in that Kopala Heights villa's design frame (front -Z);  level: in JOKACHI TOWER on that floor.
 
@@ -14,6 +15,8 @@ func run(m: Node) -> void:
 	for c in m.find_children("*", "CanvasLayer", true, false):
 		(c as CanvasLayer).visible = false
 	m.player.visible = false
+	if m.weather and not m._args.has("weather"):
+		m.weather.force("clear")
 	var cam := Camera3D.new()
 	cam.far = 2000.0
 	m.add_child(cam)
@@ -33,6 +36,14 @@ func run(m: Node) -> void:
 			var off: Vector3 = m.tower.base + Vector3(0, m.tower.elev_of(int(s.level)), 0)
 			e += off
 			t += off
+		if s.has("clock"):                                      # the fleet at this second of its 20 minute round
+			m.fleet.frozen = float(s.clock)
+			m.fleet._physics_process(0.016)
+		if s.has("ship"):                                       # eye and at in this liner's own frame
+			var L: Node3D = m.fleet.ships[s.ship]
+			L.now()
+			e = L.to_global(e)
+			t = L.to_global(t)
 		m.hour = float(s.get("hour", 11.0))
 		cam.fov = float(s.get("fov", 70))
 		cam.look_at_from_position(e, t, Vector3.UP)
