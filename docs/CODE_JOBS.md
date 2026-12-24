@@ -21,8 +21,8 @@ Nobody has ever measured the new places on a real graphics card. Measure first, 
 3. Fix the biggest causes first. Likely ones, to be proven: scripts that tick every frame for things far away; hundreds of small meshes that could be
    a MultiMesh or be merged; no occlusion behind the towers (OccluderInstance3D on the big buildings); lamps and shadows; transparent glass and water
    drawn over each other; far things without a visibility range; the full-screen effects; world textures too big for this chip.
-4. **Goal: at least twice the fps at every spot on the settings he plays with, and no hitch over 100 ms while walking.** High must look the same in
-   before/after pictures (same camera, both saved). If the goal cannot be reached honestly, say how far it got and what is in the way.
+4. ~~Goal: at least twice the fps at every spot~~ **Dropped by Josaphat on 2026-12-24 (18:00):** bigger laptops are the target, not the Lenovo. Kept is
+   only what measurably helped and leaves High looking the same. Result: HANDOFF, `godot/docs/perf/`. What is left stands under job 5.
 5. Every change needs a setting or must be invisible. All tests green, the "after" table beside the "before" one.
 
 ## Job 2: BE TOGETHER ANYWHERE (his words: "Anywhere I am, anyone can find me when they join me. That's the whole point of the game.")
@@ -70,6 +70,10 @@ docs/ROADMAP.md). The big new mall comes later: this must work with the mall as 
 ---
 
 ## Job 5, after Christmas: his fix list (~/Documents/ideas/NOTES has the pictures)
+- **Speed, left over from job 1** (measured on the Lenovo N23, details in `godot/docs/perf/README.md`): draw calls (still 900 to 1600 a picture, the largest
+  cost outdoors); the lamps lighting every pixel in the Oceanarium (without them 64 ms less); MSAA (17 ms in the city, 42 ms in the Oceanarium) and
+  shadows (27 ms in the city); memory: the app needs about 1.9 to 2.4 GB and this laptop swaps, which is what the long frames while walking are (collision
+  shapes 220 MB, engine objects about 600 MB). Tried without result: simpler collision shapes, 30 physics steps, merging plain colours, occlusion culling.
 - **Water:** the river flows from the mountain pool to the park in one clean run with real water; frogs, snakes and insects at its banks, fish in the park.
 - **City:** it still looks like one concrete slab: rounded and angled corners, real pavements, street lights; both southern roundabouts closed all the way round,
   grass patches off the tarmac.

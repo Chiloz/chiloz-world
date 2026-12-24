@@ -167,6 +167,12 @@ Test: `godot --headless --path godot -- --g7atmos` (57 checks, plus 28 for play-
 4 spots), `--tour=dir [--tourshots=a,b]` (screenshots), `--waterprobe` (water depths), `--moonphase=0..1`, and
 `godot --headless --path godot res://tools/parse_check.tscn` (loads every script with the autoloads, unlike `--check-only`).
 Test and bench runs never write the player's settings file (`Settings.keep`).
+`--bench` never writes a save either (since 2026-12-24), but other tests do: give them their own data folder (`XDG_DATA_HOME=/some/folder godot ...`).
+Bench options: `--benchquick` (3 s a spot), `--benchspots=a,b`, `--benchshots=/dir` (a picture of every spot, same camera), `--benchtry=a,b` (one change
+at a time against its own "as it is", measured before and after it), `--benchwalk`. It ends itself hard, so exit code 137 is normal.
+Run from source, the game no longer lays an installed update over your code; `--withpatch` does it on purpose (`scripts/update/boot.gd`).
+`scripts/beat.gd`: work once per picture instead of in every physics step, for things far away. After changing `tools/world_import.gd` or
+`tools/character_import.gd` run `bash tools/godot/freshworld.sh` and the import (it stamps the world and the characters).
 
 ## App icon (0.10.0)
 ![app icon](../tools/brand/chiloz-world-app-icon-1024.png)

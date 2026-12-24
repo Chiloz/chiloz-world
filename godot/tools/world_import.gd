@@ -151,7 +151,6 @@ func _post_import(scene: Node) -> Object:
 			mesh = _lift_band(mesh, 0.5, 0.7, 0.035)    # N1 audit: the hotel grounds lay 2 cm over the terrain (flicker)
 		var whole := mesh                                          # 2026-12-24 (speed): dense meshes in smaller pieces, see _pieces
 		var first: MeshInstance3D = null
-		if not g.inside and not g.small and _opaque(g.mat):
 		for piece in _pieces(whole):
 			var mi := MeshInstance3D.new()
 			mi.name = "m%d_%s" % [i, "small" if g.small else "big"] if first == null else "m%d_%s_%d" % [i, "small" if g.small else "big", merged.get_child_count()]
@@ -243,13 +242,6 @@ func _pieces(mesh: ArrayMesh) -> Array:
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
 		out.append(m)
 	return out
-
-
-func _opaque(m: Material) -> bool:
-	if m is BaseMaterial3D:
-		var b := m as BaseMaterial3D
-		return b.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and b.albedo_color.a > 0.99
-	return false
 
 
 ## Gives a merged mesh simpler versions for distance (Godot switches automatically; the quality
