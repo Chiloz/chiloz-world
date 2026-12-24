@@ -10,7 +10,7 @@ extends AnimatableBody3D
 ##   Shift+E at the wheel: "Sail home" brings the ship back to its place at the pier.
 ## * It is an AnimatableBody3D, so people standing on deck ride along while it bobs on the waves.
 ## * It cannot sail into shallow water (it would run aground), past the land's end, or off the edge of the world.
-## * Each player has their own ship (it is not shared online yet).
+## * 2026-12-24: online there is ONE Penguin and ONE Bunny for everybody (scripts/net/shipsync.gd): somebody else at the wheel = `follow`.
 
 const SCALE := 12.0
 const WATERLINE := -0.62        # model height (units) that sits on the water
@@ -45,6 +45,8 @@ var tint := Color.WHITE         # 2026-12-19 (late): the second ship is tinted s
 var anchored := true            # moored / at anchor: no sailing, no drift
 var braking := false
 var drift := Vector3.ZERO       # what the wind does to her (m/s, added to her own way)
+var follow := {}                # somebody else sails her: their record from the database (shipsync.gd)
+var turning := 0.0              # rad/s, for that record
 const BRAKE := 7.0              # m/s² taken off while the brake is held (sails stay as they are)
 const WIND_PUSH := 3.2          # m/s of sideways / backward drift in a full wind (weather.wind = 1)
 
@@ -194,7 +196,63 @@ func has_on_deck(p: Vector3) -> bool:
 	return absf(l.x) < 4.2 and l.z > -9.5 and l.z < 9.5 and l.y > DECK * SCALE - 1.2 and l.y < DECK * SCALE + 4.5
 
 
+## who steers her, for everybody online (null in tools without a network part)
+func _sync() -> Node:
+	return main.friends.ships if main.get("friends") else null
+
+
+## puts her somewhere else with everybody who stands on her deck
+func put(p: Vector3, face: float) -> void:
+	var with: bool = player_aboard()
+	var local := to_local(player.global_position)
+	var dy := angle_difference(heading, face)
+	_pos = p
+	heading = face
+	_place(0.0)
+	force_update_transform()
+	if with:
+		player.global_position = global_transform * local + Vector3(0, 0.1, 0)
+		player.velocity = Vector3.ZERO
+		player.yaw += dy
+		player.body.rotation.y += dy
+
+
+## the state in a record, exactly (my own ship after a restart)
+func adopt(r: Dictionary) -> void:
+	sails = float(r.get("sl", 0)) / 100.0
+	anchored = int(r.get("an", 0)) == 1
+	speed = 0.0
+	put(Vector3(float(r.x) / 100.0, 0.0, float(r.z) / 100.0), float(r.h) / 1000.0)
+
+
+## somebody else sails her: from their last word on, straight ahead by her speed and turn, and gently toward where that says she is
+func _follow(dt: float) -> void:
+	var r := follow
+	var a := clampf((Net.server_now() - float(r.t)) / 1000.0, 0.0, 4.0)
+	var v := float(r.v) / 100.0
+	var w := float(r.get("w", 0)) / 1000.0
+	var h0 := float(r.h) / 1000.0
+	var hm := h0 + w * a * 0.5
+	var goal := Vector3(float(r.x) / 100.0, 0.0, float(r.z) / 100.0) + Vector3(sin(hm), 0.0, cos(hm)) * v * a
+	sails = float(r.get("sl", 0)) / 100.0
+	anchored = int(r.get("an", 0)) == 1
+	drift = Vector3.ZERO
+	if Vector2(goal.x - _pos.x, goal.z - _pos.z).length() > 60.0:
+		speed = v
+		put(goal, h0 + w * a)
+		return
+	speed = move_toward(speed, v, 4.0 * dt)
+	turning = w
+	_turn = lerpf(_turn, clampf(w / TURN, -1.0, 1.0), 1.0 - exp(-3.0 * dt))
+	var k := 1.0 - exp(-2.0 * dt)
+	var going := a < 4.0
+	heading = lerp_angle(heading + (w * dt if going else 0.0), h0 + w * a, k)
+	_pos = (_pos + (forward() * speed * dt if going else Vector3.ZERO)).lerp(goal, k)
+
+
 func take_helm() -> void:
+	if _sync() and not _sync().may_take(self):
+		return
 	anchored = false
 	piloting = true
 	player.piloting = true
@@ -205,9 +263,11 @@ func take_helm() -> void:
 	_hud.visible = true
 	main.hud.toast("At the helm: W / S sails · A / D turn · Space brake · E let go (she keeps going)", 4.5)
 	_brake_label(true)
+	if _sync():
+		_sync().took(self)
 
 
-func leave_helm() -> void:
+func leave_helm(quiet := false) -> void:
 	if not piloting:
 		return
 	piloting = false
@@ -215,6 +275,10 @@ func leave_helm() -> void:
 	player.spring.spring_length = _spring_len
 	_brake_label(false)
 	player.teleport(helm_spot() + Vector3(0, 0.3, 0), player.yaw, true)
+	if quiet:
+		return
+	if _sync():
+		_sync().let_go(self)
 	if speed > 0.5 or sails > 0.02:
 		main.hud.toast("You let go of the wheel. She holds her course at %d km/h. \"Drop anchor\" on deck stops her." % int(round(speed * 3.6)), 3.5)
 	else:
@@ -223,10 +287,29 @@ func leave_helm() -> void:
 
 ## stop her where she is (on deck, or when you leave the ship)
 func drop_anchor() -> void:
-	sails = 0.0
-	anchored = true
+	if not moor():
+		return
 	if main and main.hud:
 		main.hud.toast("⚓ Anchor down. She'll stop in a few metres.", 2.5)
+
+
+## anchor down, if nobody else is sailing her
+func moor() -> bool:
+	if _sync() and not _sync().may_take(self):
+		return false
+	sails = 0.0
+	anchored = true
+	if _sync():
+		_sync().let_go(self)
+	return true
+
+
+## you step off: she waits for you, unless friends of yours are still on board
+func left_behind() -> void:
+	var y := _sync()
+	if y and (y.captain(y.id_of(self)) != "" or main.remote.names_online().any(func(o): return o.s == y.id_of(self))):
+		return
+	moor()
 
 
 ## the phone JUMP button turns into BRAKE at the wheel
@@ -239,13 +322,9 @@ func _brake_label(on: bool) -> void:
 ## back to the pier (a fade): Shift+E at the wheel
 func sail_home() -> void:
 	var go := func():
-		_pos = home_pos
-		heading = home_heading
-		speed = 0.0
-		sails = 0.0
-		drift = Vector3.ZERO
-		anchored = not piloting
-		_place(0.0)
+		var steering := piloting
+		go_home()
+		anchored = not steering
 		if piloting:
 			player.global_position = helm_spot()
 		main.hud.toast("%s is home again at Samfya Pier." % ship_name, 2.5)
@@ -253,6 +332,15 @@ func sail_home() -> void:
 		main.hud.fade(go)
 	else:
 		go.call()
+
+
+func go_home() -> void:
+	speed = 0.0
+	sails = 0.0
+	drift = Vector3.ZERO
+	anchored = true
+	follow = {}
+	put(home_pos, home_heading)
 
 
 const Beat := preload("res://scripts/beat.gd")
@@ -264,6 +352,12 @@ func _physics_process(delta: float) -> void:
 		delta = _beat.due(delta)                       # nobody near her: once per picture
 		if delta <= 0.0:
 			return
+	if not follow.is_empty() and not piloting:
+		braking = false
+		_follow(delta)
+		_place(delta)
+		_show_state(0.0, 0.0)
+		return
 	var steer := 0.0
 	braking = false
 	if piloting:
@@ -303,7 +397,8 @@ func _physics_process(delta: float) -> void:
 		drift_want *= 0.5 + 0.5 * sails                   # more canvas up, more for the wind to push
 	drift = drift.lerp(drift_want, 1.0 - exp(-0.6 * delta))
 	_turn = lerpf(_turn, steer, 1.0 - exp(-3.0 * delta))
-	heading += _turn * TURN * clampf(speed / 6.0, 0.25, 1.0) * delta * (1.0 if speed > 0.3 or piloting else 0.0)
+	turning = _turn * TURN * clampf(speed / 6.0, 0.25, 1.0) * (1.0 if speed > 0.3 or piloting else 0.0)
+	heading += turning * delta
 	var next := _pos + (forward() * speed + drift) * delta
 	var why := _blocked(next)
 	if why != "":
@@ -325,11 +420,15 @@ func _physics_process(delta: float) -> void:
 		sailed += _pos.distance_to(next)
 		_pos = next
 	_place(delta)
-	var aboard := player_aboard()
 	if piloting:
 		player.global_position = helm_spot()
 		player.body.rotation.y = heading + PI
 		player.velocity = Vector3.ZERO
+	_show_state(w_amt, with_wind)
+
+
+func _show_state(w_amt: float, with_wind: float) -> void:
+	var aboard := player_aboard()
 	_hud.visible = piloting or (aboard and (speed > 0.3 or drift.length() > 0.3))
 	if _hud.visible:
 		var dist: float = _pos.x - sea.sea_x(_pos.z)
@@ -341,7 +440,7 @@ func _physics_process(delta: float) -> void:
 		_hud.text = "%s  ·  %d km/h  ·  heading %s%s  ·  %s%s" % [
 			state, int(round((forward() * speed + drift).length() * 3.6)), compass, wind_txt,
 			("%.1f km from shore" % (dist / 1000.0)) if dist > 0.0 else "at the shore",
-			"" if piloting else "  ·  nobody at the wheel"]
+			"" if piloting else ("  ·  %s at the wheel" % _sync().captain_name(_sync().id_of(self)) if _sync() and _sync().captain(_sync().id_of(self)) != "" else "  ·  nobody at the wheel")]
 
 
 func player_aboard() -> bool:

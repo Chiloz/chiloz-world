@@ -410,6 +410,8 @@ func _pop(p: Control) -> void:
 # ------------------------------------------------------------------ TRAVEL popup (button top right, or M)
 var _travel: PanelContainer
 var _travel_grid: GridContainer
+var _online_box: VBoxContainer
+var _online_sig := ""
 var _found_box: VBoxContainer
 var _back_b: Button
 var _back := {}              # where you were before your last trip: {pos, yaw}
@@ -421,6 +423,8 @@ func toggle_travel() -> void:
 		return
 	_panel.visible = false
 	close_panel()
+	_online_sig = ""
+	_fill_online()
 	_fill_found()
 	_back_b.visible = not _back.is_empty()
 	_travel.visible = true
@@ -453,6 +457,9 @@ func _build_travel(root: Control) -> void:
 	_travel_grid.columns = 3
 	_travel_grid.add_theme_constant_override("h_separation", 10)
 	_travel_grid.add_theme_constant_override("v_separation", 10)
+	_online_box = VBoxContainer.new()
+	_online_box.add_theme_constant_override("separation", 8)
+	inner.add_child(_online_box)
 	inner.add_child(_travel_grid)
 	for pl in PLACES:
 		_travel_grid.add_child(_place_card(pl[1], pl[2], GROUP_COL[pl[3]], "ic_pin", _travel_to.bind(pl[0], pl[1])))
@@ -514,6 +521,52 @@ func _place_card(name: String, sub: String, col: Color, icon: String, go: Callab
 	b.add_child(hb)
 	b.pressed.connect(go)
 	return b
+
+
+## 2026-12-24: who is online, where they are in words, and a card that takes you to them (scripts/net/friends.gd)
+func _fill_online() -> void:
+	var F: Node = main.get("friends")
+	if F == null:
+		return
+	var people: Array = F.list() if F.ships.live() else []
+	var sig := str(F.ships.live(), Settings.friends_join, people.map(func(o): return [o.uid, o.name, o.place.name, o.can]))
+	if sig == _online_sig:
+		return
+	_online_sig = sig
+	for c in _online_box.get_children():
+		c.queue_free()
+	if not F.ships.live():
+		_online_box.add_child(UIKit.small("Sign in (Account, top bar) to see who is online and go to them.", UIKit.MUTED, 13))
+		return
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	h.add_child(UIKit.title("ONLINE NOW", 14, GROUP_COL.home))
+	var inv := Button.new()
+	inv.text = "Invite everybody to me"
+	inv.focus_mode = Control.FOCUS_NONE
+	inv.pressed.connect(F.invite)
+	h.add_child(inv)
+	var ck := CheckButton.new()
+	ck.text = "Friends can join me"
+	ck.focus_mode = Control.FOCUS_NONE
+	ck.button_pressed = Settings.friends_join
+	ck.toggled.connect(func(on): Settings.set_sound("friends_join", on))
+	h.add_child(ck)
+	_online_box.add_child(h)
+	if people.is_empty():
+		_online_box.add_child(UIKit.small("Nobody else right now.", UIKit.MUTED, 13))
+		return
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 10)
+	for o in people:
+		var card := _place_card(("Join " if o.can == "" else "") + o.name, o.place.name if o.can in ["", "private"] else o.can, GROUP_COL.home, "ic_pin", func():
+			_travel.visible = false
+			F.join(o.uid))
+		card.disabled = o.can != ""
+		g.add_child(card)
+	_online_box.add_child(g)
 
 
 ## sky isles you have found (by ship) show up here and take you to their rope buoy out at sea

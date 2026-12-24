@@ -16,6 +16,9 @@ signal presence_changed(uid: String, st)
 signal chat_received(m: Dictionary)
 signal world_changed
 signal status_changed(text: String)
+signal ship_changed(id: String, r)              # 2026-12-24: /ships, who steers what where (shipsync.gd)
+signal invited(uid: String, name: String, t: float)
+signal closing                                  # the last moment to write something
 
 const CHAT_ZONE := "town"
 const CHAT_KEEP_MS := 90000
@@ -35,6 +38,7 @@ var profile_loaded := false
 var profiles := {}             # everybody's /players
 var presence := {}             # uid -> {x, z, y, yaw, a, t} in metres / radians (others only)
 var world := {}
+var ships := {}                # id -> record
 var offset_ms := 0.0
 var status_text := "Offline"
 var online := false            # streams live
@@ -87,6 +91,7 @@ func quit_cleanly() -> void:
 		return
 	_quitting = true
 	if not user.is_empty() and id_token != "":
+		closing.emit()
 		writer.send(HTTPClient.METHOD_DELETE, _url("presence/" + user.uid))
 		var t0 := Time.get_ticks_msec()
 		while writer.busy() and Time.get_ticks_msec() - t0 < 1500:
@@ -345,6 +350,7 @@ func _poll_login(dt: float) -> void:
 
 func sign_out() -> void:
 	if not user.is_empty() and id_token != "":
+		closing.emit()
 		writer.send(HTTPClient.METHOD_DELETE, _url("presence/" + user.uid))
 	_stop_streams()
 	user = {}
@@ -353,6 +359,8 @@ func sign_out() -> void:
 	profile = {}
 	profiles = {}
 	presence = {}
+	ships = {}
+	_last_presence = {}
 	online = false
 	DirAccess.remove_absolute("user://chiloz/%s.json" % account_file)
 	remembered = {}
@@ -370,6 +378,8 @@ func _start() -> void:
 		"players": ["players", ""],
 		"presence": ["presence", ""],
 		"world": ["world", ""],
+		"ships": ["ships", ""],
+		"invites": ["invites", ""],
 		"chat": ["chat/" + CHAT_ZONE, "orderBy=%22t%22&limitToLast=30"],
 	}
 	for k in defs:
@@ -416,6 +426,16 @@ func _on_stream(kind: String, path: String, data, k: String, s: FbStream) -> voi
 			_on_presence(path, s.mirror if typeof(s.mirror) == TYPE_DICTIONARY else {})
 		"chat":
 			_on_chat(kind, path, data)
+		"ships":
+			var all: Dictionary = s.mirror if typeof(s.mirror) == TYPE_DICTIONARY else {}
+			ships = all
+			for id in (all.keys() if path == "/" else [path.split("/", false)[0]]):
+				ship_changed.emit(id, all.get(id))
+		"invites":
+			var inv: Dictionary = s.mirror if typeof(s.mirror) == TYPE_DICTIONARY else {}
+			for uid in (inv.keys() if path == "/" else [path.split("/", false)[0]]):
+				if typeof(inv.get(uid)) == TYPE_DICTIONARY:
+					invited.emit(uid, String(inv[uid].get("name", "Friend")), float(inv[uid].get("t", 0)))
 
 
 func _on_presence(path: String, all: Dictionary) -> void:
@@ -438,7 +458,8 @@ func _on_presence(path: String, all: Dictionary) -> void:
 			presence_changed.emit(uid, null)
 			continue
 		var st := {"x": float(v.get("x", 0)) / 10.0, "z": float(v.get("z", 0)) / 10.0, "y": float(v.get("y", 0)) / 10.0,
-			"yaw": float(v.get("yaw", 0)) / 100.0, "a": int(v.get("a", 0)), "t": float(v.get("t", 0))}
+			"yaw": float(v.get("yaw", 0)) / 100.0, "a": int(v.get("a", 0)), "t": float(v.get("t", 0)),
+			"s": String(v.get("s", "")), "l": Vector3(float(v.get("sx", 0)), float(v.get("sy", 0)), float(v.get("sz", 0))) / 100.0, "j": int(v.get("j", 1)) == 1}
 		presence[uid] = st
 		presence_changed.emit(uid, st)
 
@@ -520,13 +541,19 @@ func save_position(x: float, z: float, force := false) -> void:
 	writer.send(HTTPClient.METHOD_PATCH, _url("players/" + user.uid), {"lastX": snappedf(clampf(x, -500, 500), 0.1), "lastZ": snappedf(clampf(z, -500, 500), 0.1), "updatedAt": {".sv": "timestamp"}}, "pos")
 
 
-## my position for everybody: metres + radians in, decimetres + 1/100 rad on the wire (database.rules.json)
-func publish(x: float, z: float, y: float, yaw: float, a: int) -> void:
+## my position for everybody: metres + radians in, decimetres + 1/100 rad on the wire (database.rules.json).
+## 2026-12-24: the whole world (sea, sky isles, 100 m down). Aboard a ship also which one and where on her (cm, her own frame): everybody
+## sees her a little earlier or later than you do, and would otherwise see you walk beside her. Older versions use x, y, z as before.
+func publish(x: float, z: float, y: float, yaw: float, a: int, ship := "", local := Vector3.ZERO, join := true) -> void:
 	if user.is_empty() or profile.is_empty() or not online:
 		return
 	var w := wrapf(yaw, -PI, PI)
-	_last_presence = {"x": int(round(clampf(x, -499, 499) * 10)), "z": int(round(clampf(z, -499, 499) * 10)), "y": int(round(clampf(y, -9, 159) * 10)),
+	_last_presence = {"x": int(round(clampf(x, -4600, 4600) * 10)), "z": int(round(clampf(z, -4600, 4600) * 10)), "y": int(round(clampf(y, -119, 999) * 10)),
 		"yaw": int(round(clampf(w, -3.2, 3.2) * 100)), "a": clampi(a, 0, 31)}
+	if ship != "":
+		_last_presence.merge({"s": ship, "sx": int(round(clampf(local.x, -120, 120) * 100)), "sy": int(round(clampf(local.y, -30, 90) * 100)), "sz": int(round(clampf(local.z, -120, 120) * 100))})
+	if not join:
+		_last_presence.j = 0
 	_send_presence()
 
 
@@ -535,7 +562,16 @@ func _send_presence() -> void:
 	v.t = {".sv": "timestamp"}
 	_presence_sent_at = Time.get_unix_time_from_system() * 1000.0
 	_hb = 10.0
-	writer.send(HTTPClient.METHOD_PUT, _url("presence/" + user.uid), v, "presence")
+	writer.send(HTTPClient.METHOD_PUT, _url("presence/" + user.uid, "print=silent"), v, "presence")
+
+
+## one ship's record (shipsync.gd); cb(code, body): 401 = the rules say somebody else has the wheel
+func send_ship(id: String, v: Dictionary, cb: Callable) -> void:
+	writer.send(HTTPClient.METHOD_PUT, _url("ships/" + id, "print=silent"), v, "ship-" + id, cb)
+
+
+func send_invite() -> void:
+	writer.send(HTTPClient.METHOD_PUT, _url("invites/" + user.uid, "print=silent"), {"name": String(profile.get("name", "Friend")).left(20), "t": {".sv": "timestamp"}}, "invite")
 
 
 func send_chat(text: String) -> bool:

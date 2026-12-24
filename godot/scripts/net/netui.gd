@@ -160,9 +160,8 @@ func _paint() -> void:
 	if not Net.profile.is_empty():
 		var names: Array = main.remote.names_online()
 		body.add_child(game_ui._label("Online now (%d other%s)" % [names.size(), "" if names.size() == 1 else "s"], 13, Color(1, 1, 1, 0.8)))
-		var p: Vector3 = main.player.global_position
 		for o in names.slice(0, 8):
-			body.add_child(game_ui._label("  • %s · %s" % [o.name, GameData.where(p.x, p.z, o.pos.x, o.pos.z)], 13, Color(0.55, 0.95, 1.0)))
+			body.add_child(game_ui._label("  • %s · %s" % [o.name, main.friends.places.of(o.pos, o.s).name], 13, Color(0.55, 0.95, 1.0)))
 		if names.is_empty():
 			body.add_child(game_ui._label("  Nobody else right now. Open the web game with another Google account to meet yourself.", 12, Color(1, 1, 1, 0.55), true))
 	body.add_child(game_ui._btn("Sign out", _sign_out, false))

@@ -29,7 +29,8 @@ func _on_user() -> void:
 func _rec(uid: String) -> Dictionary:
 	if not R.has(uid):
 		R[uid] = {"uid": uid, "pos": Vector3.ZERO, "tpos": Vector3.ZERO, "yaw": 0.0, "tyaw": 0.0, "a": 0, "fresh": false, "node": null,
-			"char": null, "tag": null, "bubble": null, "bubble_t": 0.0, "char_id": "", "name": "", "speed": 0.0, "t": 0.0, "last_a": 0}
+			"char": null, "tag": null, "bubble": null, "bubble_t": 0.0, "char_id": "", "name": "", "speed": 0.0, "t": 0.0, "last_a": 0,
+			"s": "", "l": Vector3.ZERO, "tl": Vector3.ZERO, "lyaw": 0.0, "j": true, "lie": 0.0}
 	return R[uid]
 
 
@@ -42,10 +43,29 @@ func _on_presence(uid: String, st) -> void:
 	r.tyaw = float(st.yaw) + PI            # wire yaw = web heading (faces +Z at 0); app bodies face -Z at 0
 	r.a = int(st.a)
 	r.t = float(st.t)
+	r.j = bool(st.j)
+	var S := _ship(String(st.s))
+	if S:                                      # aboard: where on her, and which way relative to her bow
+		r.tl = st.l
+		r.lyaw = angle_difference(S.heading, r.tyaw)
+		if r.s != String(st.s) or (r.l as Vector3).distance_to(r.tl) > 25.0:
+			r.l = r.tl
+	r.s = String(st.s) if S else ""
 	if not r.fresh:
 		r.pos = r.tpos
 		r.yaw = r.tyaw
 		r.fresh = true
+
+
+func _ship(id: String) -> Node3D:
+	return main.friends.places.ship(id) if id != "" and main.get("friends") else null
+
+
+## where they are this moment (on a ship: on MY picture of that ship)
+func where_now(uid: String) -> Vector3:
+	var r: Dictionary = R[uid]
+	var S := _ship(r.s)
+	return S.global_transform * (r.tl as Vector3) if S else r.tpos
 
 
 func _on_profiles() -> void:                 # somebody changed name or character: rebuild that body
@@ -140,8 +160,28 @@ func names_online() -> Array:
 	for uid in R:
 		if Net.is_fresh({"t": R[uid].t}):
 			var p: Dictionary = Net.profiles.get(uid, {})
-			out.append({"uid": uid, "name": String(p.get("name", "Someone")), "pos": R[uid].tpos})
+			out.append({"uid": uid, "name": String(p.get("name", "Someone")), "pos": where_now(uid), "s": R[uid].s, "j": R[uid].j})
 	return out
+
+
+## action codes (public/pose.js POSE, 30 = at a ship's wheel): the same for the web game and the app
+const GEST := {4: "sit", 7: "cheer", 10: "cheer", 16: "sit", 19: "drink", 20: "drink", 26: "hug", 28: "sit", 30: "helm"}
+func _pose(r: Dictionary, c: ChilozCharacter, dt: float) -> void:
+	var a := int(r.a)
+	if GEST.has(a):
+		c.gesture(GEST[a], 0.3)
+	var swim := a == 6
+	r.lie = lerpf(float(r.lie), clampf(float(r.speed) / 2.6, 0.0, 1.0) if swim else 0.0, 1.0 - exp(-4.0 * dt))
+	if swim:                                  # the same crawl as my own body (player.gd)
+		c.rotation.x = -(0.25 + 1.05 * float(r.lie))
+		c.position.y = c.height * 0.5 * float(r.lie) + 0.18
+		c.animate(dt, 1.2 + float(r.speed) * 1.3, float(r.speed) > 3.2, false)
+	elif a == 5:                              # lying down
+		c.rotation.x = PI * 0.5
+		c.position.y = 0.34
+	else:
+		c.rotation.x = 0.0
+		c.position.y = -0.2 if c.gest == "sit" and GEST.get(a, "") == "sit" else 0.0
 
 
 func _process(dt: float) -> void:
@@ -150,10 +190,12 @@ func _process(dt: float) -> void:
 	var ppos := player.global_position
 	# who gets a body: the nearest fresh ones
 	var order: Array = R.values().filter(func(r): return r.fresh and Net.is_fresh({"t": r.t}))
-	order.sort_custom(func(a, b): return (a.tpos as Vector3).distance_squared_to(ppos) < (b.tpos as Vector3).distance_squared_to(ppos))
+	for r in order:
+		r.now = where_now(r.uid)
+	order.sort_custom(func(a, b): return (a.now as Vector3).distance_squared_to(ppos) < (b.now as Vector3).distance_squared_to(ppos))
 	var keep := {}
 	for i in mini(order.size(), MAX_BODIES):
-		if (order[i].tpos as Vector3).distance_to(ppos) < BODY_R:
+		if (order[i].now as Vector3).distance_to(ppos) < BODY_R:
 			keep[order[i].uid] = true
 	for uid in R:
 		var r: Dictionary = R[uid]
@@ -165,20 +207,31 @@ func _process(dt: float) -> void:
 			continue
 		var before: Vector3 = r.pos
 		var k := 1.0 - exp(-8.0 * dt)
-		r.pos = (r.pos as Vector3).lerp(r.tpos, k)
-		if (r.pos as Vector3).distance_to(r.tpos) > 25.0:
-			r.pos = r.tpos                      # teleported: no slide across the map
-		r.yaw = lerp_angle(float(r.yaw), float(r.tyaw), k)
+		var S := _ship(r.s)
+		var sp := 0.0
+		if S:                                   # she carries them: only their own steps on her deck are smoothed
+			var lb: Vector3 = r.l
+			r.l = lb.lerp(r.tl, k)
+			sp = Vector2(r.l.x - lb.x, r.l.z - lb.z).length() / maxf(dt, 0.001)
+			r.pos = S.global_transform * (r.l as Vector3)
+			r.yaw = lerp_angle(float(r.yaw), S.heading + float(r.lyaw), k)
+		else:
+			r.pos = before.lerp(r.tpos, k)
+			if (r.pos as Vector3).distance_to(r.tpos) > 25.0:
+				r.pos = r.tpos                      # teleported: no slide across the map
+			sp = Vector2(r.pos.x - before.x, r.pos.z - before.z).length() / maxf(dt, 0.001)
+			r.yaw = lerp_angle(float(r.yaw), float(r.tyaw), k)
 		var n: Node3D = r.node
 		n.global_position = r.pos
 		n.rotation.y = r.yaw
-		var sp := Vector2(r.pos.x - before.x, r.pos.z - before.z).length() / maxf(dt, 0.001)
 		r.speed = lerpf(float(r.speed), sp, 1.0 - exp(-6.0 * dt))
 		var c: ChilozCharacter = r.char
 		if int(r.a) == 3 and int(r.last_a) != 3:
 			c.wave(2.0)
 		r.last_a = r.a
-		c.animate(dt, float(r.speed) if int(r.a) in [1, 2] else minf(float(r.speed), 0.4), int(r.a) == 2)
+		_pose(r, c, dt)
+		if int(r.a) != 6:
+			c.animate(dt, float(r.speed) if int(r.a) in [1, 2] else minf(float(r.speed), 0.4), int(r.a) == 2)
 		if r.has("pending_say"):
 			(r.bubble as Label3D).text = r.pending_say
 			(r.bubble as Label3D).visible = true

@@ -595,16 +595,14 @@ func _board_helm(sh: Node3D = null) -> void:
 
 
 func _ashore() -> void:
-	cur.anchored = true
-	cur.sails = 0.0
+	cur.left_behind()
 	_fade(func():
 		player.teleport(pier_end + Vector3(-2.0, 0.4, 0.0), -PI * 0.5, true)
 		main.hud.toast("Back on Samfya Pier.", 2.0))
 
 
 func _dive_off() -> void:
-	cur.anchored = true          # nobody aboard: she waits for you instead of sailing off without you
-	cur.sails = 0.0
+	cur.left_behind()            # nobody aboard: she waits for you instead of sailing off without you
 	var side: Vector3 = Vector3(cur.forward().z, 0, -cur.forward().x)
 	player.global_position = cur.global_position + side * 7.0
 	player.global_position.y = SEA_Y - 0.4

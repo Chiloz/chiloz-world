@@ -161,6 +161,14 @@ func animate(dt: float, speed: float, run := false, airborne := false) -> void:
 				_pose("ARM_L", Vector3(0.0, 0.0, -2.5 - sin(tt * 10.0) * 0.2))
 				_pose("ARM_R", Vector3(0.0, 0.0, 2.5 + sin(tt * 10.0) * 0.2))
 				_pose("BODY", Vector3.ZERO, Vector3(0.0, absf(sin(tt * 7.0)) * 0.12, 0.0))
+			"sit":
+				_pose("FOOT_L", Vector3.ZERO, Vector3(0.0, 0.06, 0.34))
+				_pose("FOOT_R", Vector3.ZERO, Vector3(0.0, 0.06, 0.34))
+				_pose("ARM_L", Vector3(-0.35, 0.0, -0.1))
+				_pose("ARM_R", Vector3(-0.35, 0.0, 0.1))
+			"helm":
+				_pose("ARM_L", Vector3(-1.25 + sin(tt * 0.8) * 0.12, 0.0, -0.22))
+				_pose("ARM_R", Vector3(-1.25 - sin(tt * 0.8) * 0.12, 0.0, 0.22))
 			"drink":
 				_pose("ARM_R", Vector3(-1.9 if fmod(tt, 3.0) < 1.2 else -0.8, 0.0, 0.45))
 				_pose("HEAD", Vector3(-0.15 if fmod(tt, 3.0) < 1.2 else 0.0, 0.0, 0.0))

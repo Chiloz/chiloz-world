@@ -177,6 +177,13 @@ func _process(delta: float) -> void:
 			frees += 1
 
 
+## a friend is up there: load it now
+func want(isle: Dictionary) -> void:
+	if int(isle.state) == 0:
+		ResourceLoader.load_threaded_request(isle.file)
+		isle.state = 1
+
+
 ## loading in the background: when it is ready, put it in the sky and fade it in
 func _poll(isle: Dictionary) -> void:
 	var st := ResourceLoader.load_threaded_get_status(isle.file)

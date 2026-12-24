@@ -13,6 +13,8 @@ var _queue: Array = []
 var _cur := {}
 var _buf := PackedByteArray()
 var _idle := 0.0
+var sent := 0                      # messages so far (tests)
+var sent_bytes := 0
 
 
 func send(method: int, url: String, body = null, key := "", cb := Callable()) -> void:
@@ -68,6 +70,8 @@ func poll(dt: float) -> void:
 		HTTPClient.STATUS_CONNECTED:
 			if not _cur.sent:
 				_cur.sent = true
+				sent += 1
+				sent_bytes += _cur.body.length()
 				var path: String = _split(_cur.url)[3]
 				var h := ["Content-Type: application/json", "Connection: keep-alive"]
 				if _http.request(_cur.method, path, h, _cur.body) != OK:

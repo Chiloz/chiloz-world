@@ -12,7 +12,7 @@ const VERSION := 2      # bump to reset everyone's saved settings to the new def
 const KEYS := ["preset", "character", "residents", "scale", "lod", "vertex", "shadows", "view", "props", "trees", "msaa", "density", "show_fps", "max_fps", "auto_checked",
 	"vol_master", "vol_ambience", "vol_effects", "vol_ui", "mute", "voices", "traffic", "minimap",
 	"clouds", "stars", "sky_reflect", "glow", "fog_fx", "moon_shadows", "weather", "rain_fx", "splashes", "wet", "lightning", "wind_fx",
-	"water_q", "under_fx", "ssao", "volfog", "renderer", "falls_fx", "swim_fx", "footprints", "ssr", "beach_sand", "sea_life", "sea_decor", "isle_life", "cloud_banks", "stadium_lights", "stadium_crowd", "villa_lights", "gardens", "street_props", "ship_fx"]
+	"water_q", "under_fx", "ssao", "volfog", "renderer", "falls_fx", "swim_fx", "footprints", "ssr", "beach_sand", "sea_life", "sea_decor", "isle_life", "cloud_banks", "stadium_lights", "stadium_crowd", "villa_lights", "gardens", "street_props", "ship_fx", "friends_join"]
 ## G11 atmosphere switches, per preset. Keys missing from an older settings file take their preset's value.
 const ATMOS := {
 	"low":    {"clouds": 1, "stars": true, "sky_reflect": false, "glow": false, "fog_fx": true, "moon_shadows": false, "weather": true, "rain_fx": 1, "splashes": false, "wet": false, "lightning": true, "wind_fx": false, "water_q": 0, "under_fx": false, "ssao": false, "volfog": false, "falls_fx": false, "swim_fx": false, "footprints": false, "ssr": false, "beach_sand": false, "sea_life": true, "sea_decor": false, "isle_life": true, "cloud_banks": false, "stadium_lights": false, "stadium_crowd": false, "villa_lights": false, "gardens": true, "street_props": false, "ship_fx": false},
@@ -59,6 +59,7 @@ var lightning := true      # lightning flashes in storms
 var wind_fx := true        # trees and plants sway with the wind
 var water_q := 2           # 0 simple, 1 waves + depth colour, 2 + refraction, foam and reflections of the sky
 var under_fx := true       # light rays, caustics and haze under water
+var friends_join := true     # 2026-12-24: others online may press Join and come to me (scripts/net/friends.gd)
 var ssao := true           # ambient occlusion (Forward+ renderer only)
 var volfog := true         # volumetric fog (Forward+ renderer only)
 var ssr := true            # screen-space reflections on wet ground and water (Forward+ renderer only)
@@ -213,7 +214,7 @@ func set_sound(k: String, v) -> void:
 
 ## test and bench runs (--g4test, --bench, --quality=... and friends) never write the player's settings file
 var keep := false
-const NO_SAVE_ARGS := ["--villatest", "--stadiumtest", "--roadstest", "--lifetest2", "--fintest", "--n8test", "--g4test", "--g5test", "--g6test", "--g7test", "--g7atmos", "--bench", "--tour", "--waterprobe", "--quality", "--g6demo", "--shot", "--oceanprobe", "--g8play", "--villaprobe", "--poolprobe", "--seatest", "--seademo", "--isletest", "--isledemo", "--fleettest", "--photos"]
+const NO_SAVE_ARGS := ["--villatest", "--stadiumtest", "--roadstest", "--lifetest2", "--fintest", "--n8test", "--g4test", "--g5test", "--togethertest", "--g6test", "--g7test", "--g7atmos", "--bench", "--tour", "--waterprobe", "--quality", "--g6demo", "--shot", "--oceanprobe", "--g8play", "--villaprobe", "--poolprobe", "--seatest", "--seademo", "--isletest", "--isledemo", "--fleettest", "--photos"]
 
 
 func save() -> void:
