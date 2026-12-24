@@ -371,6 +371,16 @@ func open_panel(title: String, items: Array, columns := 4) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## today's challenges (game/challenges.gd keeps its own window). 2026-12-24: Esc did not close it and it stayed on top of the others
+func board_open() -> bool:
+	return main.get("challenges") != null and main.challenges._board != null and main.challenges._board.visible
+
+
+func close_board() -> void:
+	if board_open():
+		main.challenges._board.visible = false
+
+
 func close_panel() -> void:
 	if _choice:
 		_choice.visible = false
@@ -423,6 +433,7 @@ func toggle_travel() -> void:
 		return
 	_panel.visible = false
 	close_panel()
+	close_board()
 	_online_sig = ""
 	_fill_online()
 	_fill_found()
@@ -645,6 +656,7 @@ var _tab := "graphics"
 func toggle_settings() -> void:
 	_panel.visible = not _panel.visible
 	if _panel.visible:
+		close_board()
 		_travel.visible = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_refresh()
@@ -1097,10 +1109,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("map"):
 		toggle_travel()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("ui_cancel") and (_travel.visible or _panel.visible or _choice.visible):
+	elif event.is_action_pressed("ui_cancel") and (_travel.visible or _panel.visible or _choice.visible or board_open()):
 		_travel.visible = false
 		_panel.visible = false
 		close_panel()
+		close_board()
 		get_viewport().set_input_as_handled()
 
 

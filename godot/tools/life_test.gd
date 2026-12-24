@@ -121,6 +121,8 @@ func run(m: Node) -> void:
 	main.hour = 12.0
 	await secs(1.2)
 	ok(L._halo_mat.get_shader_parameter("amount") < 0.01, "lamps off at noon")
+	var posts := L.get_children().filter(func(c): return c is MultiMeshInstance3D and c.multimesh.mesh is ArrayMesh)
+	ok(posts.size() > 3 and posts.all(func(c): return c.visible), "the lamp posts stand there by day too (%d groups)" % posts.size())
 	await put(Vector3(-195, 1, 104))
 	main.hour = 21.0
 	await secs(1.2)

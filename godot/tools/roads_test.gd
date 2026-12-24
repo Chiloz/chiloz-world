@@ -77,11 +77,27 @@ func run(m: Node) -> void:
 					low += 1
 	ok(high <= n / 120, "roads touch the ground (%d of %d points more than 30 cm up, worst %.2f m)" % [high, n, worst])
 	ok(low <= n / 200, "no grass over the tarmac (%d of %d points)" % [low, n])
+	# the footpaths carry you (2026-12-24: for a week they were only a picture, your feet went 20 cm in)
+	var hollow := 0
+	var seen := 0
+	for e in N.edges:
+		if not e.town:
+			continue
+		for i in range(2, e.P.size() - 2, 6):
+			var o := Vector3(e.N[i].x, 0, e.N[i].y)
+			var at: Vector3 = e.top[i] + o * 0.3
+			var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.6, 0), at + Vector3(0, -1.0, 0), 1)
+			var hit := space.intersect_ray(q)
+			seen += 1
+			if hit.is_empty() or hit.position.y < at.y - 0.08:
+				hollow += 1
+	ok(seen > 200 and hollow <= seen / 50, "the footpaths are solid (%d of %d places are not)" % [hollow, seen])
 	# across (from verge to verge: the garden fences beyond the pavement are allowed to stop you, so they are off here)
 	P.collision_mask &= ~main.yards.LAYER
 	var tries := 0
 	var stuck: Array = []
-	for nm in N.paths:
+	var part := int(main._args.get("part", 0))             # --part=1 walks across, --part=2 walks along: half the time each
+	for nm in N.paths if part != 2 else {}:
 		var r: Dictionary = N.paths[nm]
 		for i in range(3, r.P.size() - 3, 14):
 			var t := (Vector2(r.P[i + 1]) - Vector2(r.P[i - 1])).normalized()
@@ -96,7 +112,7 @@ func run(m: Node) -> void:
 	ok(stuck.is_empty(), "walked across the roads %d times without getting stuck %s" % [tries, str(stuck)])
 	# along, on both lanes, through the junctions
 	stuck.clear()
-	for nm in N.paths:
+	for nm in N.paths if part != 1 else {}:
 		var r: Dictionary = N.paths[nm]
 		for lane in [-2.35, 0.8]:                       # near the kerb and near the middle
 			var way: Array = []

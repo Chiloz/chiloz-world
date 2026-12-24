@@ -268,6 +268,9 @@ func _playtest1() -> void:
 	var Wa: Node = main.water
 	var S: Node = main.sound
 	# decision A: Forward+ by default, falling back to Compatibility by itself
+	var old := ["Intel(R) HD Graphics 400 (BSW)", "Mesa Intel(R) HD Graphics 4000 (IVB GT2)", "Intel(R) HD Graphics 5500", "Intel(R) HD Graphics 4600"]
+	var fine := ["Intel(R) UHD Graphics 620 (KBL GT2)", "Intel(R) HD Graphics 520", "Intel(R) HD Graphics 500 (APL 2)", "Intel(R) Iris(R) Xe Graphics", "NVIDIA GeForce GTX 1650", "AMD Radeon RX 5500", "Apple M2", "Intel(R) Arc(TM) A770"]
+	ok(old.all(Settings.too_old) and not fine.any(Settings.too_old), "graphics chips that can't do Forward+ are known by name (%s)" % ", ".join(fine.filter(Settings.too_old) + old.filter(func(g): return not Settings.too_old(g))))
 	ok(str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) == "forward_plus"
 			and bool(ProjectSettings.get_setting("rendering/rendering_device/fallback_to_opengl3")),
 			"decision A: Forward+ is the default renderer, with the automatic OpenGL fallback")

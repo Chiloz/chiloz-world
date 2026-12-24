@@ -39,7 +39,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 - **Seen once and not explained:** after a join at the Oceanarium I was 316 m up in the air. It never came back (24 more joins there, 7 more full runs). A floor that is moved in one step
   can carry you with it (shown: 40 m), so `player.gd _not_launched` now stops that. Probably that was it, not proven.
 - Fixed on the way: a leaping fish stayed in the air when "Sea life" was switched off; `--lifetest2` failed because it was already pouring when it began (the game was right).
-- Not synced yet: residents, traffic and weather details are each computer's own.
+- Not shared yet: residents and traffic are each computer's own (time and weather are the same for everybody).
 
 ## 2026-12-24 (evening): JOB 1, SPEED (measured on his Lenovo N23, not published yet)
 - Josaphat's decision (18:00): bigger laptops are the target. "Twice the fps" is dropped; only what measurably helped and leaves High the same is kept.

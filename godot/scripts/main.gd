@@ -313,6 +313,10 @@ func _physics_process(_delta: float) -> void:
 				var d5: Node = preload("res://tools/net_test.gd").new()
 				add_child(d5)
 				d5.demo(self, String(_args.g5demo))
+			if _args.has("stranger"):
+				var ts: Node = load("res://tools/stranger_test.gd").new()
+				add_child(ts)
+				ts.run(self)
 			if _args.has("togethertest"):
 				var tt: Node = load("res://tools/together_test.gd").new()
 				add_child(tt)

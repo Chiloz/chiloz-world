@@ -205,6 +205,8 @@ func _multi(nm: String, mesh: Mesh, xf: Callable, reach: float) -> void:
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = reach + 85.0
+		if nm != "Bulbs":
+			mi.set_meta("glow", true)
 		add_child(mi)
 
 
@@ -236,7 +238,7 @@ func _process(delta: float) -> void:
 		_halo_mat.set_shader_parameter("amount", 0.75 * on)
 		_pool_mat.set_shader_parameter("amount", 0.32 * on)
 		for c in get_children():
-			if c is MultiMeshInstance3D and not String(c.name).begins_with("Bulbs"):
+			if c is MultiMeshInstance3D and c.has_meta("glow"):     # only the glows: until 2026-12-24 this hid the posts by day too
 				(c as MultiMeshInstance3D).visible = on > 0.01
 	_assign_t -= delta
 	if _assign_t <= 0.0:

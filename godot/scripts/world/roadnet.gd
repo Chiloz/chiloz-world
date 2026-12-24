@@ -819,7 +819,7 @@ func _sweep(pts: Array, r: Dictionary) -> void:
 			W0[3].append(V[2][i] + o3 * 0.3 - Vector3(0, 0.3, 0))
 	for k in 3:
 		for i in n - 1:
-			(A.col as PackedVector3Array).append_array([W0[k][i], W0[k + 1][i], W0[k + 1][i + 1], W0[k][i], W0[k + 1][i + 1], W0[k][i + 1]])
+			A.col.append_array(PackedVector3Array([W0[k][i], W0[k + 1][i], W0[k + 1][i + 1], W0[k][i], W0[k + 1][i + 1], W0[k][i + 1]]))   # never "(A.col as ...)": that fills a copy, and until 2026-12-24 no footpath was solid
 	var line: Array = []
 	var nor: Array = []
 	var dips: Array = []
