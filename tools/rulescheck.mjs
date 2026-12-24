@@ -41,7 +41,9 @@ let selfOk = true;
 if (process.argv.includes('--selftest')) {
   const breaks = {
     'owner email check removed from main_penguin': t => t.replace("(newData.val() !== 'main_penguin' || (auth.token.email_verified === true && auth.token.email === 'josaphatkychiloz@gmail.com')) && ", ''),
-    'Villa plot test removed from presence': t => t.replace(/\(newData\.child\('x'\)\.val\(\) < -240[^"]*\)"/, 'true)"'),
+    'Villa plot test removed from presence': t => t.replace("newData.child('x').val() < 1600 ||", 'true ||'),
+    "owners' floor test removed from presence": t => t.replace("newData.child('x').val() < 65 ||", 'true ||'),
+    'ships: the wheel can be snatched': t => t.replace("data.child('uid').val() === auth.uid || data.child('on').val() === 0 ||", 'true ||'),
     'players: anyone may write any profile': t => t.replace("\"auth != null && auth.uid === $uid\",\n        \".validate\": \"newData.hasChildren(['name'", "\"auth != null\",\n        \".validate\": \"newData.hasChildren(['name'"),
     'world writable by every signed-in user': t => t.replace(/("\.write": ")auth != null && auth\.token\.email_verified === true && \(auth\.token\.email === 'josaphatkychiloz@gmail\.com' \|\| auth\.token\.email === 'spikesam019@gmail\.com'\)(",\n      "\.validate": "newData\.hasChildren\(\['dayMinutes')/, '$1auth != null$2'),
     'chat text length limit removed': t => t.replace('newData.val().length > 0 && newData.val().length <= 120', 'true')

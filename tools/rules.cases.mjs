@@ -85,9 +85,9 @@ t('presence: a guest can read', 'guest', 'read', '/presence', undefined, 'allow'
 t('presence: a guest can publish their position', 'guest', 'set', `/presence/${UID}`, pres(), 'allow');
 t('presence: signed out cannot publish', 'anon', 'set', `/presence/${UID}`, pres(), 'deny');
 t("presence: cannot publish as somebody else", 'other', 'set', `/presence/${UID}`, pres(), 'deny');
-t('presence: x beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 5100 }), 'deny');
-t('presence: z beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ z: -5100 }), 'deny');
-t('presence: sky-high y refused', 'guest', 'set', `/presence/${UID}`, pres({ y: 2000 }), 'deny');
+t('presence: x beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ x: 46100 }), 'deny');
+t('presence: z beyond the map refused', 'guest', 'set', `/presence/${UID}`, pres({ z: -46100 }), 'deny');
+t('presence: sky-high y refused', 'guest', 'set', `/presence/${UID}`, pres({ y: 10100 }), 'deny');
 /* JOKACHI TOWER, floor 24 (the owners' floor): feet y 109.33 m = 1093 dm, tower centre (20, -172) m. Bounds are guarded by tools/towertest.mjs against layout.js. */
 const OWN24 = { x: 200, z: -1720, y: 1093 };
 t('presence: a guest on the owners\' floor is refused', 'guest', 'set', `/presence/${UID}`, pres(OWN24), 'deny');
@@ -117,6 +117,38 @@ t('presence: the bunny owner may be inside the Villa plot', 'bunny', 'set', `/pr
 t('presence: owner email that is not verified is refused inside the plot', 'penguinNoVerify', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380 }), 'deny');
 t('presence: you may remove your own presence (disconnect)', 'guest', 'remove', `/presence/${UID}`, undefined, 'allow', { presence: { [UID]: pres({ t: OLD }) } });
 t("presence: you may not remove somebody else's", 'other', 'remove', `/presence/${UID}`, undefined, 'deny', { presence: { [UID]: pres({ t: OLD }) } });
+
+/* ---------- together anywhere (2026-12-24) ---------- */
+const ship = (o = {}) => Object.assign({ uid: UID, on: 1, x: 120000, z: -30000, h: 1570, v: 900, w: 0, sl: 80, an: 0, t: 'TS' }, o);
+const shipOf = (uid, o = {}) => ({ ships: { sail0: ship(Object.assign({ uid }, o)) } });
+const NOW_ = 1800000000000;                                    // the "now" of tools/rulescheck.mjs
+t('presence: far out at sea is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 43000, z: -30000, y: 0 }), 'allow');
+t('presence: on a sky isle is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 20000, z: -2500, y: 3400 }), 'allow');
+t('presence: 100 m under the sea is allowed', 'guest', 'set', `/presence/${UID}`, pres({ x: 9000, z: 0, y: -1000 }), 'allow');
+t('presence: 130 m under the sea is refused', 'guest', 'set', `/presence/${UID}`, pres({ y: -1300 }), 'deny');
+t('presence: aboard a ship, with the place on her', 'guest', 'set', `/presence/${UID}`, pres({ s: 'queen', sx: 120, sy: 3780, sz: -2750, j: 1 }), 'allow');
+t('presence: aboard without the place on her is refused', 'guest', 'set', `/presence/${UID}`, pres({ s: 'queen' }), 'deny');
+t('presence: an unknown ship is refused', 'guest', 'set', `/presence/${UID}`, pres({ s: 'titanic', sx: 0, sy: 0, sz: 0 }), 'deny');
+t('presence: friends may not join (j 0) is allowed', 'guest', 'set', `/presence/${UID}`, pres({ j: 0 }), 'allow');
+t('presence: j 2 refused', 'guest', 'set', `/presence/${UID}`, pres({ j: 2 }), 'deny');
+t('presence: ship fields do not open the Villa', 'guest', 'set', `/presence/${UID}`, pres({ x: 1870, z: 3380, s: 'queen', sx: 0, sy: 0, sz: 0 }), 'deny');
+t('presence: ship fields do not open the owners\' floor', 'guest', 'set', `/presence/${UID}`, pres(Object.assign({ s: 'queen', sx: 0, sy: 0, sz: 0 }, OWN24)), 'deny');
+t('ships: signed out cannot read', 'anon', 'read', '/ships', undefined, 'deny');
+t('ships: a free ship can be taken', 'guest', 'set', '/ships/sail0', ship(), 'allow');
+t('ships: signed out cannot take one', 'anon', 'set', '/ships/sail0', ship(), 'deny');
+t('ships: not in somebody else\'s name', 'other', 'set', '/ships/sail0', ship(), 'deny');
+t('ships: the captain goes on steering', 'guest', 'set', '/ships/sail0', ship({ x: 1 }), 'allow', shipOf(UID, { t: NOW_ - 1000 }));
+t('ships: the second one at the wheel is refused', 'other', 'set', '/ships/sail0', ship({ uid: OTHER_UID }), 'deny', shipOf(UID, { t: NOW_ - 1000 }));
+t('ships: a wheel that was let go can be taken', 'other', 'set', '/ships/sail0', ship({ uid: OTHER_UID }), 'allow', shipOf(UID, { on: 0, t: NOW_ - 1000 }));
+t('ships: a captain silent for 15 s can be relieved', 'other', 'set', '/ships/sail0', ship({ uid: OTHER_UID }), 'allow', shipOf(UID, { t: NOW_ - 16000 }));
+t('ships: nobody can remove a ship', 'other', 'remove', '/ships/sail0', undefined, 'deny', shipOf(UID, { on: 0 }));
+t('ships: an unknown ship is refused', 'guest', 'set', '/ships/raft', ship(), 'deny');
+t('ships: off the chart is refused', 'guest', 'set', '/ships/sail0', ship({ x: 470000 }), 'deny');
+t('ships: extra fields refused', 'guest', 'set', '/ships/sail0', ship({ note: 'x' }), 'deny');
+t('invites: my own invitation', 'guest', 'set', `/invites/${UID}`, { name: 'Kofi', t: 'TS' }, 'allow');
+t('invites: not in somebody else\'s name', 'other', 'set', `/invites/${UID}`, { name: 'Kofi', t: 'TS' }, 'deny');
+t('invites: no free text', 'guest', 'set', `/invites/${UID}`, { name: 'Kofi', text: 'hi', t: 'TS' }, 'deny');
+t('invites: signed out cannot read', 'anon', 'read', '/invites', undefined, 'deny');
 
 /* ---------- chat ---------- */
 t('chat: signed out cannot read', 'anon', 'read', '/chat/town', undefined, 'deny');

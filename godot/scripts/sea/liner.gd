@@ -51,6 +51,9 @@ var horn: AudioStreamPlayer3D
 var music: AudioStreamPlayer3D
 # at the wheel
 var manual := false
+var follow := {}                 # 2026-12-24: somebody else online has the wheel: their record (scripts/net/shipsync.gd)
+var turning: float:
+	get: return _turn
 var _pos := Vector2.ZERO
 var _dir := 0.0
 var _want := 0.0
@@ -82,6 +85,8 @@ func step(dt: float) -> void:
 	var old := global_transform
 	if manual:
 		_steer(dt)
+	elif not follow.is_empty():
+		_follow(dt)
 	else:
 		state = fleet.sample(id, fleet.clock())
 		_pos = state.pos
@@ -106,6 +111,25 @@ func step(dt: float) -> void:
 	if not _first and _st == 2:
 		_carry(old, new)
 	_first = false
+
+
+func _follow(dt: float) -> void:
+	var r := follow
+	var a := clampf((Net.server_now() - float(r.t)) / 1000.0, 0.0, 4.0)
+	var v := float(r.v) / 100.0
+	var w := float(r.get("w", 0)) / 1000.0
+	var h := float(r.h) / 1000.0
+	var goal := Vector2(float(r.x), float(r.z)) / 100.0 + Vector2(sin(h + w * a * 0.5), cos(h + w * a * 0.5)) * v * a
+	state = {"stop": -1, "v": v, "left": 0.0, "next": 0, "due": 0.0, "pos": goal, "dir": Vector2(sin(h), cos(h))}
+	speed = move_toward(speed, v, 3.0 * dt)
+	_turn = lerpf(_turn, w, 1.0 - exp(-2.0 * dt))
+	if _pos.distance_to(goal) > 80.0:
+		_pos = goal
+		_dir = h + w * a
+		return
+	var k := 1.0 - exp(-1.5 * dt)
+	_dir = lerp_angle(_dir + (w * dt if a < 4.0 else 0.0), h + w * a, k)
+	_pos = (_pos + (Vector2(sin(_dir), cos(_dir)) * speed * dt if a < 4.0 else Vector2.ZERO)).lerp(goal, k)
 
 
 ## is p on (or over) her decks? Beside her in the water does not count.
@@ -142,6 +166,8 @@ func helm_spot() -> Vector3:
 
 
 func take_wheel() -> void:
+	if main.get("friends") and not main.friends.ships.free(self):
+		return
 	fleet.on = self
 	manual = true
 	_want = speed
@@ -152,6 +178,8 @@ func take_wheel() -> void:
 	player.pitch = -0.3
 	player.yaw = heading + PI
 	main.hud.toast("You have the wheel of %s! W / S engines · A / D rudder · Space brakes · E gives her back" % ship_name, 5.0)
+	if main.get("friends"):
+		main.friends.ships.took(self)
 
 
 ## the captain takes over and puts her back on her timetable, with you aboard
@@ -162,6 +190,8 @@ func give_back() -> void:
 	player.global_position = helm_spot() + Vector3(0, 0.15, 0)
 	var back := func():
 		manual = false
+		if main.get("friends"):
+			main.friends.ships.let_go(self)
 		main.hud.toast("\"Not bad, captain.\" %s is back on her route." % ship_name, 3.0)
 	if DisplayServer.get_name() == "headless":
 		back.call()

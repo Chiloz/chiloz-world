@@ -172,11 +172,11 @@ func sample(id: String, t: float) -> Dictionary:
 
 
 func at_quay(s: Node3D) -> bool:
-	return not s.manual and int(s.state.get("stop", -1)) == 0
+	return not s.manual and s.follow.is_empty() and int(s.state.get("stop", -1)) == 0
 
 
 func at_museum(s: Node3D) -> bool:
-	return not s.manual and int(s.state.get("stop", -1)) == 1
+	return not s.manual and s.follow.is_empty() and int(s.state.get("stop", -1)) == 1
 
 
 # ------------------------------------------------------------------ every step
@@ -241,6 +241,8 @@ func _process(dt: float) -> void:
 			_letters.emission_energy_multiplier = lerpf(0.25, 1.8, _night)
 	# a pirate ship of yours in a liner's way is nudged aside, not run over
 	for sh in main.sea.ships:
+		if not sh.follow.is_empty():
+			continue                               # her captain is nudged, not my picture of her
 		for id in order:
 			var s: Node3D = ships[id]
 			var q := _hull_dist(s, sh._pos, 7.0)
@@ -334,9 +336,17 @@ func _leave_wheels() -> void:
 	main.sea.leave_helm()
 	for id in order:
 		if ships[id].manual:
-			ships[id].manual = false
-			player.piloting = false
-			player.spring.spring_length = ships[id]._spring
+			drop_wheel(ships[id])
+			if main.get("friends"):
+				main.friends.ships.let_go(ships[id])
+
+
+func drop_wheel(s: Node3D) -> void:
+	s.manual = false
+	player.piloting = false
+	player.spring.spring_length = s._spring
+	player.spring.remove_excluded_object(s.get_rid())
+	player.global_position = s.helm_spot() + Vector3(0, 0.15, 0)
 
 
 func ashore() -> void:
@@ -376,8 +386,8 @@ static func mmss(t: float) -> String:
 
 func _when(s: Node3D) -> String:
 	var st: Dictionary = s.state
-	if s.manual:
-		return "somebody has the wheel"
+	if s.manual or not s.follow.is_empty():
+		return "%s has the wheel" % ("you" if s.manual else main.friends.ships.captain_name(s.id))
 	if int(st.get("stop", -1)) == 0:
 		return "BOARDING · sails in " + mmss(st.left)
 	if int(st.get("stop", -1)) == 1:

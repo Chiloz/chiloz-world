@@ -92,6 +92,12 @@ func arrive() -> void:
 
 ## from the Travel popup: the building may have to be loaded first
 func travel_to() -> void:
+	await open_up()
+	arrive()
+
+
+## the building there this very moment
+func open_up() -> void:
 	_coming = true
 	if not ready_:
 		if not _asked:
@@ -100,7 +106,6 @@ func travel_to() -> void:
 		_load()
 		await get_tree().physics_frame                            # its floor has to be there before you are put on it
 		await get_tree().physics_frame
-	arrive()
 	_coming = false
 
 
@@ -108,8 +113,7 @@ func _ashore() -> void:
 	var sh: Node3D = main.sea.cur
 	if sh.piloting:
 		sh.leave_helm()
-	sh.anchored = true
-	sh.sails = 0.0
+	sh.left_behind()
 	main.sea._fade(arrive)
 
 

@@ -28,6 +28,7 @@ var hud: CanvasLayer
 var residents: Node3D
 var tower: Node3D
 var lifts: Node3D
+var friends: Node         # 2026-12-24: join a friend anywhere, one ship for everybody (scripts/net/friends.gd, shipsync.gd)
 var remote: Node3D        # G5: the other players online (scripts/net/remote.gd)
 var netui: Control
 var _pub := {"t": 0.0, "pos": Vector3(1e9, 0, 1e9), "yaw": 0.0, "a": -1}
@@ -89,6 +90,7 @@ func _enter_tree() -> void:
 	_bind("toggle_hud", [KEY_F1])
 	_bind("bag", [KEY_TAB])
 	_bind("journal", [KEY_Q, KEY_J])
+	_bind("join_friend", [KEY_Y])
 
 
 func _ready() -> void:
@@ -296,6 +298,9 @@ func _physics_process(_delta: float) -> void:
 			remote.name = "Remote"
 			add_child(remote)
 			remote.setup(self, player)
+			friends = preload("res://scripts/net/friends.gd").new()
+			add_child(friends)
+			friends.setup(self)
 			netui = preload("res://scripts/net/netui.gd").new()
 			netui.name = "NetUI"
 			hud.add_child(netui)
@@ -308,6 +313,10 @@ func _physics_process(_delta: float) -> void:
 				var d5: Node = preload("res://tools/net_test.gd").new()
 				add_child(d5)
 				d5.demo(self, String(_args.g5demo))
+			if _args.has("togethertest"):
+				var tt: Node = load("res://tools/together_test.gd").new()
+				add_child(tt)
+				tt.run(self)
 			if _args.has("g5test"):
 				var t5: Node = preload("res://tools/net_test.gd").new()
 				add_child(t5)
@@ -627,15 +636,24 @@ func _online_tick(delta: float) -> void:
 		return
 	# my position for everybody: often while moving, every 2 s standing still (web main.js rhythm)
 	_pub.t += delta
-	var flat: Vector2 = Vector2(player.velocity.x, player.velocity.z)
-	var a := 0 if flat.length() < 0.3 else (2 if flat.length() > player.walk_speed + 0.5 else 1)
+	var a := _action()
 	var yaw: float = player.body.rotation.y - PI
-	if (_pub.t > 0.1 and (Vector2(pos.x - _pub.pos.x, pos.z - _pub.pos.z).length() > 0.12 or absf(angle_difference(yaw, _pub.yaw)) > 0.06 or a != _pub.a)) or _pub.t > 2.0:
-		_pub.t = 0.0
-		_pub.pos = pos
-		_pub.yaw = yaw
-		_pub.a = a
-		Net.publish(pos.x, pos.z, pos.y, yaw, a)
+	var ship: Array = friends.places.ship_at(pos)
+	var at: Vector3 = ship[1].to_local(pos) if ship[1] else pos       # on a ship only my own steps count, not her way
+	var face: float = yaw - (ship[1].heading if ship[1] else 0.0)
+	# 2026-12-24: often only for somebody who can see it; far from everybody once in 1.5 s, still or alone every 10 s ("still here")
+	_near_t -= delta
+	if _near_t <= 0.0:
+		_near_t = 0.5
+		_nearest = 1e9
+		for o in remote.names_online():
+			_nearest = minf(_nearest, (o.pos as Vector3).distance_to(pos))
+	var wait := 0.1 if _nearest < 60.0 else (0.2 if _nearest < 250.0 else (1.5 if _nearest < 1e8 else 5.0))
+	var changed: bool = at.distance_to(_pub.pos) > 0.12 or absf(angle_difference(face, _pub.yaw)) > 0.06 or a != _pub.a or ship[0] != _pub.get("s", "") or Settings.friends_join != _pub.get("j", true)
+	var jumped: bool = pos.distance_to(_pub.get("w", pos)) > 25.0 and ship[1] == null
+	if (changed and (_pub.t > wait or jumped or ship[0] != _pub.get("s", ""))) or _pub.t > (2.0 if ship[1] and absf(ship[1].speed) > 0.3 and _nearest < 1e8 else 10.0):
+		_pub = {"t": 0.0, "pos": at, "w": pos, "yaw": face, "a": a, "s": ship[0], "j": Settings.friends_join}
+		Net.publish(pos.x, pos.z, pos.y, yaw, a, ship[0], ship[1].to_local(pos) if ship[1] else Vector3.ZERO, Settings.friends_join)
 	Net.save_position(pos.x, pos.z)
 	# a character change in Settings goes to everybody (if this account may wear it)
 	_char_t -= delta
@@ -653,6 +671,22 @@ func _online_tick(delta: float) -> void:
 				Settings.character = Net.local_id(String(Net.profile.char))
 				Settings.save()
 				player.set_character(Settings.character)
+
+
+## what my body is doing, as a number for the others (public/pose.js POSE; 30 = at a ship's wheel)
+var _near_t := 0.0
+var _nearest := 1e9
+func _action() -> int:
+	if player.piloting:
+		return 30
+	if player.swimming:
+		return 6
+	var flat := Vector2(player.velocity.x, player.velocity.z).length()
+	if flat >= 0.3:
+		return 2 if flat > player.walk_speed + 0.5 else 1
+	if player.character and player.character._gest_t > 0.0:
+		return {"cheer": 10, "drink": 19, "hug": 26}.get(player.character.gest, 0)
+	return 0
 
 
 func interact_now() -> void:        # the TALK / USE button on phones
