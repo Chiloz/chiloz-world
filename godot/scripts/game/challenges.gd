@@ -295,6 +295,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func toggle() -> void:
 	_board.visible = not _board.visible
 	if _board.visible:
+		main.hud._travel.visible = false                       # one window at a time
+		main.hud._panel.visible = false
 		_fill()
 
 

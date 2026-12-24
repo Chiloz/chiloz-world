@@ -110,6 +110,26 @@ func renderer_ok() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RENDER_PENDING))
 
 
+## the way this game was started, without a forced renderer (what stands after "--" is not in get_cmdline_args)
+func _same_start() -> PackedStringArray:
+	var args := Array(OS.get_cmdline_args())
+	var i := args.find("--rendering-method")
+	if i >= 0:
+		args = args.slice(0, i) + args.slice(i + 2)
+	var user := Array(OS.get_cmdline_user_args())
+	return PackedStringArray(args + (["--"] + user if not user.is_empty() else []))
+
+
+## 2026-12-24: Intel graphics from before 2015 (Ivy Bridge, Bay Trail, Haswell, Broadwell, Braswell: HD 400 / 405, HD 2500 to 6000) have a
+## Vulkan driver that is not finished; Forward+ hangs there. The watchdog below found that out too, but only after 90 seconds of a stuck
+## first start. Whoever picks Forward+ in Settings still gets it.
+static func too_old(gpu: String) -> bool:
+	if not gpu.contains("Intel"):
+		return false
+	var r := RegEx.create_from_string("\\((IVB|BYT|HSW|BDW|BSW|CHV)\\b|Graphics (400|405|2500|4000|4200|4400|4600|5000|5300|5500|5600|6000)\\b|Iris(\\(TM\\))? (Pro )?(Graphics )?(5100|5200|6100|6200)\\b")
+	return r.search(gpu) != null
+
+
 func _renderer_guard() -> void:
 	var now := RenderingServer.get_current_rendering_method()
 	if now != "forward_plus" or DisplayServer.get_name() == "headless" or keep:
@@ -118,11 +138,13 @@ func _renderer_guard() -> void:
 		push_warning("Forward+ did not start properly last time: back to Compatibility")
 		renderer_ok()
 		set_renderer("gl_compatibility")
-		var args := Array(OS.get_cmdline_args())
-		var i := args.find("--rendering-method")
-		if i >= 0:
-			args = args.slice(0, i) + args.slice(i + 2)
-		OS.set_restart_on_exit(true, PackedStringArray(args))
+		OS.set_restart_on_exit(true, _same_start())
+		get_tree().quit.call_deferred()
+		return
+	if not FileAccess.file_exists(RENDER_FILE) and too_old(RenderingServer.get_video_adapter_name()):
+		push_warning("%s can't run Forward+: Compatibility" % RenderingServer.get_video_adapter_name())
+		set_renderer("gl_compatibility")
+		OS.set_restart_on_exit(true, _same_start())
 		get_tree().quit.call_deferred()
 		return
 	var f := FileAccess.open(RENDER_PENDING, FileAccess.WRITE)
@@ -154,11 +176,7 @@ func _watchdog() -> void:
 	cf.save(RENDER_FILE)
 	if FileAccess.file_exists(RENDER_PENDING):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RENDER_PENDING))
-	var args := Array(OS.get_cmdline_args())
-	var i := args.find("--rendering-method")
-	if i >= 0:
-		args = args.slice(0, i) + args.slice(i + 2)
-	OS.create_process(OS.get_executable_path(), PackedStringArray(args))
+	OS.create_process(OS.get_executable_path(), _same_start())
 	OS.kill(OS.get_process_id())
 
 

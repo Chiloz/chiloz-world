@@ -30,6 +30,11 @@ func run(m: Node) -> void:
 	var R: Node = main.residents
 	var S: Node = main.shelter
 	var up: Array = R.people.filter(func(p): return not p.hidden)
+	main.weather.force("clear")                       # start dry: at 11 it may be pouring, and then they are all under a roof already
+	for i in 60:
+		await secs(1.0)
+		if up.all(func(p): return p.get("cover", "") == ""):
+			break
 	main.weather.force("rain")
 	await secs(3.0)
 	var um := 0

@@ -66,10 +66,67 @@ func run(m: Node) -> void:
 		m.player.global_position = e + Vector3(0, 0.0 if s.has("level") else 3.0, 0)   # things stream in round the player
 		m.player.velocity = Vector3.ZERO
 		m.player.set_physics_process(false)
+		if s.has("me"):                                         # "me": [x, z]: the player really stands there
+			var q := PhysicsRayQueryParameters3D.create(Vector3(s.me[0], 60, s.me[1]), Vector3(s.me[0], -20, s.me[1]), 1)
+			var hit: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(q)
+			m.player.global_position = hit.position
+			print("[photos]    stands on ", hit.collider.get_path(), " ", hit.position)
 		cam.current = true
 		for i in int(s.get("frames", 10)):
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(s.out)
 		print("[photos] ", s.out)
+		if s.has("lamps"):                                      # "lamps": [x, z]: every lamp and post near there
+			var L: Node = m.get_node("Lamps")
+			var q := Vector2(s.lamps[0], s.lamps[1])
+			for i in L.lamps.size():
+				if Vector2(L.lamps[i].x, L.lamps[i].z).distance_to(q) < 14.0:
+					print("[photos]    bulb ", L.lamps[i], " ground ", L.grounds[i])
+			for b in L.bases:
+				if Vector2(b.x, b.z).distance_to(q) < 14.0:
+					print("[photos]    base ", b)
+			for g in L.get_children():
+				if g is MultiMeshInstance3D and String(g.name).begins_with("Posts"):
+					for i in g.multimesh.instance_count:
+						var o: Vector3 = g.multimesh.get_instance_transform(i).origin
+						if Vector2(o.x, o.z).distance_to(q) < 14.0:
+							print("[photos]    post ", g.name, " ", o, " visible ", g.is_visible_in_tree(), " mesh ", g.multimesh.mesh.get_aabb())
+		if s.has("probe"):                                      # "probe": [x, z]: what is solid along a cross through this spot
+			for axis in 2:
+				for i in 25:
+					var d := (i - 12) * 0.25
+					var x: float = s.probe[0] + (d if axis == 0 else 0.0)
+					var z: float = s.probe[1] + (d if axis == 1 else 0.0)
+					var pq := PhysicsRayQueryParameters3D.create(Vector3(x, 60, z), Vector3(x, -20, z), 1)
+					var h: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(pq)
+					if not h.is_empty():
+						print("[photos]    %.2f %.2f: %.3f %s" % [x, z, h.position.y, String(h.collider.get_path()).trim_prefix("/root/Main/")])
+		if s.has("ask"):                                        # "ask": [x, y] in the picture: what is that thing?
+			_ask(m, cam, Vector2(s.ask[0], s.ask[1]))
 	get_tree().quit()
+
+
+## everything small whose middle is drawn within 25 pixels of q, nearest first
+func _ask(m: Node, cam: Camera3D, q: Vector2) -> void:
+	var out := []
+	for g in m.get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		if not (g as Node3D).is_visible_in_tree():
+			continue
+		var at := []
+		if g is MultiMeshInstance3D and g.multimesh:
+			for i in mini(g.multimesh.instance_count, 4000):
+				at.append(g.global_transform * g.multimesh.get_instance_transform(i).origin)
+		else:
+			var box: AABB = g.get_aabb()
+			if box.size.length() > float(m._args.get("askmax", 40.0)):
+				continue
+			at.append(g.global_transform * box.get_center())
+		for p in at:
+			if not cam.is_position_behind(p):
+				var d := cam.unproject_position(p).distance_to(q)
+				if d < 25.0:
+					out.append([d, g.get_path(), (p as Vector3).snappedf(0.1), snappedf(cam.global_position.distance_to(p), 0.1)])
+	out.sort_custom(func(a, b): return a[0] < b[0])
+	for o in out.slice(0, 8):
+		print("[photos]    %.0f px: %s at %s, %s m away" % o)

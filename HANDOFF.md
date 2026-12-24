@@ -33,7 +33,13 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 | all standing still | 0.4 MB | 6.6 MB |
 
   The free plan has 10 GB a month: about 580 hours a month for two, about 70 for ten in one place. Over 3 online near each other: 5 instead of 10 messages a second.
-- **Tests:** TOG_TESTS
+- **Tests:** `--togethertest` 64 (one real app + a second player written straight into the stand-in database, which now applies the real `database.rules.json`), g5 42, rules 138 cases,
+  g4 36, g6 32, g7 85, sea 44, isle 42, sky 58, fleet 84, ocean 43, tower 31, fin 16, lift 18, villa 52, n1 17, n8 15, stucktest `--short` 180 tries, 0 stuck. Looked at on the real screen:
+  Travel list, invitation card, friend at the wheel, on the Queen's deck, swimming.
+- **Seen once and not explained:** after a join at the Oceanarium I was 316 m up in the air. It never came back (24 more joins there, 7 more full runs). A floor that is moved in one step
+  can carry you with it (shown: 40 m), so `player.gd _not_launched` now stops that. Probably that was it, not proven.
+- Fixed on the way: a leaping fish stayed in the air when "Sea life" was switched off; `--lifetest2` failed because it was already pouring when it began (the game was right).
+- Not shared yet: residents and traffic are each computer's own (time and weather are the same for everybody).
 
 ## 2026-12-24 (evening): JOB 1, SPEED (measured on his Lenovo N23, not published yet)
 - Josaphat's decision (18:00): bigger laptops are the target. "Twice the fps" is dropped; only what measurably helped and leaves High the same is kept.
@@ -69,7 +75,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
   The last two and the "caught a fish" check (luck, now waits up to 60 s more) were changed in the TEST, not in the game. After that change skytest has not run again yet.
   stafftest: 119 of 121 in the full run (workers counted inside furniture on floors 13 and G); both floors run again alone: 0 in furniture. So it happens
   now and then; not caused by job 1 (staff code untouched), not solved.
-- **Still red:** `--lifetest2` 8 of 10 (umbrellas 0 of 30, 19 of 30 run for cover). The commit before job 1 fails the same two, so it is older; on the list for job 4.
+- **Still red then (solved in job 2):** `--lifetest2` 8 of 10 (umbrellas 0 of 30, 19 of 30 run for cover). The commit before job 1 fails the same two, so it is older; on the list for job 4.
 
 ## 2026-12-24 (15:00): WHO DOES WHAT NOW
 - **Claude Code on the laptop: `docs/CODE_JOBS.md`, jobs 1 to 4 in order** (speed, together anywhere, end of the story, 1.0). It is the only session that pushes.
