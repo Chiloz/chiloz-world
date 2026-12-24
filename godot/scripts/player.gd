@@ -193,6 +193,7 @@ func _physics_process(delta: float) -> void:
 	_step_up(delta)
 	var before := global_position
 	move_and_slide()
+	_not_launched(before, delta)
 	_unwedge(delta, before, dir)
 	if is_on_floor():
 		_last_safe = global_position
@@ -395,6 +396,17 @@ func _unwedge(delta: float, before: Vector3, dir: Vector3) -> void:
 		rescues += 1
 
 
+## 2026-12-24: a floor that is put somewhere else in one step (a ship going back to her pier, a lift, a hall that has just loaded) counts
+## as a very fast floor for the physics engine, and it can fling you hundreds of metres up (seen once: 316 m). Nothing in the game throws
+## you up faster than this, so: stay where you were.
+const LAUNCH := 30.0            # m/s
+var launch_guard := true        # tests
+func _not_launched(before: Vector3, delta: float) -> void:
+	if launch_guard and (velocity.y > LAUNCH or global_position.y - before.y > LAUNCH * delta + 0.6):
+		global_position = before
+		velocity = Vector3.ZERO
+
+
 ## Climbs stairs and kerbs: if walking into something no taller than STEP, lift the body onto it.
 const STEP := 0.38
 func _step_up(delta: float) -> void:
@@ -426,8 +438,6 @@ func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, p.y - 6.0 if indoor else -50.0, p.z), 1)
 	var hit := space.intersect_ray(q)
 	global_position = (hit.position + Vector3.UP * 0.1) if hit else Vector3(p.x, p.y + 2.0, p.z)
-	if global_position.y > p.y + 100.0:   # TRACE
-		print("TRACE up ", p, " -> ", global_position, " hit ", hit.get("collider"), " ", get_stack())
 	velocity = Vector3.ZERO
 	swimming = false
 	_climb = 0.0

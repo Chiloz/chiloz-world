@@ -131,6 +131,28 @@ func _ocean() -> void:
 	await _start("rt-second", "Josa Two", "penguin-m-04")
 	await _as("players/" + B, {"name": "Josaphat", "char": "main_penguin", "house": "main", "lastX": 20, "lastZ": -128, "updatedAt": {".sv": "timestamp"}})
 	await until(func(): return Net.profiles.has(B))
+	for guard in [false, true]:                                   # a floor that jumps 40 m in one step
+		var f := AnimatableBody3D.new()
+		f.sync_to_physics = true
+		var cs := CollisionShape3D.new()
+		cs.shape = BoxShape3D.new()
+		cs.shape.size = Vector3(8, 1, 8)
+		f.add_child(cs)
+		main.add_child(f)
+		f.global_position = Vector3(20, 80, -128)
+		P.launch_guard = guard
+		await wait(0.2)
+		P.teleport(Vector3(20, 80.6, -128), 0.0, true)
+		await wait(0.4)
+		f.global_position.y += 40.0
+		var top := -99.0
+		for k in 90:
+			await get_tree().physics_frame
+			top = maxf(top, P.global_position.y - 80.6)
+		print("[g5test]    a floor jumps 40 m, guard %s: thrown %.0f m up" % [guard, top])
+		if guard:
+			ok(top < 2.0, "nobody is thrown up by a floor that jumps (%.1f m)" % top)
+		f.queue_free()
 	var O: Node3D = main.oceanarium
 	for i in 12:
 		P.teleport(main.sea.ships[1].deck_spot(), 0.0, true)
@@ -235,6 +257,13 @@ func _all() -> void:
 	ok(S.has_on_deck(P.global_position), "I stand on her deck")
 	S.take_helm()
 	ok(not S.piloting and F.ships.captain("sail0") == B, "the wheel is theirs while they hold it")
+	var me0: Vector3 = P.global_position
+	P.global_position = S.helm_spot() + Vector3(0, 0.1, 0)
+	await wait(0.3)
+	var of: Array = main.sea.best(P.global_position).get("actions", []).map(func(a): return a.label)
+	ok(not of.has("Take the helm") and not of.has("Drop anchor"), "and nobody is offered it (%s)" % ", ".join(of))
+	P.global_position = me0
+	await wait(0.1)
 	await _as("ships/sail0", rec({"on": 0, "x": int(S._pos.x * 100), "z": int(S._pos.z * 100), "h": 1570, "v": 300, "sl": 30}))
 	await wait(0.4)
 	ok(S.speed > 0.5 and F.ships.captain("sail0") == "", "they let go: she holds her course, nobody at the wheel")
@@ -331,6 +360,7 @@ func _all() -> void:
 	ok(int(pub.get("j", 1)) == 0, "\"Friends can join me\" off is sent")
 	Settings.friends_join = true
 	await b_at(top, {"j": 0})
+	await until(func(): return not main.remote.R[B].j, 3.0)
 	ok(F.list()[0].can != "" and not await F.join(B), "somebody who wants no visitors can't be joined")
 	await b_at(sp.position)
 	F.invite()

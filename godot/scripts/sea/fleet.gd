@@ -464,7 +464,7 @@ func _aboard(s: Node3D, p: Vector3) -> Dictionary:
 	else:
 		way.append({"label": "Launch to the terminal", "run": ashore})
 	if q.distance_to(s.def.helm) < 2.6:
-		return {"d": 0.3, "name": s.ship_name + " · the bridge", "actions": [{"label": "Take the wheel", "run": s.take_wheel}, {"label": "Blow the horn", "run": s.blow}] + way}
+		return {"d": 0.3, "name": s.ship_name + " · the bridge", "actions": ([] if main.get("friends") and main.friends.ships.captain(s.id) != "" else [{"label": "Take the wheel", "run": s.take_wheel}]) + [{"label": "Blow the horn", "run": s.blow}] + way}
 	for l in s.def.links:
 		if q.distance_to(l[0]) < 2.4:
 			return {"d": 0.4, "name": s.ship_name, "actions": [{"label": l[1], "run": stairs.bind(s, l[2])}]}

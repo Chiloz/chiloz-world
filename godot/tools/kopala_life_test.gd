@@ -36,6 +36,8 @@ func run(m: Node) -> void:
 	for p in up:
 		if p.get("umb") and p.umb.visible:
 			um += 1
+	if um < up.size() / 5:
+		print("[lifetest2]    rain %.2f, %s" % [S.raining(), up.map(func(p): return "%s soc %s cover '%s' act %s talk %s follow %s hidden %s" % [p.npc.name, p.npc.social, p.get("cover", ""), p.get("act") != null, p.talk, p.follow, p.hidden])])
 	ok(um >= up.size() / 5, "light rain: umbrellas up (%d of %d people)" % [um, up.size()])
 	main.weather.force("storm")
 	await secs(1.0)
@@ -43,7 +45,12 @@ func run(m: Node) -> void:
 	for p in up:
 		if p.get("cover", "") == "run":
 			running += 1
+	if running < up.size() * 0.7:
+		print("[lifetest2]    storm %.2f, %s" % [S.raining(), up.filter(func(p): return p.get("cover", "") != "run").map(func(p): return "%s cover '%s' talk %s follow %s hidden %s" % [p.npc.name, p.get("cover", ""), p.talk, p.follow, p.hidden])])
 	ok(running >= up.size() * 0.7, "it pours: %d of %d run for cover" % [running, up.size()])
+	if main._args.get("only", "") == "rain":
+		get_tree().quit(0 if failed == 0 else 1)
+		return
 	await secs(47.0)
 	var under := 0
 	var inside := 0
