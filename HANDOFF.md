@@ -1,6 +1,8 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
 ## 2026-12-24 (morning): THE FLEET, six ships and the Kopala Cruise Terminal (Josaphat: "for now premium work on the boats")
+- PUBLISHED 2026-12-24 04:4x as app patch **0.15.0** (Actions run 51493686878, with his OK; base still 0.10.2, the patch is now as big as a full download:
+  a new full release would make updates small again).
 - **Ships** (his six vinish.dev GLBs, CC BY 4.0, credited in Settings > About and world/boats/CREDITS.md): Kopala Queen (200 m liner), Mweru Belle (paddle steamer),
   Luapula (double-ended ferry), Zambezi Star (ro-pax), Kafue Serenade (river cruiser), Shoebill (expedition). `tools/boats/build_fleet.py <folder with his glbs>`
   makes `godot/world/boats/*.glb` + fleet.json (paint merged into one surface, turning parts split off, doors and pool cut, collision).
