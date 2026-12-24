@@ -66,6 +66,12 @@ docs/ROADMAP.md). The big new mall comes later: this must work with the mall as 
    Update from an old installed version must keep account and saves: try that before anything goes out.
 4. Show him the release notes and the sizes, wait for his OK, publish, install it on the laptop like a player would, check that it starts.
    Release notes never mention secrets (see HANDOFF).
+5. **1.0.0 also needs a macOS build for ALL Macs** (added by Josaphat, 2026-12-24 evening). Cloud Claude already exported one from Linux with Godot 4.8.
+   - "macOS" preset: architecture universal, bundle id `com.jokachi.chilozworld`, `codesign/codesign=1` (built-in, ad-hoc), notarization off, high_res on,
+     s3tc_bptc and etc2_astc both on, `min_macos_version_arm64="13.00"`, `min_macos_version_x86_64="11.00"`, same filters as Linux.
+   - `tools/godot/release.sh` makes `ChilozWorld-Mac.zip`, and `version.json` gets "macos" in builds and patch files (`updater.gd` already knows it).
+   - Download page: button "Mac (Apple Silicon and Intel)" with the macOS versions and the "Open Anyway" steps.
+   - Build it on GitHub Actions, not on this laptop. Ask Josaphat before publishing or deploying.
 
 ---
 
