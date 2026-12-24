@@ -16,7 +16,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 - A couple of residents per floor stay as visitors (`tower_fit.gd _crew`).
 - Tests: `--stafftest` (`--quick`, `--reflex`), tower 31, lift 18, g4 36, g5 42, g6 32, g7 85, n5 20, all green. ALWAYS add `--noupdate --offline`: without it the app
   downloads the live patch in the middle of a test and runs that instead of your code.
-- NOT published as an app update yet. Real fps on his laptop not measured.
+- PUBLISHED 2026-12-24 11:04 as app patch **0.16.0** (Actions run 51551270812, with his OK; base still 0.10.2, patch 170 MB). Real fps on his laptop not measured.
 
 ## 2026-12-24 (morning): THE FLEET, six ships and the Kopala Cruise Terminal (Josaphat: "for now premium work on the boats")
 - PUBLISHED 2026-12-24 04:4x as app patch **0.15.0** (Actions run 51493686878, with his OK; base still 0.10.2, the patch is now as big as a full download:
