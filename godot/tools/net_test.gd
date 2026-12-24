@@ -211,6 +211,15 @@ func run(m: Node) -> void:
 	ok(main.netui.acct_b.text.begins_with("◌") and not main.netui.acct_b.text.contains("Sign in"), "the Account button says who is signing back in (%s), not Sign in" % main.netui.acct_b.text)
 	Net.base_st = real_st
 	ok(await until(func(): return Net.signed_in() and Net.user.uid == "uidSecond", 20.0), "when the connection comes back it signs in by itself")
+	# everything that is saved belongs to the account: also the story and your health (2026-12-25)
+	main.story.step = 2
+	main.vitals.hunger = 61.0
+	Net.sign_out()
+	ok(GameData.slot == "guest" and main.story.step == 0 and main.vitals.hunger > 90.0, "signed out: the guest's own story and health")
+	Net.sign_in_code("CW1.rt-second")
+	ok(await until(func(): return Net.signed_in() and Net.user.uid == "uidSecond"), "signed in again")
+	await wait(0.3)
+	ok(main.story.step == 2 and absf(main.vitals.hunger - 61.0) < 3.0, "the account's story and health are back (step %d, hunger %.0f)" % [main.story.step, main.vitals.hunger])
 	# a sign-in Google really cancelled is forgotten
 	Net.sign_out()
 	DirAccess.make_dir_recursive_absolute("user://chiloz")
