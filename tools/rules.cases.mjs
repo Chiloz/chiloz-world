@@ -79,6 +79,17 @@ t('players: a guest cannot swap in the main penguin later', 'guest', 'update', `
 t('players: you may delete your own profile', 'guest', 'remove', `/players/${UID}`, undefined, 'allow', { players: { [UID]: prof({ updatedAt: OLD }) } });
 t("players: you may not delete someone else's profile", 'other', 'remove', `/players/${UID}`, undefined, 'deny', { players: { [UID]: prof({ updatedAt: OLD }) } });
 
+/* ---------- private/finale: the message at the end of The Broken Crown ---------- */
+const note = (o = {}) => Object.assign({ text: 'only for her', t: 'TS' }, o), NOTE_DB = { private: { finale: { text: 'only for her', t: OLD } } };
+for (const [who, rd, wr] of [['anon', 'deny', 'deny'], ['guest', 'deny', 'deny'], ['google', 'deny', 'deny'], ['penguinNoVerify', 'deny', 'deny'], ['bunny', 'allow', 'deny'], ['penguin', 'allow', 'allow']]) {
+  t(`private: ${who} reads the message`, who, 'read', '/private/finale', undefined, rd, NOTE_DB);
+  t(`private: ${who} writes the message`, who, 'set', '/private/finale', note(), wr, NOTE_DB);
+}
+t('private: the folder itself is closed, even for the owners', 'penguin', 'read', '/private', undefined, 'deny', NOTE_DB);
+t('private: an empty message is refused', 'penguin', 'set', '/private/finale', note({ text: '' }), 'deny');
+t('private: a message over 2000 letters is refused', 'penguin', 'set', '/private/finale', note({ text: 'x'.repeat(2001) }), 'deny');
+t('private: nothing else fits in there', 'penguin', 'set', '/private/finale', note({ extra: 1 }), 'deny');
+
 /* ---------- presence ---------- */
 t('presence: signed out cannot read', 'anon', 'read', '/presence', undefined, 'deny');
 t('presence: a guest can read', 'guest', 'read', '/presence', undefined, 'allow');

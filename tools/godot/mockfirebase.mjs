@@ -17,6 +17,7 @@ const PORT = Number(process.argv[2] || 9199);
 const OWNERS = ['josaphatkychiloz@gmail.com', 'spikesam019@gmail.com'];
 const users = new Map([
   ['rt-josaphat', { uid: 'uidJosaphat', email: 'josaphatkychiloz@gmail.com', verified: true, name: 'Josaphat Chilokoto' }],
+  ['rt-corin', { uid: 'uidCorin', email: 'spikesam019@gmail.com', verified: true, name: 'Corin' }],
   ['rt-second', { uid: 'uidSecond', email: 'josaphat.second@gmail.com', verified: true, name: 'Josaphat Two' }]
 ]);
 const tokens = new Map();                                   // idToken -> user

@@ -3,6 +3,8 @@ extends RefCounted
 ## stands on) into a place: {kind, name, id, private}. Used for the "Online now" list and by friends.gd to load the place before you
 ## are put down there. Everybody works it out from the position alone, so nothing extra is sent and older versions of the app count too.
 
+const Finale := preload("res://scripts/game/finale.gd")
+const Vault := preload("res://scripts/world/crown_vault.gd")
 const Below := preload("res://scripts/world/oceanarium_below.gd")
 
 var main: Node
@@ -37,9 +39,15 @@ func ship_at(p: Vector3) -> Array:
 
 
 func private(p: Vector3) -> bool:
+	if in_vault(p) or p.distance_to(Finale.BAL) < 9.0:                    # the end of the story: nobody walks in on it
+		return true
 	if main._in_villa(p.x, p.z):
 		return true
 	return _tower_level(p) == main.tower.OWNERS_LEVEL
+
+
+func in_vault(p: Vector3) -> bool:
+	return p.y > Vault.POCKET.y - 60.0 and Vector2(p.x - Vault.POCKET.x, p.z - Vault.POCKET.z).length() < 200.0
 
 
 func _tower_level(p: Vector3) -> int:
@@ -77,6 +85,8 @@ func _of(p: Vector3, ship_id: String) -> Dictionary:
 				best = h
 		if not best.is_empty():
 			return {"kind": "home", "id": best.id, "name": "in a house in Mini Town", "private": false}
+	if in_vault(p):
+		return {"kind": "vault", "id": "", "name": "in the old vault", "private": true}
 	var cave: Node = main.story.cave if main.get("story") and main.story else null
 	if cave and p.y > 780.0 and Vector2(p.x - cave.POCKET.x, p.z - cave.POCKET.z).length() < 400.0:
 		return {"kind": "cave", "id": "", "name": "in the Crystal Throat, the cave in the mountain", "private": false}

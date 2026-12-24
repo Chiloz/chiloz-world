@@ -125,6 +125,9 @@ roads 5 (`--part=1` and `--part=2`, 20 minutes), n1 17, n3 15, n5 20, n6 15, n7 
   now and then; not caused by job 1 (staff code untouched), not solved.
 - **Still red then (solved in job 2):** `--lifetest2` 8 of 10 (umbrellas 0 of 30, 19 of 30 run for cover). The commit before job 1 fails the same two, so it is older; on the list for job 4.
 
+## 2026-12-24 (20:00): THE END OF THE BROKEN CROWN (story chapter 5 + the finale, job 3), cloud Claude
+- Everything about it: `docs/STORY_ENDING.md`. Not published. The new database rules (`private/finale`) are not live yet: Josaphat's OK first.
+
 ## 2026-12-24 (15:00): WHO DOES WHAT NOW
 - **Claude Code on the laptop: `docs/CODE_JOBS.md`, jobs 1 to 4 in order** (speed, together anywhere, end of the story, 1.0). It is the only session that pushes.
 - Cloud Claude makes 3D characters from Josaphat's new sheets on its own disk and pushes nothing until he says Code is done.

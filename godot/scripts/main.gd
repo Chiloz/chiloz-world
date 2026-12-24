@@ -169,7 +169,7 @@ func _exit_tree() -> void:
 
 ## a normal start signs back in; the tests that must not touch an account do not
 func _plays_online() -> bool:
-	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
+	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
 
 
 func go(spot: String) -> void:
@@ -454,6 +454,13 @@ func _physics_process(_delta: float) -> void:
 				var tn7: Node = preload("res://tools/n7_test.gd").new()
 				add_child(tn7)
 				tn7.run(self)
+			if _args.has("finaletest") or _args.has("finaledemo"):        # 2026-12-24 story chapter 5 + the finale (tools/finale_test.gd)
+				var tff: Node = preload("res://tools/finale_test.gd").new()
+				add_child(tff)
+				if _args.has("finaledemo"):
+					tff.demo(self, String(_args.finaledemo))
+				else:
+					tff.run(self)
 			if _args.has("homedemo") and homes:      # screenshots: --homedemo=N walks into Mini Town home N
 				homes._go_in(homes.homes[int(_args.homedemo) % homes.homes.size()])
 				player.pitch = -0.25
@@ -598,6 +605,7 @@ func _swap_saves(slot: String) -> void:
 			n._save()
 	if social:
 		GameData.write_save("social", {"rel": social.rel})
+	var told: Dictionary = story.pack() if story and GameData.slot == "guest" else {}
 	GameData.slot = slot
 	game.switch_slot()
 	var d := func(nm: String) -> Dictionary:
@@ -619,11 +627,7 @@ func _swap_saves(slot: String) -> void:
 	if social:
 		social.rel = d.call("social").get("rel", {})
 	if story:
-		var t: Dictionary = d.call("story")
-		story.chapter = int(t.get("chapter", 1))
-		story.step = int(t.get("step", 0))
-		story.shards = int(t.get("shards", 0))
-		story._refresh()
+		story.take_over(told)
 	if oceanarium:
 		oceanarium.found = d.call("oceanarium").get("found", false) == true
 	if sunken:

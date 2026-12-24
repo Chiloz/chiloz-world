@@ -108,6 +108,17 @@
       "$other": { ".validate": false }
     },
 
+    "private": {
+      "finale": {
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'josaphatkychiloz@gmail.com' || auth.token.email === 'spikesam019@gmail.com')",
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'josaphatkychiloz@gmail.com'",
+        ".validate": "newData.hasChildren(['text', 't'])",
+        "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
+        "t": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "$other": { ".validate": false }
+      }
+    },
+
     "npcMemory": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
