@@ -113,6 +113,13 @@ func run(m: Node) -> void:
 	main = m
 	P = m.player
 	DirAccess.make_dir_recursive_absolute(String(main._args.get("to", "/tmp")))
+	match String(main._args.get("part", "")):
+		"inside":
+			await _inside()
+			return
+		"again":
+			await _again()
+			return
 	await secs(2.0)
 	await shot("first_sight")
 	var p0 := P.global_position
@@ -282,3 +289,93 @@ func run(m: Node) -> void:
 	await shot("night")
 	print("[stranger] ALL DONE %d steps, %d to look at; money K%s" % [done, bad, main.game.inv.k])
 	get_tree().quit(0)
+
+
+func _end() -> void:
+	print("[stranger] ALL DONE %d steps, %d to look at; money K%s" % [done, bad, main.game.inv.k])
+	get_tree().quit(0)
+
+
+## --part=inside: a new guest account, a shop and something to eat, the tower on foot and its lift, a house
+func _inside() -> void:
+	await secs(2.0)
+	await click("Sign in")
+	await secs(0.6)
+	await click("Play as guest")
+	for i in 20:
+		if get_node("/root/Net").signed_in():
+			break
+		await secs(1.0)
+	note(get_node("/root/Net").signed_in(), "a new guest account")
+	await shot("account")
+	await tap(KEY_ESCAPE)
+	var shop: Dictionary = {}
+	for s in main.game.sites:
+		if s.shop != "" and shop.is_empty() and P.global_position.y > -50.0:
+			shop = s
+	P.teleport(shop.pos + Vector3(0, 0.3, 0), 0.0, true)
+	await secs(2.0)
+	await shot("at_a_shop")
+	note(String(main._offer.get("sig", "")) != "", "%s offers something" % shop.name)
+	await tap(KEY_E)
+	await secs(0.8)
+	await shot("shop_open")
+	var k0: int = main.game.inv.k
+	for w in ["Buy", "K3", "K4", "K5", "K6", "K8"]:
+		if await click(w) and main.game.inv.k < k0:
+			break
+	note(main.game.inv.k < k0, "it cost money (K%s -> K%s)" % [k0, main.game.inv.k])
+	await tap(KEY_ESCAPE)
+	await tap(KEY_TAB)
+	await shot("bag_after")
+	var full: int = main.game.inv.kinds()
+	if not await click("Eat"):
+		await click("Drink")
+	note(main.game.inv.kinds() < full, "eaten")
+	await tap(KEY_ESCAPE)
+	var T: Node = main.tower
+	P.teleport(T.base + Vector3(0, 0.1, 36), 0.0, true)
+	await secs(4.0)
+	await shot("tower_doors")
+	await toward(T.base + Vector3(0, 0, 21), 8.0, false)
+	await secs(1.0)
+	note(T.level == 0, "walked into JOKACHI TOWER")
+	await shot("lobby")
+	P.teleport(T.at(0, [-1.9, 0.0, 1.4]), 0.0, true)
+	await secs(0.6)
+	note(offers("lift"), "the lift is offered")
+	await tap(KEY_E)
+	await secs(7.0)
+	await shot("lift_panel")
+	await click("7")
+	for i in 40:
+		if T.level == 7 and not T.lift.busy:
+			break
+		await secs(1.0)
+	note(T.level == 7, "the lift took me up (level %d)" % T.level)
+	await shot("floor_after_lift")
+	await tap(KEY_M)
+	await click("Mini Town")
+	await secs(2.0)
+	var h: Dictionary = main.homes.homes[0]
+	P.teleport(h.step + Vector3(0, 0.3, 0), 0.0)
+	await secs(0.5)
+	await toward(h.door, 3.0, false)
+	await shot("a_front_door")
+	await tap(KEY_E)
+	await secs(2.0)
+	note(main.homes.inside != null, "I am inside a house")
+	await shot("in_a_house")
+	main.homes.leave()
+	await secs(1.5)
+	await shot("out_again")
+	await _end()
+
+
+## --part=again: the next start with the same folder (with or without a connection): who am I, and is my money still there?
+func _again() -> void:
+	await secs(9.0)
+	var N: Node = get_node("/root/Net")
+	print("[stranger]      signed in %s · %s · slot %s · K%s · story %s" % [N.signed_in(), N.get("status"), GameData.slot, main.game.inv.k, main.story.get("step")])
+	await shot("again")
+	await _end()
