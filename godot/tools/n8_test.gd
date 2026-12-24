@@ -76,6 +76,8 @@ func run(m: Node) -> void:
 	MM.toggle_big()
 	main.homes._go_in(main.homes.homes[0])
 	await frames(4)
+	for i in 2:                      # the map looks once per drawn picture; a slow laptop does 8 physics steps in one
+		await get_tree().process_frame
 	ok(not MM._small.visible, "inside a home: no minimap")
 	main.homes.inside = null
 	main.homes._free_room()

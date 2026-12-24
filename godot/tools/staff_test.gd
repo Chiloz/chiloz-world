@@ -29,7 +29,7 @@ func run(m: Node) -> void:
 	m.game.inv.k = 5000
 	var kinds := {}
 	for n in 26:
-		if m._args.has("reflex") or (m._args.has("quick") and not n in [0, 20, 21]):
+		if m._args.has("reflex") or (m._args.has("quick") and not n in ([int(m._args.floor)] if m._args.has("floor") else [0, 20, 21])):
 			continue
 		T.level = n
 		T._want(n)
@@ -106,7 +106,7 @@ func run(m: Node) -> void:
 		S.how(w)
 		S.trick(w)
 		await frames(30)
-	if not m._args.has("reflex"): ok(kinds.size() == (3 if m._args.has("quick") else 26), "%d species at work" % kinds.size())
+	if not m._args.has("reflex"): ok(kinds.size() == ((1 if m._args.has("floor") else 3) if m._args.has("quick") else 26), "%d species at work" % kinds.size())
 	# --- reflexes, on a jumpy one and on a calm one
 	T.level = 7
 	T._want(7)

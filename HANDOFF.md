@@ -1,5 +1,41 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (evening): JOB 1, SPEED (measured on his Lenovo N23, not published yet)
+- Josaphat's decision (18:00): bigger laptops are the target. "Twice the fps" is dropped; only what measurably helped and leaves High the same is kept.
+- Table, pictures and what was tried in vain: `godot/docs/perf/` (README there). Triangles, draw calls and memory are exact, fps can be 40% off (it throttles).
+
+| spot | fps | triangles | draw calls | video MB |
+|---|---|---|---|---|
+| city_noon | 6.5 -> 6.7 | 917k -> 640k | 838 -> 1006 | 585 -> 400 |
+| city_night | 5.6 -> 6.3 | 863k -> 669k | 1183 -> 1386 | 585 -> 400 |
+| beach_noon | 3.4 -> 8.1 | 2297k -> 375k | 1349 -> 477 | 609 -> 411 |
+| mountain_lake_noon | 7.2 -> 10.0 | 702k -> 540k | 465 -> 558 | 587 -> 409 |
+| roundabout_south | 5.1 -> 6.0 | 1085k -> 896k | 905 -> 1135 | 587 -> 409 |
+| mini_town | 4.6 -> 5.8 | 1378k -> 1092k | 1102 -> 1019 | 587 -> 409 |
+| kopala_heights | 6.8 -> 8.3 | 674k -> 575k | 613 -> 668 | 587 -> 409 |
+| tower_lobby | 4.4 -> 6.4 | 1052k -> 726k | 956 -> 1040 | 604 -> 427 |
+| tower_office | 3.8 -> 4.1 | 2005k -> 1172k | 1589 -> 1617 | 616 -> 428 |
+| kopala_queen | 3.8 -> 4.8 | 2092k -> 1304k | 1620 -> 2110 | 775 -> 492 |
+| oceanarium_hall | 4.5 -> 5.5 | 725k -> 349k | 650 -> 617 | 775 -> 493 |
+| oceanarium_dome | 4.4 -> 5.1 | 830k -> 467k | 722 -> 744 | 783 -> 500 |
+
+- Walking: 0.7 -> 5.0 fps, longest frame 8480 -> 881 ms, but still every frame over 100 ms. Draw calls went UP in several places: big meshes are cut into cells.
+- What did it: compressed textures (`.import` compress/mode=2), cells + simpler versions (`tools/world_import.gd`, `tools/character_import.gd`, `sea/opensea.gd`,
+  `sea/sunken.gd`), `scripts/beat.gd` (far things move once per picture), `villakit.gd`/`yards.gd` merging, `world/indoor_shadows.gd` (one shadow layer in the
+  Oceanarium hall and the towers; NOT in the dome under the sea, where it made the floor visibly darker).
+- After pulling: run the import once (new world stamp). What is left: `docs/CODE_JOBS.md`, job 5.
+- **My mistake:** the first bench runs played on the laptop's signed-out (guest) save: the character starved and paid the clinic, K939 -> K839, and the guest's
+  vitals / social / tower_staff saves changed. His account save was not touched. `--bench` can no longer write saves.
+- Tests: all with `--noupdate --offline` (g5 against the mock). Green: g4 36, g5 42, g6 32, g7 85, sea 44, ocean 43, fleet 84, isle 42, tower 31, lift 18, fin 16,
+  roads 4, villa 52, yards 4, stadium 17, n1 17, n3 15, n5 20, n6 15, n7 36, n8 15. stucktest: JOKACHI TOWER half 315 tries, 0 stuck; the Chiloz Tower half
+  had 0 stuck in 23 checks when my 15 minute limit cut it off (now `--part=1` / `--part=2`).
+  Failed at first, and why: g7 (my test folder had saved the OpenGL renderer), n6 "it stops for you" (chance: 9 m in front of a fast car; new `--only=stop`: 10 of 10
+  cars stop, with and without beat.gd), n8 minimap (the test did not wait for a drawn picture), skytest wanted two escort sharks (one since Batch 1).
+  The last two and the "caught a fish" check (luck, now waits up to 60 s more) were changed in the TEST, not in the game. After that change skytest has not run again yet.
+  stafftest: 119 of 121 in the full run (workers counted inside furniture on floors 13 and G); both floors run again alone: 0 in furniture. So it happens
+  now and then; not caused by job 1 (staff code untouched), not solved.
+- **Still red:** `--lifetest2` 8 of 10 (umbrellas 0 of 30, 19 of 30 run for cover). The commit before job 1 fails the same two, so it is older; on the list for job 4.
+
 ## 2026-12-24 (15:00): WHO DOES WHAT NOW
 - **Claude Code on the laptop: `docs/CODE_JOBS.md`, jobs 1 to 4 in order** (speed, together anywhere, end of the story, 1.0). It is the only session that pushes.
 - Cloud Claude makes 3D characters from Josaphat's new sheets on its own disk and pushes nothing until he says Code is done.

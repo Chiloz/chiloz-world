@@ -24,10 +24,56 @@ func secs(s: float) -> void:
 	await frames(int(s * Engine.physics_ticks_per_second))
 
 
+class EveryStep extends "res://scripts/beat.gd":
+	func due(dt: float) -> float:
+		return dt
+
+
+## --only=stop [--everystep]: ten times in the way of a moving car, 11 m ahead on its own line (about a minute)
+func _stop_only(T: Node) -> void:
+	if main._args.has("everystep"):
+		T._beat = EveryStep.new()
+	var good := 0
+	var n := 0
+	for i in 400:
+		var c: Dictionary = {}
+		for k in T.cars:
+			if k.state == "drive" and float(k.v) > 5.0 and k.path.len - k.s > 40.0 and float(k.s) > float(k.path.back) + 5.0:
+				c = k
+		if c.is_empty():
+			await frames(10)
+			continue
+		main.player.teleport((c.node as Node3D).global_position + Vector3(0, 0, 40), 0.0)
+		await frames(6)
+		var v0 := float(c.v)
+		if c.state != "drive" or v0 < 4.0:
+			continue
+		var q = c.path.P[T._at_path(c.path, float(c.s) + 11.0)]
+		main.player.teleport(Vector3(q.x, (c.node as Node3D).global_position.y, q.z if q is Vector3 else q.y), 0.0)
+		var least := 99.0
+		var stood := false
+		for f in 200:
+			await get_tree().physics_frame
+			least = minf(least, (c.node as Node3D).global_position.distance_to(main.player.global_position))
+			stood = stood or float(c.v) < 0.5
+		n += 1
+		good += int(stood and least > 2.0)
+		print("[n6test]    %.0f km/h: %s, nearest %.1f m" % [v0 * 3.6, "stopped" if stood else "DID NOT STOP", least])
+		main.player.teleport(Vector3(20, 0, -128), 0.0)
+		await frames(30)
+		if n >= 10:
+			break
+	ok(n >= 6 and good == n, "cars stop for you: %d of %d" % [good, n])
+	get_tree().quit(0 if failed == 0 else 1)
+
+
 func run(m: Node) -> void:
 	main = m
 	await frames(20)
 	var T: Node = main.traffic
+	if main._args.get("only", "") == "stop":
+		await _stop_only(T)
+		return
 	ok(T != null and T.cars.size() == Settings.traffic, "%d cars on the roads" % (T.cars.size() if T else 0))
 	ok(T.roads.size() >= 12, "they use the road network (%d roads)" % T.roads.size())
 	ok(T.places.size() >= 40, "%d places to go, each with its own parking" % T.places.size())
