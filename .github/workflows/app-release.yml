@@ -1,6 +1,7 @@
 # Chiloz World app release, built by GitHub instead of a laptop (phase G7).
 # Actions tab -> "Chiloz World app release" -> Run workflow -> version (e.g. 0.9.1), full or patch, notes ("a; b; c").
-# It runs tools/godot/release.sh on a GitHub machine: Linux + Windows + Android builds (or a small patch), the update feed,
+# Tick "publish" to put it online; without it the run only builds and checks (2026-12-24).
+# It runs tools/godot/release.sh on a GitHub machine: Linux + Windows + macOS + Android builds (or a small patch), the update feed,
 # and publishes them to the PUBLIC repo Chiloz/chiloz-world-releases. For a full release it also commits the new version
 # number (godot/project.godot, export_presets.cfg) back to main.
 #
@@ -25,6 +26,10 @@ on:
         description: "What's new (separate lines with ;)"
         required: false
         default: ""
+      publish:
+        description: "Put it online for everybody (off = only build and check, nothing is published or kept)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -106,17 +111,20 @@ jobs:
           ! grep -q "test\] FAIL" g6.log g4.log
           grep -q "g6test\] [0-9]* passed, 0 failed" g6.log
 
-      - name: Build and publish
+      - name: Build (and publish)
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          NOTES: ${{ inputs.notes }}
         run: |
           set -e
           [ -n "$GH_TOKEN" ] || { echo "::error::Add the RELEASES_TOKEN secret first"; exit 1; }
           if [ "${{ inputs.kind }}" = "patch" ]; then P="--patch"; else P=""; fi
-          bash tools/godot/release.sh "${{ inputs.version }}" $P --notes "${{ inputs.notes }}" --publish
+          if [ "${{ inputs.publish }}" = "true" ]; then PUB="--publish"; else PUB=""; fi
+          df -h . | tail -1
+          bash tools/godot/release.sh "${{ inputs.version }}" $P --notes "$NOTES" $PUB
 
       - name: Keep the new version number (full releases)
-        if: inputs.kind == 'full'
+        if: inputs.kind == 'full' && inputs.publish
         run: |
           git config user.name "Chiloz World release"
           git config user.email "josaphatkychiloz@gmail.com"

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Download Chiloz World · Windows, Linux, Android</title>
-<meta name="description" content="Get the Chiloz World app: KOPALA City, Samfya Beach, the mountain and everything in between. Free for Windows, Linux and Android.">
+<title>Download Chiloz World · Windows, Mac, Linux, Android</title>
+<meta name="description" content="Get the Chiloz World app: KOPALA City, Samfya Beach, the mountain and everything in between. Free for Windows, Mac, Linux and Android.">
 <meta property="og:title" content="Download Chiloz World">
-<meta property="og:description" content="KOPALA City, Samfya Beach and everything in between. Free for Windows, Linux and Android.">
+<meta property="og:description" content="KOPALA City, Samfya Beach and everything in between. Free for Windows, Mac, Linux and Android.">
 <meta property="og:image" content="https://chiloz-world.web.app/icons/og-image.png">
 <meta name="theme-color" content="#0a1224">
 <link rel="icon" href="/favicon.ico">
@@ -96,6 +96,11 @@
       <li>Download <b>ChilozWorld-Windows.zip</b> and unzip it.</li>
       <li>Open <code>ChilozWorld.exe</code>.</li>
       <li>If Windows says "protected your PC": <b>More info → Run anyway</b>.</li></ol></div>
+    <div class="step" data-os="macos"><h3>Mac (Apple Silicon and Intel)</h3><ol>
+      <li>Download <b>ChilozWorld-Mac.zip</b>, open it, and drag <b>Chiloz World</b> into Applications.</li>
+      <li>Open it once. macOS says it cannot check the app: press <b>Done</b>.</li>
+      <li>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down and press <b>Open Anyway</b>. You only do this once.</li></ol>
+      <p style="opacity:.7;font-size:13px;margin:8px 0 0">Needs macOS 13 or newer on Apple Silicon (M1 and later), macOS 11 or newer on Intel. On macOS 14 and older you can also right-click the app and choose Open.</p></div>
     <div class="step" data-os="linux"><h3>Linux (Mint, Ubuntu, Debian)</h3><ol>
       <li>Download <b>ChilozWorld-Linux.deb</b>.</li>
       <li>Double-click it and press <b>Install Package</b>.</li>
@@ -106,7 +111,7 @@
       <li>Open it; allow "Install unknown apps" for your browser when asked.</li>
       <li>Play in landscape. Sign in with Google from the app's Account button.</li></ol></div>
   </div>
-  <p style="opacity:.7;font-size:14px">Small updates download inside the game by themselves (restart when it says "Update ready"). For a big update the game shows a Download button that brings you back here. iPhone and Mac: play in the browser for now.</p>
+  <p style="opacity:.7;font-size:14px">Small updates download inside the game by themselves (restart when it says "Update ready"). For a big update the game shows a Download button that brings you back here. iPhone and iPad: play in the browser for now.</p>
 </section>
 
 <section id="news" hidden>
@@ -118,10 +123,10 @@
 
 <script>
 const FEED = new URLSearchParams(location.search).get('feed') || 'https://raw.githubusercontent.com/Chiloz/chiloz-world-releases/main/version.json';
-const NAMES = { windows: 'Windows', linux: 'Linux', android: 'Android' };   // linux = the .deb; linux_zip = the portable zip
-const ICONS = { windows: '⊞', linux: '🐧', android: '🤖' };
+const NAMES = { windows: 'Windows', macos: 'Mac (Apple Silicon and Intel)', linux: 'Linux', android: 'Android' };   // linux = the .deb; linux_zip = the portable zip
+const ICONS = { windows: '⊞', macos: '⌘', linux: '🐧', android: '🤖' };
 const ua = navigator.userAgent;
-const mine = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Linux|X11|CrOS/i.test(ua) ? 'linux' : /iPhone|iPad|Macintosh/i.test(ua) ? 'apple' : 'windows';
+const mine = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Linux|X11|CrOS/i.test(ua) ? 'linux' : /iPhone|iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'apple' : /Macintosh/i.test(ua) ? 'macos' : 'windows';
 const mb = n => n ? (n / 1048576).toFixed(0) + ' MB' : '';
 document.querySelectorAll('.step').forEach(s => s.classList.toggle('me', s.dataset.os === mine));
 
@@ -145,7 +150,7 @@ function render(feed) {
     main.innerHTML = '<span>Play in the browser</span><small>no app for this device yet</small>';
   }
   others.innerHTML = '';
-  for (const k of ['windows', 'linux', 'android']) {
+  for (const k of ['windows', 'macos', 'linux', 'android']) {
     if (k === primary || !b[k]) continue;
     const a = document.createElement('a');
     a.className = 'btn ghost';
