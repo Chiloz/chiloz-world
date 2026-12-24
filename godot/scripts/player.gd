@@ -426,6 +426,8 @@ func teleport(p: Vector3, face_yaw: float, indoor := false) -> void:
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, p.y - 6.0 if indoor else -50.0, p.z), 1)
 	var hit := space.intersect_ray(q)
 	global_position = (hit.position + Vector3.UP * 0.1) if hit else Vector3(p.x, p.y + 2.0, p.z)
+	if global_position.y > p.y + 100.0:   # TRACE
+		print("TRACE up ", p, " -> ", global_position, " hit ", hit.get("collider"), " ", get_stack())
 	velocity = Vector3.ZERO
 	swimming = false
 	_climb = 0.0

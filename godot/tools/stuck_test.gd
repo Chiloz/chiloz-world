@@ -1,7 +1,7 @@
 extends Node
 ## STUCK test (2026-12-23, Josaphat: "when I walk to the windows the character gets stuck, fix that on every part of the game").
 ## Runs, jumps and slides into the glass of both towers all the way round, then walks back. Not getting back = FAIL.
-##   godot --headless --fixed-fps 60 --path godot -- --stucktest --noupdate
+##   godot --headless --fixed-fps 60 --path godot -- --stucktest --noupdate      (over 20 minutes; --part=1 Chiloz Tower, --part=2 the rest)
 var main: Node
 var P: CharacterBody3D
 var passed := 0
@@ -91,23 +91,27 @@ func run(m: Node) -> void:
 	Settings.changed.emit()
 	await frames(30)
 	var F: Node = main.fin
-	for i in [1, 2]:
+	var part := String(main._args.get("part", ""))
+	for i in ([] if part == "2" else [1, 2]):
 		F.go(i)
 		await frames(20)
 		await around("Chiloz Tower " + F.FLOORS[i].name, F.to_global(Vector3(0, F.FLOORS[i].y, 19)), 8.5, 24)
 	F.go(0)
 	await frames(10)
 	var short: bool = main._args.has("short")                   # only the worst places
-	for x in ([] if short else range(-24, 25, 4)):
+	for x in ([] if short or part == "2" else range(-24, 25, 4)):
 		await around("Chiloz Tower front, outside x %d" % x, F.to_global(Vector3(x, 0, -2.0)), 0.5, 60, 1.0)
 		await around("Chiloz Tower front, inside x %d" % x, F.to_global(Vector3(x, 0, 1.6)), 0.3, 60, 1.0)
 	var T: Node = main.tower
-	for n in ([6, 16] if short else [0, 6, 12, 16, 19, 23, 25]):
+	for n in ([] if part == "1" else [6, 16] if short else [0, 6, 12, 16, 19, 23, 25]):
 		T.level = n
 		T._want(n)
 		await frames(12)
 		var L: Dictionary = T.meta.levels[n]
 		await around("JOKACHI TOWER floor %d" % n, T.at(n, [L.c[0], 0.0, L.c[1]]), float(L.r) - 3.2, 24)
+	if part == "1":
+		T.level = 0                                            # leave() needs to have been inside
+		T._want(0)
 	T.leave()                                                 # out of JOKACHI TOWER: on the ground, not on the entrance canopy
 	await frames(240)
 	ok(T.level == -1 and absf(P.global_position.y - T.base.y) < 0.6, "leaving JOKACHI TOWER puts you on the ground (%.2f, ground %.2f)" % [P.global_position.y, T.base.y])

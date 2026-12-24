@@ -122,7 +122,7 @@ func _written(code: int, _body: String, id: String, on: int) -> void:
 
 
 func _mine(s: Node3D) -> bool:
-	return bool(s.get("piloting")) or bool(s.get("manual"))
+	return s.get("piloting") == true or s.get("manual") == true      # ships and liners each have one of the two
 
 
 func _lose(id: String, s: Node3D, first := false) -> void:

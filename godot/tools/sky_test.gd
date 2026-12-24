@@ -176,7 +176,7 @@ func run(m: Node) -> void:
 	for g in L.groups:
 		if g.get("escort", false):
 			esc = g.items.size()
-	ok(esc == 2, "two sharks come to circle your ship far out at sea")
+	ok(esc == 1, "one shark circles your ship far out at sea (%d; it was two until Batch 1, 2026-12-24)" % esc)
 
 	# ---- 6. the ship keeps her way, the wind, the brakes
 	main.weather.force("clear")
@@ -324,6 +324,7 @@ func run(m: Node) -> void:
 	ok(started == 4, "a date, fishing, a fight and a kiss can all start at once (%d)" % started)
 	await secs(30.0)
 	ok(int(soc.stats.sat) >= 1, "the couple sat down together at the edge")
+	await wait_until(func(): return int(soc.stats.catches) >= 1, 60.0)      # a bite is luck
 	ok(int(soc.stats.catches) >= 1, "someone caught a fish out of the clouds (%d)" % int(soc.stats.catches))
 	ok(int(soc.stats.hits) >= 4 and int(soc.stats.blood) == 0, "a fight with hits (%d), dust not blood on this island" % int(soc.stats.hits))
 	for k in soc.acts.duplicate():

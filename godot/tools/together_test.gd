@@ -36,6 +36,9 @@ func beside(what: String, up := 1.2) -> void:
 	await wait(0.4)
 	var d: Vector3 = main.player.global_position - main.remote.where_now(B)
 	ok(g and Vector2(d.x, d.z).length() < 3.4 and absf(d.y) < up, "%s (%.1f m away, %.1f m higher)" % [what, Vector2(d.x, d.z).length(), d.y])
+	if not g or d.length() > 5.0:
+		var P: CharacterBody3D = main.player
+		print("[g5test]    joined %s, me %s velocity %s swimming %s, they %s, rescues %d, sail0 %s, sail1 %s, liner %s" % [g, P.global_position, P.velocity, P.swimming, main.remote.where_now(B), main.water.rescues, main.sea.ships[0].global_position, main.sea.ships[1].global_position, main.fleet.on])
 
 
 func rec(o := {}) -> Dictionary:
@@ -68,10 +71,90 @@ func run(m: Node) -> void:
 		await _host()
 	elif role == "guest":
 		await _guest()
+	elif role == "look":
+		await _look()
+	elif role == "ocean":
+		await _ocean()
 	else:
 		await _all()
 	print("[g5test] ALL DONE %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
+
+
+## --togethertest=look --to=/folder : pictures of what a friend looks like (needs a real window)
+func _snap(nm: String) -> void:
+	for i in 12:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg(String(main._args.get("to", "/tmp")).path_join(nm + ".jpg"), 0.9)
+
+
+func _look() -> void:
+	var P: CharacterBody3D = main.player
+	await _start("rt-second", "Josa Two", "penguin-m-04")
+	await _as("players/" + B, {"name": "Josaphat", "char": "main_penguin", "house": "main", "lastX": 20, "lastZ": -128, "updatedAt": {".sv": "timestamp"}})
+	await _as("players/uidThird", {"name": "Mwila", "char": "bunny-f-02", "house": "home-2", "lastX": 20, "lastZ": -128, "updatedAt": {".sv": "timestamp"}})
+	await until(func(): return Net.profiles.has(B) and Net.profiles.has("uidThird"))
+	await _as("presence/uidThird", {"x": 1870, "z": 3350, "y": 3, "yaw": 0, "a": 0, "t": {".sv": "timestamp"}})
+	var S: Node3D = main.sea.ships[0]
+	await _as("ships/sail0", rec({"x": 90000, "z": 20000, "h": 1570, "v": 800, "sl": 80}))
+	await wait(0.5)
+	await b_on("sail0", S.HELM * S.SCALE + Vector3(0, 0.05, 0), 30)
+	main.hud.toggle_travel()
+	await wait(0.5)
+	await _snap("travel")
+	main.hud.toggle_travel()
+	await _as("invites/" + B, {"name": "Josaphat", "t": {".sv": "timestamp"}})
+	await until(func(): return F._card != null)
+	await _snap("card")
+	F.accept()
+	await until(func(): return not F.busy, 20.0)
+	for i in 6:
+		await _as("ships/sail0", rec({"x": int(S._pos.x * 100) + 200, "z": int(S._pos.z * 100), "h": 1570, "v": 800, "sl": 80}))
+		await wait(0.3)
+	await _snap("wheel")
+	var Q: Node3D = F.places.ship("queen")
+	await b_on("queen", Vector3(0, 37.8, 22.0), 4)
+	await F.join(B)
+	await wait(1.0)
+	await _snap("sitting_queen")
+	var sw := Vector3(main.sea.sea_x(-300.0) + 60.0, -0.8, -300.0)
+	await b_at(sw, {"a": 6})
+	await F.join(B)
+	await wait(1.0)
+	await _snap("swimming")
+
+
+## --togethertest=ocean: twelve times to the Oceanarium from a ship, each time with its hall not loaded yet
+func _ocean() -> void:
+	var P: CharacterBody3D = main.player
+	await _start("rt-second", "Josa Two", "penguin-m-04")
+	await _as("players/" + B, {"name": "Josaphat", "char": "main_penguin", "house": "main", "lastX": 20, "lastZ": -128, "updatedAt": {".sv": "timestamp"}})
+	await until(func(): return Net.profiles.has(B))
+	var O: Node3D = main.oceanarium
+	for i in 12:
+		P.teleport(main.sea.ships[1].deck_spot(), 0.0, true)
+		await wait(0.3)
+		if O.ready_:
+			O._unload()
+		await wait(0.3)
+		var S2: Node3D = main.sea.ships[1]                         # just before: both at the wheel, I lose it, she goes home
+		S2.take_helm()
+		await _as("ships/sail1", rec({"x": int(S2._pos.x * 100), "z": int(S2._pos.z * 100), "h": 1570}))
+		await wait(1.0)
+		S2.leave_helm()
+		await _as("ships/sail1", rec({"on": 0, "x": int(S2.home_pos.x * 100), "z": int(S2.home_pos.z * 100), "h": 1570}))
+		await b_at(O.to_global(Vector3(0, 0.1, -30.0)))
+		var g: bool = await F.join(B)
+		var y0: float = P.global_position.y
+		var track := []
+		for k in 24:
+			await get_tree().physics_frame
+			track.append(snappedf(P.global_position.y - y0, 0.01))
+		var d: Vector3 = P.global_position - main.remote.where_now(B)
+		ok(g and d.length() < 3.4, "cold join %d (%s) y0 %.2f" % [i, d.snappedf(0.1), y0])
+		if d.length() > 3.4:
+			print("   ", track, " rescues ", main.water.rescues, " vel ", P.velocity, " swim ", P.swimming, " cur ", main.sea.cur.ship_name, " at ", main.sea.cur.global_position)
 
 
 func _all() -> void:
@@ -131,17 +214,21 @@ func _all() -> void:
 	await wait(0.4)
 	var x0: float = S._pos.x
 	ok(Vector2(S._pos.x - 900.0, S._pos.z - 200.0).length() < 15.0, "a friend sails The Penguin: she is where they are")
-	var jerk := 0.0
-	var last: Vector3 = S._pos
+	P.teleport(S.deck_spot(), 0.0, true)                           # seen from her deck, where it matters
+	await wait(0.4)
+	var seen := {"last": S._pos, "jerk": 0.0, "n": 0}              # every physics step, also while a message is under way
+	var watch := func():
+		seen.jerk = maxf(seen.jerk, S._pos.distance_to(seen.last))
+		seen.last = S._pos
+		seen.n += 1
+	get_tree().physics_frame.connect(watch)
 	var t0 := Net.server_now()
 	for i in 8:                                                   # their 5 messages a second
 		await _as("ships/sail0", rec({"x": int((900.0 + 8.0 * (Net.server_now() - t0) / 1000.0 + 4.0) * 100), "z": 20000, "h": 1570, "v": 800, "sl": 80}))
 		for k in 6:
 			await get_tree().physics_frame
-			var step: float = S._pos.distance_to(last)
-			last = S._pos
-			jerk = maxf(jerk, step)
-	ok(S._pos.x > x0 + 2.0 and jerk < 1.2, "she moves on smoothly (largest step %.2f m)" % jerk)
+	get_tree().physics_frame.disconnect(watch)
+	ok(S._pos.x > x0 + 2.0 and seen.jerk < 0.3, "she moves on smoothly (largest of %d steps %.2f m, 0.13 is perfect)" % [seen.n, seen.jerk])
 	var dk := Vector3(1.4, S.DECK * S.SCALE + 0.05, -1.5)
 	await b_on("sail0", dk)
 	await beside("join on her deck")

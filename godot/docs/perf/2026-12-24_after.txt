@@ -1,17 +1,33 @@
 code=0.10.2 patch=none
-2026-12-24T17:44:38   renderer=gl_compatibility preset=custom scale=0.95 shadows=2 msaa=2 view=1100 gpu=Mesa Intel(R) HD Graphics 400 (BSW) window=(1366, 710)
-memory: app 1856 MB (in RAM 1002, swapped 854, highest 1365), Godot objects 583 MB, textures 182 MB, meshes 227 MB, nodes 10193
+2026-12-24T18:38:30   renderer=gl_compatibility preset=custom scale=0.95 shadows=2 msaa=2 view=1100 gpu=Mesa Intel(R) HD Graphics 400 (BSW) window=(1366, 710)
+memory: app 1966 MB (in RAM 852, swapped 1114, highest 1408), Godot objects 583 MB, textures 181 MB, meshes 230 MB, nodes 10404
 spot                    fps   median worst ms   draws triangles video MB script ms physics ms   gpu ms
-city_noon               9.8    101.5    152.3     922    520827      396      97.3      34.2     76.9
-city_night              6.9    141.5    249.6    1322    552003      396     137.1      29.1    128.8
-beach_noon              8.4    118.6    174.6     426    351612      403      96.9      40.8    100.5
-mountain_lake_noon     10.3     94.4    166.3     543    498167      401      76.4      35.0     67.7
-roundabout_south        6.5    153.6    209.3    1081    785019      401     125.6      39.6    121.0
-mini_town               5.7    171.1    266.7    1042    930698      401     152.6      46.8    132.4
-kopala_heights          8.5    121.6    161.2     681    526699      401     108.8      31.3     96.0
-tower_lobby             6.7    151.5    219.2     999    622540      419     131.1      34.6    101.8
-tower_office            5.2    194.4    229.7    1755   1154046      418     171.6      33.4    149.0
-kopala_queen            4.9    196.9    255.3    1998   1152373      479     169.4      47.5    144.1
-oceanarium_hall         5.2    185.8    309.5     590    378820      486     154.4      32.5    181.6
-oceanarium_dome         5.6    175.9    313.4     723    506288      494     165.2      55.9    172.4
-memory: app 2736 MB (in RAM 1365, swapped 1370, highest 1500), Godot objects 663 MB, textures 236 MB, meshes 257 MB, nodes 11842
+city_noon               6.7    129.6    337.4    1006    640287      400     130.6      53.1     88.6
+city_night              6.3    173.6    222.2    1386    668572      400     138.2      21.4    137.0
+beach_noon              8.1    115.3    227.2     477    375124      411      99.9      47.4     99.2
+mountain_lake_noon     10.0     91.2    253.5     558    540396      409      67.8      30.8     65.9
+roundabout_south        6.0    160.9    261.6    1135    896206      409     131.5      39.5    125.5
+mini_town               5.8    168.4    293.5    1019   1091743      409     149.8      30.8    142.8
+kopala_heights          8.3    116.0    161.2     668    574543      409     107.8      31.2     92.4
+tower_lobby             6.4    152.4    214.6    1040    725689      427     118.8      24.5    119.9
+tower_office            4.1    239.3    325.3    1617   1171697      428     206.0      34.6    159.5
+kopala_queen            4.8    209.5    282.5    2110   1303811      492     168.2      27.6    127.9
+oceanarium_hall         5.5    180.3    240.6     617    349486      493     123.6      25.8    160.9
+oceanarium_dome         5.1    190.1    339.8     744    467304      500     154.8      36.2    175.3
+walk: 5.0 fps, median 193.4 ms, 99% 300.2 ms, worst 881.2 ms, 369 of 369 frames over 100 ms
+walk: 4 frames over 300 ms
+    881 ms at (-171.0, 0.0, 38.0)  nodes +0  resources 5395  textures 243 MB  script 173 ms physics 46 ms
+    316 ms at (-171.0, 0.0, 42.0)  nodes +0  resources 5395  textures 243 MB  script 126 ms physics 51 ms
+    290 ms at (-161.0, 1.0, -25.0)  nodes +0  resources 5395  textures 243 MB  script 98 ms physics 43 ms
+    283 ms at (-172.0, 0.0, -2.0)  nodes +0  resources 5395  textures 243 MB  script 133 ms physics 60 ms
+    282 ms at (-131.0, 0.0, -41.0)  nodes +0  resources 5429  textures 243 MB  script 89 ms physics 36 ms
+    278 ms at (-171.0, 0.0, 32.0)  nodes +0  resources 5395  textures 243 MB  script 151 ms physics 28 ms
+    277 ms at (-189.0, -1.0, 95.0)  nodes +0  resources 5395  textures 243 MB  script 88 ms physics 38 ms
+    275 ms at (-171.0, 1.0, -17.0)  nodes +0  resources 5395  textures 243 MB  script 82 ms physics 53 ms
+    273 ms at (-172.0, 0.0, -4.0)  nodes +0  resources 5395  textures 243 MB  script 133 ms physics 60 ms
+    271 ms at (-172.0, 1.0, -11.0)  nodes +0  resources 5395  textures 243 MB  script 143 ms physics 82 ms
+    266 ms at (-170.0, 0.0, 49.0)  nodes +0  resources 5395  textures 243 MB  script 141 ms physics 85 ms
+    265 ms at (-171.0, 0.0, 34.0)  nodes +0  resources 5395  textures 243 MB  script 151 ms physics 28 ms
+    256 ms at (-171.0, 0.0, 44.0)  nodes +0  resources 5395  textures 243 MB  script 126 ms physics 51 ms
+    253 ms at (-171.0, 0.0, 41.0)  nodes +0  resources 5395  textures 243 MB  script 823 ms physics 37 ms
+memory: app 2776 MB (in RAM 1222, swapped 1554, highest 1408), Godot objects 636 MB, textures 232 MB, meshes 250 MB, nodes 10460

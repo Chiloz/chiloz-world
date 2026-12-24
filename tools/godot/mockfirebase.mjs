@@ -70,6 +70,7 @@ const server = http.createServer((req, res) => {
     if (p.startsWith('/__as/')) {                        // a second player, as if from the web game
       const [, , uid, ...rest] = p.split('/'); const path = '/' + rest.join('/').replace(/\.json$/, ''); const v = body ? sv(JSON.parse(body)) : null;
       if (req.method === 'POST' && path.startsWith('/chat/')) { const id = pushId(); set(path + '/' + id, v); notify(path + '/' + id); return json(res, 200, { name: id }); }
+      if (path.startsWith('/ships/') && !allowed({ uid }, 'PUT', path, v)) return json(res, 401, { error: 'Permission denied' });   // the wheel: the rules decide for them too
       set(path, v); notify(path); return json(res, 200, v);
     }
     if (!p.endsWith('.json')) return json(res, 404, { error: 'not found' });

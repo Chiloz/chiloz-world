@@ -167,6 +167,12 @@ Test: `godot --headless --path godot -- --g7atmos` (57 checks, plus 28 for play-
 4 spots), `--tour=dir [--tourshots=a,b]` (screenshots), `--waterprobe` (water depths), `--moonphase=0..1`, and
 `godot --headless --path godot res://tools/parse_check.tscn` (loads every script with the autoloads, unlike `--check-only`).
 Test and bench runs never write the player's settings file (`Settings.keep`).
+`--bench` never writes a save either (since 2026-12-24), but other tests do: give them their own data folder (`XDG_DATA_HOME=/some/folder godot ...`).
+Bench options: `--benchquick` (3 s a spot), `--benchspots=a,b`, `--benchshots=/dir` (a picture of every spot, same camera), `--benchtry=a,b` (one change
+at a time against its own "as it is", measured before and after it), `--benchwalk`. It ends itself hard, so exit code 137 is normal.
+Run from source, the game no longer lays an installed update over your code; `--withpatch` does it on purpose (`scripts/update/boot.gd`).
+`scripts/beat.gd`: work once per picture instead of in every physics step, for things far away. After changing `tools/world_import.gd` or
+`tools/character_import.gd` run `bash tools/godot/freshworld.sh` and the import (it stamps the world and the characters).
 
 ## App icon (0.10.0)
 ![app icon](../tools/brand/chiloz-world-app-icon-1024.png)
@@ -444,7 +450,8 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 **G4:** `godot --headless --path godot -- --g4test` runs the gameplay test (35 checks: parity of favours with the web, wallet and bag,
 daily cap, the Receptionist's quest end to end with the real staff, favours, coins, the Atlas, fishing at Samfya Beach; exit code 0 = all
 passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headless --path godot -- --netbase=http://127.0.0.1:9199 --g5test`
-(35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
+(35 checks; never touches the real database). **Together anywhere:** the same with `--togethertest --clock=300` (63 checks; `=ocean` twelve joins, `=look --to=/folder` pictures; `tools/godot/together2.sh` = two real apps, about 2.5 GB). Start a fresh mock for each.
+`--offline` starts without signing in; `--account=2` = a second signed-in copy.
 **Villas:** `--villatest` (walks through all six villas of Kopala Heights and swims in every pool; each design brings its own walk, `tour` in scripts/world/villa_*.gd).
 **JOKACHI TOWER:** `--towertest` (all 26 furnished levels: lift and stairs free, everywhere reachable on foot, people walk).
 **Workers of the tower:** `--stafftest` (every floor's species, their services, reflexes, walking with you; `--quick`, `--reflex`; add `--noupdate --offline`).
