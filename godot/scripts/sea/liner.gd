@@ -166,7 +166,7 @@ func helm_spot() -> Vector3:
 
 
 func take_wheel() -> void:
-	if main.get("friends") and not main.friends.ships.free(self):
+	if main.get("friends") and not main.friends.ships.may_take(self):
 		return
 	fleet.on = self
 	manual = true

@@ -94,7 +94,7 @@ func _bring(uid: String) -> bool:
 	P.set_physics_process(false)                                  # nobody falls while the floor is on its way
 	P.velocity = Vector3.ZERO
 	var o := find(uid)
-	var good := not o.is_empty() and o.can == ""
+	var good: bool = not o.is_empty() and o.can == ""
 	if good:
 		_leave_here(o.place.kind)
 		P.global_position = o.pos + Vector3(0, 2, 0)                 # things load by how far the camera is

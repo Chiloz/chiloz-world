@@ -64,7 +64,7 @@ func captain_name(id: String) -> String:
 
 
 ## may I take this wheel? Says why not.
-func free(s: Node3D) -> bool:
+func may_take(s: Node3D) -> bool:
 	var id := id_of(s)
 	if captain(id) == "":
 		return true

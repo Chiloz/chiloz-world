@@ -132,7 +132,7 @@ func _all() -> void:
 	var x0: float = S._pos.x
 	ok(Vector2(S._pos.x - 900.0, S._pos.z - 200.0).length() < 15.0, "a friend sails The Penguin: she is where they are")
 	var jerk := 0.0
-	var last := S._pos
+	var last: Vector3 = S._pos
 	var t0 := Net.server_now()
 	for i in 8:                                                   # their 5 messages a second
 		await _as("ships/sail0", rec({"x": int((900.0 + 8.0 * (Net.server_now() - t0) / 1000.0 + 4.0) * 100), "z": 20000, "h": 1570, "v": 800, "sl": 80}))
@@ -191,7 +191,7 @@ func _all() -> void:
 	ok(F.list()[0].place.kind == "below", "in words: " + F.list()[0].place.name)
 	await beside("join in the halls under the sea")
 	ok(O.at == 1 and not P.swimming, "it is dry down there")
-	var sh := Vector3(0, O.DOWN + 0.1, 0) + F.places.Below.dir(108.0) * (F.places.Below.OUT - 1.0)
+	var sh: Vector3 = Vector3(0, O.DOWN + 0.1, 0) + F.places.Below.dir(108.0) * (F.places.Below.OUT - 1.0)
 	await b_at(O.to_global(sh))
 	ok(F.list()[0].place.name == "Oceanarium, Shark Theatre", "in words: " + F.list()[0].place.name)
 	await beside("join in the Shark Theatre", 2.5)

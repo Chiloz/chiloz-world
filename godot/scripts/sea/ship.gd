@@ -251,7 +251,7 @@ func _follow(dt: float) -> void:
 
 
 func take_helm() -> void:
-	if _sync() and not _sync().free(self):
+	if _sync() and not _sync().may_take(self):
 		return
 	anchored = false
 	piloting = true
@@ -295,7 +295,7 @@ func drop_anchor() -> void:
 
 ## anchor down, if nobody else is sailing her
 func moor() -> bool:
-	if _sync() and not _sync().free(self):
+	if _sync() and not _sync().may_take(self):
 		return false
 	sails = 0.0
 	anchored = true

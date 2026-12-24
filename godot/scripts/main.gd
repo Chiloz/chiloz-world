@@ -646,9 +646,11 @@ func _online_tick(delta: float) -> void:
 	if _near_t <= 0.0:
 		_near_t = 0.5
 		_nearest = 1e9
+		_crowd = 0
 		for o in remote.names_online():
+			_crowd += 1
 			_nearest = minf(_nearest, (o.pos as Vector3).distance_to(pos))
-	var wait := 0.1 if _nearest < 60.0 else (0.2 if _nearest < 250.0 else (1.5 if _nearest < 1e8 else 5.0))
+	var wait: float = (0.1 if _crowd < 4 else 0.2) if _nearest < 60.0 else (0.2 if _nearest < 250.0 else (1.5 if _nearest < 1e8 else 5.0))
 	var changed: bool = at.distance_to(_pub.pos) > 0.12 or absf(angle_difference(face, _pub.yaw)) > 0.06 or a != _pub.a or ship[0] != _pub.get("s", "") or Settings.friends_join != _pub.get("j", true)
 	var jumped: bool = pos.distance_to(_pub.get("w", pos)) > 25.0 and ship[1] == null
 	if (changed and (_pub.t > wait or jumped or ship[0] != _pub.get("s", ""))) or _pub.t > (2.0 if ship[1] and absf(ship[1].speed) > 0.3 and _nearest < 1e8 else 10.0):
@@ -676,6 +678,7 @@ func _online_tick(delta: float) -> void:
 ## what my body is doing, as a number for the others (public/pose.js POSE; 30 = at a ship's wheel)
 var _near_t := 0.0
 var _nearest := 1e9
+var _crowd := 0
 func _action() -> int:
 	if player.piloting:
 		return 30

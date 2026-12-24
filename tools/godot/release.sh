@@ -8,7 +8,7 @@
 #   ... add --publish to upload it (needs `gh` signed in to the Chiloz account)
 #   tools/godot/release.sh --setup-android                                           one-time: Android signing tools
 #
-# FULL release  = new ChilozWorld-Linux.zip, ChilozWorld-Windows.zip, ChilozWorld-Android.apk. People download and install
+# FULL release  = new ChilozWorld-Linux.zip, ChilozWorld-Windows.zip, ChilozWorld-Mac.zip (all Macs), ChilozWorld-Android.apk. People download and install
 #                 it once (the app shows "Chiloz World X is out - Download" to everyone on an older build).
 # PATCH release = only the files that changed since the last full build, as a .pck (usually a few MB). Every app on that
 #                 full build downloads it by itself and uses it after a restart. Patches CANNOT change project settings,
@@ -108,6 +108,13 @@ if [ "$PATCH" = 0 ]; then
   else
     echo "   skipped: no Android keystore (GODOT_ANDROID_KEYSTORE_RELEASE_PATH)"
   fi
+  # macOS: one app for Apple Silicon and Intel, signed ad-hoc by Godot itself (no Apple account: people press "Open Anyway" once).
+  # Its data holds the textures for both kinds of Mac, so it is not the Linux/Windows data: it has its own base for the patches.
+  echo "== macOS"
+  "$GODOT" --headless --path . --export-release "macOS" "$DEST/ChilozWorld-Mac.zip" 2>&1 | grep -E "ERROR|DONE \]" | tail -2
+  [ -s "$DEST/ChilozWorld-Mac.zip" ] || { echo "no macOS build"; exit 1; }
+  "$GODOT" --headless --path . --export-pack "macOS" "$DEST/base-macos.pck" >/dev/null 2>&1
+  python3 "$ROOT/tools/godot/check_mac.py" "$DEST/ChilozWorld-Mac.zip"
   cp "$DEST/linux/ChilozWorld.pck" "$DEST/base-desktop.pck"
   # the world's textures are stored the same way on every platform, so usually the Android data is byte-identical:
   # then one base (and later one patch) serves all three and nothing is uploaded twice
@@ -182,6 +189,7 @@ EOF
   ASSETS=("$DEST/ChilozWorld-Linux.deb" "$DEST/ChilozWorld-Linux.zip" "$DEST/ChilozWorld-Windows.zip" "$DEST/base-desktop.pck")
   [ -f "$DEST/ChilozWorld-Android.apk" ] && ASSETS+=("$DEST/ChilozWorld-Android.apk")
   [ -f "$DEST/base-android.pck" ] && ASSETS+=("$DEST/base-android.pck")
+  ASSETS+=("$DEST/ChilozWorld-Mac.zip" "$DEST/base-macos.pck")
 else
   # ------------------------------------------------------------ PATCH release (on top of BASE_VERSION)
   BASED="$OUT/$BASE_VERSION"
@@ -200,6 +208,12 @@ else
     "$GODOT" --headless --path . --export-patch "Android" "$DEST/patch-android.pck" --patches "$BASED/base-android.pck" 2>&1 | grep -E "ERROR" | tail -2 || true
     ASSETS+=("$DEST/patch-android.pck")
   fi
+  [ -f "$BASED/base-macos.pck" ] || curl -fsSL -o "$BASED/base-macos.pck" "$DL/app-v$BASE_VERSION/base-macos.pck" 2>/dev/null || rm -f "$BASED/base-macos.pck"
+  if [ -f "$BASED/base-macos.pck" ]; then
+    echo "== macOS patch"
+    "$GODOT" --headless --path . --export-patch "macOS" "$DEST/patch-macos.pck" --patches "$BASED/base-macos.pck" 2>&1 | grep -E "ERROR" | tail -2 || true
+    ASSETS+=("$DEST/patch-macos.pck")
+  fi
 fi
 
 # ---------------------------------------------------------------- version.json (the feed)
@@ -217,7 +231,7 @@ lines = [n.strip() for n in notes.split(';') if n.strip()]
 today = datetime.date.today().isoformat()
 if patch == '0':
     j = {"version": ver, "date": today, "notes": lines, "page": page, "builds": {}}
-    for plat, name in [("linux", "ChilozWorld-Linux.deb"), ("linux_zip", "ChilozWorld-Linux.zip"), ("windows", "ChilozWorld-Windows.zip"), ("android", "ChilozWorld-Android.apk")]:
+    for plat, name in [("linux", "ChilozWorld-Linux.deb"), ("linux_zip", "ChilozWorld-Linux.zip"), ("windows", "ChilozWorld-Windows.zip"), ("macos", "ChilozWorld-Mac.zip"), ("android", "ChilozWorld-Android.apk")]:
         if os.path.exists(os.path.join(dest, name)):
             j["builds"][plat] = info(name)
 else:
@@ -226,6 +240,8 @@ else:
     files = {"linux": info("patch-desktop.pck"), "windows": info("patch-desktop.pck")}
     if "android" in j.get("builds", {}):
         files["android"] = info("patch-android.pck" if os.path.exists(os.path.join(dest, "patch-android.pck")) else "patch-desktop.pck")
+    if "macos" in j.get("builds", {}):
+        files["macos"] = info("patch-macos.pck")
     j["patch"] = {"version": ver, "base": base, "date": today, "notes": lines, "files": files}
 json.dump(j, open(os.path.join(dest, "version.json"), "w"), indent=1)
 json.dump(j, open(prev, "w"), indent=1)
