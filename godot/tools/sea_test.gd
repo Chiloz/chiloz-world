@@ -199,6 +199,8 @@ func run(m: Node) -> void:
 	ok(main.sea.life.alive > 0, "sea life swims near the reef base (%d)" % main.sea.life.alive)
 	Settings.set_value("sea_life", false)
 	await frames(3)
+	for i in 2:                      # sea life looks once per drawn picture
+		await get_tree().process_frame
 	ok(main.sea.life.alive == 0, "Settings: Sea life off clears it")
 	Settings.set_value("sea_life", true)
 	ok(S._decor.size() >= 4, "seabed details are laid (%d)" % S._decor.size())

@@ -450,7 +450,8 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 **G4:** `godot --headless --path godot -- --g4test` runs the gameplay test (35 checks: parity of favours with the web, wallet and bag,
 daily cap, the Receptionist's quest end to end with the real staff, favours, coins, the Atlas, fishing at Samfya Beach; exit code 0 = all
 passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headless --path godot -- --netbase=http://127.0.0.1:9199 --g5test`
-(35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
+(35 checks; never touches the real database). **Together anywhere:** the same with `--togethertest --clock=300` (64 checks; `=ocean` twelve joins, `=look --to=/folder` pictures; `tools/godot/together2.sh` = two real apps, about 2.5 GB). Start a fresh mock for each.
+`--offline` starts without signing in; `--account=2` = a second signed-in copy.
 **Villas:** `--villatest` (walks through all six villas of Kopala Heights and swims in every pool; each design brings its own walk, `tour` in scripts/world/villa_*.gd).
 **JOKACHI TOWER:** `--towertest` (all 26 furnished levels: lift and stairs free, everywhere reachable on foot, people walk).
 **Workers of the tower:** `--stafftest` (every floor's species, their services, reflexes, walking with you; `--quick`, `--reflex`; add `--noupdate --offline`).

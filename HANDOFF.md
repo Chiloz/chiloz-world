@@ -1,5 +1,46 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## WAITING FOR JOSAPHAT (Claude Code cannot do these without his OK; newest list, kept up to date)
+1. **The new database rules** (job 2, together anywhere). They must be live BEFORE the app update: until then nobody can be seen beyond the old limits and
+   nobody can share a ship. Older versions of the app and the web game keep working with them (tested). In the project folder:
+   `firebase deploy --only database`
+   Then the two minute check with two real accounts (two computers, or one computer with `--account=2`), both with the new app:
+   - A stands on the Beach, B presses Travel: A is in "Online now" with "Samfya Beach". B presses Join and stands beside A.
+   - A walks onto The Penguin and takes the wheel (E), sails out. B presses Join: B stands on deck, sees A at the wheel and is carried along.
+   - B tries the wheel: "A is at the wheel". A lets go (E), B takes it (E), A is carried now.
+   - A switches off Settings > "Friends can join me": B's Join button for A goes away.
+   - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
+   To go back: `git checkout d414d18 -- database.rules.json && firebase deploy --only database` (the old rules).
+
+## 2026-12-24 (night): JOB 2, TOGETHER ANYWHERE (built and tested against the stand-in; rules NOT deployed, app NOT published)
+- **Join puts you beside anybody, anywhere:** on land, swimming, on the six liners (also under way), The Penguin and The Bunny, the Oceanarium above and below, tower
+  floors, CHILOZ TOWER, houses, sky isles. The place is loaded first, then you stand 1.5 m beside them on solid ground (`scripts/net/friends.gd`).
+- **Travel has "Online now"**: name, place in words, Join. "Invite" sends a card to everybody online; key Y accepts. Settings: "Friends can join me" (on).
+  Villa and tower floor 24 show "in a private place" and cannot be joined.
+- **One ship for everybody** (`scripts/net/shipsync.gd`, `/ships/<id>`): the first at the wheel is captain and sends the course 5 times a second; the others' ship follows
+  smoothly (largest step 0.14 m a frame at 8 m/s, 0.13 is perfect). Two at once: the database's first one gets it. Captain silent 15 s = wheel free;
+  10 minutes without a word = back at the pier. Liners go back to their timetable when let go.
+- **On a ship** your place is sent in the ship's own frame (`s, sx, sy, sz`), so nobody slides over the deck. x, y, z still go along for older versions.
+- **Bodies**: swim, sit, stand at the wheel. `scripts/net/whereabouts.gd` works out the place in words from the position alone.
+- **Data** (calculated from the real message sizes, 158 to 220 bytes each + about 250 for the answer; not measured on the real Firebase; everybody together):
+
+| an hour of | 2 players | 10 players |
+|---|---|---|
+| side by side, always moving | 41 MB | 329 MB |
+| side by side, moving 40% of the time | 17 MB | 136 MB |
+| one sails, the rest on deck | 15 MB | 85 MB |
+| far apart, always moving | 3 MB | 44 MB |
+| all standing still | 0.4 MB | 6.6 MB |
+
+  The free plan has 10 GB a month: about 580 hours a month for two, about 70 for ten in one place. Over 3 online near each other: 5 instead of 10 messages a second.
+- **Tests:** `--togethertest` 64 (one real app + a second player written straight into the stand-in database, which now applies the real `database.rules.json`), g5 42, rules 138 cases,
+  g4 36, g6 32, g7 85, sea 44, isle 42, sky 58, fleet 84, ocean 43, tower 31, fin 16, lift 18, villa 52, n1 17, n8 15, stucktest `--short` 180 tries, 0 stuck. Looked at on the real screen:
+  Travel list, invitation card, friend at the wheel, on the Queen's deck, swimming.
+- **Seen once and not explained:** after a join at the Oceanarium I was 316 m up in the air. It never came back (24 more joins there, 7 more full runs). A floor that is moved in one step
+  can carry you with it (shown: 40 m), so `player.gd _not_launched` now stops that. Probably that was it, not proven.
+- Fixed on the way: a leaping fish stayed in the air when "Sea life" was switched off; `--lifetest2` failed because it was already pouring when it began (the game was right).
+- Not synced yet: residents, traffic and weather details are each computer's own.
+
 ## 2026-12-24 (evening): JOB 1, SPEED (measured on his Lenovo N23, not published yet)
 - Josaphat's decision (18:00): bigger laptops are the target. "Twice the fps" is dropped; only what measurably helped and leaves High the same is kept.
 - Table, pictures and what was tried in vain: `godot/docs/perf/` (README there). Triangles, draw calls and memory are exact, fps can be 40% off (it throttles).
@@ -34,7 +75,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
   The last two and the "caught a fish" check (luck, now waits up to 60 s more) were changed in the TEST, not in the game. After that change skytest has not run again yet.
   stafftest: 119 of 121 in the full run (workers counted inside furniture on floors 13 and G); both floors run again alone: 0 in furniture. So it happens
   now and then; not caused by job 1 (staff code untouched), not solved.
-- **Still red:** `--lifetest2` 8 of 10 (umbrellas 0 of 30, 19 of 30 run for cover). The commit before job 1 fails the same two, so it is older; on the list for job 4.
+- **Still red then (solved in job 2):** `--lifetest2` 8 of 10 (umbrellas 0 of 30, 19 of 30 run for cover). The commit before job 1 fails the same two, so it is older; on the list for job 4.
 
 ## 2026-12-24 (15:00): WHO DOES WHAT NOW
 - **Claude Code on the laptop: `docs/CODE_JOBS.md`, jobs 1 to 4 in order** (speed, together anywhere, end of the story, 1.0). It is the only session that pushes.

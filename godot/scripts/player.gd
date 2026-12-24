@@ -193,6 +193,7 @@ func _physics_process(delta: float) -> void:
 	_step_up(delta)
 	var before := global_position
 	move_and_slide()
+	_not_launched(before, delta)
 	_unwedge(delta, before, dir)
 	if is_on_floor():
 		_last_safe = global_position
@@ -393,6 +394,17 @@ func _unwedge(delta: float, before: Vector3, dir: Vector3) -> void:
 	if _last_safe != Vector3.ZERO and _last_safe.distance_to(before) > 0.3 and _last_safe.distance_to(before) < 12.0:
 		global_position = _last_safe
 		rescues += 1
+
+
+## 2026-12-24: a floor that is put somewhere else in one step (a ship going back to her pier, a lift, a hall that has just loaded) counts
+## as a very fast floor for the physics engine, and it can fling you hundreds of metres up (seen once: 316 m). Nothing in the game throws
+## you up faster than this, so: stay where you were.
+const LAUNCH := 30.0            # m/s
+var launch_guard := true        # tests
+func _not_launched(before: Vector3, delta: float) -> void:
+	if launch_guard and (velocity.y > LAUNCH or global_position.y - before.y > LAUNCH * delta + 0.6):
+		global_position = before
+		velocity = Vector3.ZERO
 
 
 ## Climbs stairs and kerbs: if walking into something no taller than STEP, lift the body onto it.

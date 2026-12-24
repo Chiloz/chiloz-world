@@ -542,9 +542,10 @@ func best(p: Vector3) -> Dictionary:
 	if deck:
 		var hd: float = p.distance_to(cur.helm_spot())
 		var acts2: Array = []
-		if hd < 3.5:
+		var held: bool = main.get("friends") != null and main.friends.ships.captain(main.friends.ships.id_of(cur)) != ""      # a friend sails her
+		if hd < 3.5 and not held:
 			acts2.append({"label": "Take the helm", "run": cur.take_helm})
-		if not cur.anchored and not cur.at_home(10.0):
+		if not held and not cur.anchored and not cur.at_home(10.0):
 			acts2.append({"label": "Drop anchor", "run": cur.drop_anchor})
 		var near_pier: bool = Vector2(cur.global_position.x - pier_end.x, cur.global_position.z - pier_end.z).length() < 30.0
 		if near_pier:

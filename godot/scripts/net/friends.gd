@@ -132,6 +132,10 @@ func _leave_here(kind: String) -> void:
 func _load_place(o: Dictionary) -> bool:
 	var pl: Dictionary = o.place
 	var P: CharacterBody3D = main.player
+	if pl.kind != "liner":                                        # I left the liner this way, I did not fall off her
+		main.fleet.on = null
+		if main.fleet.last and main.fleet._hull_dist(main.fleet.last, o.pos, 0.0).x > 250.0:
+			main.fleet.last = null
 	match pl.kind:
 		"liner":
 			var s := places.ship(pl.id)

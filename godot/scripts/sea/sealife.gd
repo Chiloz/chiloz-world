@@ -158,6 +158,10 @@ func _apply() -> void:
 		for k in _schools:
 			_clear(_schools[k])
 		_schools.clear()
+		for e in _leap:                                    # 2026-12-24: a fish in the middle of its leap used to hang in the air
+			(e.node as Node).queue_free()
+			alive -= 1
+		_leap.clear()
 
 
 func _scene(kind: String) -> PackedScene:
