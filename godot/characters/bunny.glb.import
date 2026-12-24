@@ -14,7 +14,7 @@ dest_files=["res://.godot/imported/bunny.glb-7574c82ac30d02dd0af449b40d2ed388.sc
 [params]
 
 nodes/root_type=""
-nodes/root_name=""
+nodes/root_name="bunny_cff49da78"
 nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false

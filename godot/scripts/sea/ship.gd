@@ -255,9 +255,15 @@ func sail_home() -> void:
 		go.call()
 
 
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
 func _physics_process(delta: float) -> void:
 	if main == null:
 		return
+	if not piloting and absf(player.global_position.x - _pos.x) + absf(player.global_position.z - _pos.z) > 45.0:
+		delta = _beat.due(delta)                       # nobody near her: once per picture
+		if delta <= 0.0:
+			return
 	var steer := 0.0
 	braking = false
 	if piloting:

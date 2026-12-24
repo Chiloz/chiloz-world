@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckkjtfonwviw1"
-path="res://.godot/imported/trees_v1_Leaves_TwistedTree_C.png-bf35fd216efe8e76a3903ef8e09658e1.ctex"
+path.s3tc="res://.godot/imported/trees_v1_Leaves_TwistedTree_C.png-bf35fd216efe8e76a3903ef8e09658e1.s3tc.ctex"
+path.etc2="res://.godot/imported/trees_v1_Leaves_TwistedTree_C.png-bf35fd216efe8e76a3903ef8e09658e1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c61c05e3a31cf4ea2e3d9495a72bc466"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/trees_v1_Leaves_TwistedTree_C.png"
-dest_files=["res://.godot/imported/trees_v1_Leaves_TwistedTree_C.png-bf35fd216efe8e76a3903ef8e09658e1.ctex"]
+dest_files=["res://.godot/imported/trees_v1_Leaves_TwistedTree_C.png-bf35fd216efe8e76a3903ef8e09658e1.s3tc.ctex", "res://.godot/imported/trees_v1_Leaves_TwistedTree_C.png-bf35fd216efe8e76a3903ef8e09658e1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cx3yir52fve"
-path="res://.godot/imported/world_town_34.png-766e6823e037c6b5143fc960c6d45e49.ctex"
+path.s3tc="res://.godot/imported/world_town_34.png-766e6823e037c6b5143fc960c6d45e49.s3tc.ctex"
+path.etc2="res://.godot/imported/world_town_34.png-766e6823e037c6b5143fc960c6d45e49.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9dac1a89722945ad0f2cc57ab3b75b04"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/world_town_34.png"
-dest_files=["res://.godot/imported/world_town_34.png-766e6823e037c6b5143fc960c6d45e49.ctex"]
+dest_files=["res://.godot/imported/world_town_34.png-766e6823e037c6b5143fc960c6d45e49.s3tc.ctex", "res://.godot/imported/world_town_34.png-766e6823e037c6b5143fc960c6d45e49.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

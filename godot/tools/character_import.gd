@@ -47,21 +47,14 @@ func _post_import(scene: Node) -> Object:
 	_prune_empty(scene)
 	# one mesh (several surfaces) per moving part
 	for part in rig:
-		var am := ArrayMesh.new()
-		for sig in rig[part]:
-			var arrays: Array = rig[part][sig].commit_to_arrays()
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			am.surface_set_material(am.get_surface_count() - 1, mats[sig])
+		var am := _lodded(rig[part], mats)
 		var m := MeshInstance3D.new()
 		m.name = "rig"
 		m.mesh = am
 		m.add_to_group("char_rig", true)
 		part.add_child(m)
 		m.owner = scene
-	var fam := ArrayMesh.new()
-	for sig in far:
-		fam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, far[sig].commit_to_arrays())
-		fam.surface_set_material(fam.get_surface_count() - 1, mats[sig])
+	var fam := _lodded(far, mats)
 	var fm := MeshInstance3D.new()
 	fm.name = "FAR"
 	fm.mesh = fam
@@ -69,6 +62,17 @@ func _post_import(scene: Node) -> Object:
 	scene.add_child(fm)
 	fm.owner = scene
 	return scene
+
+
+## 2026-12-24 (speed): someone 15 m away was drawn with all 20,000 triangles. Godot now picks a simpler version by itself, as for the world.
+func _lodded(group: Dictionary, mats: Dictionary) -> ArrayMesh:
+	var im := ImporterMesh.new()
+	for sig in group:
+		var st: SurfaceTool = group[sig]
+		st.index()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, mats[sig])
+	im.generate_lods(60.0, 25.0, [])
+	return im.get_mesh()
 
 
 func _part_of(n: Node, scene: Node) -> Node3D:

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bboh5d6a8iotb"
-path="res://.godot/imported/mud_bank_tile_painted.webp-3165dc53ae80f60b3937c2413700e9cc.ctex"
+path.s3tc="res://.godot/imported/mud_bank_tile_painted.webp-3165dc53ae80f60b3937c2413700e9cc.s3tc.ctex"
+path.etc2="res://.godot/imported/mud_bank_tile_painted.webp-3165dc53ae80f60b3937c2413700e9cc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3d3ec3e2e532fdbec4cec63479ce50bf"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/mud_bank_tile_painted.webp"
-dest_files=["res://.godot/imported/mud_bank_tile_painted.webp-3165dc53ae80f60b3937c2413700e9cc.ctex"]
+dest_files=["res://.godot/imported/mud_bank_tile_painted.webp-3165dc53ae80f60b3937c2413700e9cc.s3tc.ctex", "res://.godot/imported/mud_bank_tile_painted.webp-3165dc53ae80f60b3937c2413700e9cc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

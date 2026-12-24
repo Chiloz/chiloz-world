@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://car20a0yypweo"
-path="res://.godot/imported/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg-4664bc40e5f1b6a47e17b023676f3ae5.ctex"
+path.s3tc="res://.godot/imported/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg-4664bc40e5f1b6a47e17b023676f3ae5.s3tc.ctex"
+path.etc2="res://.godot/imported/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg-4664bc40e5f1b6a47e17b023676f3ae5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "34d98ecbd234b5a25a1df8849d8f9ee8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://tower/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg"
-dest_files=["res://.godot/imported/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg-4664bc40e5f1b6a47e17b023676f3ae5.ctex"]
+dest_files=["res://.godot/imported/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg-4664bc40e5f1b6a47e17b023676f3ae5.s3tc.ctex", "res://.godot/imported/lvl02_v1_JT_Stone_Graphite_BaseColor.jpg-4664bc40e5f1b6a47e17b023676f3ae5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

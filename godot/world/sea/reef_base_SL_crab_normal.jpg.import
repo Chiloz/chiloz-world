@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmx4dvtus5hhs"
-path="res://.godot/imported/reef_base_SL_crab_normal.jpg-db4ddecdd05ac979784f49645889ca9d.ctex"
+path.s3tc="res://.godot/imported/reef_base_SL_crab_normal.jpg-db4ddecdd05ac979784f49645889ca9d.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_base_SL_crab_normal.jpg-db4ddecdd05ac979784f49645889ca9d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b21252e75b5425368e9d53cd354e732a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/reef_base_SL_crab_normal.jpg"
-dest_files=["res://.godot/imported/reef_base_SL_crab_normal.jpg-db4ddecdd05ac979784f49645889ca9d.ctex"]
+dest_files=["res://.godot/imported/reef_base_SL_crab_normal.jpg-db4ddecdd05ac979784f49645889ca9d.s3tc.ctex", "res://.godot/imported/reef_base_SL_crab_normal.jpg-db4ddecdd05ac979784f49645889ca9d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

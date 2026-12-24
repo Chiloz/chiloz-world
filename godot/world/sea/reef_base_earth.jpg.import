@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0t1jkg1djs8u"
-path="res://.godot/imported/reef_base_earth.jpg-b5ef381e2076df3aa239ad56e03b54bf.ctex"
+path.s3tc="res://.godot/imported/reef_base_earth.jpg-b5ef381e2076df3aa239ad56e03b54bf.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_base_earth.jpg-b5ef381e2076df3aa239ad56e03b54bf.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "52041306428ada59d22555a59ab574d4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/reef_base_earth.jpg"
-dest_files=["res://.godot/imported/reef_base_earth.jpg-b5ef381e2076df3aa239ad56e03b54bf.ctex"]
+dest_files=["res://.godot/imported/reef_base_earth.jpg-b5ef381e2076df3aa239ad56e03b54bf.s3tc.ctex", "res://.godot/imported/reef_base_earth.jpg-b5ef381e2076df3aa239ad56e03b54bf.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

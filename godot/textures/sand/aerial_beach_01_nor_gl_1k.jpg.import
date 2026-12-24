@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwe3miqpja7ps"
-path="res://.godot/imported/aerial_beach_01_nor_gl_1k.jpg-81e5fc848c5101f934935403813fe757.ctex"
+path.s3tc="res://.godot/imported/aerial_beach_01_nor_gl_1k.jpg-81e5fc848c5101f934935403813fe757.s3tc.ctex"
+path.etc2="res://.godot/imported/aerial_beach_01_nor_gl_1k.jpg-81e5fc848c5101f934935403813fe757.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://textures/sand/aerial_beach_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/aerial_beach_01_nor_gl_1k.jpg-81e5fc848c5101f934935403813fe757.ctex"]
+dest_files=["res://.godot/imported/aerial_beach_01_nor_gl_1k.jpg-81e5fc848c5101f934935403813fe757.s3tc.ctex", "res://.godot/imported/aerial_beach_01_nor_gl_1k.jpg-81e5fc848c5101f934935403813fe757.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -122,6 +122,48 @@ func shape(mat: String, m: PrimitiveMesh, x: Transform3D, inside := false, solid
 		_faces.append_array(x * m.get_faces())
 
 
+## 2026-12-24 (speed): parts that differ only in a plain colour become ONE mesh with the colour in its corners (a draw call each, before).
+## quiet = the materials whose parts throw no shadow (they end up in "plainq").
+var merge_plain := false
+var quiet: Array = []
+func _merge(extra: Dictionary) -> void:
+	var group: Dictionary = _st.shell
+	for key in group.keys():
+		var m := extra.get(key) as StandardMaterial3D
+		if m == null or m.albedo_texture or m.emission_enabled or m.metallic > 0.1 or m.albedo_color.a < 1.0:
+			continue
+		var arr: Array = (group[key] as SurfaceTool).commit_to_arrays()
+		var col := PackedColorArray()
+		col.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		col.fill(m.albedo_color)
+		arr[Mesh.ARRAY_COLOR] = col
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var to := "plainq" if key in quiet else "plain"
+		if not group.has(to):
+			group[to] = SurfaceTool.new()
+		(group[to] as SurfaceTool).append_from(am, 0, Transform3D())
+		group.erase(key)
+	var pm := StandardMaterial3D.new()
+	pm.vertex_color_use_as_albedo = true
+	pm.vertex_color_is_srgb = true
+	pm.roughness = 0.95
+	_mats["plain"] = pm
+	_mats["plainq"] = pm
+
+
+## 2026-12-24 (speed): with simpler versions for a distance, Godot picks them by itself
+static func _lodded(st: SurfaceTool) -> Mesh:
+	st.index()
+	var mesh := st.commit()
+	if mesh.get_surface_count() == 0 or mesh.surface_get_array_index_len(0) < 900:
+		return mesh
+	var im := ImporterMesh.from_mesh(mesh)
+	im.generate_lods(60.0, 25.0, [])
+	var out := im.get_mesh()
+	return out if out != null and out.get_surface_count() == mesh.get_surface_count() else mesh
+
+
 ## extra: materials that are not in the kit, by name (e.g. {"lawn": ...})
 func build(parent: Node3D, extra := {}, inside_range := 70.0) -> void:
 	for p in parts().values():                                 # box() may use a material no placed part brought along
@@ -132,6 +174,8 @@ func build(parent: Node3D, extra := {}, inside_range := 70.0) -> void:
 	led = (_mats["led_warm"] as StandardMaterial3D).duplicate()
 	_mats["led_warm"] = led
 	_mats.merge(extra, true)
+	if merge_plain:
+		_merge(extra)
 	var holder := parent
 	if mirror:
 		holder = Node3D.new()
@@ -144,7 +188,7 @@ func build(parent: Node3D, extra := {}, inside_range := 70.0) -> void:
 		for key in _st[g]:
 			var mi := MeshInstance3D.new()
 			mi.name = "%s_%s" % [g, key]
-			mi.mesh = (_st[g][key] as SurfaceTool).commit()
+			mi.mesh = _lodded(_st[g][key])
 			mi.material_override = _mats[key]
 			if key == "glass" or key == "led_warm":
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

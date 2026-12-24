@@ -95,7 +95,12 @@ func _free(p: Dictionary) -> bool:
 	return p.get("cover", "") == "" and not (main.shelter and main.shelter.raining() > 0.6) and not busy(p) and not p.hidden and float(p.talk) <= 0.0 and float(p.follow) <= 0.0
 
 
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
 func _physics_process(delta: float) -> void:
+	delta = _beat.due(delta)                 # once per picture is enough (scripts/beat.gd)
+	if delta <= 0.0:
+		return
 	if res == null or main.player == null:
 		return
 	_next -= delta

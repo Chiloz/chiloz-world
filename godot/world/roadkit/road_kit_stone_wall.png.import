@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdsegh8omiulx"
-path="res://.godot/imported/road_kit_stone_wall.png-de51240d1d33be35b4f8e6a64a605f8b.ctex"
+path.s3tc="res://.godot/imported/road_kit_stone_wall.png-de51240d1d33be35b4f8e6a64a605f8b.s3tc.ctex"
+path.etc2="res://.godot/imported/road_kit_stone_wall.png-de51240d1d33be35b4f8e6a64a605f8b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7a7373dd7f4c55ea76e1e0ebba244ac2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/roadkit/road_kit_stone_wall.png"
-dest_files=["res://.godot/imported/road_kit_stone_wall.png-de51240d1d33be35b4f8e6a64a605f8b.ctex"]
+dest_files=["res://.godot/imported/road_kit_stone_wall.png-de51240d1d33be35b4f8e6a64a605f8b.s3tc.ctex", "res://.godot/imported/road_kit_stone_wall.png-de51240d1d33be35b4f8e6a64a605f8b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

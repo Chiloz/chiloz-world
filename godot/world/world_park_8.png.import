@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxgl5gk2x8osj"
-path="res://.godot/imported/world_park_8.png-64684ad5125c49378376244c6406d220.ctex"
+path.s3tc="res://.godot/imported/world_park_8.png-64684ad5125c49378376244c6406d220.s3tc.ctex"
+path.etc2="res://.godot/imported/world_park_8.png-64684ad5125c49378376244c6406d220.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "43495fd9dc8be9fca3b8650000f12f57"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/world_park_8.png"
-dest_files=["res://.godot/imported/world_park_8.png-64684ad5125c49378376244c6406d220.ctex"]
+dest_files=["res://.godot/imported/world_park_8.png-64684ad5125c49378376244c6406d220.s3tc.ctex", "res://.godot/imported/world_park_8.png-64684ad5125c49378376244c6406d220.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

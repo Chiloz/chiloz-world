@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cj0xep6qweko5"
-path="res://.godot/imported/reef_base_avsand_normal.jpg-1871d2afcbe5e0ca9cd1913ac557cf22.ctex"
+path.s3tc="res://.godot/imported/reef_base_avsand_normal.jpg-1871d2afcbe5e0ca9cd1913ac557cf22.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_base_avsand_normal.jpg-1871d2afcbe5e0ca9cd1913ac557cf22.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "46c7adeb6965c0a74324e07f7132bb78"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/reef_base_avsand_normal.jpg"
-dest_files=["res://.godot/imported/reef_base_avsand_normal.jpg-1871d2afcbe5e0ca9cd1913ac557cf22.ctex"]
+dest_files=["res://.godot/imported/reef_base_avsand_normal.jpg-1871d2afcbe5e0ca9cd1913ac557cf22.s3tc.ctex", "res://.godot/imported/reef_base_avsand_normal.jpg-1871d2afcbe5e0ca9cd1913ac557cf22.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmgw1qmpkigdu"
-path="res://.godot/imported/villa_kit_stone_wall.png-dd5aad9349bc178d1550eb7dc563d014.ctex"
+path.s3tc="res://.godot/imported/villa_kit_stone_wall.png-dd5aad9349bc178d1550eb7dc563d014.s3tc.ctex"
+path.etc2="res://.godot/imported/villa_kit_stone_wall.png-dd5aad9349bc178d1550eb7dc563d014.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "53e7e747de9fb490538f23b8adc7e31d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/villakit/villa_kit_stone_wall.png"
-dest_files=["res://.godot/imported/villa_kit_stone_wall.png-dd5aad9349bc178d1550eb7dc563d014.ctex"]
+dest_files=["res://.godot/imported/villa_kit_stone_wall.png-dd5aad9349bc178d1550eb7dc563d014.s3tc.ctex", "res://.godot/imported/villa_kit_stone_wall.png-dd5aad9349bc178d1550eb7dc563d014.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

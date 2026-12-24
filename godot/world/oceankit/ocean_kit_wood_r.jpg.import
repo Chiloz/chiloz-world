@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7yn8njk82vsc"
-path="res://.godot/imported/ocean_kit_wood_r.jpg-48c6977cc3efe4662da410a57cd0f451.ctex"
+path.s3tc="res://.godot/imported/ocean_kit_wood_r.jpg-48c6977cc3efe4662da410a57cd0f451.s3tc.ctex"
+path.etc2="res://.godot/imported/ocean_kit_wood_r.jpg-48c6977cc3efe4662da410a57cd0f451.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5e25b23092f99ff257168d2dd4403f0d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/oceankit/ocean_kit_wood_r.jpg"
-dest_files=["res://.godot/imported/ocean_kit_wood_r.jpg-48c6977cc3efe4662da410a57cd0f451.ctex"]
+dest_files=["res://.godot/imported/ocean_kit_wood_r.jpg-48c6977cc3efe4662da410a57cd0f451.s3tc.ctex", "res://.godot/imported/ocean_kit_wood_r.jpg-48c6977cc3efe4662da410a57cd0f451.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

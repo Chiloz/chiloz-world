@@ -77,7 +77,12 @@ func _allowed(a: Node, b: Node) -> bool:
 	return (a.has_meta("crowd_with") and a.get_meta("crowd_with") == b) or (b.has_meta("crowd_with") and b.get_meta("crowd_with") == a)
 
 
-func _physics_process(_dt: float) -> void:
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
+func _physics_process(dt: float) -> void:
+	dt = _beat.due(dt)                 # once per picture is enough (scripts/beat.gd)
+	if dt <= 0.0:
+		return
 	if not enabled or player == null:
 		return
 	var pp := player.global_position

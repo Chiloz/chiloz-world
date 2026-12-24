@@ -566,9 +566,16 @@ func _place(c: Dictionary, delta: float) -> void:
 		n.rotation = want
 
 
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
+var _step_dt := 0.0166
 func _physics_process(delta: float) -> void:
+	delta = _beat.due(delta)                 # once per picture is enough (scripts/beat.gd)
+	if delta <= 0.0:
+		return
 	if cars.is_empty() or main.player == null:
 		return
+	_step_dt = delta
 	var pp: Vector3 = main.player.global_position
 	var night: float = float(main.get("night")) if main.get("night") != null else 0.0
 	var e := clampf(night * 3.0, 0.0, 3.0)
@@ -642,7 +649,7 @@ func _drive_tick(c: Dictionary, delta: float, near: bool, blockers: Array, pp: V
 		return
 	if near:
 		_place(c, delta)
-	elif Engine.get_physics_frames() % 60 == 0:
+	elif Engine.get_process_frames() % 20 == 0:
 		_place(c, 0.0)
 
 
@@ -724,7 +731,7 @@ func _foot_tick(c: Dictionary, delta: float, near: bool) -> void:
 	var dir := d.normalized()
 	man.global_position += dir * 1.45 * delta
 	man.rotation.y = lerp_angle(man.rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-8.0 * delta))
-	if (Engine.get_physics_frames() + int(c.id)) % 4 == 0:
+	if (Engine.get_process_frames() + int(c.id)) % maxi(1, int(0.066 / delta)) == 0:
 		c.gy = _ground3(Vector2(man.global_position.x, man.global_position.z), man.global_position.y).y
 	man.global_position.y = lerpf(man.global_position.y, float(c.get("gy", man.global_position.y)), 1.0 - exp(-12.0 * delta))
 	(c.char as ChilozCharacter).animate(delta, 1.45)
@@ -738,7 +745,7 @@ func _clear_ahead(c: Dictionary, blockers: Array, pp: Vector3) -> float:
 		fwd = -fwd
 	var at := n.global_position
 	var lim: float = c.vmax
-	var dt := get_physics_process_delta_time()
+	var dt := _step_dt
 	for q in blockers:
 		var d: Vector3 = q - at
 		if absf(d.y) > 2.5:

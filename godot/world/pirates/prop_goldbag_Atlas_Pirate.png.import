@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btb2skodhknfi"
-path="res://.godot/imported/prop_goldbag_Atlas_Pirate.png-244eb0a58dc21550de9bd954665c5f2a.ctex"
+path.s3tc="res://.godot/imported/prop_goldbag_Atlas_Pirate.png-244eb0a58dc21550de9bd954665c5f2a.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_goldbag_Atlas_Pirate.png-244eb0a58dc21550de9bd954665c5f2a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6909f6e41f0fd750bd94a8d88aeefb63"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/pirates/prop_goldbag_Atlas_Pirate.png"
-dest_files=["res://.godot/imported/prop_goldbag_Atlas_Pirate.png-244eb0a58dc21550de9bd954665c5f2a.ctex"]
+dest_files=["res://.godot/imported/prop_goldbag_Atlas_Pirate.png-244eb0a58dc21550de9bd954665c5f2a.s3tc.ctex", "res://.godot/imported/prop_goldbag_Atlas_Pirate.png-244eb0a58dc21550de9bd954665c5f2a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

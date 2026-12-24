@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7p4rry802ddi"
-path="res://.godot/imported/reef_base_SL_cells.jpg-d71d0063f701cad1a920e236b3744a68.ctex"
+path.s3tc="res://.godot/imported/reef_base_SL_cells.jpg-d71d0063f701cad1a920e236b3744a68.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_base_SL_cells.jpg-d71d0063f701cad1a920e236b3744a68.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "06ec075358a5b917ee160fd804f18aa8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/reef_base_SL_cells.jpg"
-dest_files=["res://.godot/imported/reef_base_SL_cells.jpg-d71d0063f701cad1a920e236b3744a68.ctex"]
+dest_files=["res://.godot/imported/reef_base_SL_cells.jpg-d71d0063f701cad1a920e236b3744a68.s3tc.ctex", "res://.godot/imported/reef_base_SL_cells.jpg-d71d0063f701cad1a920e236b3744a68.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

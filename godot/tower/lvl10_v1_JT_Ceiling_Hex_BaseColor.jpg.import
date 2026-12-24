@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g5jp7p25786i"
-path="res://.godot/imported/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg-539b049c22f0fd33ac1a123f121a5ed5.ctex"
+path.s3tc="res://.godot/imported/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg-539b049c22f0fd33ac1a123f121a5ed5.s3tc.ctex"
+path.etc2="res://.godot/imported/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg-539b049c22f0fd33ac1a123f121a5ed5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7ec0fc8ad5317748c09bbc40268109bd"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://tower/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg"
-dest_files=["res://.godot/imported/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg-539b049c22f0fd33ac1a123f121a5ed5.ctex"]
+dest_files=["res://.godot/imported/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg-539b049c22f0fd33ac1a123f121a5ed5.s3tc.ctex", "res://.godot/imported/lvl10_v1_JT_Ceiling_Hex_BaseColor.jpg-539b049c22f0fd33ac1a123f121a5ed5.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

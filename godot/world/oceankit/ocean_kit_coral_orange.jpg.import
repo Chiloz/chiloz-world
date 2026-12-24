@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgyplsa1pykyg"
-path="res://.godot/imported/ocean_kit_coral_orange.jpg-a029a884b509b268ee57857faa2b17bf.ctex"
+path.s3tc="res://.godot/imported/ocean_kit_coral_orange.jpg-a029a884b509b268ee57857faa2b17bf.s3tc.ctex"
+path.etc2="res://.godot/imported/ocean_kit_coral_orange.jpg-a029a884b509b268ee57857faa2b17bf.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "52f91568c192233d5abcb06c55887b9c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/oceankit/ocean_kit_coral_orange.jpg"
-dest_files=["res://.godot/imported/ocean_kit_coral_orange.jpg-a029a884b509b268ee57857faa2b17bf.ctex"]
+dest_files=["res://.godot/imported/ocean_kit_coral_orange.jpg-a029a884b509b268ee57857faa2b17bf.s3tc.ctex", "res://.godot/imported/ocean_kit_coral_orange.jpg-a029a884b509b268ee57857faa2b17bf.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

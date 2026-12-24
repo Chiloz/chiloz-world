@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwi5x0c0qngd2"
-path="res://.godot/imported/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg-913393e43161fdafdda1ff69e4fee5e0.ctex"
+path.s3tc="res://.godot/imported/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg-913393e43161fdafdda1ff69e4fee5e0.s3tc.ctex"
+path.etc2="res://.godot/imported/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg-913393e43161fdafdda1ff69e4fee5e0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d4bc67a10a4f1c411f11737ec5d8b319"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://tower/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg"
-dest_files=["res://.godot/imported/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg-913393e43161fdafdda1ff69e4fee5e0.ctex"]
+dest_files=["res://.godot/imported/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg-913393e43161fdafdda1ff69e4fee5e0.s3tc.ctex", "res://.godot/imported/lvl05_v1_JT_Stone_Ivory_BaseColor.jpg-913393e43161fdafdda1ff69e4fee5e0.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

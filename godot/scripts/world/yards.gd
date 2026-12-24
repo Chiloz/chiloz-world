@@ -98,13 +98,15 @@ func _group(list: Array) -> void:
 	_green = {"Bush_Common": [], "CommonTree_1": [], "CommonTree_3": []}
 	for h in list:
 		_yard(h, kit, c, node)
+	kit.merge_plain = true
+	kit.quiet = ["red", "yellow", "pink", "path", "soil", "leaf"]
 	kit.build(node, {"white": _mat(Color("f3f1ea")), "hedge": _mat(Color("3f6b32"), 1.0), "soil": _mat(Color("6b4630"), 1.0), "leaf": _mat(Color("5d9a3c"), 1.0),
 		"maize": _mat(Color("7fae3f"), 1.0), "red": _mat(Color("d9483b")), "yellow": _mat(Color("f2c53d")), "pink": _mat(Color("e77aa8")),
 		"blue": _mat(Color("4d7fc4")), "brick": _mat(Color("a65a42"), 1.0), "tin": _mat(Color("9aa3a8"), 0.45, 0.6), "path": _mat(Color("bdb3a2"), 1.0)})
 	for g in node.get_children():
 		if g is MeshInstance3D:
 			(g as MeshInstance3D).visibility_range_end = RANGE
-			for small in ["red", "yellow", "pink", "path", "soil", "leaf", "led_warm", "marble"]:
+			for small in ["plainq", "led_warm", "marble"]:
 				if String(g.name).ends_with(small):
 					(g as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif g is StaticBody3D:

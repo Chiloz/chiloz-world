@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgqc1virb5ku4"
-path="res://.godot/imported/villa_kit_wood_slat.png-609529be451c1e2656f48d2964377134.ctex"
+path.s3tc="res://.godot/imported/villa_kit_wood_slat.png-609529be451c1e2656f48d2964377134.s3tc.ctex"
+path.etc2="res://.godot/imported/villa_kit_wood_slat.png-609529be451c1e2656f48d2964377134.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fb528a2a604b0535e9c618ef8ad4d55c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/villakit/villa_kit_wood_slat.png"
-dest_files=["res://.godot/imported/villa_kit_wood_slat.png-609529be451c1e2656f48d2964377134.ctex"]
+dest_files=["res://.godot/imported/villa_kit_wood_slat.png-609529be451c1e2656f48d2964377134.s3tc.ctex", "res://.godot/imported/villa_kit_wood_slat.png-609529be451c1e2656f48d2964377134.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

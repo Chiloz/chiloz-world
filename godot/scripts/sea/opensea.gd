@@ -39,6 +39,12 @@ var _lights: Array = []
 var _open := 0.0                # 0 near the coast .. 1 out on the open sea (view distance, haze)
 var built := {}                 # tests
 
+const DECOR_CELL := 45.0        # m of coast in one MultiMesh of seagrass / coral
+const DECOR_DOWN := 170.0       # how far you see them when you dive
+const DECOR_UP := 75.0          # ... and from above, through the surface
+var _beds: Array = []
+var _under := false             # the camera is under water (what lies deeper than the light reaches is only drawn then)
+
 const REEF_FILE := "res://world/sea/reef_base.glb"
 
 
@@ -297,7 +303,11 @@ func _bake(path: String) -> ArrayMesh:
 		st.set_material(mat)
 		st.commit(out)
 	inst.free()
-	return out
+	# simpler versions for a distance (Godot picks them by itself)
+	var im := ImporterMesh.from_mesh(out)
+	im.generate_lods(60.0, 25.0, [])
+	var lod := im.get_mesh()
+	return lod if lod != null and lod.get_surface_count() == out.get_surface_count() else out
 
 
 func _rel(root: Node3D, n: Node3D) -> Transform3D:
@@ -324,10 +334,9 @@ func _seabed_decor() -> void:
 		var mesh := _bake("res://world/sea/%s.glb" % k[0])
 		if mesh == null:
 			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = int(k[1])
+		# 2026-12-24 (speed): one MultiMesh per stretch of coast. One for all of it was always "near" and drew a million triangles
+		# of seagrass from anywhere on the beach.
+		var cells := {}
 		for i in int(k[1]):
 			var z := rng.randf_range(-540.0, 540.0)
 			var d := rng.randf_range(float(k[2]), float(k[3]))
@@ -337,14 +346,29 @@ func _seabed_decor() -> void:
 			var y: float = deep.sea_floor(d, z) - float(k[6])
 			var s := rng.randf_range(float(k[4]), float(k[5]))
 			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s)
-			mm.set_instance_transform(i, Transform3D(b, Vector3(x, y, z)))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Seabed_" + String(k[0])
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = 170.0
-		add_child(mmi)
-		_decor.append(mmi)
+			var c := floori(z / DECOR_CELL)
+			if not cells.has(c):
+				cells[c] = []
+			cells[c].append(Transform3D(b, Vector3(x, y, z)))
+		for c in cells:
+			var mid := Vector3.ZERO
+			for t in cells[c]:
+				mid += (t as Transform3D).origin / cells[c].size()
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = mesh
+			mm.instance_count = cells[c].size()
+			for i in cells[c].size():
+				mm.set_instance_transform(i, Transform3D(cells[c][i].basis, cells[c][i].origin - mid))
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "Seabed_%s_%d" % [k[0], c + 100]
+			mmi.multimesh = mm
+			mmi.position = mid
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = DECOR_UP
+			add_child(mmi)
+			_decor.append(mmi)
+			_beds.append(mmi)
 		built[k[0]] = int(k[1])
 	# sea arches on the reef (with collision: swim through them), two more by the reef base
 	var arch := load("res://world/sea/sea_arch.glb") as PackedScene
@@ -378,7 +402,9 @@ func _arch(ps: PackedScene, at: Vector3, yaw: float, s: float) -> void:
 func _reef_tick(at: Vector3) -> void:
 	var R: Vector3 = main.deep.REEF
 	var d := Vector2(at.x - R.x, at.z - R.z).length()
-	var near := d < 420.0 and (at.y < 4.0 or on_ship())
+	var near := d < 420.0 and under_sea() or d < 150.0      # 54 m down nobody sees it from the beach
+	if reef:
+		reef.visible = under_sea()
 	if _reef_state == 0 and near:
 		ResourceLoader.load_threaded_request(REEF_FILE)
 		_reef_state = 1
@@ -443,6 +469,11 @@ func _reef_in(ps: PackedScene) -> void:
 var _glow := 0.0
 func reef_glow() -> float:
 	return _glow
+
+
+## is the camera under the surface? The water takes 7 percent of the light per metre: whatever lies 45 m down cannot be seen from above
+func under_sea() -> bool:
+	return main.water != null and main.water.underwater
 
 
 # ------------------------------------------------------------------ the player and the ship
@@ -596,6 +627,10 @@ func _process(delta: float) -> void:
 		return
 	var cam := get_viewport().get_camera_3d()
 	var at: Vector3 = cam.global_position if cam else player.global_position
+	if under_sea() != _under:
+		_under = under_sea()
+		for b in _beds:
+			(b as GeometryInstance3D).visibility_range_end = DECOR_DOWN if _under else DECOR_UP
 	_reef_tick(at)
 	var R: Vector3 = main.deep.REEF
 	var want_glow := 0.0

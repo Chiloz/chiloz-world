@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qbttoqy7p6e5"
-path="res://.godot/imported/ocean_kit_frame_n.jpg-0d1bda4525908e82cf22612c69ab1350.ctex"
+path.s3tc="res://.godot/imported/ocean_kit_frame_n.jpg-0d1bda4525908e82cf22612c69ab1350.s3tc.ctex"
+path.etc2="res://.godot/imported/ocean_kit_frame_n.jpg-0d1bda4525908e82cf22612c69ab1350.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a0e0f81ce1db03f87df3194f121c96ac"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/oceankit/ocean_kit_frame_n.jpg"
-dest_files=["res://.godot/imported/ocean_kit_frame_n.jpg-0d1bda4525908e82cf22612c69ab1350.ctex"]
+dest_files=["res://.godot/imported/ocean_kit_frame_n.jpg-0d1bda4525908e82cf22612c69ab1350.s3tc.ctex", "res://.godot/imported/ocean_kit_frame_n.jpg-0d1bda4525908e82cf22612c69ab1350.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

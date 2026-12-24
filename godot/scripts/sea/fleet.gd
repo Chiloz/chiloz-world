@@ -180,13 +180,19 @@ func at_museum(s: Node3D) -> bool:
 
 
 # ------------------------------------------------------------------ every step
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
 func _physics_process(dt: float) -> void:
 	if main == null:
 		return
 	_run_clock(dt)
+	var due := _beat.due(dt)
 	for id in order:
 		var s: Node3D = ships[id]
-		s.step(dt)
+		if s == on or s.manual or s.aboard(player.global_position):
+			s.step(dt)                             # you stand on her: every step
+		elif due > 0.0:
+			s.step(due)                            # the others once per picture
 		if s.manual and player.piloting:
 			player.global_position = s.helm_spot()
 			player.body.rotation.y = s.heading + PI

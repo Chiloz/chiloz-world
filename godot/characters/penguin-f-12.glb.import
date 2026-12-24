@@ -14,7 +14,7 @@ dest_files=["res://.godot/imported/penguin-f-12.glb-3995b0d02f23e5f376899db6ebf4
 [params]
 
 nodes/root_type=""
-nodes/root_name=""
+nodes/root_name="penguin-f-12_cff49da78"
 nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false

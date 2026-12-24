@@ -24,7 +24,10 @@ func _init() -> void:
 	version = base_version
 	DirAccess.make_dir_recursive_absolute(DIR)
 	state = _read()
-	if OS.get_cmdline_user_args().has("--nopatch"):
+	# 2026-12-24: run from the source folder (editor, F5, every test) = the code in the folder. An installed patch used to be laid
+	# over it, so tests on Josaphat's laptop ran half old, half new code. --withpatch brings it back.
+	var user := OS.get_cmdline_user_args()
+	if user.has("--nopatch") or (OS.has_feature("editor") and not user.has("--withpatch")):
 		return
 	var cur: String = state.get("current", "")
 	if cur == "":

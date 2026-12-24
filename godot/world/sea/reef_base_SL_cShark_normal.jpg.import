@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0gy6toffu2ax"
-path="res://.godot/imported/reef_base_SL_cShark_normal.jpg-c134f5167490cda016371c927506334a.ctex"
+path.s3tc="res://.godot/imported/reef_base_SL_cShark_normal.jpg-c134f5167490cda016371c927506334a.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_base_SL_cShark_normal.jpg-c134f5167490cda016371c927506334a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "19ad05dac14ca3e5a9b610367784ab27"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/reef_base_SL_cShark_normal.jpg"
-dest_files=["res://.godot/imported/reef_base_SL_cShark_normal.jpg-c134f5167490cda016371c927506334a.ctex"]
+dest_files=["res://.godot/imported/reef_base_SL_cShark_normal.jpg-c134f5167490cda016371c927506334a.s3tc.ctex", "res://.godot/imported/reef_base_SL_cShark_normal.jpg-c134f5167490cda016371c927506334a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

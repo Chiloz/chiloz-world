@@ -55,6 +55,9 @@ func _process(delta: float) -> void:
 		built = false
 	if not built:
 		return
+	root.visible = main.sea.under_sea()           # 48 m down: only a diver can see it (2026-12-24, it was 223 draw calls on the beach)
+	if not root.visible:
+		return
 	var t := Time.get_ticks_msec() / 1000.0
 	for j in _jelly:
 		var n: Node3D = j.node

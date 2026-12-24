@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bds4l4ohcuhkn"
-path="res://.godot/imported/characters_captain_barbarossa_Atlas_Pirate.png-2dd2ac2251a82553611d6613410394cf.ctex"
+path.s3tc="res://.godot/imported/characters_captain_barbarossa_Atlas_Pirate.png-2dd2ac2251a82553611d6613410394cf.s3tc.ctex"
+path.etc2="res://.godot/imported/characters_captain_barbarossa_Atlas_Pirate.png-2dd2ac2251a82553611d6613410394cf.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "219f43be043845c1039f47f20d5b6de4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/pirates/characters_captain_barbarossa_Atlas_Pirate.png"
-dest_files=["res://.godot/imported/characters_captain_barbarossa_Atlas_Pirate.png-2dd2ac2251a82553611d6613410394cf.ctex"]
+dest_files=["res://.godot/imported/characters_captain_barbarossa_Atlas_Pirate.png-2dd2ac2251a82553611d6613410394cf.s3tc.ctex", "res://.godot/imported/characters_captain_barbarossa_Atlas_Pirate.png-2dd2ac2251a82553611d6613410394cf.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

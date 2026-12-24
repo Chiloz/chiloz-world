@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2qq8cgt4la0d"
-path="res://.godot/imported/pirate_ship_orm.jpg-ee6d0f99a5e7664c7105fe0e2c4fd63b.ctex"
+path.s3tc="res://.godot/imported/pirate_ship_orm.jpg-ee6d0f99a5e7664c7105fe0e2c4fd63b.s3tc.ctex"
+path.etc2="res://.godot/imported/pirate_ship_orm.jpg-ee6d0f99a5e7664c7105fe0e2c4fd63b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "653ca15e567de9b675e28f12b7710aa8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/pirate_ship_orm.jpg"
-dest_files=["res://.godot/imported/pirate_ship_orm.jpg-ee6d0f99a5e7664c7105fe0e2c4fd63b.ctex"]
+dest_files=["res://.godot/imported/pirate_ship_orm.jpg-ee6d0f99a5e7664c7105fe0e2c4fd63b.s3tc.ctex", "res://.godot/imported/pirate_ship_orm.jpg-ee6d0f99a5e7664c7105fe0e2c4fd63b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -135,7 +135,10 @@ func load_save(name: String):
 	return JSON.parse_string(f.get_as_text())
 
 
+var _bench := "--bench" in OS.get_cmdline_user_args()      # 2026-12-24: measuring must not cost the player health or money
 func write_save(name: String, data) -> void:
+	if _bench:
+		return
 	DirAccess.make_dir_recursive_absolute("user://chiloz/" + slot)
 	var tmp := _path(name) + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)

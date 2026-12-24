@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ha45lfw4knw5"
-path="res://.godot/imported/reef_base_SL_rock_normal.jpg-c9f307c97604743cf9b10ffeab8901df.ctex"
+path.s3tc="res://.godot/imported/reef_base_SL_rock_normal.jpg-c9f307c97604743cf9b10ffeab8901df.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_base_SL_rock_normal.jpg-c9f307c97604743cf9b10ffeab8901df.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "55a0ca5ec7c1bc4f59ad5528ed906fa0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/sea/reef_base_SL_rock_normal.jpg"
-dest_files=["res://.godot/imported/reef_base_SL_rock_normal.jpg-c9f307c97604743cf9b10ffeab8901df.ctex"]
+dest_files=["res://.godot/imported/reef_base_SL_rock_normal.jpg-c9f307c97604743cf9b10ffeab8901df.s3tc.ctex", "res://.godot/imported/reef_base_SL_rock_normal.jpg-c9f307c97604743cf9b10ffeab8901df.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

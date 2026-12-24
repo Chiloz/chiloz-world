@@ -451,6 +451,8 @@ func _ground_lift() -> float:
 	return clampf(float(hit.position.y) - global_position.y, -0.2, 0.35)
 
 
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
 func _animate(delta: float, flat: Vector2) -> void:
 	var sp := flat.length()
 	foot_lift = lerpf(foot_lift, _ground_lift(), 1.0 - exp(-14.0 * delta))
@@ -467,8 +469,9 @@ func _animate(delta: float, flat: Vector2) -> void:
 	elif sp > 0.2:
 		var face := atan2(-flat.x, -flat.y)
 		body.rotation.y = lerp_angle(body.rotation.y, face, 1.0 - exp(-12.0 * delta))
-	if character:
-		character.animate(delta, sp, sp > walk_speed + 0.5, not is_on_floor())
+	var due: float = _beat.due(delta)                 # arms and legs move once per picture
+	if character and due > 0.0:
+		character.animate(due, sp, sp > walk_speed + 0.5, not is_on_floor())
 
 
 ## Wears a character from characters/roster.json ("penguin", "bunny", "penguin-m-01" …) and fits

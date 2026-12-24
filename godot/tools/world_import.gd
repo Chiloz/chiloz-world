@@ -109,7 +109,8 @@ func _post_import(scene: Node) -> Object:
 				continue            # N1 2026-12-20: the old web tarmac; scripts/world/roadnet.gd builds the roads now
 			var fmt: int = mi.mesh.surface_get_format(s) & FORMAT_MASK
 			var s_solid := solid and not _is_decal(mat)
-			var key: String = "%s|%d|%d|%s|%d" % [cell, int(small), int(s_solid), _sig(mat), fmt]
+			var inside := String(mi.name).contains("_int")          # furniture and rooms inside the hotel: no shadows, they sit under its roof
+			var key: String = "%s|%d|%d|%s|%d%s" % [cell, int(small), int(s_solid), _sig(mat), fmt, "i" if inside else ""]
 			var terrain := String(scene.name).begins_with("world_terrain")
 			var src: Mesh = mi.mesh
 			var ss := s
@@ -130,7 +131,7 @@ func _post_import(scene: Node) -> Object:
 				if not groups.has(k2):
 					var st2 := SurfaceTool.new()
 					st2.begin(Mesh.PRIMITIVE_TRIANGLES)
-					groups[k2] = {"st": st2, "mat": mat, "small": small, "solid": s_solid, "n": 0}
+					groups[k2] = {"st": st2, "mat": mat, "small": small, "solid": s_solid, "n": 0, "inside": inside}
 				groups[k2].st.append_from(part[0], 0, part[2])
 				groups[k2].n += 1
 
@@ -148,28 +149,35 @@ func _post_import(scene: Node) -> Object:
 			continue
 		if String(scene.name).begins_with("world_hotel"):
 			mesh = _lift_band(mesh, 0.5, 0.7, 0.035)    # N1 audit: the hotel grounds lay 2 cm over the terrain (flicker)
-		mesh = _with_lods(mesh, g.mat)
-		var mi := MeshInstance3D.new()
-		mi.name = "m%d_%s" % [i, "small" if g.small else "big"]
-		mi.mesh = mesh
-		if g.small:
-			mi.visibility_range_end = SMALL_RANGE
-			mi.visibility_range_end_margin = 15.0
-			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-			mi.add_to_group("world_small", true)
-		else:
-			mi.add_to_group("world_big", true)
-		merged.add_child(mi)
-		mi.owner = scene
-		if g.solid:
-			var shape := mesh.create_trimesh_shape()
+		var whole := mesh                                          # 2026-12-24 (speed): dense meshes in smaller pieces, see _pieces
+		var first: MeshInstance3D = null
+		if not g.inside and not g.small and _opaque(g.mat):
+		for piece in _pieces(whole):
+			var mi := MeshInstance3D.new()
+			mi.name = "m%d_%s" % [i, "small" if g.small else "big"] if first == null else "m%d_%s_%d" % [i, "small" if g.small else "big", merged.get_child_count()]
+			mi.mesh = _with_lods(piece, g.mat, chunk != "terrain")
+			if g.inside:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if g.small:
+				mi.visibility_range_end = SMALL_RANGE
+				mi.visibility_range_end_margin = 15.0
+				mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+				mi.add_to_group("world_small", true)
+			else:
+				mi.add_to_group("world_big", true)
+			merged.add_child(mi)
+			mi.owner = scene
+			if first == null:
+				first = mi
+		if g.solid and first:
+			var shape := whole.create_trimesh_shape()
 			if shape:
 				var body := StaticBody3D.new()
 				body.name = "col"
 				var cs := CollisionShape3D.new()
 				cs.shape = shape
 				body.add_child(cs)
-				mi.add_child(body)
+				first.add_child(body)
 				body.owner = scene
 				cs.owner = scene
 				solids += 1
@@ -179,25 +187,94 @@ func _post_import(scene: Node) -> Object:
 	for child in scene.get_children():
 		if child != merged:
 			_prune(child, keep)
-	print("[world import] %s: %d pieces -> %d merged meshes (%d solid), %d water, %d kept" % [scene.name, before, i, solids, water, keep.size() - water])
+	print("[world import] %s: %d pieces -> %d merged meshes (%d solid), %d water, %d kept, %d meshes after cutting" % [scene.name, before, i, solids, water, keep.size() - water, merged.get_child_count()])
 	return scene
+
+
+## 2026-12-24 (speed). The hotel's furniture was ONE mesh of 270,000 triangles: always near, always drawn in full. A mesh with many
+## triangles is cut into cells small enough that each has a few thousand; each cell then has its own simpler versions and can be off screen.
+const PIECE_TRIS := 9000
+func _pieces(mesh: ArrayMesh) -> Array:
+	var a := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+	if idx.size() / 3 <= PIECE_TRIS:
+		return [mesh]
+	var size := 96.0
+	var cells := {}
+	while true:
+		cells = {}
+		var most := 0
+		for t in range(0, idx.size() - 2, 3):
+			var c := (v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0
+			var k := Vector3i(floori(c.x / size), floori(c.y / maxf(size, 24.0)), floori(c.z / size))
+			if not cells.has(k):
+				cells[k] = PackedInt32Array()
+			cells[k].append_array(PackedInt32Array([idx[t], idx[t + 1], idx[t + 2]]))
+			most = maxi(most, cells[k].size() / 3)
+		if most <= PIECE_TRIS or size <= 13.0:
+			break
+		size *= 0.5
+	var out: Array = []
+	for k in cells:
+		var use := {}
+		var order := PackedInt32Array()
+		var ni := PackedInt32Array()
+		for q in cells[k]:
+			if not use.has(q):
+				use[q] = order.size()
+				order.append(q)
+			ni.append(use[q])
+		var b: Array = []
+		b.resize(Mesh.ARRAY_MAX)
+		for w in Mesh.ARRAY_MAX:
+			if a[w] == null or w == Mesh.ARRAY_INDEX:
+				continue
+			var per: int = a[w].size() / v.size()
+			var src = a[w]
+			var dst = src.duplicate()
+			dst.resize(order.size() * per)
+			for j in order.size():
+				for u in per:
+					dst[j * per + u] = src[order[j] * per + u]
+			b[w] = dst
+		b[Mesh.ARRAY_INDEX] = ni
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+		out.append(m)
+	return out
+
+
+func _opaque(m: Material) -> bool:
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return b.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and b.albedo_color.a > 0.99
+	return false
 
 
 ## Gives a merged mesh simpler versions for distance (Godot switches automatically; the quality
 ## setting decides how early). Tiny meshes are not worth it.
-const LOD_MIN_TRIS := 600
-func _with_lods(mesh: ArrayMesh, mat: Material) -> ArrayMesh:
+## small = 16 bit positions and normals (half the memory, and the graphics chip reads less). Not for the ground: its pieces would
+## not meet to the last millimetre.
+const LOD_MIN_TRIS := 300
+func _with_lods(mesh: ArrayMesh, mat: Material, small: bool) -> ArrayMesh:
 	var arrays := mesh.surface_get_arrays(0)
 	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 	var tris := (idx.size() if idx.size() > 0 else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+	var flags := Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if small and arrays[Mesh.ARRAY_NORMAL] != null else 0
 	if tris < LOD_MIN_TRIS:
-		mesh.surface_set_material(0, mat)
-		return mesh
+		var plain := ArrayMesh.new()
+		plain.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+		plain.surface_set_material(0, mat)
+		return plain
 	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mat)
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, mat, "", flags)
 	im.generate_lods(60.0, 25.0, [])
 	var out := im.get_mesh()
-	return out if out != null and out.get_surface_count() > 0 else mesh
+	if out != null and out.get_surface_count() > 0:
+		return out
+	mesh.surface_set_material(0, mat)
+	return mesh
 
 
 ## Removes every node under n that is not in keep and has nothing in keep below it. Returns true if n stays.

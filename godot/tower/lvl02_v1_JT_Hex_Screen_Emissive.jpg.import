@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jci1powpogfs"
-path="res://.godot/imported/lvl02_v1_JT_Hex_Screen_Emissive.jpg-960d1292b94f5286d8a1a417f944e486.ctex"
+path.s3tc="res://.godot/imported/lvl02_v1_JT_Hex_Screen_Emissive.jpg-960d1292b94f5286d8a1a417f944e486.s3tc.ctex"
+path.etc2="res://.godot/imported/lvl02_v1_JT_Hex_Screen_Emissive.jpg-960d1292b94f5286d8a1a417f944e486.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1d4b851af40dd87b86e0a6f76be16d1c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://tower/lvl02_v1_JT_Hex_Screen_Emissive.jpg"
-dest_files=["res://.godot/imported/lvl02_v1_JT_Hex_Screen_Emissive.jpg-960d1292b94f5286d8a1a417f944e486.ctex"]
+dest_files=["res://.godot/imported/lvl02_v1_JT_Hex_Screen_Emissive.jpg-960d1292b94f5286d8a1a417f944e486.s3tc.ctex", "res://.godot/imported/lvl02_v1_JT_Hex_Screen_Emissive.jpg-960d1292b94f5286d8a1a417f944e486.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

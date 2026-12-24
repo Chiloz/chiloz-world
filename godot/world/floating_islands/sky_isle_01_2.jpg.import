@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7yvisaycc37v"
-path="res://.godot/imported/sky_isle_01_2.jpg-bb0030b69ff86e0994c1a0066a067982.ctex"
+path.s3tc="res://.godot/imported/sky_isle_01_2.jpg-bb0030b69ff86e0994c1a0066a067982.s3tc.ctex"
+path.etc2="res://.godot/imported/sky_isle_01_2.jpg-bb0030b69ff86e0994c1a0066a067982.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6f2a47fe02460fe435aa98ead4feb838"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/floating_islands/sky_isle_01_2.jpg"
-dest_files=["res://.godot/imported/sky_isle_01_2.jpg-bb0030b69ff86e0994c1a0066a067982.ctex"]
+dest_files=["res://.godot/imported/sky_isle_01_2.jpg-bb0030b69ff86e0994c1a0066a067982.s3tc.ctex", "res://.godot/imported/sky_isle_01_2.jpg-bb0030b69ff86e0994c1a0066a067982.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

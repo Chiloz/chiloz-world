@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2jwlfimpn6ua"
-path="res://.godot/imported/road_kit_wood_slat.png-bea2ef8098a859031442fceacade3c88.ctex"
+path.s3tc="res://.godot/imported/road_kit_wood_slat.png-bea2ef8098a859031442fceacade3c88.s3tc.ctex"
+path.etc2="res://.godot/imported/road_kit_wood_slat.png-bea2ef8098a859031442fceacade3c88.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "99b737ee36f423e21d900d78861a9be3"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://world/roadkit/road_kit_wood_slat.png"
-dest_files=["res://.godot/imported/road_kit_wood_slat.png-bea2ef8098a859031442fceacade3c88.ctex"]
+dest_files=["res://.godot/imported/road_kit_wood_slat.png-bea2ef8098a859031442fceacade3c88.s3tc.ctex", "res://.godot/imported/road_kit_wood_slat.png-bea2ef8098a859031442fceacade3c88.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

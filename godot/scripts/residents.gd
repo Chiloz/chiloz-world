@@ -139,7 +139,12 @@ func _random_point(p: Dictionary) -> Vector3:
 	return p.center
 
 
+const Beat := preload("res://scripts/beat.gd")
+var _beat := Beat.new()
 func _physics_process(dt: float) -> void:
+	dt = _beat.due(dt)                 # once per picture is enough (scripts/beat.gd)
+	if dt <= 0.0:
+		return
 	if (people.is_empty() and staff.is_empty()) or player == null:
 		return
 	_tick += 1
@@ -191,7 +196,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		if p.wait > 0.0:
 			p.wait -= dt
-			if (_tick + i) % 30 == 0 and Plan.on_road(n.global_position.x, n.global_position.z):
+			if (_tick + i) % maxi(1, int(0.5 / dt)) == 0 and Plan.on_road(n.global_position.x, n.global_position.z):
 				p.wait = 0.0                  # not in the middle of the road
 			if not far:
 				c.animate(dt, 0.0)
@@ -206,7 +211,7 @@ func _physics_process(dt: float) -> void:
 		n.global_position += dir * float(p.speed) * dt
 		n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-6.0 * dt))
 		# each person checks the ground and what is ahead a few times a second (staggered)
-		if (_tick + i) % 6 == 0:
+		if (_tick + i) % maxi(1, int(0.1 / dt)) == 0:
 			var from := n.global_position + Vector3.UP * 1.6
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0, 1))
 			if hit:
