@@ -1,5 +1,23 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (morning, later): THE PEOPLE OF JOKACHI TOWER, a species per floor (Josaphat + Airie's 27 turnaround sheets)
+- **26 workers** (`godot/characters/staff/*.glb`, 10-35k triangles, 0.3-1.1 MB, real skeletons, no animation files): lobby Mwaisi, 1 Tabbo, 2 Chikando, 3 Smudja,
+  4 Kwachi, 5 Polyko, 6 Dubbu, 7 Tabomo, 8 Nodi, 9 Swatcha, 10 Makamo, 11 Fundi, 12 Smoovi, 13 Bugzi, 14 Popoko, 15 Mutiko, 16 Nshimi + Bwalli, 17 Ngomo,
+  18 Nonos, 19 Sabu, 20 Bosso (only one), 21 Glitchi, 22 Steemo, 23 Chungu, roof Mwela. Floor 24 has nobody. The floor numbers on the sheets differ from the
+  game's; the ROOM decided. Picture: `godot/docs/staff/2026-12-24_everybody.jpg`.
+- **Made by** `python3 tools/staff/build.py [name]` (numpy, scikit-image, meshoptimizer; own code, no downloads): `sculpt.py` = solids in sheet pixels -> smooth skinned
+  GLB, `cast_a..d.py` = the characters. Sheets are on his laptop (~/Documents/ideas/JOKACHI BUILDING STAFF), `STAFF_SHEETS=folder`, only needed for 3 small printed pictures.
+  After a rebuild run the import. Vertex colours are sRGB on purpose (staff_body.gd sets the flag).
+- **Nerves** `scripts/staff/staff_body.gd`: everything is worked out live: walk / hop / LEVITATE (Glitchi, Chungu, Tabomo), balance spring, eyes-head-body look, blink,
+  brows, mouth, springs for ears/tails/feelers/tentacles, startle, stagger, 24 acts. About 0.04 ms a body.
+- **Brain** `tower_staff.gd` + `staff_data.gd` (names, lines, services, quizzes): scores what to do next (work at furniture, serve a visitor, chat, window, rest), A* round
+  the furniture, sees and hears you (creep up = fright), dodges, comes over if you stand lost, remembers visits (save `tower_staff`). E = Talk card, Shift+E = their service
+  (food, massage, quiz, money report, unfound places, guide to the lift, dance...). Rewards are once a day. Preset Low = one worker per species.
+- A couple of residents per floor stay as visitors (`tower_fit.gd _crew`).
+- Tests: `--stafftest` (`--quick`, `--reflex`), tower 31, lift 18, g4 36, g5 42, g6 32, g7 85, n5 20, all green. ALWAYS add `--noupdate --offline`: without it the app
+  downloads the live patch in the middle of a test and runs that instead of your code.
+- NOT published as an app update yet. Real fps on his laptop not measured.
+
 ## 2026-12-24 (morning): THE FLEET, six ships and the Kopala Cruise Terminal (Josaphat: "for now premium work on the boats")
 - PUBLISHED 2026-12-24 04:4x as app patch **0.15.0** (Actions run 51493686878, with his OK; base still 0.10.2, the patch is now as big as a full download:
   a new full release would make updates small again).

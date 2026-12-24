@@ -447,6 +447,7 @@ passed). **G5:** `node tools/godot/mockfirebase.mjs 9199 &` then `godot --headle
 (35 checks; never touches the real database). `--offline` starts without signing in; `--account=2` = a second signed-in copy.
 **Villas:** `--villatest` (walks through all six villas of Kopala Heights and swims in every pool; each design brings its own walk, `tour` in scripts/world/villa_*.gd).
 **JOKACHI TOWER:** `--towertest` (all 26 furnished levels: lift and stairs free, everywhere reachable on foot, people walk).
+**Workers of the tower:** `--stafftest` (every floor's species, their services, reflexes, walking with you; `--quick`, `--reflex`; add `--noupdate --offline`).
 **Mini houses:** `--yardstest` (48 gardens: from the street through the gate to every front door).
 **Many pictures in one run:** `--photos=/tmp/list.json` (tools/photos.gd: camera places in the world, in a villa's own frame or on a tower floor).
 **Map, traffic, rain, tower (add `--fixed-fps 60`):** `--roadstest`, `--lifetest2`, `--fintest` (also `--towertest`, `--villatest`, `--yardstest`).

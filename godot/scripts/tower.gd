@@ -349,6 +349,10 @@ func best(p: Vector3) -> Dictionary:
 		return {}
 	if lift.busy:
 		return {}
+	if fit and is_instance_valid(fit) and fit.staff:           # the worker next to you, unless the lift is nearer
+		var who: Dictionary = fit.staff.best(p)
+		if not who.is_empty() and who.d < p.distance_to(at(level, meta.elevator.exit_spawn_local)):
+			return who
 	var opts := []
 	opts.append([p.distance_to(at(level, meta.elevator.exit_spawn_local)), "Call the lift", lift.board])
 	opts.sort_custom(func(a, b): return a[0] < b[0])

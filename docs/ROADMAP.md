@@ -42,7 +42,7 @@ mermaids, sea creatures · 13 more races (penguins, bunnies, mini humans + more 
 - [ ] **D2 Furniture + mall kits** (#7, #10): Kenney Furniture Kit, food/shop packs (CC0). Confirm size before download.
 - [ ] **D3 Sea pack** (#12): mermaid, sea creatures (rays, turtles, jellyfish, whale, angler), shipwreck, ruins.
 - [ ] **D4 Piper TTS** (#17): offline voice engine, pre-record story + shopkeeper lines to .ogg.
-- [ ] **D5 New races** (#13): the models Josaphat downloads.
+- [x] **D5 New races** (#13): 26 own species, the workers of JOKACHI TOWER (2026-12-24, scripts/staff).
 
 ## EXTRA NIGHT-SHIFT WORK (no downloads needed)
 - [x] Story Chapter 2 "The Deep Shard" + the wreck of the Mweru Queen (2026-12-20)

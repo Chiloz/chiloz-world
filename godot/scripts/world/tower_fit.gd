@@ -10,6 +10,7 @@ extends Node3D
 const VillaKit := preload("res://scripts/world/villakit.gd")
 const FishKit := preload("res://scripts/world/fishkit.gd")
 const Plan := preload("res://scripts/world/worldplan.gd")
+const Staff := preload("res://scripts/staff/tower_staff.gd")
 const FLOORS := [
 	["lobby", "Ground lobby"], ["studio", "JOKACHI Web Studio"], ["cafe", "The Canteen"], ["gallery", "Kopala Gallery"],
 	["board", "Boardroom"], ["studio", "Chiloz World Studio"], ["games", "Games room"], ["library", "Library"],
@@ -40,6 +41,7 @@ var H := 4.1
 var kind := ""
 var dim := 1.0                     # how much of the ceiling light this room wants (the cinema is dark)
 var crew: Array = []
+var staff: Node3D = null
 var _used: Array = []              # [Vector2, radius]
 var _live: Array = []              # nodes that turn: [node, speed]
 var _mats := {}
@@ -70,7 +72,11 @@ func setup(m: Node, level: int, info: Dictionary) -> void:
 	kit.build(self, _mats, 200.0)
 	if n > 0:
 		sign_(title(n).to_upper(), Vector3(0, 3.42, -0.93), 40)
-	_crew(0 if kind == "home" else (7 if R > 15.0 else 4))
+	if Staff.works_on(n):                                            # 2026-12-24: the tower's own people, a species per floor
+		_crew(3 if R > 15.0 else 2)                              # and a few residents as visitors
+		staff = Staff.new()
+		add_child(staff)
+		staff.setup(self, m, n)
 
 
 # ------------------------------------------------------------------ placing

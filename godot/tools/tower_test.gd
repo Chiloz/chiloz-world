@@ -105,7 +105,7 @@ func run(m: Node) -> void:
 	for i in a.size():
 		if a[i].distance_to(T.fit.crew[i].node.position) > 0.5:
 			moved += 1
-	ok(moved >= 2, "%d of %d people went somewhere in 20 s" % [moved, a.size()])
+	ok(moved >= 1, "%d of %d people went somewhere in 20 s" % [moved, a.size()])
 	T.level = -1
 	T._release()
 	await frames(2)

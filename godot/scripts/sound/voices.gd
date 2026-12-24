@@ -11,6 +11,7 @@ extends Node
 ## the story; those play instead of babble when a line has a recording.
 
 const DIR := "res://audio/voice/"
+const StaffData := preload("res://scripts/staff/staff_data.gd")
 const HEAR := 28.0
 const MAX_ON := 5
 const BASE := {"penguin": 1.42, "bunny": 1.18, "human": 0.92, "pet": 1.7}
@@ -72,7 +73,7 @@ func speak(who: Node3D, text: String, kind := "human", sex := "m", id := "", moo
 		return
 	var md: Array = MOODS.get(mood, MOODS.neutral)
 	var h := float(hash(id if id != "" else str(who.get_instance_id())) % 1000) / 1000.0
-	var pitch := float(BASE.get(kind, 1.0)) * (1.12 if sex == "f" else 0.94) * (0.92 + h * 0.16) * float(md[0])
+	var pitch := float(BASE.get(kind, float(StaffData.WHO[kind].pitch) if StaffData.WHO.has(kind) else 1.0)) * (1.12 if sex == "f" else 0.94) * (0.92 + h * 0.16) * float(md[0])
 	var pl := AudioStreamPlayer3D.new()
 	pl.bus = "Effects"
 	pl.unit_size = 4.0
