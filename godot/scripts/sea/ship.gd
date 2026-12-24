@@ -353,6 +353,8 @@ func _blocked(p: Vector3) -> String:
 		return "Beyond here the sea is wild and endless. Turn back, captain."
 	if sea.pier_hit(p, 9.0):
 		return "Careful, the pier!"
+	if main.get("oceanarium") and main.oceanarium.blocks(p):
+		return "Careful, the Oceanarium! Press E at its pier to go ashore."
 	for o in sea.get("ships") if sea.get("ships") else []:
 		if o != self and Vector2(p.x - o._pos.x, p.z - o._pos.z).length() < 13.0 and Vector2(p.x - o._pos.x, p.z - o._pos.z).length() < Vector2(_pos.x - o._pos.x, _pos.z - o._pos.z).length():
 			return "Careful, %s is right there!" % o.ship_name

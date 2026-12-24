@@ -1,5 +1,18 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (02:20): KOPALA OCEANARIUM IS IN THE GAME (premium pass; supersedes the entry below)
+- Kit rebuilt: `tools/oceankit/build_ocean_kit.py` -> ONE file `godot/world/oceankit/ocean_kit.glb` (36 parts): normal + roughness maps, worn edges, smooth
+  round shapes, a carved copper band that runs unbroken, 8 coral species, better ferry and skull. The first try is in suggested_to_delete/.
+- `scripts/world/oceanarium.gd`: at (1350, -1150), 1.5 km from Samfya Pier. Josaphat: it must be FAR from the land, you find it on a cruise. No bridge. You sail
+  there, E "Go ashore" at its pier, board again or take the ferry home. Ships keep clear (`blocks()`, ship.gd). Travel lists it only once found. It loads within
+  1500 m and unloads past 2000 m; the hall is furnished within 85 m. At night petals, letters and lamps glow (lamps follow `villa_lights`).
+- Test `--oceantest` 19/19; sea 44, isle 42, g4 36, g5 42, g6 32, g7 85, n3 15, n7 36, lift 18, tower 31, fin 16, roads 4, n1 17 green. Pictures: godot/docs/oceanarium/.
+- Next: halls UNDER the sea (spiral ramp, tunnels, domes are in the kit), staff + tickets for kwacha, a shop that sells, whale shark / turtle / Zambian fish, text
+  on the info stands. The two small halls are closed. Corals do not sway yet. Real fps not measured.
+- **Cruise ship** (his idea, the way to get there): he downloads the 200 m "Cruise Ship" GLB of vinish.dev (CC BY 4.0: credit "Cruise Ship" by vinish.dev) into
+  ~/Documents/ideas/cruise; details from 1designtool.com's "Cruise Ship Deck" set (free, no credit, do not redistribute the files on their own: check the licence page);
+  we build the rooms you walk through ourselves.
+
 ## 2026-12-24 (night, later): KOPALA OCEANARIUM ASSETS (Batch 3; assets only, NOT placed in the world, nothing published)
 - `tools/oceankit/build_ocean_kit.py` -> `godot/world/oceankit/ocean_exterior.glb` (building 54k triangles, pier, ferry) and `ocean_kit.glb` (30 parts,
   51k: domes, tunnel, tank wall, arch, spiral ramp, balcony, pillar, floors, railing, desk, shop, tables, corals, jellyfish, whale skeleton...). All drawn

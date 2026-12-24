@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """KOPALA OCEANARIUM KIT (2026-12-24), from Josaphat's / Airie's 19 pictures (~/Documents/ideas/Oceanerium). Writes godot/world/oceankit/:
-  ocean_kit.glb          building modules, furniture, corals, jellyfish (PARTS.md lists them)
-  ocean_exterior.glb     the whole building on its platform, the pier and the ferry
+  ocean_kit.glb          the whole building on its platform, pier, ferry, modules, furniture, corals, jellyfish (PARTS.md lists them)
     python3 tools/oceankit/build_ocean_kit.py            (needs numpy, pillow; nothing is downloaded)
 Metres, Y up, front = -Z, pivot at the bottom middle unless PARTS.md says otherwise.
 """
@@ -19,14 +18,15 @@ B.MATS = {   # sRGB, metallic, roughness, metres per texture tile
     "tile_dark": [(44, 52, 70), 0.0, .18, 4.0],      "pattern": [(192, 128, 66), .35, .4, 1.6],
     "copper": [(196, 128, 64), .8, .32, 1.0],        "frame": [(36, 62, 74), .6, .4, 1.0],
     "shell": [(228, 226, 220), 0.0, .5, 5.0],        "shell_in": [(255, 222, 168), 0.0, .7, 1.0],
-    "glass": [(64, 170, 214), 0.0, .06, 1.0],        "clear": [(150, 214, 232), 0.0, .05, 1.0],
+    "glass": [(64, 170, 214), 0.0, .06, 1.0],        "coral": [(255, 255, 255), 0.0, .75, .5],         "gold": [(238, 186, 92), .85, .28, 1.0],
+    "clear": [(150, 214, 232), 0.0, .05, 1.0],
     "ocean": [(20, 120, 180), 0.0, .1, 1.0],         "sand": [(214, 190, 140), 0.0, 1.0, 1.0],
     "led_warm": [(255, 196, 110), 0.0, .5, 1.0],     "screen": [(80, 200, 255), 0.0, .4, 1.0],
     "sign": [(16, 40, 52), 0.0, .5, 1.0],            "cushion": [(28, 52, 104), 0.0, .9, 1.0],
     "wood": [(122, 80, 48), 0.0, .6, 1.0],           "bone": [(232, 222, 198), 0.0, .8, 1.0],
     "leaf": [(52, 128, 58), 0.0, .8, 1.0],           "rock": [(96, 96, 104), 0.0, .95, 1.0],
-    "coral_pink": [(232, 92, 140), 0.0, .8, 1.0],    "coral_orange": [(246, 138, 52), 0.0, .8, 1.0],
-    "coral_purple": [(150, 84, 208), 0.0, .8, 1.0],  "jelly": [(214, 130, 255), 0.0, .3, 1.0],
+    "coral_pink": [(240, 84, 140), 0.0, .7, .5],    "coral_orange": [(250, 132, 44), 0.0, .7, .5],
+    "coral_purple": [(150, 78, 214), 0.0, .7, .5],  "jelly": [(214, 130, 255), 0.0, .3, 1.0],
     "hull": [(240, 243, 246), 0.0, .3, 1.0],         "hull_blue": [(24, 74, 150), 0.0, .35, 1.0],
 }
 B.MAT_NAMES = list(B.MATS)
@@ -36,51 +36,94 @@ V = lambda *a: np.array(a, float)
 TAU = 2*math.pi
 def at(r, a, y=0.0): return V(r*math.sin(a), y, -r*math.cos(a))        # a = 0 is the front, + towards +X
 
-# ------------------------------------------------------------------------------------------------ textures
-def texture(name):
-    n = 512; y, x = np.mgrid[0:n, 0:n]; c = np.array(B.MATS[name][0], float)
-    if name in ("stone_white", "stone_dark", "tile_dark"):
-        s = 4 if name != "tile_dark" else 5
-        k = 1+.03*B.noise(n, 9, 1)+.03*B.noise(n, 60, 2)
-        r = np.random.default_rng(3).uniform(.93, 1.07, (s, s)); k *= r[(y*s//n), (x*s//n)]
-        k[(x % (n/s) < 2.5) | (y % (n/s) < 2.5)] *= .72
-        im = c[None, None]*k[..., None]
-    elif name == "shell":
-        k = 1+.012*B.noise(n, 30, 4); k[(x % 128 < 2) | (y % 128 < 2)] *= .88; im = c[None, None]*k[..., None]
-    elif name == "pattern":                                              # Zambian zigzags and diamonds, copper on dark wood
-        S = 4; p = Image.new("RGB", (n*S//2, n*S//2), (74, 46, 30)); d = ImageDraw.Draw(p); m = n*S//2; g = (214, 150, 84); w = m//22
-        for q in range(-1, 3):
-            for k in (0, .19):
-                Y = (q*.5+k)*m; d.line([(-m*.25, Y), (0, Y+m*.25), (m*.25, Y), (m*.5, Y+m*.25), (m*.75, Y), (m, Y+m*.25), (m*1.25, Y)], g, w)
-        for cx in (0, .5, 1):
-            for cy in (.095, .595):
-                X, Y, h = cx*m, cy*m-m*.0, m*.075; d.polygon([(X, Y-h), (X+h, Y), (X, Y+h), (X-h, Y)], g)
-        im = np.array(p.resize((n, n), Image.LANCZOS), float)
-    else: return None
-    b = io.BytesIO(); Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).save(b, "PNG"); return b.getvalue()
-B.texture = texture
+# ------------------------------------------------------------------------------------------------ textures: colour, bumps, gloss
+N = 1024
+_noise = {}
+def noise(k, seed):
+    if (k, seed) not in _noise: _noise[k, seed] = B.noise(N, k, seed)
+    return _noise[k, seed]
+def normal(h, strength):
+    dx = (np.roll(h, -1, 1)-np.roll(h, 1, 1))*strength; dy = (np.roll(h, -1, 0)-np.roll(h, 1, 0))*strength
+    n = np.dstack([-dx, dy, np.ones_like(h)]); return n/np.linalg.norm(n, axis=2, keepdims=True)*.5+.5
+def slabs(rows, cols, gap, seed, stagger=True):
+    """stone slabs: (height 0..1 with soft worn edges, a shade for every slab)"""
+    y, x = np.mgrid[0:N, 0:N]; g = np.random.default_rng(seed); h, w = N//rows, N//cols; row = y//h
+    xx = (x+(row % 2)*(w//2)*stagger) % N; e = np.minimum(np.minimum(xx % w, w-1-xx % w), np.minimum(y % h, h-1-y % h)).astype(float)
+    return np.clip((e-gap)/7, 0, 1)**.6, g.uniform(.86, 1.1, (rows, cols))[row, xx//w]
+def band(size=N):
+    """one repeat of the Zambian band: rails, big zigzag, diamonds. 1 = raised copper, 0 = dark wood"""
+    q = size*2; im = Image.new("L", (q, q), 0); d = ImageDraw.Draw(im)
+    for a, b in ((0, .05), (.085, .105), (.895, .915), (.95, 1)): d.rectangle([0, a*q, q, b*q], 255)
+    d.line([(-.5*q, .84*q), (0, .16*q), (.5*q, .84*q), (q, .16*q), (1.5*q, .84*q)], 255, int(q*.062), "curve")
+    for cx, cy, up in ((0, .84, 1), (1, .84, 1), (.5, .16, -1)):
+        for k, c in ((.27, 255), (.2, 0), (.13, 255)): d.polygon([(cx*q-k*q*.74, cy*q+.035*q*up), (cx*q, cy*q-k*q*1.25*up), (cx*q+k*q*.74, cy*q+.035*q*up)], c)
+    return np.array(im.resize((size, size), Image.LANCZOS), float)/255
+def maps(name):
+    """(colour, height, bump strength, roughness 0..1) or None"""
+    c = np.array(B.MATS[name][0], float)[None, None]; ro = B.MATS[name][2]; y, x = np.mgrid[0:N, 0:N]; K = lambda k: c*k[..., None]
+    if name in ("stone_white", "stone_dark"):
+        h, sh = slabs(4, 4 if name == "stone_white" else 2, 2, 5); pit = np.clip(noise(150, 1)-1.5, 0, 1); vein = np.clip(1-np.abs(noise(5, 7))*9, 0, 1)
+        k = sh*(1+.045*noise(9, 2)+.05*noise(70, 3))*(.62+.38*h)*(1-.35*pit)*(1+(.10 if name == "stone_dark" else -.10)*vein); col = K(k); col[..., 2] *= 1-.03*noise(4, 9)*(name == "stone_white")
+        return col, h*1.2+.10*noise(60, 3)-.5*pit, 2.4, np.clip(ro+.08*noise(20, 4)+.25*(1-h), .1, 1)
+    if name == "tile_dark":
+        h, sh = slabs(4, 4, 1, 6, False); v = np.clip(1-np.abs(noise(4, 11)+.25*noise(18, 12))*14, 0, 1); k = sh*(1+.05*noise(12, 13))*(.6+.4*h)
+        return K(k)+np.array([96, 86, 70.])*(v*.35*h)[..., None], h, 1.6, np.clip(.14+.05*noise(9, 14)+.5*(1-h), .06, 1)
+    if name == "pattern":
+        p = band(); wood = (1+.13*np.sin(y*.11+2.5*noise(5, 21))+.07*noise(90, 22))[..., None]*np.array([66, 38, 24.]); br = 1+.07*noise(140, 23)+.05*noise(7, 24)
+        return wood*(1-p[..., None])+(br[..., None]*np.array([222, 154, 84.]))*p[..., None], p*2.2+.04*noise(120, 25), 2.6, .62-.32*p+.05*noise(30, 26)
+    if name in ("copper", "frame", "gold"):
+        b = np.repeat(np.random.default_rng(4).normal(0, 1, (N, 1)), N, 1); b = b*.6+.4*noise(200, 31); k = 1+.035*b+.05*noise(5, 32)
+        return K(k), b*.10, 1.0, np.clip(ro+.06*b+.08*noise(8, 33), .08, 1)
+    if name == "shell":
+        w = N//4; e = np.minimum(np.minimum(x % w, w-1-x % w), np.minimum(y % (w//2), w//2-1-y % (w//2))).astype(float); h = np.clip(e/5, 0, 1)
+        return K((.8+.2*h)*(1+.02*noise(20, 41)+.02*noise(3, 42))), h+.03*noise(90, 43), 1.8, np.clip(ro-.12+.05*noise(12, 44), .1, 1)
+    if name == "shell_in":
+        w = N//4; h = np.clip(np.minimum(y % w, w-1-y % w)/6., 0, 1); return K((.78+.22*h)*(1+.03*noise(12, 45))), h, 1.6, None
+    if name == "wood":
+        w = N//6; e = np.minimum(y % w, w-1-y % w).astype(float); h = np.clip((e-2)/5, 0, 1); g = np.random.default_rng(8).uniform(.82, 1.12, 6)[np.minimum(y//w, 5)]
+        t = np.sin(y*.33+3*noise(4, 51)+(y//w)*2.1)*.5+.5*noise(180, 52); return K(g*(1+.10*t)*(.45+.55*h)), h+.10*t, 1.8, np.clip(ro+.08*t+.2*(1-h), .2, 1)
+    if name == "rock":
+        q = noise(12, 61)+.5*noise(40, 62)+.25*noise(130, 63); return K(1+.13*q), q*.5, 2.2, None
+    if name == "sand": q = np.sin(y*TAU*14/N+2.2*noise(4, 65)); return K(1+.05*q+.06*noise(300, 66)), q*.8+.2*noise(250, 67), 1.2, None
+    if name == "coral": q = np.clip(noise(75, 71), -.4, 2); return K(1+.10*q), q*.6, 2.2, None
+    if name == "cushion": q = np.sin(x*TAU*64/N)*np.sin(y*TAU*64/N); return K(1+.07*q+.05*noise(40, 73)), q, .7, None
+    return None
+B.texture = lambda name: None
 
 class Kit(B.GLB):
     def materials(self):
         super().materials()
+        def tex(a, nm, q, size=N):
+            im = Image.fromarray((np.clip(a, 0, 1)*255).round().astype(np.uint8))
+            if size != N: im = im.resize((size, size), Image.LANCZOS)
+            b = io.BytesIO(); im.save(b, "JPEG", quality=q, subsampling=0); self.j["images"].append({"name": nm, "mimeType": "image/jpeg", "bufferView": self.view(b.getvalue())})
+            self.j["textures"].append({"source": len(self.j["images"])-1, "sampler": 0}); return {"index": len(self.j["textures"])-1}
+        used = {m for p in B.PARTS for m in p.tris}
         for m in self.j["materials"]:
-            q = m["name"]
+            q = m["name"]; t = maps("coral" if q.startswith("coral") else q) if q in used else None
+            if t:
+                col, h, st, ro = t; pbr = m["pbrMetallicRoughness"]
+                if q.startswith("coral"): col = col/np.array(B.MATS["coral"][0], float)*np.array(B.MATS[q][0], float)
+                pbr["baseColorTexture"] = tex(col/255, q, 88, 512 if q.startswith("coral") else N); pbr["baseColorFactor"] = [1, 1, 1, 1]; m["normalTexture"] = tex(normal(h, st), q+"_n", 90, 512 if q.startswith("coral") else N)
+                if ro is not None:
+                    pbr["metallicRoughnessTexture"] = tex(np.dstack([np.ones_like(ro), ro, np.full_like(ro, B.MATS[q][1])]), q+"_r", 85, 512); pbr["roughnessFactor"] = pbr["metallicFactor"] = 1.0
             if q in ALPHA: m["pbrMetallicRoughness"]["baseColorFactor"][3] = ALPHA[q]; m["alphaMode"] = "BLEND"; m["doubleSided"] = True
             if q in GLOW:
                 m["emissiveFactor"] = [float(v) for v in B.lin(B.MATS[q][0])]
                 m["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": GLOW[q]}}
     def add_part(self, p, offset):                                         # as the villa kit's, but a triangle may carry 3 normals (smooth)
         for mat in p.tris:
-            p.tris[mat] = [(t, np.asarray(n, float), c) for t, n, c in p.tris[mat]]
+            p.tris[mat] = [(t[0], np.asarray(t[1], float), t[2], t[3] if len(t) > 3 else None) for t in p.tris[mat]]
         prims = []
         for mat, trs in p.tris.items():
             pos = np.concatenate([t[0] for t in trs]); flat = [t[1] if t[1].ndim == 1 else t[1].mean(0) for t in trs]
             nor = np.concatenate([np.repeat(t[1][None], 3, 0) if t[1].ndim == 1 else t[1] for t in trs])
-            uv = np.concatenate([B.uvs(t[0], f/np.linalg.norm(f), B.MATS[mat][3]) for t, f in zip(trs, flat)])
-            rows = np.concatenate([pos, nor, uv], axis=1).astype(np.float32).round(5); uq, idx = np.unique(rows, axis=0, return_inverse=True)
+            uv = np.concatenate([t[3] if t[3] is not None else B.uvs(t[0], f/np.linalg.norm(f), B.MATS[mat][3]) for t, f in zip(trs, flat)])
+            col = np.concatenate([np.broadcast_to(np.asarray(t[2], float), (3, 3)) for t in trs]); tint = col.min() < .999
+            rows = np.concatenate([pos, nor, uv, col], axis=1).astype(np.float32).round(5); uq, idx = np.unique(rows, axis=0, return_inverse=True)
             nn = uq[:, 3:6]/np.linalg.norm(uq[:, 3:6], axis=1, keepdims=True)
             prims.append({"material": B.MAT_NAMES.index(mat), "mode": 4, "indices": self.index(idx), "attributes": {
-                "POSITION": self.acc(uq[:, :3], "VEC3"), "NORMAL": self.acc(nn, "VEC3"), "TEXCOORD_0": self.acc(uq[:, 6:8], "VEC2")}})
+                "POSITION": self.acc(uq[:, :3], "VEC3"), "NORMAL": self.acc(nn, "VEC3"), "TEXCOORD_0": self.acc(uq[:, 6:8], "VEC2"), **({"COLOR_0": self.acc(uq[:, 8:], "VEC3")} if tint else {})}})
         self.j["meshes"].append({"name": p.name, "primitives": prims}); mesh = len(self.j["meshes"])-1; kids = []
         if p.col:
             self.j["meshes"].append({"name": p.name+"_col", "primitives": [{"attributes": {"POSITION": self.acc(np.concatenate(p.col), "VEC3")}, "mode": 4}]})
@@ -106,38 +149,72 @@ def grid(p, f, us, vs, mat, out, smooth=True, solid=False):
                 nn = np.array([N[k] for k in t]); o = list(range(3)) if np.dot(n, nn.mean(0)) > 0 else [0, 2, 1]
                 p.tris.setdefault(mat, []).append((q[o], nn[o] if smooth else (n/l if o[1] == 1 else -n/l), B.WHITE))
                 if solid: p.col.append(q[o])
-def bar(p, pts, r, mat, n=6, closed=False):
-    P = [np.asarray(q, float) for q in pts]; m = len(P); rings = []
+def quad(p, P, nrm, mat, uv=None, col=None):
+    """four corners with their own normals (smooth), texture places and colours"""
+    P = [np.asarray(q, float) for q in P]; nrm = [np.asarray(n, float)/np.linalg.norm(n) for n in nrm]
+    for t in ((0, 1, 2), (0, 2, 3)):
+        q = np.array([P[k] for k in t]); n = np.cross(q[1]-q[0], q[2]-q[0])
+        if np.linalg.norm(n) < 1e-9: continue
+        if np.dot(n, sum(nrm[k] for k in t)) < 0: t = (t[0], t[2], t[1])
+        p.tris.setdefault(mat, []).append((np.array([P[k] for k in t]), np.array([nrm[k] for k in t]), B.WHITE if col is None else np.array([col[k] for k in t], float), None if uv is None else np.array([uv[k] for k in t], float)))
+def bar(p, pts, r, mat, n=8, closed=False, cols=None):
+    P = [np.asarray(q, float) for q in pts]; m = len(P); rings = []; L = [0.0]; tile = B.MATS[mat][3]; pu = None
+    for a, b in zip(P, P[1:]+P[:1]): L.append(L[-1]+np.linalg.norm(b-a))
     for i, q in enumerate(P):
         t = (P[(i+1) % m]-P[i-1]) if closed else P[min(i+1, m-1)]-P[max(i-1, 0)]; t = t/np.linalg.norm(t)
-        u = np.cross(t, V(0, 1, 0) if abs(t[1]) < .9 else V(1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(t, u)
-        R = r if np.isscalar(r) else r[i]; rings.append([q+(u*math.cos(a)+w*math.sin(a))*R for a in np.arange(n)*TAU/n])
+        u = np.cross(t, V(0, 1, 0) if abs(t[1]) < .9 else V(1, 0, 0)) if pu is None else pu-t*np.dot(pu, t); u /= np.linalg.norm(u); pu = u; w = np.cross(t, u)
+        R = r if np.isscalar(r) else r[i]; rings.append([(q+(u*math.cos(a)+w*math.sin(a))*R, u*math.cos(a)+w*math.sin(a)) for a in np.arange(n)*TAU/n])
     for i in range(m if closed else m-1):
-        A, C, c = rings[i], rings[(i+1) % m], (P[i]+P[(i+1) % m])/2
-        for k in range(n): p.face([A[k], A[(k+1) % n], C[(k+1) % n], C[k]], mat, c)
+        A, C = rings[i], rings[(i+1) % m]; R = max(1, round((r if np.isscalar(r) else max(r))*TAU/tile))
+        for k in range(n):
+            f = (k+1) % n; quad(p, [A[k][0], A[f][0], C[f][0], C[k][0]], [A[k][1], A[f][1], C[f][1], C[k][1]], mat, [(k/n*R, L[i]/tile), ((k+1)/n*R, L[i]/tile), ((k+1)/n*R, L[i+1]/tile), (k/n*R, L[i+1]/tile)],
+                             None if cols is None else [cols[i], cols[i], cols[(i+1) % m], cols[(i+1) % m]])
+def cyl(self, x, y0, z, r0, y1, r1, mat, n=12, color=B.WHITE):
+    """round sides are smooth, the ends flat"""
+    A = np.arange(n+1)*TAU/n; o = V(x, 0, z); dirs = [V(math.cos(a), 0, math.sin(a)) for a in A]; k = V(0, (r0-r1)/max(1e-6, abs(y1-y0))*(1 if y1 > y0 else -1), 0); tile = B.MATS[mat][3]
+    if n <= 6: return _cyl(self, x, y0, z, r0, y1, r1, mat, n, color)
+    for i in range(n):
+        a, b = dirs[i], dirs[i+1]; R = max(r0, r1); U = [i/n*max(1, round(R*TAU/tile)), (i+1)/n*max(1, round(R*TAU/tile))]
+        quad(self, [o+a*r0+V(0, y0, 0), o+b*r0+V(0, y0, 0), o+b*max(r1, 1e-4)+V(0, y1, 0), o+a*max(r1, 1e-4)+V(0, y1, 0)], [a+k, b+k, b+k, a+k], mat, [(U[0], -y0/tile), (U[1], -y0/tile), (U[1], -y1/tile), (U[0], -y1/tile)])
+    c = V(x, (y0+y1)/2, z)
+    for r, y in ((r0, y0), (r1, y1)):
+        if r > .002: self.face([o+q*r+V(0, y, 0) for q in dirs[:-1]], mat, c)
+_cyl = B.Part.cyl; B.Part.cyl = cyl
+_box = B.Part.box
+BEVEL = {"stone_dark": .035, "stone_white": .035, "copper": .012, "gold": .012, "wood": .02, "led_warm": .015, "hull": .06}
+def box(self, x0, y0, z0, x1, y1, z1, mat, color=B.WHITE, top=None, bottom=None, skip=()):
+    d = min(x1-x0, y1-y0, z1-z0)                                            # stone and metal have worn edges that catch the light
+    if mat in BEVEL and d > .045 and not skip and top is None and bottom is None: return self.soft(x0, y0, z0, x1, y1, z1, mat, color, min(BEVEL[mat], d*.25))
+    return _box(self, x0, y0, z0, x1, y1, z1, mat, color, top, bottom, skip)
+B.Part.box = box
 def wall(p, r0, r1, y0, y1, a0, a1, mat, n=24, solid=False, top=None, cy=lambda a: 0.0):
-    """a piece of a round wall / slab from angle a0 to a1; cy(a) lifts it (ramps)"""
-    A = np.linspace(a0, a1, n+1)
+    """a piece of a round wall / slab from angle a0 to a1; cy(a) lifts it (ramps). Smooth, and the texture runs round it unbroken"""
+    A = np.linspace(a0, a1, n+1); H = y1-y0; top = top or mat; full = a1-a0 > TAU-.01; near = lambda v: max(1, round(v))
+    def fit(m, r, h):                                                       # (u per radian, v per metre): bands show one row of the pattern
+        t = h if m == "pattern" else B.MATS[m][3]; L = (a1-a0)*r/t; return (near(L) if full or m == "pattern" else L)/(a1-a0), 1/t
     for a, b in zip(A, A[1:]):
-        m = (a+b)/2; c = at((r0+r1)/2, m, (y0+y1)/2+cy(m)); ya, yb = cy(a), cy(b)
-        F = [([at(r1, a, y0+ya), at(r1, b, y0+yb), at(r1, b, y1+yb), at(r1, a, y1+ya)], mat), ([at(r0, a, y1+ya), at(r0, b, y1+yb), at(r1, b, y1+yb), at(r1, a, y1+ya)], top or mat),
-             ([at(r0, a, y0+ya), at(r0, b, y0+yb), at(r1, b, y0+yb), at(r1, a, y0+ya)], mat)]
-        if r0 > .01: F.append(([at(r0, a, y0+ya), at(r0, b, y0+yb), at(r0, b, y1+yb), at(r0, a, y1+ya)], mat))
-        if a1-a0 < TAU-.01:
-            if a == A[0]: F.append(([at(r0, a, y0+ya), at(r1, a, y0+ya), at(r1, a, y1+ya), at(r0, a, y1+ya)], mat))
-            if b == A[-1]: F.append(([at(r0, b, y0+yb), at(r1, b, y0+yb), at(r1, b, y1+yb), at(r0, b, y1+yb)], mat))
-        for f, mt in F:
-            p.face(f, mt, c)
-            if solid:
-                k = len(f); p.col += [np.array([f[0], f[i], f[i+1]]) for i in range(1, k-1)]
+        m = (a+b)/2; c = at((r0+r1)/2, m, (y0+y1)/2+cy(m)); ya, yb = cy(a), cy(b); na, nb = at(1, a), at(1, b); up = V(0, 1, 0)
+        for r, s in ((r1, 1), (r0, -1)):
+            if r < .02: continue
+            u, v = fit(mat, r, H); Q = [at(r, a, y0+ya), at(r, b, y0+yb), at(r, b, y1+yb), at(r, a, y1+ya)]; quad(p, Q, [na*s, nb*s, nb*s, na*s], mat, [((a-a0)*u, H*v), ((b-a0)*u, H*v), ((b-a0)*u, 0), ((a-a0)*u, 0)])
+            if solid: p.col += [np.array([Q[0], Q[1], Q[2]]), np.array([Q[0], Q[2], Q[3]])]
+        for y, mt, s in ((y1, top, 1), (y0, mat, -1)):
+            Q = [at(r0, a, y+ya), at(r0, b, y+yb), at(r1, b, y+yb), at(r1, a, y+ya)]
+            if mt == "pattern": u, v = fit(mt, (r0+r1)/2, r1-r0); uv = [((a-a0)*u, 1), ((b-a0)*u, 1), ((b-a0)*u, 0), ((a-a0)*u, 0)]
+            else: t = B.MATS[mt][3]; uv = [(q[0]/t, q[2]/t) for q in Q]
+            quad(p, Q, [up*s]*4, mt, uv)
+            if solid: p.col += [np.array([Q[0], Q[1], Q[2]]), np.array([Q[0], Q[2], Q[3]])]
+        if not full:
+            for e, w in ((a, a == A[0]), (b, b == A[-1])):
+                if w: F = [at(r0, e, y0+cy(e)), at(r1, e, y0+cy(e)), at(r1, e, y1+cy(e)), at(r0, e, y1+cy(e))]; p.face(F, mat, c); p.col += [np.array([F[0], F[1], F[2]]), np.array([F[0], F[2], F[3]])] if solid else []
 def move(p, fn, start):
     """moves everything added after `start` (a dict of counts) by fn"""
     for m, tr in p.tris.items():
         for i in range(start.get(m, 0), len(tr)):
-            t, n, c = tr[i]; q = np.array([fn(v) for v in t]); o = np.array(fn(V(0, 0, 0))); n = np.asarray(n, float)
+            t, n, c = tr[i][:3]; uv = tr[i][3] if len(tr[i]) > 3 else None; c = np.asarray(c, float); q = np.array([fn(v) for v in t]); o = np.array(fn(V(0, 0, 0))); n = np.asarray(n, float)
             nn = np.array([fn(v)-o for v in np.atleast_2d(n)]); nn /= np.linalg.norm(nn, axis=1, keepdims=True)
-            if np.dot(np.cross(q[1]-q[0], q[2]-q[0]), nn.mean(0)) < 0: q = q[[0, 2, 1]]; nn = nn[[0, 2, 1]] if len(nn) == 3 else nn
-            tr[i] = (q, nn if n.ndim == 2 else nn[0], c)
+            if np.dot(np.cross(q[1]-q[0], q[2]-q[0]), nn.mean(0)) < 0: q = q[[0, 2, 1]]; nn = nn[[0, 2, 1]] if len(nn) == 3 else nn; uv = uv[[0, 2, 1]] if uv is not None else None; c = c[[0, 2, 1]] if c.ndim == 2 else c
+            tr[i] = (q, nn if n.ndim == 2 else nn[0], c, uv)
     for i in range(start.get("_col", 0), len(p.col)): p.col[i] = np.array([fn(v) for v in p.col[i]])
 def mark(p): return {**{m: len(t) for m, t in p.tris.items()}, "_col": len(p.col)}
 def shift(x, y, z, yaw=0.0, k=1.0):
@@ -172,37 +249,65 @@ def rail(p, pts, h=1.05, posts=True, glass=True):
     if posts: bar(p, [P[-1], P[-1]+up], .028, "copper", 5)
 def panel(p, x0, x1, y0, y1, z, face=-1):
     """a lit copper-pattern panel on a wall looking to -Z"""
-    p.box(x0, y0, z-.03, x1, y1, z, "pattern")
+    w, h = x1-x0, y1-y0; F = [V(x0, y0, z-.03), V(x1, y0, z-.03), V(x1, y1, z-.03), V(x0, y1, z-.03)]          # the band runs along the longer side
+    k = max(1, round(max(w, h)/min(w, h))); quad(p, F, [V(0, 0, -1)]*4, "pattern", [(0, 0), (0, 1), (k, 1), (k, 0)] if h > w else [(0, 1), (k, 1), (k, 0), (0, 0)])
     for a, b in ((x0-.05, x0), (x1, x1+.05)): p.box(a, y0-.05, z-.06, b, y1+.05, z, "copper")
     for a, b in ((y0-.05, y0), (y1, y1+.05)): p.box(x0, a, z-.06, x1, b, z, "copper")
 
 # ------------------------------------------------------------------------------------------------ corals, plants, animals
-def branch(p, q, d, l, r, mat, rng, depth):
-    e = q+d*l; bar(p, [q, (q+e)/2+rng.normal(0, l*.06, 3), e], [r, r*.85, r*.62], mat, 5)
-    if depth == 0: p.cyl(e[0], e[1]-r*.4, e[2], r*.75, e[1]+r*.7, r*.3, mat, 5); return
-    for _ in range(3 if depth > 1 else 2):
-        n = d+rng.normal(0, .55, 3); n[1] = abs(n[1])+.25; branch(p, e, n/np.linalg.norm(n), l*rng.uniform(.62, .85), r*.66, mat, rng, depth-1)
-def rock(p, x, z, r, h, seed, mat="rock"):
-    g = np.random.default_rng(seed); k = g.uniform(.75, 1.15, (9, 5)); k[-1] = k[0]
-    grid(p, lambda i, j: V(x+r*k[int(i), int(j)]*math.cos(j*math.pi/8)*math.cos(i*TAU/8), h*k[int(i), int(j)]*math.sin(j*math.pi/8), z+r*k[int(i), int(j)]*math.cos(j*math.pi/8)*math.sin(i*TAU/8)),
-         range(9), range(5), mat, lambda q: q-V(x, -.1, z), False)
+def pale(c, k): return tuple(min(1.0, .55+.45*k) for _ in range(3)) if c is None else c
+def shade(k): return (.50+.50*k, .50+.50*k, .50+.50*k)                        # dark at the foot, bright at the tips
+def branch(p, q, d, l, r, mat, rng, depth, top):
+    b = rng.normal(0, .22, 3); K = 5; pts = [q]; dd = d.copy()
+    for i in range(K-1): dd = dd+b*.35+V(0, .10, 0); dd /= np.linalg.norm(dd); pts.append(pts[-1]+dd*l/(K-1))
+    f = lambda z, v: shade(min(1, (z/top)**.8)*.95+v)
+    bar(p, pts, [r*(1-.30*i/(K-1)) for i in range(K)], mat, 7, cols=[f(z[1], 0) for z in pts]); e = pts[-1]
+    if depth == 0:                                                          # a rounded, pale tip
+        R = r*.7; bar(p, [e, e+dd*R*.6, e+dd*R*1.05, e+dd*R*1.25], [R, R*.86, R*.5, .001], mat, 7, cols=[(1, 1, 1)]*4); return
+    for i in range(3 if depth > 1 else 2):
+        a = rng.uniform(0, TAU); n = dd+V(math.cos(a), .15, math.sin(a))*rng.uniform(.55, .95); branch(p, e-dd*r*.4, n/np.linalg.norm(n), l*rng.uniform(.62, .84), r*.66, mat, rng, depth-1, top)
+def blob(p, c, rx, ry, rz, mat, seed, rough=.12, n=16, m=9, col=None, half=False):
+    """a lumpy ball (rock, brain coral)"""
+    g = np.random.default_rng(seed); W = [(g.normal(0, 1, 3)*g.uniform(1.4, 4.2), g.uniform(0, 6), g.uniform(.4, 1)) for _ in range(7)]
+    def f(a, t):
+        d = V(math.cos(a)*math.cos(t), math.sin(t), math.sin(a)*math.cos(t)); k = 1+rough*sum(w*math.sin(np.dot(q, d)+o) for q, o, w in W)/2.4; return V(c[0]+d[0]*rx*k, c[1]+d[1]*ry*k, c[2]+d[2]*rz*k)
+    grid(p, f, np.linspace(0, TAU, n+1), np.linspace(-.35 if half else -1.55, 1.55, m), mat, lambda q: q-V(c[0], c[1]-ry*.05, c[2]))
+def rock(p, x, z, r, h, seed, mat="rock"): blob(p, (x, h*.12, z), r, h, r*.88, mat, seed, .2, 14, 7, half=True)
 def coral(p, x, y, z, k, kind, seed):
+    """0-2 staghorn (pink, orange, purple), 3 tube sponges, 4 sea fan, 5 brain, 6 table, 7 anemone"""
     g = np.random.default_rng(seed); s = mark(p); mat = ["coral_pink", "coral_orange", "coral_purple"][kind % 3]
-    if kind < 3: branch(p, V(0, 0, 0), V(0, 1, 0), .3, .07, mat, g, 3)
-    elif kind == 3:                                                        # tubes
-        for i in range(8):
-            a, r = g.uniform(0, TAU), g.uniform(0, .28); h = g.uniform(.35, .95); b = V(r*math.cos(a), 0, r*math.sin(a))
-            bar(p, [b, b*1.35+V(0, h, 0)], [.05, .085], "coral_purple", 7); q = b*1.35; p.cyl(q[0], h-.01, q[2], .06, h+.005, .06, "stone_dark", 7)
-    else:                                                                  # a fan
+    if kind < 3:
+        for i in range(3): a = i*TAU/3+g.uniform(0, 1); branch(p, V(.05*math.cos(a), -.03, .05*math.sin(a)), V(math.cos(a)*.45, 1, math.sin(a)*.45)/1.1, .27*g.uniform(.8, 1.15), .058, mat, g, 3, 1.0)
+    elif kind == 3:
         for i in range(9):
-            a = math.radians(-62+i*15.5); h = .95-.25*abs(i-4)/4; bar(p, [V(0, 0, 0), V(math.sin(a)*h*.55, math.cos(a)*h*.6, .03), V(math.sin(a)*h, math.cos(a)*h, .0)], [.035, .024, .012], "coral_pink", 4)
-        for r in (.35, .58, .8): bar(p, [V(math.sin(a)*r, math.cos(a)*r, .015) for a in np.radians(np.linspace(-56, 56, 12))], .011, "coral_pink", 4)
+            a, r = i*2.4, .05+.026*i; h = g.uniform(.35, 1.0)*(1.15-r*1.6); b = V(r*math.cos(a), -.03, r*math.sin(a)); R = g.uniform(.05, .075); e = b*1.5+V(0, h, 0); m0 = (b+e)/2+V(g.uniform(-.03, .03), 0, g.uniform(-.03, .03))
+            bar(p, [b, m0, e, e+V(0, .02, 0), e+V(0, .012, 0), e-V(0, .14, 0)], [R*.7, R*.95, R*1.15, R*1.02, R*.8, R*.6], "coral_purple" if i % 3 else "coral_pink", 12, cols=[shade(.1), shade(.55), shade(1), (1, 1, 1), shade(.7), (.12, .08, .14)])
+    elif kind == 4:                                                        # a fan: branches that fork in one plane
+        def fan(q, a, l, r, d):
+            K = 4; P = [q+V(math.sin(a+(.10*j))*l*j/(K-1), math.cos(a+.10*j)*l*j/(K-1), .02*math.sin(j*1.3+a*4)) for j in range(K)]; bar(p, P, [r*(1-.12*j) for j in range(K)], "coral_pink", 5, cols=[shade(min(1, z[1]*1.05)) for z in P])
+            if d: 
+                for t in (-.30, .02, .33) if d > 2 else (-.26, .26): fan(P[-1], a+t*g.uniform(.8, 1.25), l*g.uniform(.72, .9), r*.68, d-1)
+        fan(V(0, -.03, 0), 0, .24, .034, 5)
+    elif kind == 5:                                                        # brain coral with its winding grooves
+        W = [(g.normal(0, 1, 3)*5.5, g.uniform(0, 6)) for _ in range(5)]
+        def f(a, t):
+            d = V(math.cos(a)*math.cos(t), math.sin(t), math.sin(a)*math.cos(t)); q = sum(math.sin(np.dot(w, d)+o) for w, o in W); return d*V(.48, .40, .46)*(1+.035*math.tanh(3*math.sin(q*2.6)))+V(0, .08, 0)
+        grid(p, f, np.linspace(0, TAU, 49), np.linspace(-.3, 1.55, 22), "coral_orange", lambda q: q)
+    elif kind == 6:                                                        # table coral: ruffled plates
+        bar(p, [V(0, -.05, 0), V(.02, .3, 0), V(0, .52, 0)], [.11, .07, .13], "coral_purple", 9, cols=[shade(.1), shade(.4), shade(.6)])
+        for R, h, o in ((.55, .56, 0), (.36, .74, 2), (.2, .87, 4)):
+            F = lambda a, t, u, R=R, h=h, o=o: V(R*t*math.cos(a)*(1+.10*math.sin(5*a+o)), h+.09*t*t*(1+.6*math.sin(7*a+o))+u*(1-t*.8), R*t*math.sin(a)*(1+.10*math.sin(5*a+o)))
+            grid(p, lambda a, t: F(a, t, .02), np.linspace(0, TAU, 37), np.linspace(.01, 1, 5), "coral_purple", lambda q: V(0, 1, 0)); grid(p, lambda a, t: F(a, t, -.06), np.linspace(0, TAU, 37), np.linspace(.01, 1, 5), "coral_purple", lambda q: V(0, -1, 0))
+    else:                                                                  # anemone
+        p.cyl(0, -.03, 0, .16, .2, .22, "coral_orange", 14)
+        for i in range(34):
+            r = .2*math.sqrt(i/34); a = i*2.4; d = V(math.cos(a), 0, math.sin(a)); l = g.uniform(.28, .42); w = g.uniform(-.06, .06); bar(p, [d*r+V(0, .18, 0), d*(r*1.25+.02)+V(0, .18+l*.5, 0), d*(r*1.6+.05+w)+V(w, .18+l, w), d*(r*1.65+.06+w)+V(w, .2+l, w)], [.022, .02, .021, .006], "coral_pink", 6, cols=[shade(.15), shade(.6), (1, 1, 1), (1, 1, 1)])
     move(p, shift(x, y, z, g.uniform(0, 6), k), s)
 def reef(p, r, y, seed, n=7, k=1.0):
     g = np.random.default_rng(seed); s = mark(p)
     for i in range(n):
         a, d = i*TAU/n+g.uniform(-.3, .3), r*g.uniform(.25, .75); x, z = d*math.cos(a), d*math.sin(a); rock(p, x, z, r*g.uniform(.2, .34), .28*k, seed+i)
-        coral(p, x, .18*k, z, k*g.uniform(.7, 1.15), int(g.integers(5)), seed*9+i)
+        coral(p, x, .18*k, z, k*g.uniform(.7, 1.15), int(g.integers(8)), seed*9+i)
     move(p, shift(0, y, 0), s)
 def plant(p, x, y, z, k=1.0, n=11, seed=0):
     g = np.random.default_rng(seed)
@@ -210,7 +315,7 @@ def plant(p, x, y, z, k=1.0, n=11, seed=0):
         a = i*2.4; l = k*g.uniform(.6, 1.0); d = V(math.cos(a), 0, math.sin(a)); s = V(-d[2], 0, d[0])*.07*k; b = V(x, y, z); h = k*g.uniform(.5, 1.0)*(1.1-i/n*.6)
         P = [b, b+d*l*.35+V(0, h*.8, 0), b+d*l*.75+V(0, h, 0), b+d*l*1.05+V(0, h*.62, 0)]; W = [.4, 1, .8, .02]
         for i0 in range(3):
-            for u in (1, -1): p.face([P[i0]-s*W[i0], P[i0]+s*W[i0], P[i0+1]+s*W[i0+1], P[i0+1]-s*W[i0+1]], "leaf", (P[i0]+P[i0+1])/2-V(0, u*5., 0))
+            for u in (1, -1): p.face([P[i0]-s*W[i0], P[i0]+s*W[i0], P[i0+1]+s*W[i0+1], P[i0+1]-s*W[i0+1]], "leaf", (P[i0]+P[i0+1])/2-V(0, u*5., 0), (.55+.15*i0,)*3)
 def jelly(p, x, y, z, k, seed=0):
     g = np.random.default_rng(seed); s = mark(p)
     grid(p, lambda a, t: V(.5*math.cos(a)*math.sin(t)*(1+.05*math.cos(8*a)*(t/1.75)**4), .42*math.cos(t), .5*math.sin(a)*math.sin(t)), np.linspace(0, TAU, 17), np.linspace(.02, 1.75, 7), "jelly", lambda q: q+V(0, .1, 0))
@@ -234,7 +339,7 @@ def modules():
         x = s*hs; p.box(min(x-.25, x+.25), 0, 0, max(x-.25, x+.25), .9, 6, "stone_dark"); p.box(min(x-.32, x+.32), .9, 0, max(x-.32, x+.32), 1.0, 6, "stone_white"); p.cbox(min(x-.25, x+.25), 0, 0, max(x-.25, x+.25), 1, 6)
         p.box(min(s*2.44, s*2.46), .1, 0, max(s*2.44, s*2.46), .16, 6, "led_warm")
     p.box(-2.5, -.15, 0, 2.5, 0, 6, "tile_dark"); p.cbox(-2.5, -.15, 0, 2.5, 0, 6)
-    for x in (-1.75, 1.45): p.box(x, 0, 0, x+.3, .004, 6, "pattern")
+    for x in (-1.85, 1.4): quad(p, [V(x, .005, 0), V(x+.45, .005, 0), V(x+.45, .005, 6), V(x, .005, 6)], [V(0, 1, 0)]*4, "pattern", [(0, 0), (0, 1), (13, 1), (13, 0)])
     for z in (0, 3): bar(p, [arc(t, hs+.05)+V(0, 0, z+.12) for t in A], .13 if z == 0 else .07, "frame", 6)
     bar(p, [arc(t, hs-.12)+V(0, 0, .12) for t in A], .04, "copper", 5)
     for s in (-1, 1): p.box(s*hs-.4, 0, -.12, s*hs+.4, 1.15, .4, "stone_dark"); p.box(s*hs-.22, .3, -.15, s*hs+.22, .85, -.12, "led_warm")
@@ -243,14 +348,14 @@ def modules():
         x = s*2.55; p.box(x-.45, 0, -.35, x+.45, 4.2, .35, "stone_dark"); p.box(x-.55, 0, -.45, x+.55, .9, .4, "stone_dark"); p.box(x-.55, 3.75, -.45, x+.55, 4.3, .4, "stone_dark"); p.box(x-.35, 3.85, -.48, x+.35, 4.15, -.45, "led_warm"); panel(p, x-.24, x+.24, 1.1, 3.55, -.35)
     p.box(-2.1, 0, -.25, 2.1, .7, .3, "stone_dark"); p.box(-2.1, 3.5, -.25, 2.1, 4.1, .3, "stone_dark"); p.box(-2.1, .7, -.28, 2.1, .76, -.2, "copper"); p.box(-2.1, 3.44, -.28, 2.1, 3.5, -.2, "copper")
     p.box(-2.1, .76, -.12, 2.1, 3.44, 1.45, "ocean", skip=("+y", "-y", "+z", "-x", "+x")); p.box(-2.1, .7, 1.45, 2.1, 3.5, 1.5, "hull_blue"); p.box(-2.1, .5, -.1, 2.1, .76, 1.45, "sand")
-    for i, (x, z, k) in enumerate(((-1.5, .7, 1.1), (-.7, 1.0, .9), (.5, .8, .8), (1.3, .6, 1.2), (1.75, 1.1, .9))): rock(p, x, z, .38, .3, 40+i); coral(p, x, .95, z, k, i, 60+i); 
+    for i, (x, z, k) in enumerate(((-1.65, .75, 1.1), (-1.0, .45, .7), (-.45, 1.0, 1.0), (.15, .5, .6), (.6, .95, .9), (1.2, .5, .7), (1.7, .9, 1.25))): m0 = mark(p); rock(p, x, z, .36, .3, 40+i); move(p, shift(0, .72, 0), m0); coral(p, x, .95, z, k, [0, 7, 6, 5, 1, 3, 2][i], 60+i)
     p.cbox(-3.1, 0, -.45, 3.1, 4.3, 1.5)
     p = P("entrance_arch", "Module", "opening 4 m wide, 4.6 m high; glass doors are separate (tower.gd has sliding ones)")
     R0, R1 = 2.2, 3.15; Q = np.linspace(0, math.pi, 21); c = lambda r, t, z: V(r*math.cos(t), 2.4+r*math.sin(t), z)
     for a, b in zip(Q, Q[1:]):
         m = c(2.6, (a+b)/2, 0); p.face([c(R0, a, -.5), c(R0, b, -.5), c(R0, b, .5), c(R0, a, .5)], "stone_dark", m); p.face([c(R1, a, -.5), c(R1, b, -.5), c(R1, b, .5), c(R1, a, .5)], "stone_dark", m)
         for z in (-.5, .5): p.face([c(R0, a, z), c(R0, b, z), c(R1, b, z), c(R1, a, z)], "stone_dark", m)
-        p.face([c(R0+.22, a, -.53), c(R0+.22, b, -.53), c(R1-.2, b, -.53), c(R1-.2, a, -.53)], "pattern", m)
+        quad(p, [c(R0+.22, a, -.53), c(R0+.22, b, -.53), c(R1-.2, b, -.53), c(R1-.2, a, -.53)], [V(0, 0, -1)]*4, "pattern", [(a*14/math.pi, 1), (b*14/math.pi, 1), (b*14/math.pi, 0), (a*14/math.pi, 0)])
     for r in (R0+.2, R1-.18): bar(p, [c(r, t, -.53) for t in Q], .04, "copper", 5)
     bar(p, [c(R0-.05, t, -.2) for t in Q], .03, "led_warm", 4)
     for s in (-1, 1):
@@ -310,7 +415,7 @@ def furniture():
         p.box(-1.6, y, .05, 1.6, y+.04, .4, "wood"); p.box(-1.6, y-.02, .03, 1.6, y, .05, "led_warm")
         for i in range(9): x = -1.42+i*.355; m = ["cushion", "coral_orange", "coral_pink", "hull", "screen"][int(g.integers(5))]; h = g.uniform(.14, .3); p.soft(x-.09, y+.04, .12, x+.09, y+.04+h, .32, m)
     p.cbox(-1.8, 0, -.8, 1.8, 1.03, -.1); p.cbox(-1.8, 0, .1, 1.8, 3, .6)
-    p = P("info_stand", "Interior", "screen: Label3D at y 1.25, tilted 35 degrees"); p.prism_x(-.42, .42, [(-.18, 0), (.3, 0), (.22, 1.0), (-.12, 1.0)], "stone_dark"); p.prism_x(-.5, .5, [(-.38, .98), (.34, 1.42), (.3, 1.5), (-.42, 1.06)], "copper"); p.prism_x(-.43, .43, [(-.37, 1.1), (.27, 1.49), (.265, 1.5), (-.375, 1.11)], "screen"); p.box(-.12, .2, -.17, .12, .85, -.145, "pattern"); p.cbox(-.5, 0, -.4, .5, 1.45, .34)
+    p = P("info_stand", "Interior", "screen: Label3D at y 1.25, tilted 35 degrees"); p.prism_x(-.42, .42, [(-.18, 0), (.3, 0), (.22, 1.0), (-.12, 1.0)], "stone_dark"); p.prism_x(-.5, .5, [(-.38, .98), (.34, 1.42), (.3, 1.5), (-.42, 1.06)], "copper"); p.prism_x(-.43, .43, [(-.37, 1.1), (.27, 1.49), (.265, 1.5), (-.375, 1.11)], "screen"); panel(p, -.12, .12, .2, .85, -.16); p.cbox(-.5, 0, -.4, .5, 1.45, .34)
     p = P("restaurant_table", "Interior", "4 chairs"); p.cyl(0, 0, 0, .38, .06, .34, "sign", 16); p.cyl(0, .06, 0, .08, .72, .12, "copper", 10); p.cyl(0, .72, 0, .8, .78, .8, "wood", 24); p.cyl(0, .78, 0, .07, .92, .06, "led_warm", 10)
     for i in range(4):
         s = mark(p); p.cyl(0, .78, -.5, .15, .795, .15, "hull", 12); p.cyl(.22, .78, -.5, .035, .95, .045, "clear", 8); p.soft(-.27, .36, -1.4, .27, .5, -.88, "cushion"); p.soft(-.28, .48, -1.46, .28, .98, -1.32, "cushion")
@@ -323,7 +428,7 @@ def furniture():
     for i in range(12): a = i*TAU/12; bar(p, [V(.05*math.cos(a), 1.6, .05*math.sin(a))]+[V(r*math.cos(a), 1.6+1.5*r*(1.9-r), r*math.sin(a)) for r in (.4, .8, 1.2, 1.6, 1.9)], [.03, .035, .035, .03, .03, .02], "clear", 4)
     p = P("planter_box", "Outside", ""); p.box(-1.8, 0, -1.2, 1.8, .55, 1.2, "stone_white"); p.box(-1.65, .55, -1.05, 1.65, .58, 1.05, "rock"); p.cbox(-1.8, 0, -1.2, 1.8, .55, 1.2)
     for i in range(9): plant(p, -1.3+(i % 3)*1.3, .56, -.75+(i//3)*.75, .75, 8, i)
-    for i, k in enumerate(("branch_pink", "branch_orange", "branch_purple", "tubes", "fan")): p = P("coral_"+k, "Sea", "1 m high; scale freely"); rock(p, 0, 0, .3, .16, i); coral(p, 0, .08, 0, 1.0, i, 30+i)
+    for i, k in enumerate(("branch_pink", "branch_orange", "branch_purple", "tubes", "fan", "brain", "table", "anemone")): p = P("coral_"+k, "Sea", "1 m high; scale freely"); rock(p, 0, 0, .3, .16, i); coral(p, 0, .08, 0, 1.0, i, 30+i)
     p = P("jellyfish", "Sea", "pivot in the bell; pulse it by scaling"); jelly(p, 0, 0, 0, 1.0)
     p = P("whale_skeleton", "Interior", "12 m, hangs from cables; pivot at the spine, head at -X")
     spine = lambda t: V(-3.4+t*9.2, .35*math.sin(t*3.0)-.1, 0); bar(p, [spine(t) for t in np.linspace(0, 1, 30)], [.16-.12*t for t in np.linspace(0, 1, 30)], "bone", 7)
@@ -336,7 +441,7 @@ def furniture():
         for i in range(9): x = -4.0-i*.27; p.box(x-.02, -.6+.04*i, s*(.6-.03*i)-.05, x+.02, .1, s*(.6-.03*i)+.05, "bone")
         bar(p, [V(-2.4, -.7, s*1.0), V(-2.0, -1.3, s*1.6)], [.12, .1], "bone", 6)
         for i in range(4): bar(p, [V(-2.0, -1.3, s*1.6), V(-1.6+i*.14, -1.75-i*.03, s*(2.2-i*.1)), V(-1.1+i*.2, -2.1-i*.02, s*(2.7-i*.22))], [.05, .04, .02], "bone", 4)
-    s = mark(p); p.soft(-.9, -.32, -.62, .55, .42, .62, "bone", r=.3); move(p, shift(-3.4, .15, 0), s)
+    s = mark(p); blob(p, (0, .05, 0), .95, .42, .68, "bone", 3, .07, 18, 11); move(p, shift(-3.4, .15, 0), s)
     for s in (-1, 1): p.prism_x(5.6, 6.5, [(0, .16), (s*1.5, .2), (s*1.3, .26), (0, .3)], "bone")
 
 # ------------------------------------------------------------------------------------------------ the building (Airie's blueprint)
@@ -352,10 +457,11 @@ def exterior():
         a = (i+.5)*TAU/32
         if a > .16 and a < TAU-.16: q = at(RP+.35, a); p.box(q[0]-.24, .1, q[2]-.24, q[0]+.24, 1.35, q[2]+.24, "stone_dark"); p.box(q[0]-.17, 1.35, q[2]-.17, q[0]+.17, 1.8, q[2]+.17, "led_warm"); p.cyl(q[0], 1.8, q[2], .34, 1.95, .1, "copper", 4)
     for n, r in ((24, RP-2.2), (10, 26)):
-        for i in range(n): q = at(r, (i+.5)*TAU/n); p.cyl(q[0], -16, q[2], 1.3, -3.6, 1.3, "stone_dark", 14); p.cyl(q[0], -3.6, q[2], 1.3, -2.8, 1.9, "stone_white", 14)
+        for i in range(n): q = at(r, (i+.5)*TAU/n); p.cyl(q[0], -60, q[2], 1.3, -3.6, 1.3, "stone_dark", 14); p.cyl(q[0], -3.6, q[2], 1.3, -2.8, 1.9, "stone_white", 14)
     # the inlay on the plaza: diamonds inside each other
-    for k, m in ((8.5, "pattern"), (7.6, "stone_white"), (6.6, "copper"), (6.2, "stone_white"), (4.6, "pattern"), (3.4, "stone_white"), (2.0, "copper")):
-        y = .012+.004*(8.5-k); p.face([V(-k, y, -31), V(0, y, -31-k*.72), V(k, y, -31), V(0, y, -31+k*.72)], m, V(0, -9, -31))
+    for k0, k1, m in ((8.6, 8.3, "copper"), (8.3, 6.9, "pattern"), (6.9, 6.6, "copper"), (5.2, 4.9, "copper"), (4.9, 3.7, "pattern"), (3.7, 3.4, "copper"), (2.2, 0, "copper")):
+        C = lambda k: [V(-k, .02, -31), V(0, .02, -31-k*.72), V(k, .02, -31), V(0, .02, -31+k*.72)]; A, D = C(k0), C(k1)
+        for i in range(4): f = (i+1) % 4; n = max(1, round(k0*1.23/max(.2, (k0-k1)*.8))); quad(p, [A[i], A[f], D[f], D[i]], [V(0, 1, 0)]*4, m, [(0, 1), (n, 1), (n-(k0-k1)/k0*n*.5, 0), ((k0-k1)/k0*n*.5, 0)])
     # stairs up to the podium of the main hall
     Y = 1.6
     for i in range(8): z = -21.0+i*.42; p.box(-6.5, 0, z, 6.5, (i+1)*Y/8, z+.42 if i < 7 else -11, "stone_white")
@@ -383,11 +489,11 @@ def exterior():
     for a, b in zip(Q, Q[1:]):
         m = c(5.3, (a+b)/2, (zf+zb)/2)
         for r, mt in ((4.7, "stone_white"), (6.0, "copper")): p.face([c(r, a, zf), c(r, b, zf), c(r, b, zb), c(r, a, zb)], mt, m)
-        p.face([c(4.7, a, zf), c(4.7, b, zf), c(6, b, zf), c(6, a, zf)], "pattern", m); p.face([c(4.7, a, zb), c(4.7, b, zb), c(6, b, zb), c(6, a, zb)], "stone_dark", m)
+        quad(p, [c(4.7, a, zf), c(4.7, b, zf), c(6, b, zf), c(6, a, zf)], [V(0, 0, -1)]*4, "pattern", [(a*13/math.pi, 1), (b*13/math.pi, 1), (b*13/math.pi, 0), (a*13/math.pi, 0)]); p.face([c(4.7, a, zb), c(4.7, b, zb), c(6, b, zb), c(6, a, zb)], "stone_dark", m)
     for r in (4.72, 5.98): bar(p, [c(r, t, zf-.03) for t in Q], .09, "copper", 5)
     bar(p, [c(4.6, t, zf+.3) for t in Q], .06, "led_warm", 4)
     for s in (-1, 1):
-        x = s*5.35; p.box(x-.65, Y, zf, x+.65, Y+2.6, zb, "stone_dark"); p.box(x-.66, Y+.7, zf-.04, x+.66, Y+2.2, zf, "pattern"); p.cbox(x-.65, 0, zf, x+.65, 9, zb)
+        x = s*5.35; p.box(x-.65, Y, zf, x+.65, Y+2.6, zb, "stone_dark"); panel(p, x-.5, x+.5, Y+.45, Y+2.35, zf); p.cbox(x-.65, 0, zf, x+.65, 9, zb)
         X = [s*6.3, s*10.2]; x0, x1 = min(X), max(X); p.box(x0, 0, zf+.6, x1, 13.2, zb+1.5, "stone_dark"); panel(p, x0+.5, x1-.5, Y+.6, 11.0, zf+.6); p.box(x0-.2, 13.2, zf+.3, x1+.2, 13.8, zb+1.6, "copper"); p.cbox(x0, 0, zf+.6, x1, 13.2, zb+1.5)
     top = lambda x: 14.6-(x/11.5)**2*2.6                                     # the curved name band
     xs = np.linspace(-10.6, 10.6, 23)
@@ -415,13 +521,13 @@ def exterior():
             for v in (-1, 1): bar(p, [pt(u, v) for u in U], .2, "shell", 6)
             for v in (-.6, -.2, .2, .6): bar(p, [pt(u, v, -.06) for u in U[2:-1]], .07, "copper", 4)
     # the pier
-    p = P("pier_20m", "Exterior", "along -Z from 0 to -20; joins the platform's front at z -47.6, deck at y 0"); p.box(-4, -.5, -20, 4, 0, 0, "wood"); p.cbox(-4, -.5, -20, 4, 0, 0); p.box(-1.2, 0, -20, 1.2, .01, 0, "pattern")
+    p = P("pier_20m", "Exterior", "along -Z from 0 to -20; joins the platform's front at z -47.6, deck at y 0"); p.box(-4, -.5, -20, 4, 0, 0, "wood"); p.cbox(-4, -.5, -20, 4, 0, 0); quad(p, [V(-1.2, .012, -20), V(1.2, .012, -20), V(1.2, .012, 0), V(-1.2, .012, 0)], [V(0, 1, 0)]*4, "pattern", [(0, 0), (0, 1), (8, 1), (8, 0)])
     for x in (-1.35, 1.2): p.box(x, 0, -20, x+.15, .014, 0, "copper")
     for i in range(40): p.box(-4, .0, -.5*i-.02, -1.35, .004, -.5*i, "sign"); p.box(1.35, .0, -.5*i-.02, 4, .004, -.5*i, "sign")
     for s in (-1, 1):
         rail(p, [V(s*3.8, 0, z) for z in np.linspace(0, -20, 9)], 1.1)
         for z in (-.6, -10, -19.4): p.box(s*3.85-.3, 0, z-.3, s*3.85+.3, 1.4, z+.3, "stone_dark"); p.box(s*3.85-.22, 1.4, z-.22, s*3.85+.22, 1.95, z+.22, "led_warm"); p.cyl(s*3.85, 1.95, z, .42, 2.15, .1, "copper", 4)
-        for z in (-4, -16): p.cyl(s*3.2, -14, z, .4, -.5, .4, "stone_dark", 10)
+        for z in (-4, -16): p.cyl(s*3.2, -50, z, .4, -.5, .4, "stone_dark", 10)
     p = P("ferry", "Exterior", "24 m catamaran, waterline at y 0, bow at -Z")
     for s in (-1, 1):
         x = s*2.7; prof = lambda z: 1.05*min(1.0, max(.03, (z+12.5)/7))**.6; Zs = np.linspace(-12.5, 11, 14)
@@ -430,20 +536,22 @@ def exterior():
     p.box(-3.7, 1.4, -8, 3.7, 1.75, 11, "hull"); p.cbox(-3.7, 1.4, -8, 3.7, 1.75, 11); p.prism_x(-3.3, 3.3, [(-7, 1.75), (8.5, 1.75), (8.2, 4.2), (-4.4, 4.2)], "hull"); p.prism_x(-3.34, 3.34, [(-6.0, 2.5), (8.0, 2.5), (7.9, 3.6), (-4.85, 3.6)], "sign"); p.box(-3.5, 4.2, -4.6, 3.5, 4.35, 9.5, "hull_blue"); p.prism_x(-2.3, 2.3, [(-3.4, 4.35), (3, 4.35), (2.8, 6.4), (-2.0, 6.4)], "hull"); p.prism_x(-2.34, 2.34, [(-2.95, 5.0), (2.6, 5.0), (2.5, 5.9), (-2.35, 5.9)], "sign"); p.box(-2.5, 6.4, -2.6, 2.5, 6.52, 3.4, "hull_blue"); bar(p, [V(0, 6.5, 1), V(0, 9.4, 1.6)], [.1, .04], "hull", 6); bar(p, [V(-1, 8.2, 1.35), V(1, 8.2, 1.35)], .04, "hull", 5); p.cbox(-3.3, 1.75, -6, 3.3, 4.35, 8.5)
     for s in (-1, 1):
         rail(p, [V(s*3.6, 4.35, z) for z in np.linspace(3.4, 9.3, 4)], 1.0, glass=False)
+        rail(p, [V(s*3.5, 1.75, z) for z in np.linspace(-5.5, -7.8, 3)], .95, glass=False)
+        for i in range(12): z = -4.6+i*1.08; p.box(s*3.31-.05, 2.45, z-.06, s*3.31+.05, 3.65, z+.06, "hull")
+        for z in (4.6, 6.2, 7.8): p.soft(s*2.0-.9, 4.35, z-.25, s*2.0+.9, 4.8, z+.25, "cushion"); p.soft(s*2.0-.9, 4.8, z+.12, s*2.0+.9, 5.25, z+.27, "cushion")
+        p.box(s*1.05-.25, 1.75, 9.0, s*1.05+.25, 2.5, 10.2, "led_warm")
         for z in (-1, 5): m0 = mark(p); p.torus(0, 0, 0, .34, .09, "coral_orange", 14, 5); move(p, lambda v, s=s, z=z: V(s*3.42+v[1], 3.05+v[0], z+v[2]), m0)
 
-def write(name, build, title):
-    B.PARTS.clear(); build(); g = Kit(); g.j["asset"]["generator"] = "JOKACHI Labs ocean kit"; g.j["scenes"][0]["name"] = name; g.materials(); x, rows, tot = 0.0, [], 0
+def main():
+    """one file for everything: the building and the furniture share their textures"""
+    OUT.mkdir(parents=True, exist_ok=True); B.PARTS.clear(); exterior(); modules(); furniture()
+    g = Kit(); g.j["asset"]["generator"] = "JOKACHI Labs ocean kit"; g.j["scenes"][0]["name"] = "ocean_kit"; g.materials(); x, rows, tot = 0.0, [], 0
     for p in B.PARTS:
         for m in list(p.tris):                                              # slivers with no area carry no light
             p.tris[m] = [t for t in p.tris[m] if np.isfinite(np.asarray(t[1], float)).all() and np.linalg.norm(np.cross(t[0][1]-t[0][0], t[0][2]-t[0][0])) > 1e-6]
         pts = np.concatenate([t[0] for tr in p.tris.values() for t in tr]); lo, hi = pts.min(0), pts.max(0); t = sum(len(v) for v in p.tris.values()); d = hi-lo; tot += t
         g.add_part(p, [float(round(x-lo[0], 3)), 0.0, 0.0]); x += float(d[0])+2.0; rows.append(f"| `{p.name}` | {p.cat} | {d[0]:.1f} x {d[1]:.1f} x {d[2]:.1f} | {t} | {len(p.col)} | {p.note} |")
-    g.save(OUT/f"{name}.glb"); print(name, len(rows), "parts", tot, "triangles", (OUT/f"{name}.glb").stat().st_size//1024, "KB")
-    return ["", f"## {title}: `{name}.glb`", "", "| Part | Group | Size (m) | Tris | Col tris | Notes |", "|---|---|---|---|---|---|", *rows]
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    L = ["# Kopala Oceanarium kit", "", "Made by tools/oceankit/build_ocean_kit.py from Airie's pictures. Front = -Z, pivot bottom middle. `ocean` = tank water (swap for FishKit.water())."]
-    L += write("ocean_kit", lambda: (modules(), furniture()), "Modules and furniture"); L += write("ocean_exterior", exterior, "The building")
-    (OUT/"PARTS.md").write_text("\n".join(L)+"\n")
+    g.save(OUT/"ocean_kit.glb"); print(len(rows), "parts", tot, "triangles", (OUT/"ocean_kit.glb").stat().st_size//1024, "KB")
+    (OUT/"PARTS.md").write_text("\n".join(["# Kopala Oceanarium kit: `ocean_kit.glb`", "", "Made by tools/oceankit/build_ocean_kit.py from Airie's pictures. Front = -Z, pivot bottom middle. `ocean` = tank water (scripts/world/oceanarium.gd swaps it for FishKit.water()).", "",
+        "| Part | Group | Size (m) | Tris | Col tris | Notes |", "|---|---|---|---|---|---|", *rows])+"\n")
 if __name__ == "__main__": main()

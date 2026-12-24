@@ -10,3 +10,4 @@ Delete them yourself when you agree (or move them back).
 - `roads_extra.json` (from `godot/data/`): the old Kopala Heights road and ring, 2026-12-20. The villas moved next to the main Villa on 2026-12-22 and every road now comes from `godot/data/plan.json` (`tools/godot/makeplan.py`), so nothing reads it.
 - `villas_box_2026-12-20.gd.txt` (was `godot/scripts/world/villas.gd`): the code of the five box villas with pocket rooms. Since 2026-12-22 all six villas on Kopala Heights are built from the villa kit (`villa_base.gd` and the designs next to it), so nothing uses it.
 - `road_2026-12-20.gdshader.txt`, `roadnet_2026-12-22.gd.txt` (from `godot/shaders/` and `godot/scripts/world/`): the old road look and builder, replaced by the road kit roads on 2026-12-22 (evening).
+- `oceankit_first_try/`: first version of the Oceanarium kit (2026-12-24, two files, flat materials). Replaced the same night by `godot/world/oceankit/ocean_kit.glb`; the builder is tools/oceankit.

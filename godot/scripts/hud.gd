@@ -519,6 +519,11 @@ func _place_card(name: String, sub: String, col: Color, icon: String, go: Callab
 func _fill_found() -> void:
 	for c in _found_box.get_children():
 		c.queue_free()
+	if main and main.get("oceanarium") and main.oceanarium.found:          # only once you have sailed there
+		_found_box.add_child(_place_card("Kopala Oceanarium", "The museum far out at sea", GROUP_COL.water, "ic_pin", func():
+			_remember_back()
+			_travel.visible = false
+			fade(main.oceanarium.travel_to)))
 	var isles: Node = main.sea.isles if main and main.get("sea") and main.sea and main.sea.get("isles") else null
 	var found: Array = isles.found_list() if isles and isles.has_method("found_list") else []
 	var head := UIKit.title("SKY ISLES YOU FOUND", 14, GROUP_COL.sky)

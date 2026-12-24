@@ -51,6 +51,7 @@ var vitals: Node         # N3 2026-12-20: health + hunger, shark bites, black ou
 var voices: Node         # N4 2026-12-20: babble voices (scripts/sound/voices.gd)
 var social: Node         # N5 2026-12-20: residents date, kiss, play, buy coffee, argue, fight (scripts/life/social.gd)
 var yards: Node3D        # 2026-12-22: the gardens of the mini houses (scripts/world/yards.gd)
+var oceanarium: Node3D   # 2026-12-24: the museum in the sea (scripts/world/oceanarium.gd)
 var fin: Node3D          # 2026-12-22: FIN TOWER inside (scripts/world/fin_tower.gd)
 var shelter: Node        # 2026-12-22: people run for cover when it pours (scripts/life/shelter.gd)
 var traffic: Node3D      # N6 2026-12-20: moving cars (scripts/life/traffic.gd)
@@ -255,6 +256,9 @@ func _physics_process(_delta: float) -> void:
 			fin = preload("res://scripts/world/fin_tower.gd").new()
 			add_child(fin)
 			fin.setup(self, player)
+			oceanarium = preload("res://scripts/world/oceanarium.gd").new()
+			add_child(oceanarium)
+			oceanarium.setup(self, player)
 			yards = preload("res://scripts/world/yards.gd").new()
 			add_child(yards)
 			yards.setup(self)
@@ -371,6 +375,10 @@ func _physics_process(_delta: float) -> void:
 				var tst: Node = preload("res://tools/stadium_test.gd").new()
 				add_child(tst)
 				tst.run(self)
+			if _args.has("oceantest"):         # 2026-12-24 Kopala Oceanarium (tools/oceanarium_test.gd)
+				var toc: Node = preload("res://tools/oceanarium_test.gd").new()
+				add_child(toc)
+				toc.run(self)
 			if _args.has("lifttest"):          # 2026-12-24 the tower's front doors and both lifts (tools/lift_test.gd)
 				var tli: Node = preload("res://tools/lift_test.gd").new()
 				add_child(tli)
@@ -497,7 +505,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin]:
+		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin, oceanarium]:
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o
