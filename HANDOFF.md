@@ -1,5 +1,9 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+## 2026-12-24 (15:00): WHO DOES WHAT NOW
+- **Claude Code on the laptop: `docs/CODE_JOBS.md`, jobs 1 to 4 in order** (speed, together anywhere, end of the story, 1.0). It is the only session that pushes.
+- Cloud Claude makes 3D characters from Josaphat's new sheets on its own disk and pushes nothing until he says Code is done.
+
 ## 2026-12-24 (afternoon): KOPALA OCEANARIUM, THE HALLS UNDER THE SEA + PEOPLE (Josaphat: "I never found the underground and I didn't find any characters")
 - He missed nothing: neither had been built. Now: a lift right of the doors ("UNDER THE SEA, lift this way") goes 46 m down (`lift_ride.gd`, no black screen).
 - `scripts/world/oceanarium_below.gd`: great dome (jelly column, lift), three glass tunnels, Shark Theatre / Jelly Garden / Deep Cafe; own reef, corals, light shafts,
