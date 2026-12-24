@@ -151,6 +151,20 @@ func run(m: Node) -> void:
 	note(await click("CHALLENGES"), "the CHALLENGES button")
 	await shot("challenges")
 	await tap(KEY_ESCAPE)
+	# ---- the story: the star on the map leads to Mama Bwalya
+	P.teleport(Vector3(20.0, P.global_position.y + 0.3, -128.0), 0.0, true)
+	await secs(1.0)
+	await toward(Vector3(25.0, 0, -123.5), 8.0, false)
+	await shot("mama_bwalya")
+	note(offers("talk") or offers("bwalya"), "Mama Bwalya can be talked to")
+	await tap(KEY_E)
+	await secs(1.0)
+	await shot("story_scene")
+	for i in 14:
+		await tap(KEY_E)
+		await secs(0.3)
+	await shot("story_after")
+	await tap(KEY_ESCAPE)
 	# ---- travel by mouse, shop and eat
 	await tap(KEY_M)
 	await shot("travel")

@@ -196,12 +196,21 @@ func _place_at(nm: String, say: String, door: Vector2, kind: String) -> void:
 					taken = taken or (s.at as Vector3).distance_to(hit.position) < 15.0
 			for s in pl.spots:                                   # not right opposite each other: room to turn round
 				taken = taken or (s.at as Vector3).distance_to(hit.position) < 15.0
-			if taken:
+			if taken or _before_a_gate(p, t):
 				continue
 			pl.spots.append({"road": best[0], "i": i, "dir": dir, "at": hit.position, "yaw": yaw, "car": null})
 			break
 	if not pl.spots.is_empty():
 		places.append(pl)
+
+
+## would a car standing here along t close somebody's garden gate? (2026-12-24: one did)
+func _before_a_gate(p: Vector2, t: Vector2) -> bool:
+	for y in main.yards.yards if main.yards else []:
+		var d := Vector2(y.gate.x, y.gate.z) - p
+		if absf(d.dot(t)) < 3.6 and absf(d.cross(t)) < 5.0:
+			return true
+	return false
 
 
 func _busy_corner(r: Dictionary, i: int) -> bool:

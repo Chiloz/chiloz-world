@@ -28,6 +28,8 @@ func run(m: Node) -> void:
 	var stuck := []
 	for y in Y.yards:
 		area += (y.w[1] - y.w[0]) * (y.w[2] - y.w[3])
+		if m._args.has("only") and y.id != m._args.only:                # --only=home-20
+			continue
 		P.teleport(y.gate + Vector3(0, 0.1, 0), 0.0, true)
 		for i in 4:
 			await get_tree().physics_frame
@@ -54,7 +56,15 @@ func run(m: Node) -> void:
 				by.append(P.get_slide_collision(c).get_collider().get_path())
 			stuck.append([y.id, y.w, P.global_position, y.step, by])
 	ok(stuck.is_empty(), "through every gate to every front door %s" % [stuck])
-	ok(area / 48.0 > 120.0, "a garden is %.0f m2 on average, house included" % (area / 48.0))
+	var shut := []
+	for y in Y.yards:
+		for pl in m.traffic.places:
+			for s in pl.spots:
+				if Vector2(s.at.x - y.gate.x, s.at.z - y.gate.z).length() < 3.0:
+					shut.append(y.id)
+	ok(shut.is_empty(), "no parking place in front of a gate %s" % [shut])
+	print("[yardstest] homes to drive to: ", m.traffic.places.filter(func(q): return q.kind == "home").size())
+	ok(m._args.has("only") or area / 48.0 > 120.0, "a garden is %.0f m2 on average, house included" % (area / 48.0))
 	# a fence stops you (not at the gate)
 	var y: Dictionary = Y.yards[4]
 	var out: Vector3 = (y.gate - y.step).normalized()
