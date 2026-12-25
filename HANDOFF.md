@@ -11,7 +11,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
    - A switches off Settings > "Friends can join me": B's Join button for A goes away.
    - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
    To go back: `git checkout d414d18 -- database.rules.json && firebase deploy --only database` (the old rules).
-2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51691730345, all green). Everybody downloads this one once; the
+2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51713740162, all green). Everybody downloads this one once; the
    small updates start again from it. Sizes: Windows 235 MB, Linux .deb 227 MB, Linux zip 227 MB, Mac 257 MB, Android 288 MB. In the project folder:
    ```
    gh workflow run app-release.yml --ref main -f version=1.0.0 -f kind=full -f publish=true -f notes="Together anywhere: join anybody who is online, on land, at sea or up in a tower, and sail one ship together;Now for Mac too, Apple Silicon and Intel;Faster and lighter: a third less graphics memory;Your story, health and challenges stay with your account, also without internet;Footpaths carry you and street lamps stand by day;Travel works from every floor of JOKACHI TOWER;Fixed: the app closes cleanly, Esc closes every window, no more cars parked in front of garden gates"
@@ -46,8 +46,9 @@ or changed, the old patch switched off. The two old patch files (273 MB) stay on
 - A tree stands in a parked car behind the mall (about (20, 112)).
 - The story's text window stays open when you travel away, and Esc does not close it: `story.gd` is cloud Claude's file right now.
 - There is no sleeping in the game, so that part of the round could not be played.
-- Staff in the tower stand in a chair or table now and then (2 of 121 checks, never twice at the same place). One spot in JOKACHI Labs (33.5, 30.9, -100.3) held the
-  test penguin once.
+- Staff in the tower stand in a chair or table now and then: 121 of 121 this morning, 119 yesterday.
+- JOKACHI Labs, (33.5, 30.9, -100.6): a pocket between furniture. You only get in by jumping and only out by jumping (tried all 12 ways), so stucktest calls it
+  "1 stuck" (`--stucktest --floor=1 --spot3=33.56,30.9,-100.56 --jump=26`).
 - `tools/godot/together2.sh` (two real apps side by side) needs 2.5 GB of free memory: not run on this laptop.
 
 **Also good to know:** my first speed measurements used the guest save on this laptop and cost it K100 and some hearts; the account's save was not touched. Tests now
@@ -55,7 +56,7 @@ use their own empty folder.
 
 **Tests on the final code (all green):** g4 36, g5 45, g6 33, g7 86, sea 44, isle 42, sky 58, fleet 84, ocean 43, tower 31, lift 19, fin 16, villa 52, stadium 17, yards 5,
 roads 5 (`--part=1` and `--part=2`, 20 minutes), n1 17, n3 15, n5 20, n6 15, n7 36, n8 15, together 64, lifetest2 10 (24 minutes), stucktest JOKACHI TOWER half 315 tries, 0 stuck
-(the other half: 1 stuck, see above). Not repeated tonight: stafftest (119 of 121 yesterday). Stranger round: every step passed.
+(the Chiloz Tower half, 45 minutes, not quite to its end: only the pocket above), stafftest 121. Stranger round: every step passed.
 
 **New tools:** `--stranger --to=/folder` (also `--part=inside`, `--part=again`), `--photos` with `"me"`, `"probe"`, `"ask"`, `"lamps"`, `--roadstest --part=1|2`, `--yardstest --only=home-20`.
 
