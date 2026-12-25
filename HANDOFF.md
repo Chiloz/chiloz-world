@@ -6,6 +6,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 - **Small update 1.0.2: PUBLISHED 2026-12-26 00:59** with Josaphat's OK (run 51860668238, release app-v1.0.2, 11.5 MB, on top of 1.0.0). Checked afterwards: the published Linux 1.0.0
   with a new data folder downloaded it by itself from the live feed and passed the mall test after a restart. The feed is up to 5-10 minutes late after a release (GitHub's cache):
   the first try still got 1.0.1. Not checked: Windows, Mac and Android taking it, real fps, the sound by ear.
+- On main, NOT in 1.0.2 (goes with the next update): between shelves E no longer talks to a shopper who stands right against you.
 - malltest 57, g4 36, g5 45, g6 33, n1 17, n5 20, xmastest 31, finaletest 57.
 - The web fixes in `public/mall*.js` go live with the next `firebase deploy --only hosting`.
 

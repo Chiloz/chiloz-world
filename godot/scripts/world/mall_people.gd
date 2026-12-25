@@ -395,7 +395,9 @@ func shout(s: Dictionary, text: String, mood := "neutral") -> void:
 func best(p: Vector3) -> Dictionary:
 	var who := {}
 	var bd := 2.9
-	for w in staff + shoppers:
+	var here: Dictionary = M.shop_at(p)                          # among shelves E is for the shelf, not for whoever squeezes past
+	var shelves: bool = not here.is_empty() and not here.get("type", "") in ["mcd", "lion", "starbucks", "cafe"]
+	for w in (staff if shelves else staff + shoppers):
 		var n: Node3D = w.node
 		if absf(n.position.y - p.y) > 1.6:
 			continue
