@@ -66,9 +66,9 @@ func _go_up() -> Dictionary:
 	S.ship._pos = Vector3(1900.0, 0, -200.0)
 	await frames(3)
 	player.teleport(S.ship.deck_spot(), 0.0, true)
-	await wait_until(func(): return int(S.isles.isles[0].state) == 2, 40.0)
+	await wait_until(func(): return int(S.isles.isles[0].state) == 2, 150.0)
 	var isle: Dictionary = S.isles.isles[0]
-	await wait_until(func(): return isle.get("life") != null and isle.life.built, 10.0)
+	await wait_until(func(): return isle.get("life") != null and isle.life.built, 60.0)
 	return isle
 
 

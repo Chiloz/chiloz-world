@@ -433,6 +433,7 @@ then open the Godot project once so it re-imports. `ONLY=world_city node tools/g
 | `life/*.glb` | the web's animals and Goldy (copied from `public/assets/models/life`) |
 | `world/lamps.json` | lamp bulbs, from `tools/godot/exportlamps.py` |
 | `tools/life_test.gd` | `--g6test` |
+| `tools/stranger_test.gd` | `--stranger --to=/folder`: plays with real keys and mouse on the real screen, a picture per step; `--part=inside` (account, shop, lift, house), `--part=again` (the next start) |
 | `scripts/update/*.gd`, `tools/update_test.gd` | G7 patches + update checks; `--g7test` stages used by `tools/godot/updatetest.sh` |
 | `export_presets.cfg` | the three app builds (see "Downloads and updates") |
 | `scripts/trees.gd` | trees from `world/trees.json` + `world/trees_v1.glb` |
