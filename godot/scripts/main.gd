@@ -52,6 +52,7 @@ var vitals: Node         # N3 2026-12-20: health + hunger, shark bites, black ou
 var voices: Node         # N4 2026-12-20: babble voices (scripts/sound/voices.gd)
 var social: Node         # N5 2026-12-20: residents date, kiss, play, buy coffee, argue, fight (scripts/life/social.gd)
 var yards: Node3D        # 2026-12-22: the gardens of the mini houses (scripts/world/yards.gd)
+var mall: Node3D         # 2026-12-26: Riverdale Mall, open for business (scripts/world/mall.gd)
 var fleet: Node3D         # 2026-12-24: the six ships and the cruise terminal (scripts/sea/fleet.gd)
 var oceanarium: Node3D   # 2026-12-24: the museum in the sea (scripts/world/oceanarium.gd)
 var fin: Node3D          # 2026-12-22: FIN TOWER inside (scripts/world/fin_tower.gd)
@@ -280,6 +281,9 @@ func _physics_process(_delta: float) -> void:
 			oceanarium = preload("res://scripts/world/oceanarium.gd").new()
 			add_child(oceanarium)
 			oceanarium.setup(self, player)
+			mall = preload("res://scripts/world/mall.gd").new()
+			add_child(mall)
+			mall.setup(self, player)
 			fleet = preload("res://scripts/sea/fleet.gd").new()
 			add_child(fleet)
 			fleet.setup(self, player)
@@ -425,6 +429,10 @@ func _physics_process(_delta: float) -> void:
 				var toc: Node = preload("res://tools/oceanarium_test.gd").new()
 				add_child(toc)
 				toc.run(self)
+			if _args.has("malltest"):          # 2026-12-26 Riverdale Mall (tools/mall_test.gd)
+				var tml: Node = load("res://tools/mall_test.gd").new()
+				add_child(tml)
+				tml.run(self)
 			if _args.has("fleettest"):         # 2026-12-24 the ships and the cruise terminal (tools/fleet_test.gd)
 				var tfl: Node = preload("res://tools/fleet_test.gd").new()
 				add_child(tfl)
@@ -566,7 +574,7 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin, oceanarium, fleet, xmas]:
+		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin, oceanarium, mall, fleet, xmas]:
 			if prov == null:
 				continue
 			var o: Dictionary = prov.best(player.global_position)
@@ -760,6 +768,8 @@ var _near_t := 0.0
 var _nearest := 1e9
 var _crowd := 0
 func _action() -> int:
+	if mall and not mall.sitting.is_empty():
+		return 4
 	if player.piloting:
 		return 30
 	if player.swimming:

@@ -168,7 +168,7 @@ G.cinema = (st, ctx) => {
   st.sg(ctx.screen, sw, sw * 0.42, 0, 2.9, D - 0.22, 'door', { glow: true, k: 1.0, screen: true });
   for (let r = 0; r < rows; r++) {
     const v = D - 3.5 - r * pitch, y = ctx.rampY ? ctx.rampY(v) : 0, sm = M.c(0x7a1020, 0.8, 0, 'dim'), sd = M.cd(0x2a1218);
-    for (let i = 0; i < 12; i++) { const u = (i - 5.5) * 0.62 + (i > 5 ? 0.5 : -0.5); f.box(sm, u, y + 0.45, v, 0.5, 0.1, 0.5); f.box(sm, u, y + 0.8, v + 0.2, 0.5, 0.7, 0.1); f.box(sd, u + 0.27, y + 0.6, v, 0.05, 0.12, 0.45); }
+    for (let i = 0; i < 12; i++) { const u = (i - 5.5) * 0.62 + (i > 5 ? 0.5 : -0.5); f.box(sm, u, y + 0.45, v, 0.5, 0.1, 0.5); f.box(sm, u, y + 0.8, v - 0.24, 0.5, 0.7, 0.1); f.box(sd, u + 0.27, y + 0.6, v, 0.05, 0.12, 0.45); }
     st.col(-3.4, v, 3.4, 0.28); st.col(3.4, v, 3.4, 0.28);
   }
   for (let i = 0; i < 8; i++) f.box(M.neon, -W / 2 + 0.1, 0.1, 1.5 + i * 1.5, 0.03, 0.03, 0.6);

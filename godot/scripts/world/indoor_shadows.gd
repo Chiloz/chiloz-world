@@ -30,6 +30,8 @@ func _process(dt: float) -> void:
 func _indoors() -> bool:
 	if main.tower and main.tower.level >= 0:
 		return true
+	if main.get("mall") and main.mall and main.mall.inside:
+		return true
 	var o: Node3D = main.oceanarium
 	var p: Vector3 = main.player.global_position
 	return o != null and o.at == 0 and p.y > -20.0 and Vector2(p.x - o.global_position.x, p.z - o.global_position.z).length() < 40.0

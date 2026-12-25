@@ -222,7 +222,7 @@ export function createMall({ scene, terrainH }) {
     if (fx) { partyWall(lv, 'x', z0, x0, x1); partyWall(lv, 'x', z1, x0, x1); partyWall(lv, 'z', fx > 0 ? x0 : x1, z0, z1); }
     else { partyWall(lv, 'z', x0, z0, z1); partyWall(lv, 'z', x1, z0, z1); partyWall(lv, 'x', fz > 0 ? z0 : z1, x0, x1); }
     /* shop front on the concourse side */
-    const dw = st.doorW || 3.2, axis = fx ? 'z' : 'x', c = fx ? fxp : fzp, a0 = fx ? z0 : x0, a1 = fx ? z1 : x1, mid = (a0 + a1) / 2, out = fx ? fx : fz;
+    const dw = st.doorW || 3.2, axis = fx ? 'z' : 'x', c = fx ? fxp : fzp, a0 = fx ? z0 : x0, a1 = fx ? z1 : x1, mid = st.doorAt !== undefined ? st.doorAt : (a0 + a1) / 2, out = fx ? fx : fz;
     wall(S, M.dark, axis, c - 0.1, c + 0.1, a0, a1, Yl, Yl + 0.45, [doorGap(mid, dw)]);
     wall(S, M.dark, axis, c - 0.1, c + 0.1, a0, a1, Yl + 3.5, Yl + CLEAR, []);
     wall(S, M.glassIn, axis, c - 0.02, c + 0.02, a0, a1, Yl + 0.45, Yl + 3.5, [doorGap(mid, dw)]);

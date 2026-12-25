@@ -103,6 +103,9 @@ func _of(p: Vector3, ship_id: String) -> Dictionary:
 				if f.y > float(fin.FLOORS[i].y) - 1.0:
 					k = i
 			return {"kind": "fin", "id": str(k), "name": "CHILOZ TOWER, " + String(fin.FLOORS[k].name), "private": false}
+	# Riverdale Mall
+	if main.get("mall") and main.mall and main.mall.level_of(p) >= 0:
+		return {"kind": "open", "id": "", "name": main.mall.place_name(p), "private": false}
 	# the Oceanarium
 	var o: Node3D = main.oceanarium
 	if o:

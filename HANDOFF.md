@@ -1,6 +1,12 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
 
+## 2026-12-26 (night): RIVERDALE MALL IS A REAL MALL, on branch `mall-alive`, NOT on main, NOT published
+- Everything: `docs/MALL.md`. 41 places to buy, basket + tills + alarm, moving escalators, food court, cinema with three films, arcade, restrooms, staff and shoppers.
+- Josaphat asked for it late on Christmas night; he looks at it first, then: merge into main, small update 1.0.2 (about 25 MB of new files before packing).
+- malltest 57, g4 36, g5 45, g6 33, n1 17, n5 20, xmastest 31, finaletest 57.
+- The web fixes in `public/mall*.js` go live with the next `firebase deploy --only hosting`.
+
 ## 2026-12-25 (11:30): CHRISTMAS IN KOPALA (snow, tree, lights, hats), cloud Claude
 - Everything: `docs/CHRISTMAS.md`. Merged at c237394 (indoors, doors, footprints): xmastest 31, finaletest 57, togethertest 64.
 - **Small update 1.0.1: PUBLISHED 2026-12-25 15:05** with Josaphat's OK (run 51789255546, release app-v1.0.1, 3.1 MB, on top of 1.0.0).

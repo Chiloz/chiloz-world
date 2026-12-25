@@ -21,6 +21,23 @@ func run(m: Node) -> void:
 	cam.far = 2000.0
 	m.add_child(cam)
 	cam.current = true
+	if m._args.has("mallphotos") and m.mall:                    # Riverdale Mall furnished and busy: give its people two minutes first
+		m.player.set_physics_process(false)
+		m.player.global_position = m.mall.W(0, 18, 0)
+		m.mall.now()
+		RenderingServer.render_loop_enabled = false
+		for i in 900:
+			m.mall.people._process(0.1)
+		if m._args.has("sitters"):                              # six of them at the two nearest tables
+			var near: Array = m.mall.seats.filter(func(e): return e.kind == "food")
+			near.sort_custom(func(a, b): return a.pos.distance_to(m.mall.W(-11, -27, 0)) < b.pos.distance_to(m.mall.W(-11, -27, 0)))
+			for i in 7:
+				var w: Dictionary = m.mall.people.shoppers[i]
+				m.mall.people._leave_seat(w)
+				near[i].by = w.node
+				w.merge({"seat": near[i], "path": [], "do": "sit", "wait": 99.0, "lv": 0}, true)
+				w.node.position = near[i].pos
+		RenderingServer.render_loop_enabled = true
 	for s in JSON.parse_string(FileAccess.get_file_as_string(m._args.photos)):
 		var e := Vector3(s.eye[0], s.eye[1], s.eye[2])
 		var t := Vector3(s.at[0], s.at[1], s.at[2])
@@ -60,10 +77,18 @@ func run(m: Node) -> void:
 			L.now()
 			e = L.to_global(e)
 			t = L.to_global(t)
+		if s.has("film"):                                       # Riverdale Mall's cinema: [film, second]
+			m.mall.cinema.film.start(int(s.film[0]))
+			m.mall.cinema.film.t = float(s.film[1])
+		if s.has("arcade"):
+			m.game.inv.k = 50
+			m.mall.arcade.play()
+			for i in 260:
+				m.mall.arcade.tick(0.04, 0.0)
 		m.hour = float(s.get("hour", 11.0))
 		cam.fov = float(s.get("fov", 70))
 		cam.look_at_from_position(e, t, Vector3.UP)
-		m.player.global_position = e + Vector3(0, 0.0 if s.has("level") else 3.0, 0)   # things stream in round the player
+		m.player.global_position = e + Vector3(0, 0.0 if s.has("level") else (-1.2 if s.has("here") else 3.0), 0)   # things stream in round the player
 		m.player.velocity = Vector3.ZERO
 		m.player.set_physics_process(false)
 		if s.has("me"):                                         # "me": [x, z]: the player really stands there
@@ -76,7 +101,7 @@ func run(m: Node) -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(s.out)
-		print("[photos] ", s.out)
+		print("[photos] ", s.out, "  draw calls ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), "  triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 		if s.has("lamps"):                                      # "lamps": [x, z]: every lamp and post near there
 			var L: Node = m.get_node("Lamps")
 			var q := Vector2(s.lamps[0], s.lamps[1])

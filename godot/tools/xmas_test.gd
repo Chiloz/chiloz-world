@@ -228,8 +228,8 @@ func places(m: Node) -> Array:
 			m.player.teleport(w.door + d.normalized() * 2.4 + Vector3(0, 0.4, 0), atan2(-d.x, -d.z), true)])
 	L.append(["hotel", func(): m.player.teleport(Vector3(214, 1.3, -118), -PI * 0.5, true)])
 	L.append(["coffee", func(): m.player.teleport(Vector3(203.5, 1.6, 1.5), -PI * 0.5, true)])
-	L.append(["mall2", func(): m.player.teleport(Vector3(20, 1.6, 45), -PI * 0.5, true)])
-	L.append(["mallshop", func(): m.player.teleport(Vector3(10, 1.6, 20), -PI * 0.5, true)])
+	L.append(["mall2", func(): m.player.teleport(Vector3(20, 1.6, 28), -PI * 0.5, true)])
+	L.append(["mallshop", func(): m.player.teleport(Vector3(20, 1.6, 7.2), -PI * 0.5, true)])
 	L.append(["ourvilla", func(): m.player.teleport(at.call("villa") + Vector3(-3, 0.5, 14), PI, true)])
 	return L
 

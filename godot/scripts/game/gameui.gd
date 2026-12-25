@@ -376,6 +376,15 @@ func open_shop(shop_id: String, title: String, eat := false) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## a shop that is not in gameplay.json (the mall's): {name, stock}
+func open_shop_def(shop: Dictionary, title: String, eat := false) -> void:
+	close_talk()
+	mode = {"type": "shop", "shop": shop, "title": title, "eat": eat}
+	_paint()
+	sheet.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func open_journal(tab := "quests") -> void:
 	close_talk()
 	mode = {"type": "journal", "tab": tab}

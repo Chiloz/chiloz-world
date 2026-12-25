@@ -79,6 +79,8 @@ func _ground(x: float, z: float, from_y := 300.0, to_y := -60.0):
 
 func _build_sites() -> void:
 	for s in GameData.D.shop_sites + GameData.D.venues:
+		if String(s.id).begins_with("mall:"):          # 2026-12-26: the mall has real shelves, tills and people now (scripts/world/mall.gd)
+			continue
 		var y = s.y
 		if y == null:
 			y = _ground(float(s.x), float(s.z))

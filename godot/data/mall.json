@@ -1,0 +1,1183 @@
+{
+ "note": "Riverdale Mall (scripts/world/mall.gd): stock, staff and talk. Written by hand; items here are added to gameplay.json's at start.",
+ "items": {
+  "noodles": {
+   "name": "Fried noodles",
+   "icon": "🍜",
+   "kind": "meal",
+   "buy": 38,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Noodles. Half of them reached your mouth."
+   }
+  },
+  "spring_rolls": {
+   "name": "Spring rolls",
+   "icon": "🥠",
+   "kind": "snack",
+   "buy": 16,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Crunchy. You are wearing some of it."
+   }
+  },
+  "pizza": {
+   "name": "Slice of pizza",
+   "icon": "🍕",
+   "kind": "snack",
+   "buy": 22,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Cheese burns. You learnt nothing from last time."
+   }
+  },
+  "village_chicken": {
+   "name": "Village chicken",
+   "icon": "🍗",
+   "kind": "meal",
+   "buy": 60,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Village chicken. It fought back a little."
+   }
+  },
+  "tbone": {
+   "name": "T-bone and nshima",
+   "icon": "🥩",
+   "kind": "meal",
+   "buy": 75,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "T-bone and nshima. Speak to nobody for ten minutes."
+   }
+  },
+  "ice_cream": {
+   "name": "Ice cream",
+   "icon": "🍦",
+   "kind": "snack",
+   "buy": 15,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Eat it before the Kopala sun does."
+   }
+  },
+  "donut": {
+   "name": "Doughnut",
+   "icon": "🍩",
+   "kind": "snack",
+   "buy": 12,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Sugar on your face. Everybody knows."
+   }
+  },
+  "taco": {
+   "name": "Taco",
+   "icon": "🌮",
+   "kind": "snack",
+   "buy": 20,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "It broke at the first bite. They always do."
+   }
+  },
+  "popcorn": {
+   "name": "Popcorn",
+   "icon": "🍿",
+   "kind": "snack",
+   "buy": 18,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Finished before the film started. Classic."
+   }
+  },
+  "cookies": {
+   "name": "Bag of cookies",
+   "icon": "🍪",
+   "kind": "snack",
+   "buy": 14,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "One cookie, you said. One."
+   }
+  },
+  "vitumbuwa": {
+   "name": "Vitumbuwa",
+   "icon": "🧆",
+   "kind": "snack",
+   "buy": 6,
+   "sell": 0,
+   "use": {
+    "pose": "eat",
+    "secs": 20,
+    "msg": "Hot vitumbuwa. Childhood, but round."
+   }
+  },
+  "smoothie": {
+   "name": "Fruit smoothie",
+   "icon": "🥤",
+   "kind": "drink",
+   "buy": 22,
+   "sell": 0,
+   "use": {
+    "pose": "drink",
+    "secs": 20,
+    "msg": "Healthy. You may now eat something fried."
+   }
+  },
+  "handbag": {
+   "name": "Handbag",
+   "icon": "👜",
+   "kind": "gift",
+   "buy": 280,
+   "sell": 0,
+   "gift": 4
+  },
+  "jeans": {
+   "name": "Pair of jeans",
+   "icon": "👖",
+   "kind": "gift",
+   "buy": 190,
+   "sell": 0,
+   "gift": 2
+  },
+  "suit": {
+   "name": "Three-piece suit",
+   "icon": "🤵",
+   "kind": "gift",
+   "buy": 650,
+   "sell": 0,
+   "gift": 4
+  },
+  "kids_shoes": {
+   "name": "Little shoes",
+   "icon": "🥿",
+   "kind": "gift",
+   "buy": 95,
+   "sell": 0,
+   "gift": 2
+  },
+  "heels": {
+   "name": "High heels",
+   "icon": "👠",
+   "kind": "gift",
+   "buy": 240,
+   "sell": 0,
+   "gift": 3
+  },
+  "boots": {
+   "name": "Leather boots",
+   "icon": "🥾",
+   "kind": "gift",
+   "buy": 320,
+   "sell": 0,
+   "gift": 3
+  },
+  "socks": {
+   "name": "Funny socks",
+   "icon": "🧦",
+   "kind": "gift",
+   "buy": 25,
+   "sell": 0,
+   "gift": 1
+  },
+  "scarf": {
+   "name": "Silk scarf",
+   "icon": "🧣",
+   "kind": "gift",
+   "buy": 130,
+   "sell": 0,
+   "gift": 3
+  },
+  "jersey": {
+   "name": "Chipolopolo jersey",
+   "icon": "👕",
+   "kind": "gift",
+   "buy": 210,
+   "sell": 0,
+   "gift": 4
+  },
+  "earrings": {
+   "name": "Gold earrings",
+   "icon": "✨",
+   "kind": "gift",
+   "buy": 280,
+   "sell": 0,
+   "gift": 4
+  },
+  "wedding_ring": {
+   "name": "Wedding ring",
+   "icon": "💍",
+   "kind": "gift",
+   "buy": 900,
+   "sell": 0,
+   "gift": 4
+  },
+  "tiara": {
+   "name": "Bridal tiara",
+   "icon": "👑",
+   "kind": "gift",
+   "buy": 480,
+   "sell": 0,
+   "gift": 4
+  },
+  "pocket_watch": {
+   "name": "Pocket watch",
+   "icon": "🕰️",
+   "kind": "gift",
+   "buy": 350,
+   "sell": 0,
+   "gift": 3
+  },
+  "phone": {
+   "name": "Smartphone",
+   "icon": "📱",
+   "kind": "gift",
+   "buy": 950,
+   "sell": 0,
+   "gift": 4
+  },
+  "phone_case": {
+   "name": "Phone case",
+   "icon": "📲",
+   "kind": "gift",
+   "buy": 45,
+   "sell": 0,
+   "gift": 1
+  },
+  "speaker": {
+   "name": "Bluetooth speaker",
+   "icon": "🔊",
+   "kind": "gift",
+   "buy": 260,
+   "sell": 0,
+   "gift": 3
+  },
+  "game_console": {
+   "name": "Game console",
+   "icon": "🎮",
+   "kind": "gift",
+   "buy": 1200,
+   "sell": 0,
+   "gift": 4
+  },
+  "basketball": {
+   "name": "Basketball",
+   "icon": "🏀",
+   "kind": "gift",
+   "buy": 95,
+   "sell": 0,
+   "gift": 2
+  },
+  "tennis_racket": {
+   "name": "Tennis racket",
+   "icon": "🎾",
+   "kind": "gift",
+   "buy": 180,
+   "sell": 0,
+   "gift": 2
+  },
+  "dumbbell": {
+   "name": "Dumbbell",
+   "icon": "🏋️",
+   "kind": "gift",
+   "buy": 140,
+   "sell": 0,
+   "gift": 2
+  },
+  "doll": {
+   "name": "Penguin doll",
+   "icon": "🐧",
+   "kind": "gift",
+   "buy": 85,
+   "sell": 0,
+   "gift": 3
+  },
+  "kite": {
+   "name": "Kite",
+   "icon": "🪁",
+   "kind": "gift",
+   "buy": 55,
+   "sell": 0,
+   "gift": 2
+  },
+  "cookbook": {
+   "name": "Kopala cookbook",
+   "icon": "📕",
+   "kind": "gift",
+   "buy": 75,
+   "sell": 0,
+   "gift": 2
+  },
+  "poetry": {
+   "name": "Love poems",
+   "icon": "📜",
+   "kind": "gift",
+   "buy": 50,
+   "sell": 0,
+   "gift": 3
+  },
+  "lipstick": {
+   "name": "Lipstick",
+   "icon": "💄",
+   "kind": "gift",
+   "buy": 70,
+   "sell": 0,
+   "gift": 3
+  },
+  "soap": {
+   "name": "Fancy soap",
+   "icon": "🧼",
+   "kind": "gift",
+   "buy": 20,
+   "sell": 0,
+   "gift": 1
+  },
+  "lamp": {
+   "name": "Table lamp",
+   "icon": "💡",
+   "kind": "gift",
+   "buy": 160,
+   "sell": 0,
+   "gift": 2
+  },
+  "cushion": {
+   "name": "Soft cushion",
+   "icon": "🛋️",
+   "kind": "gift",
+   "buy": 80,
+   "sell": 0,
+   "gift": 2
+  },
+  "clock": {
+   "name": "Wall clock",
+   "icon": "🕐",
+   "kind": "gift",
+   "buy": 110,
+   "sell": 0,
+   "gift": 2
+  },
+  "sunglasses": {
+   "name": "Sunglasses",
+   "icon": "🕶️",
+   "kind": "gift",
+   "buy": 65,
+   "sell": 0,
+   "gift": 2
+  },
+  "card": {
+   "name": "Greeting card",
+   "icon": "💌",
+   "kind": "gift",
+   "buy": 12,
+   "sell": 0,
+   "gift": 2
+  }
+ },
+ "stores": {
+  "0": {
+   "stock": [
+    "bread",
+    "milk",
+    "water",
+    "cola",
+    "chocolate",
+    "mango",
+    "corn",
+    "soap"
+   ],
+   "staff": [
+    "penguin-f-05",
+    "bunny-m-06"
+   ],
+   "job": "Cashier",
+   "lines": [
+    "Do you have a loyalty card? Nobody does. I ask for my own peace.",
+    "That trolley pulls to the left. They all pull to the left.",
+    "If the price doesn't scan it is NOT free. Everybody makes that joke."
+   ]
+  },
+  "1": {
+   "stock": [
+    "burger",
+    "chips",
+    "cola",
+    "ice_cream",
+    "water"
+   ],
+   "staff": [
+    "bunny-f-11",
+    "penguin-m-10"
+   ],
+   "job": "Crew",
+   "lines": [
+    "Welcome! The ice cream machine is working. Take a picture, nobody will believe you.",
+    "Would you like chips with that? You would. I can see it in your walk.",
+    "Next, please! Oh, it is only you."
+   ]
+  },
+  "2": {
+   "stock": [
+    "coffee",
+    "hot_chocolate",
+    "rooibos",
+    "donut",
+    "cookies"
+   ],
+   "staff": [
+    "penguin-f-11",
+    "bunny-m-10"
+   ],
+   "job": "Barista",
+   "lines": [
+    "What name for the cup? I will spell it wrong whatever you say.",
+    "One coffee costs like lunch, yes. But the cup has your name on it. Almost.",
+    "You can sit here for four hours with one coffee. People do. We know them all."
+   ]
+  },
+  "3": {
+   "stock": [
+    "village_chicken",
+    "chips",
+    "cola",
+    "burger",
+    "maheu"
+   ],
+   "staff": [
+    "bunny-m-02",
+    "penguin-f-06"
+   ],
+   "job": "Crew",
+   "lines": [
+    "Hungry? Good. Leave the diet at the door.",
+    "Two pieces or a whole bucket? Look into your heart.",
+    "The lion on the sign is not on the menu. A man asked."
+   ]
+  },
+  "4": {
+   "stock": [
+    "ring",
+    "necklace",
+    "earrings",
+    "bracelet"
+   ],
+   "staff": [
+    "bunny-f-08"
+   ],
+   "job": "Jeweller",
+   "lines": [
+    "Diamonds are forever. The layaway plan is also forever.",
+    "Is it for someone special, or are we apologising?",
+    "Please breathe AWAY from the glass."
+   ]
+  },
+  "5": {
+   "stock": [
+    "tshirt",
+    "jeans",
+    "jacket",
+    "cap"
+   ],
+   "staff": [
+    "penguin-m-05"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "That colour is you. This one also. I work on commission.",
+    "Oversized is the fashion. For you we call it 'my size'.",
+    "No refunds on confidence."
+   ]
+  },
+  "6": {
+   "stock": [
+    "dress",
+    "handbag",
+    "scarf",
+    "heels"
+   ],
+   "staff": [
+    "bunny-f-06"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Darling. DARLING. Turn around. No, the other way. Better.",
+    "This bag holds a phone, a lipstick and secrets.",
+    "Bella Moda means beautiful fashion. You mean 'I'm just looking'."
+   ]
+  },
+  "7": {
+   "stock": [
+    "suit",
+    "dress",
+    "jacket",
+    "jeans"
+   ],
+   "staff": [
+    "penguin-m-09"
+   ],
+   "job": "Tailor",
+   "lines": [
+    "A suit makes a man stand straight. It also shows when he ate too much.",
+    "Wedding, interview or court? Different suits.",
+    "I can take it in. I cannot take YOU in."
+   ]
+  },
+  "8": {
+   "stock": [
+    "teddy",
+    "toy_car",
+    "kids_shoes",
+    "socks"
+   ],
+   "staff": [
+    "penguin-f-12"
+   ],
+   "job": "Shop assistant",
+   "lines": [
+    "If your child is crying we have sweets. If you are crying we also have sweets.",
+    "They grow so fast. Buy two sizes up and pray.",
+    "The teddy does not bite. The children do."
+   ]
+  },
+  "9": {
+   "stock": [
+    "sneakers",
+    "boots",
+    "heels",
+    "kids_shoes",
+    "socks"
+   ],
+   "staff": [
+    "bunny-m-08"
+   ],
+   "job": "Shoe seller",
+   "lines": [
+    "What size? Do not lie to me, I can see them.",
+    "These ones make you run faster. Legally I must say: no they do not.",
+    "Walk to the mirror and back. Now with swag."
+   ]
+  },
+  "11": {
+   "stock": [
+    "coffee",
+    "rooibos",
+    "samosa",
+    "donut",
+    "vitumbuwa"
+   ],
+   "staff": [
+    "penguin-m-07"
+   ],
+   "job": "Barista",
+   "lines": [
+    "Owned by a penguin, run by a penguin, warm anyway.",
+    "Vitumbuwa and tea. That is the whole meaning of life.",
+    "The big chain is over there. We do not say its name in here."
+   ]
+  },
+  "13": {
+   "stock": [
+    "dress",
+    "scarf",
+    "handbag",
+    "jacket",
+    "heels"
+   ],
+   "staff": [
+    "bunny-f-03"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Fashion Avenue! Biggest shop upstairs, biggest mirrors, biggest regrets.",
+    "You came for socks and you are leaving with a coat. I have seen it.",
+    "Try it on! The mirror is our best salesman."
+   ]
+  },
+  "14": {
+   "stock": [
+    "phone",
+    "headphones",
+    "speaker",
+    "game_console",
+    "phone_case"
+   ],
+   "staff": [
+    "penguin-m-14"
+   ],
+   "job": "Tech expert",
+   "lines": [
+    "Have you tried switching it off and on? That will be K0. The advice is free.",
+    "This phone has five cameras. You will photograph food with all five.",
+    "The console is for 'the kids'. Of course it is, sir."
+   ]
+  },
+  "15": {
+   "stock": [
+    "necklace",
+    "ring",
+    "earrings",
+    "pocket_watch"
+   ],
+   "staff": [
+    "penguin-f-13"
+   ],
+   "job": "Jeweller",
+   "lines": [
+    "Real gold. Bite it. No, please do not bite it.",
+    "I also buy broken promises. Joke. We only sell those.",
+    "Your eyes are shining. Or that is the necklace."
+   ]
+  },
+  "16": {
+   "stock": [
+    "bracelet",
+    "earrings",
+    "necklace"
+   ],
+   "staff": [
+    "bunny-f-10"
+   ],
+   "job": "Jeweller",
+   "lines": [
+    "Silver for the patient ones. Gold is next door for the loud ones.",
+    "It goes with everything, except debt.",
+    "Every silver has a lining. That is our slogan and I hate it."
+   ]
+  },
+  "17": {
+   "stock": [
+    "watch",
+    "pocket_watch",
+    "clock"
+   ],
+   "staff": [
+    "penguin-m-02"
+   ],
+   "job": "Watchmaker",
+   "lines": [
+    "Now you will know exactly how late you are.",
+    "Zambian time is not a setting. I looked.",
+    "It is waterproof to 50 metres. You are not."
+   ]
+  },
+  "18": {
+   "stock": [
+    "jeans",
+    "jacket",
+    "tshirt",
+    "cap"
+   ],
+   "staff": [
+    "bunny-m-05"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Ripped jeans cost more. We charge you for the missing part.",
+    "Denim on denim is allowed here. Only here.",
+    "They stretch. You will thank me at Christmas lunch."
+   ]
+  },
+  "19": {
+   "stock": [
+    "dress",
+    "handbag",
+    "heels",
+    "lipstick",
+    "scarf"
+   ],
+   "staff": [
+    "penguin-f-04"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Ladies first! Gentlemen may hold the bags, over there, on the sad bench.",
+    "He said he is fine waiting. He is not fine.",
+    "That dress is asking for you by name."
+   ]
+  },
+  "20": {
+   "stock": [
+    "suit",
+    "jacket",
+    "boots",
+    "watch"
+   ],
+   "staff": [
+    "bunny-m-13"
+   ],
+   "job": "Tailor",
+   "lines": [
+    "Every man needs one good suit. You need one good suit TODAY.",
+    "The tie goes on the neck, sir.",
+    "My father wore this cut. He married well."
+   ]
+  },
+  "22": {
+   "stock": [
+    "teddy",
+    "toy_car",
+    "puzzle",
+    "doll",
+    "kite"
+   ],
+   "staff": [
+    "penguin-f-02"
+   ],
+   "job": "Toy expert",
+   "lines": [
+    "Toy Kingdom! Adults without children pay the same, no questions.",
+    "The puzzle has 999 pieces. We do not discuss the last one.",
+    "The big bear is not for sale. He is management."
+   ]
+  },
+  "23": {
+   "stock": [
+    "football",
+    "basketball",
+    "jersey",
+    "sneakers",
+    "tennis_racket",
+    "dumbbell"
+   ],
+   "staff": [
+    "bunny-m-03"
+   ],
+   "job": "Coach",
+   "lines": [
+    "Chipolopolo jersey! It adds five years to your knees and ten to your voice.",
+    "Lifting that dumbbell to the till counts as exercise.",
+    "Buy the ball. The stadium is up the road. No excuses."
+   ]
+  },
+  "24": {
+   "stock": [
+    "novel",
+    "comic",
+    "cookbook",
+    "poetry",
+    "puzzle"
+   ],
+   "staff": [
+    "penguin-m-15"
+   ],
+   "job": "Bookseller",
+   "lines": [
+    "Shhh. Welcome. Shhh.",
+    "The poems work. I am married because of page forty.",
+    "People smell the books. It is allowed. Not for more than a minute."
+   ]
+  },
+  "25": {
+   "stock": [
+    "vase",
+    "candle",
+    "lamp",
+    "cushion",
+    "clock"
+   ],
+   "staff": [
+    "bunny-f-05"
+   ],
+   "job": "Decorator",
+   "lines": [
+    "Move one cushion and your whole house looks expensive.",
+    "Sit on the sofa! Everybody sleeps on it. We found a man here on Tuesday.",
+    "It is not a small room, it is COSY."
+   ]
+  },
+  "27": {
+   "stock": [
+    "wedding_ring",
+    "tiara",
+    "necklace",
+    "flowers"
+   ],
+   "staff": [
+    "bunny-f-14"
+   ],
+   "job": "Bridal advisor",
+   "lines": [
+    "Is it a yes? Is it YES?! Sorry. I get involved.",
+    "Ring first, then the knee, then the question. In that order.",
+    "The tiara is for the bride. Sir. Put it back."
+   ]
+  },
+  "28": {
+   "stock": [
+    "perfume",
+    "lipstick",
+    "soap",
+    "candle",
+    "flowers"
+   ],
+   "staff": [
+    "penguin-f-14"
+   ],
+   "job": "Beautician",
+   "lines": [
+    "Your skin is lovely. Your sleep is not. I can tell.",
+    "Smell this. Now this. Now you cannot smell anything. Perfect.",
+    "One spray. ONE. We share this air."
+   ]
+  },
+  "29": {
+   "stock": [
+    "ring",
+    "necklace",
+    "watch",
+    "tiara"
+   ],
+   "staff": [
+    "penguin-m-11"
+   ],
+   "job": "Royal jeweller",
+   "lines": [
+    "By appointment to the Queen of Kopala. She has not appointed us yet.",
+    "If you have to ask the price... it is on the tag, relax.",
+    "That crown in the story? Not from here. I wish."
+   ]
+  },
+  "30": {
+   "stock": [
+    "suit",
+    "scarf",
+    "handbag",
+    "boots"
+   ],
+   "staff": [
+    "bunny-m-15"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Classy Cuts. We do not shout here. We raise an eyebrow.",
+    "This cut hides everything except ambition.",
+    "You have taste. Now you need money."
+   ]
+  },
+  "31": {
+   "stock": [
+    "dress",
+    "suit",
+    "cap",
+    "heels",
+    "chitenge"
+   ],
+   "staff": [
+    "penguin-f-08"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Sunday best! The choir will forget the words.",
+    "The church hat is a weapon. Aim it at the back row.",
+    "God sees the heart, but the aunties see the shoes."
+   ]
+  },
+  "32": {
+   "stock": [
+    "tshirt",
+    "cap",
+    "sneakers",
+    "jeans",
+    "sunglasses"
+   ],
+   "staff": [
+    "bunny-f-13"
+   ],
+   "job": "Stylist",
+   "lines": [
+    "Fresh. Fresh. NOT fresh. Fresh.",
+    "Street Style: we iron nothing.",
+    "Turn the cap round. Now you are five years younger."
+   ]
+  }
+ },
+ "places": {
+  "wok": {
+   "name": "Wok & Roll",
+   "stock": [
+    "noodles",
+    "spring_rolls",
+    "rooibos",
+    "water"
+   ],
+   "staff": [
+    "penguin-m-13"
+   ],
+   "job": "Wok chef",
+   "lines": [
+    "The flame is supposed to be that high. Probably.",
+    "Spicy? How brave are you, from one to hospital?"
+   ]
+  },
+  "pizza": {
+   "name": "Pizza Palace",
+   "stock": [
+    "pizza",
+    "cola",
+    "ice_cream"
+   ],
+   "staff": [
+    "bunny-f-01"
+   ],
+   "job": "Pizza chef",
+   "lines": [
+    "Pineapple is allowed. I will say nothing. My face will.",
+    "One slice is a snack. Eight slices are also a snack."
+   ]
+  },
+  "grill": {
+   "name": "Grill House",
+   "stock": [
+    "tbone",
+    "village_chicken",
+    "nshima_bream",
+    "mango_juice"
+   ],
+   "staff": [
+    "penguin-f-01"
+   ],
+   "job": "Grill chef",
+   "lines": [
+    "Nshima is ready, the meat is ready, are YOU ready?",
+    "Wash your hands at the back. I am watching."
+   ]
+  },
+  "sweet": {
+   "name": "Sweet Spot",
+   "stock": [
+    "ice_cream",
+    "donut",
+    "cookies",
+    "hot_chocolate"
+   ],
+   "staff": [
+    "bunny-f-15"
+   ],
+   "job": "Sweet seller",
+   "lines": [
+    "Dessert goes in a different stomach. That is science.",
+    "Two scoops, because life is short and so is the queue."
+   ]
+  },
+  "taco": {
+   "name": "Taco Town",
+   "stock": [
+    "taco",
+    "chips",
+    "cola",
+    "smoothie"
+   ],
+   "staff": [
+    "bunny-m-09"
+   ],
+   "job": "Taco chef",
+   "lines": [
+    "It will fall apart. Lean forward. FORWARD.",
+    "Mexico is far. Sit down, we brought it here."
+   ]
+  },
+  "kiosk0a": {
+   "name": "Phone Repair",
+   "stock": [
+    "phone_case",
+    "headphones"
+   ],
+   "staff": [
+    "penguin-m-08"
+   ],
+   "job": "Phone repair",
+   "lines": [
+    "You dropped it in what? ...I need gloves.",
+    "I can fix the screen. I cannot fix your messages.",
+    "Ninety nine percent of my work is removing fluff from the charging hole."
+   ]
+  },
+  "kiosk0b": {
+   "name": "Sweet Treats",
+   "stock": [
+    "chocolate",
+    "donut",
+    "ice_cream"
+   ],
+   "staff": [
+    "bunny-f-07"
+   ],
+   "job": "Sweet seller",
+   "lines": [
+    "Free sample? The sample is looking at it.",
+    "Sugar is a vegetable if you do not check."
+   ]
+  },
+  "kiosk1a": {
+   "name": "Sunglasses",
+   "stock": [
+    "sunglasses",
+    "cap"
+   ],
+   "staff": [
+    "bunny-m-01"
+   ],
+   "job": "Sunglasses seller",
+   "lines": [
+    "Now nobody can see you looking.",
+    "It is dark in here. That is how you know you are cool."
+   ]
+  },
+  "kiosk1b": {
+   "name": "Fresh Juice",
+   "stock": [
+    "smoothie",
+    "mango_juice",
+    "water"
+   ],
+   "staff": [
+    "penguin-f-03"
+   ],
+   "job": "Juice maker",
+   "lines": [
+    "Mango, ginger and a little anger. Best seller.",
+    "It is green because it is healthy. It is healthy because it is green."
+   ]
+  },
+  "kiosk2a": {
+   "name": "Gifts & Cards",
+   "stock": [
+    "card",
+    "postcard",
+    "flowers",
+    "teddy"
+   ],
+   "staff": [
+    "penguin-f-07"
+   ],
+   "job": "Gift seller",
+   "lines": [
+    "Forgot the date again? No judgement. Card is K12.",
+    "Write something from the heart. Not 'regards'."
+   ]
+  },
+  "kiosk2b": {
+   "name": "Cookies",
+   "stock": [
+    "cookies",
+    "milk",
+    "hot_chocolate"
+   ],
+   "staff": [
+    "bunny-m-14"
+   ],
+   "job": "Baker",
+   "lines": [
+    "They come out every ten minutes. Me too, for air.",
+    "The broken ones are mine. That is the law."
+   ]
+  },
+  "popcorn": {
+   "name": "Popcorn & Drinks",
+   "stock": [
+    "popcorn",
+    "cola",
+    "water",
+    "chocolate"
+   ],
+   "staff": [
+    "bunny-f-02"
+   ],
+   "job": "Popcorn seller",
+   "lines": [
+    "Small, medium, or 'I am the main character'?",
+    "If you hear it popping, run. No, TO it."
+   ]
+  }
+ },
+ "chat": [
+  "I only came for bread. Look at my hands. LOOK AT THEM.",
+  "Where did we park?",
+  "The escalator is my favourite ride in Kopala.",
+  "I'm just looking. I have been just looking since 2019.",
+  "My salary came yesterday. It is already leaving.",
+  "Somebody hold me back from that shoe shop.",
+  "The air conditioning is free. That is why I am here.",
+  "Did you see the price? I thought it was a phone number.",
+  "Let's just sit in the food court and judge people.",
+  "My wife said five minutes. That was in the morning.",
+  "This mall is bigger than my village.",
+  "If anyone asks, it was on sale.",
+  "The security man knows me now. We are friends.",
+  "I touched the big teddy bear. Worth it."
+ ],
+ "queue": [
+  "Two tills, one cashier. Always.",
+  "I have exact change! Be proud of me.",
+  "Is this the queue or are you just standing?"
+ ],
+ "eating": [
+  "Mmm. Do not talk to me.",
+  "Whose chips are these? Mine now.",
+  "You buy, I eat. That is teamwork."
+ ],
+ "alarm": [
+  "Excuse me! EXCUSE ME! That is not a museum piece, you must PAY!",
+  "Ah ah ah! The till is THIS side, my friend!",
+  "The door is beeping at you, not at me!",
+  "Kabwalala! ...Oh, sorry. You forgot? Of course you forgot."
+ ],
+ "pa": [
+  "Would the owner of a white minibus please return to the car park. It is leaving without you.",
+  "Lost child at the information desk. He says HE is fine, his parents are lost.",
+  "Special offer at Shoprite: buy two loaves, get a look from the cashier.",
+  "Reminder: the fountain is for looking. Sir. SIR.",
+  "Riverdale Mall wishes you a lovely day. Your wallet has left the building.",
+  "Cleaner to the food court, please. Bring everything.",
+  "The cinema is showing now on level 2. Popcorn is not optional.",
+  "The person sleeping in Home & Style: we need that sofa back."
+ ],
+ "guard": [
+  "I see everything. I also see that you have not eaten.",
+  "No running. No skating. Hopping is allowed, for legal reasons.",
+  "Somebody walked out with a mannequin once. They looked happy together."
+ ],
+ "cleaner": [
+  "I just mopped there. JUST.",
+  "Ten thousand feet a day, and yours are the muddy ones."
+ ],
+ "santa": [
+  "Ho ho... ho, it is HOT in this suit.",
+  "Were you good this year? Think before you answer. I have the list.",
+  "No, you cannot sit on my lap. My knees are finished."
+ ],
+ "usher": [
+  "Phones off. Shoes on.",
+  "The film starts when you sit down. That is the kind of cinema we are.",
+  "No spoilers. The penguin... no. No spoilers."
+ ],
+ "arcade": [
+  "Kapenta Catch is K5. My cousin has the high score. Break it, please, he is unbearable.",
+  "The claw machine is fair. That is the official answer."
+ ],
+ "wc": [
+  "Better. Much better.",
+  "There was paper. THERE WAS PAPER. A good mall.",
+  "You read everything written on the door. Twice."
+ ]
+}

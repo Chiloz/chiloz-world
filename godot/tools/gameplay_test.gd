@@ -205,7 +205,7 @@ func run(m: Node) -> void:
 		ok(game.fishing.is_empty(), "walking off cancels fishing")
 
 	# ---- 10. shops in the world and directions
-	ok(game.sites.size() >= 30, "%d shop counters and venues in the world" % game.sites.size())
+	ok(game.sites.size() + main.mall.shops.size() >= 30, "%d shop counters and venues in the world (%d in the mall)" % [game.sites.size() + main.mall.shops.size(), main.mall.shops.size()])
 	ok(GameData.directions(GameData.D.places[0], 0, 0).contains(" m "), "Where is…? gives metres and a compass direction")
 	_finish(real_slot)
 

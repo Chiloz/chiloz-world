@@ -831,6 +831,7 @@ func _build_pages() -> void:
 	_check(a, "story_fx", "Story fireworks and light beams")
 	_opt(a, "snow", "Christmas snow", ["Off", "Light", "Full"])
 	_check(a, "xmas", "Christmas tree, lights and hats")
+	_check(a, "mall_people", "Shoppers in Riverdale Mall")
 	_check(a, "stadium_lights", "Stadium floodlights at night")
 	_check(a, "stadium_crowd", "Stadium crowd on match day")
 	_check(a, "villa_lights", "Villa lamps at night")
