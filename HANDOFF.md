@@ -10,19 +10,14 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
    - A switches off Settings > "Friends can join me": B's Join button for A goes away.
    - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
    To go back: `git checkout c656ef4 -- database.rules.json && firebase deploy --only database` (the old rules).
-2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51755144841 of 93a4d58, story ending included, all green). Everybody downloads this one once; the
-   small updates start again from it. Sizes: Windows 236 MB, Linux .deb 229 MB, Linux zip 229 MB, Mac 259 MB, Android 290 MB. In the project folder:
-   ```
-   gh workflow run app-release.yml --ref main -f version=1.0.0 -f kind=full -f publish=true -f notes="Together anywhere: join anybody who is online, on land, at sea or up in a tower, and sail one ship together;The Broken Crown: the last chapter and the ending;Now for Mac too, Apple Silicon and Intel;Faster and lighter: a third less graphics memory;Your story, health and challenges stay with your account, also without internet;Footpaths carry you and street lamps stand by day;Travel works from every floor of JOKACHI TOWER;Fixed: the app closes cleanly, Esc closes every window, no more cars parked in front of garden gates"
-   ```
-   About 5 minutes. It also writes version 1.0.0 into the repo (then `git pull`). It cannot be taken back quietly: players see it at the next start.
-   The story ending (job 3) is in since 375b0cd: finaletest 57, n7test 36, togethertest 64, rules 154 on the merged code. Wait for his word: he looks at the ending first.
-3. **The download page with the Mac button** (after 2, or the button leads nowhere): `firebase deploy --only hosting`
+2. **Chiloz World 1.0.0: PUBLISHED 2026-12-25 10:45** with Josaphat's OK (run 51756961552, release app-v1.0.0, story ending included). Small updates start from it.
+3. **Download page with the Mac button: LIVE** (hosting deployed the same morning, only download.html differed). The public Mac file was downloaded and checked:
+   checksum as in the feed, both processors, signed, macOS 11 (Intel) / 13 (Apple Silicon) and newer.
 4. **Then install it like a player** and look that it starts, you are signed in and your kwacha are there:
    `cd ~/Downloads && gh release download app-v1.0.0 --repo Chiloz/chiloz-world-releases -p ChilozWorld-Linux.deb && sudo apt install ./ChilozWorld-Linux.deb`
 5. **A real Mac:** nobody has started the Mac version yet. The package was checked (both processors, signed, macOS 11 / 13 and newer), but not on a Mac.
 
-## 2026-12-25 (night): JOB 4, VERSION 1.0.0 IS READY (not published, see the list above)
+## 2026-12-25 (night): JOB 4, VERSION 1.0.0 (published the next morning, see the list above)
 Found by playing like a stranger on the real screen (`--stranger`), by `--audit` and by rehearsing the update. All fixed:
 - **Saves:** story, health, challenges and social life were loaded from the guest at every start and then written into the account. A signed-in player began the
   story again each time, and without a connection got the empty guest game. Now the account is known before anything is loaded (`main.gd _plays_online`, `_swap_saves`).
