@@ -11,6 +11,49 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
    - A switches off Settings > "Friends can join me": B's Join button for A goes away.
    - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
    To go back: `git checkout d414d18 -- database.rules.json && firebase deploy --only database` (the old rules).
+2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51691730345, all green). Everybody downloads this one once; the
+   small updates start again from it. Sizes: Windows 235 MB, Linux .deb 227 MB, Linux zip 227 MB, Mac 257 MB, Android 288 MB. In the project folder:
+   ```
+   gh workflow run app-release.yml --ref main -f version=1.0.0 -f kind=full -f publish=true -f notes="Together anywhere: join anybody who is online, on land, at sea or up in a tower, and sail one ship together;Now for Mac too, Apple Silicon and Intel;Faster and lighter: a third less graphics memory;Your story, health and challenges stay with your account, also without internet;Footpaths carry you and street lamps stand by day;Travel works from every floor of JOKACHI TOWER;Fixed: the app closes cleanly, Esc closes every window, no more cars parked in front of garden gates"
+   ```
+   About 5 minutes. It also writes version 1.0.0 into the repo (then `git pull`). It cannot be taken back quietly: players see it at the next start.
+   If cloud Claude's story ending (job 3) should be in 1.0.0, merge and test it BEFORE this; it is not in there now.
+3. **The download page with the Mac button** (after 2, or the button leads nowhere): `firebase deploy --only hosting`
+4. **Then install it like a player** and look that it starts, you are signed in and your kwacha are there:
+   `cd ~/Downloads && gh release download app-v1.0.0 --repo Chiloz/chiloz-world-releases -p ChilozWorld-Linux.deb && sudo apt install ./ChilozWorld-Linux.deb`
+5. **A real Mac:** nobody has started the Mac version yet. The package was checked (both processors, signed, macOS 11 / 13 and newer), but not on a Mac.
+
+## 2026-12-25 (night): JOB 4, VERSION 1.0.0 IS READY (not published, see the list above)
+Found by playing like a stranger on the real screen (`--stranger`), by `--audit` and by rehearsing the update. All fixed:
+- **Saves:** story, health, challenges and social life were loaded from the guest at every start and then written into the account. A signed-in player began the
+  story again each time, and without a connection got the empty guest game. Now the account is known before anything is loaded (`main.gd _plays_online`, `_swap_saves`).
+  An account without a story of its own goes on where the guest was.
+- **Crash at every close** of the installed app (0.16.0 has it too, after a hang of minutes on this laptop): the story's 4th crystal was never freed. `main.gd _exit_tree`.
+- **No footpath was solid** since the new roads (feet 20 to 40 cm deep): `(A.col as PackedVector3Array).append_array()` fills a COPY. Never write that.
+- **Lamp posts were invisible by day** (solid, with a brown ball in the air): `lamps.gd` hid them together with the glows.
+- **Travel from an upper floor of JOKACHI TOWER** brought you straight back up.
+- "Today's challenges" could not be closed with Esc and lay on top of Travel and Settings. Cars parked across garden gates.
+- Old Intel graphics (like this laptop's HD 400) hung for 90 s at the very first start; they now begin with OpenGL (`settings.gd too_old`).
+
+**The update, tried on copies** (his data folder, a stand-in account): old app 0.10.2 + 0.16.0, then 1.0.0: still signed in, K308, story where it was, no save file missing
+or changed, the old patch switched off. The two old patch files (273 MB) stay on disk until the first small update.
+
+**Audit:** SINK 335 -> 22 (17 are the mall fence's rail, not ground), BURIED 5 (4 are the planted island of the roundabout at (150, 455)), ZFIGHT 29, ROADGAP 205.
+
+**Left as it is, with the reason:**
+- Road steps: 39 over 12 cm, the worst 24 cm at (109, -46). You walk and drive over all of them; smoothing them means a new road build for the whole map.
+- The stream by the bridge at (-90, 189) looks like blue glass on a lawn: it needs a bed of mud. The river is in a later batch anyway.
+- A tree stands in a parked car behind the mall (about (20, 112)).
+- The story's text window stays open when you travel away, and Esc does not close it: `story.gd` is cloud Claude's file right now.
+- There is no sleeping in the game, so that part of the round could not be played.
+- Staff in the tower stand in a chair or table now and then (2 of 121 checks, never twice at the same place). One spot in JOKACHI Labs (33.5, 30.9, -100.3) held the
+  test penguin once.
+- `tools/godot/together2.sh` (two real apps side by side) needs 2.5 GB of free memory: not run on this laptop.
+
+**Also good to know:** my first speed measurements used the guest save on this laptop and cost it K100 and some hearts; the account's save was not touched. Tests now
+use their own empty folder.
+
+**New tools:** `--stranger --to=/folder` (also `--part=inside`, `--part=again`), `--photos` with `"me"`, `"probe"`, `"ask"`, `"lamps"`, `--roadstest --part=1|2`, `--yardstest --only=home-20`.
 
 ## 2026-12-24 (night): JOB 2, TOGETHER ANYWHERE (built and tested against the stand-in; rules NOT deployed, app NOT published)
 - **Join puts you beside anybody, anywhere:** on land, swimming, on the six liners (also under way), The Penguin and The Bunny, the Oceanarium above and below, tower

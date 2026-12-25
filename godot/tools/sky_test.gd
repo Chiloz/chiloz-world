@@ -257,9 +257,13 @@ func run(m: Node) -> void:
 			sign = c
 	player.global_position = buoy.global_position + Vector3(40, 0, 0)
 	await frames(3)
+	for i in 3:
+		await get_tree().process_frame               # a slow computer does 8 steps per picture
 	var far_hidden: bool = sign != null and not sign.visible
 	player.global_position = buoy.global_position + Vector3(-2.0, -0.6, 0)
 	await frames(3)
+	for i in 3:
+		await get_tree().process_frame               # a slow computer does 8 steps per picture
 	ok(far_hidden and sign.visible, "the rope sign hides until you are right next to it")
 	# ---- 9. first-person eye view
 	player.teleport(Vector3(20, 0, -128), 0.0)
