@@ -2,7 +2,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 
 
 ## 2026-12-25 (11:30): CHRISTMAS IN KOPALA (snow, tree, lights, hats), cloud Claude
-- Everything: `docs/CHRISTMAS.md`. Not published. Meant as the small update 1.0.1.
+- Everything: `docs/CHRISTMAS.md`. Merged at c237394 (indoors, doors, footprints): xmastest 31, finaletest 57, togethertest 64. Not published: the small update 1.0.1 waits for Josaphat's word.
 
 ## WAITING FOR JOSAPHAT (Claude Code cannot do these without his OK; newest list, kept up to date)
 1. **The new database rules: LIVE since 2026-12-25 with Josaphat's OK** (from 375b0cd: together anywhere + the story's `private/finale`; read back, same as the repo).

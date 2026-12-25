@@ -52,7 +52,7 @@ var _white := {}                           # collider -> is it grass (white with
 
 
 static func season(m: Node) -> bool:
-	if m._args.has("xmastest") or m._args.has("xmasdemo") or m._args.has("xmasbake"):
+	if m._args.has("xmastest") or m._args.has("xmasdemo") or m._args.has("xmasbake") or (m._args.has("bench") and m._args.has("xmas")):
 		return true
 	if m._args.has("noxmas") or not m._plays_online():
 		return false

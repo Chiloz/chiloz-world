@@ -17,3 +17,13 @@ Merge the branch `christmas` into main, import, run `--xmastest` (31), look at i
 
 Not checked: ships and the Oceanarium indoors, the short moment a room takes to be measured, real screen and fps (High with Full snow draws the world's surfaces twice), Forward+ and Mac, how the carols sound.
 Pictures: `--xmasdemo=plaza|night|gift|city|street|town|mall --hour=20 --shot=a.png --shotframes=10`.
+
+## fps on the real screen (Lenovo, HD Graphics 400, 2026-12-25), `--bench --xmas --quality=high|medium`
+Median ms per picture, snow Off (mean of before and after) / Light / Full, one run each:
+| | High | Medium |
+|---|---|---|
+| city noon | 170 / 162 / 169 | 108 / 98 / 127 |
+| city night | 242 / 242 / 255 | 107 / 127 / 101 |
+| Mini Town | 204 / 203 / 219 | 140 / 153 / 169 |
+
+Light costs nothing that can be told from the noise here, Full about 5 to 20 %.

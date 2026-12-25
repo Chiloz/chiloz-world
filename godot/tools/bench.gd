@@ -64,6 +64,7 @@ var lines: PackedStringArray = []
 ##   --benchspots=city_noon,mini_town   only these
 ##   --benchshots=/dir                  a picture of every spot (same camera each time: before / after)
 ##   --benchtry=groups|scripts|draw|a,b what is the limit here: one change at a time, each measured against its own "as it is"
+##   --xmas                             Christmas snow Off / Light / Full at every spot
 ##   --benchwalk                        runs through the city and lists every frame over 100 ms
 func bench(m: Node, out_path: String) -> void:
 	main = m
@@ -83,6 +84,14 @@ func bench(m: Node, out_path: String) -> void:
 			continue
 		await _go_to(s)
 		await get_tree().create_timer(SETTLE).timeout
+		if A.has("xmas"):                                      # --bench --xmas: Christmas snow Off / Light / Full, one after the other, then Off again
+			for q in [0, 1, 2, 0]:
+				Settings.snow = q
+				Settings.changed.emit()
+				await get_tree().create_timer(SETTLE).timeout
+				var x := await _measure(MEASURE)
+				_say("%-20s snow %-5s %6.1f fps, median %6.1f ms, draws %d, gpu %.1f ms" % [s[0], ["Off", "Light", "Full"][q], x.fps, x.median, x.draws, x.gpu])
+			continue
 		var r := await _measure(3.0 if A.has("benchquick") else MEASURE)            # --benchquick: while working on it
 		_say("%-20s %6.1f %8.1f %8.1f %7d %9d %8.0f %9.1f %9.1f %8.1f" % [s[0], r.fps, r.median, r.worst, r.draws, r.tris, r.video, r.script, r.physics, r.gpu])
 		if A.has("benchshots"):
