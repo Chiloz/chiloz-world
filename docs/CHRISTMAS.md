@@ -1,5 +1,5 @@
 # Christmas in Kopala (cloud Claude, 2026-12-25, on top of main cfd9aa9, app 1.0.0)
-Merge the branch `christmas` into main, import, run `--xmastest` (24), look at it on the real screen, then a small update: version 1.0.1, kind=patch. Josaphat gives the OK to publish.
+Merge the branch `christmas` into main, import, run `--xmastest` (31), look at it on the real screen, then a small update: version 1.0.1, kind=patch. Josaphat gives the OK to publish.
 
 - `scripts/world/xmas.gd`: falling snow, white ground and trees, snow on roofs and streets, the tree with presents before JOKACHI TOWER (2, -130), 77 strings of lights, wreaths,
   snowmen, Santa hats, two carols. It shows from 24 December to 6 January by the computer's calendar and then goes by itself. `--noxmas` turns it off, tests do not have it.
@@ -8,7 +8,12 @@ Merge the branch `christmas` into main, import, run `--xmastest` (24), look at i
 - `world/snow_map.res`: height of the first thing under the sky, 1 m cells. After building work: `--xmasbake --noupdate --offline`.
 - Presents: everybody once K250 and a hat (save `xmas`); the pink one is only for the account of owner "bunny": K2512.
 - Carols: "Jingle Bells" (1857) and "Silent Night" (1818), free of rights, made by `tools/story/make_carols.py`.
-- Release notes: "Snow over Kopala, a Christmas tree with a present for everybody in front of JOKACHI TOWER, lights in the streets".
+- INDOORS (second round, 12:00): `scripts/world/xmas_inside.gd` measures any room you are in, or look into, with rays and hangs garlands with lights, wreaths, paper snowflakes and
+  a tree with presents in a free corner. No list of rooms. Toured by the test: houses, five tower floors, CHILOZ TOWER, the mall, hotel, cafe, the six villas and our Villa. Lifts, canopies, the cave and the old vault stay as they are.
+  A room it judges wrong: `inside.why` says what it measured.
+- FRONT DOORS: a wreath and an arch of lights on 54 doors (Mini Town, Kopala Heights).
+- FOOTPRINTS: everybody's (penguin feet, bunny paws), four minutes, with a crunch (`audio/sfx/step_snow_*.wav`) and a little puff. Only where snow lies: grass on Light, streets and plazas too on Full.
+- Release notes: "Snow over Kopala, a Christmas tree with a present for everybody in front of JOKACHI TOWER, lights in the streets and wreaths on the doors, every room decorated, footprints in the snow".
 
-Not checked: real screen and fps (High with Full snow draws the world's surfaces twice), Forward+ and Mac, how the carols sound.
+Not checked: ships and the Oceanarium indoors, the short moment a room takes to be measured, real screen and fps (High with Full snow draws the world's surfaces twice), Forward+ and Mac, how the carols sound.
 Pictures: `--xmasdemo=plaza|night|gift|city|street|town|mall --hour=20 --shot=a.png --shotframes=10`.

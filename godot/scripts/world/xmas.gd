@@ -38,6 +38,17 @@ var _hat_t := 0.0
 var _state := [-1, false]
 var _save := {}
 var _slot := ""
+var inside: Node3D                          # scripts/world/xmas_inside.gd: every room you come into
+var doors := 0
+var prints := 0                            # footprints made (tests)
+var _heights: Image
+var _pm: MultiMesh
+var _pmat: ShaderMaterial
+var _pi := 0
+var _now := 0.0
+var _foot := {}
+var _puff: Array = []
+var _white := {}                           # collider -> is it grass (white with Light too)
 
 
 static func season(m: Node) -> bool:
@@ -54,10 +65,16 @@ func setup(m: Node, p: Node3D) -> void:
 	player = p
 	name = "Christmas"
 	if ResourceLoader.exists(MAP):
-		_map = ImageTexture.create_from_image(load(MAP))
+		_heights = load(MAP)
+		_map = ImageTexture.create_from_image(_heights)
 	_falling()
 	_find_ground()
 	_decorate()
+	_house_doors()
+	_footprints()
+	inside = preload("res://scripts/world/xmas_inside.gd").new()
+	add_child(inside)
+	inside.setup(main, self)
 	Settings.changed.connect(_apply)
 	_apply()
 
@@ -91,6 +108,10 @@ func _apply() -> void:
 	for b in decor.find_children("*", "StaticBody3D", true, false):
 		(b as StaticBody3D).collision_layer = 1 if want[1] else 0
 	_music.stream_paused = not want[1]
+	inside.show_all(want[1])
+	if want[0] == 0:
+		for i in PRINTS:
+			_pm.set_instance_custom_data(i, Color(-1000.0, 0, 0))
 
 
 # ------------------------------------------------------------------ snow
@@ -421,20 +442,26 @@ func _present(p: Vector3, s: Vector3, yaw: float, col: Color, rib: Color) -> voi
 		_add(_torus(s.x * 0.16, s.x * 0.05, 10), _t(p + Vector3(0, s.y + s.x * 0.10, 0) + b * Vector3(k * s.x * 0.16, 0, 0), b * Basis(Vector3.RIGHT, PI * 0.5) * Basis(Vector3.BACK, k * 0.5)), rib)
 
 
+var _wreath: ArrayMesh
+func wreath() -> ArrayMesh:
+	if _wreath == null:
+		_start()
+		_add(_torus(0.42, 0.11, 16), _t(Vector3.ZERO, Basis(Vector3.RIGHT, PI * 0.5)), Color(0.08, 0.33, 0.14))
+		for k in 9:
+			var a := TAU * k / 9.0
+			_add(_ball(0.055, 6), _t(Vector3(sin(a) * 0.42, cos(a) * 0.42, 0.1)), Color(0.85, 0.07, 0.08))
+		for k in [-1.0, 1.0]:
+			_add(_box(Vector3(0.26, 0.17, 0.05)), _t(Vector3(k * 0.14, -0.42, 0.13), Basis(Vector3.BACK, k * 0.35)), Color(0.85, 0.07, 0.08), 0xFFFFFFFF)
+			_add(_box(Vector3(0.09, 0.32, 0.04)), _t(Vector3(k * 0.08, -0.62, 0.12), Basis(Vector3.BACK, k * 0.3)), Color(0.75, 0.05, 0.07), 0xFFFFFFFF)
+		_wreath = _done(0.7)
+	return _wreath
+
+
 ## strings of lights from post to post, and a wreath on every post near the tree
 func _garlands() -> void:
 	var tops: Array = []
 	var bases: Array = main.lamps.bases if main.lamps else []
 	var lampat: Array = main.lamps.lamps if main.lamps else []
-	_start()
-	_add(_torus(0.42, 0.11, 16), _t(Vector3.ZERO, Basis(Vector3.RIGHT, PI * 0.5)), Color(0.08, 0.33, 0.14))
-	for k in 9:
-		var a := TAU * k / 9.0
-		_add(_ball(0.055, 6), _t(Vector3(sin(a) * 0.42, cos(a) * 0.42, 0.1)), Color(0.85, 0.07, 0.08))
-	for k in [-1.0, 1.0]:
-		_add(_box(Vector3(0.26, 0.17, 0.05)), _t(Vector3(k * 0.14, -0.42, 0.13), Basis(Vector3.BACK, k * 0.35)), Color(0.85, 0.07, 0.08), 0xFFFFFFFF)
-		_add(_box(Vector3(0.09, 0.32, 0.04)), _t(Vector3(k * 0.08, -0.62, 0.12), Basis(Vector3.BACK, k * 0.3)), Color(0.75, 0.05, 0.07), 0xFFFFFFFF)
-	var wreath := _done(0.7)
 	var cells := {}
 	for b: Vector3 in bases:
 		if Vector2(b.x, b.z).distance_to(TREE_AT) > DECOR_R:
@@ -494,7 +521,7 @@ func _garlands() -> void:
 			_bulbs(cells[c].b, decor, 0.065, 0.0)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = wreath
+		mm.mesh = wreath()
 		mm.instance_count = cells[c].w.size()
 		for i in mm.instance_count:
 			mm.set_instance_transform(i, cells[c].w[i])
@@ -540,6 +567,164 @@ func _snowman(at: Vector2, look: Vector2, kind: int) -> void:
 	cy.radius = 0.5
 	cy.height = 2.0
 	_body(decor, cy, Vector3(at.x, g + 1.0, at.y))
+
+
+# ------------------------------------------------------------------ the front doors
+## a wreath on every door in Mini Town and Kopala Heights, and an arch of lights round it
+func _house_doors() -> void:
+	var space := get_world_3d().direct_space_state
+	var where: Array = []                                                # [a point before the door, the way to the door]
+	for h in main.homes.homes:
+		where.append([h.step, Vector3(-sin(float(h.yaw)), 0, -cos(float(h.yaw)))])
+	for v in main.villas.villas if main.villas else []:
+		var to: Vector3 = v.door - v.step
+		where.append([v.step, Vector3(to.x, 0, to.z).normalized()])
+	var cells := {}
+	for w in where:
+		var o: Vector3 = w[0] + Vector3(0, 1.62, 0)
+		var q := PhysicsRayQueryParameters3D.create(o - w[1] * 0.5, o + w[1] * 7.0, 1)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or absf(hit.normal.y) > 0.3:
+			continue
+		doors += 1
+		var n := Vector3(hit.normal.x, 0, hit.normal.z).normalized()
+		var b := Basis(Vector3.UP, atan2(n.x, n.z))
+		var at: Vector3 = hit.position + n * 0.05
+		var c := Vector2i(floori(at.x / 120.0), floori(at.z / 120.0))
+		if not cells.has(c):
+			cells[c] = {"w": [], "b": []}
+		cells[c].w.append(_t(at, b.scaled(Vector3.ONE * 0.62)))
+		var y0: float = (w[0] as Vector3).y + 0.15
+		var lift := 0.0                                                    # the door lies back in its frame: the lights go on the wall
+		for q2 in [[-0.8, 1.5], [0.8, 1.5], [0.0, 2.32]]:
+			var e: Vector3 = Vector3(at.x, y0 + q2[1], at.z) + b * Vector3(q2[0], 0, 0)
+			var z := space.intersect_ray(PhysicsRayQueryParameters3D.create(e + n * 0.9, e - n * 0.3, 1))
+			if not z.is_empty():
+				lift = maxf(lift, ((z.position as Vector3) - at).dot(n))
+		for k in 27:                                                       # up one side, over the top, down the other
+			var u := float(k) / 26.0 * 6.0
+			var p := Vector3(-0.72, u, 0) if u < 2.28 else (Vector3(-0.72 + (u - 2.28), 2.28, 0) if u < 3.72 else Vector3(0.72, 6.0 - u, 0))
+			cells[c].b.append([Vector3(at.x, y0, at.z) + b * p * Vector3(1.0, 1.0, 1.0) + n * (lift + 0.04), COLS[k % COLS.size()]])
+	for c in cells:
+		_bulbs(cells[c].b, decor, 0.05, 0.0)
+		_many(wreath(), cells[c].w, decor)
+
+
+func _many(m: Mesh, at: Array, parent: Node3D, far := 0.0) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = m
+	mm.instance_count = at.size()
+	for i in at.size():
+		mm.set_instance_transform(i, at[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = far
+	parent.add_child(mi)
+	return mi
+
+
+# ------------------------------------------------------------------ footprints: everybody's, pressed into the snow, for four minutes
+const PRINTS := 700
+
+
+func _footprints() -> void:
+	_pmat = ShaderMaterial.new()
+	_pmat.shader = preload("res://shaders/snowprint.gdshader")
+	_pmat.render_priority = 3
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(1, 1)
+	pl.material = _pmat
+	_pm = MultiMesh.new()
+	_pm.transform_format = MultiMesh.TRANSFORM_3D
+	_pm.use_custom_data = true
+	_pm.mesh = pl
+	_pm.instance_count = PRINTS
+	for i in PRINTS:
+		_pm.set_instance_transform(i, _t(Vector3(0, -900, 0)))
+		_pm.set_instance_custom_data(i, Color(-1000.0, 0, 0))
+	_pm.custom_aabb = AABB(Vector3(-5000, -500, -5000), Vector3(10000, 1500, 10000))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Footprints"
+	mi.multimesh = _pm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	for i in 6:                                                            # a little snow kicked up by every step
+		var c := CPUParticles3D.new()
+		c.one_shot = true
+		c.emitting = false
+		c.explosiveness = 1.0
+		c.amount = 9
+		c.lifetime = 0.6
+		c.direction = Vector3.UP
+		c.spread = 60.0
+		c.gravity = Vector3(0, -5.0, 0)
+		c.initial_velocity_min = 0.6
+		c.initial_velocity_max = 1.5
+		c.scale_amount_min = 0.5
+		var b := _ball(0.028, 6)
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.95, 0.97, 1.0)
+		b.material = m
+		c.mesh = b
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(c)
+		_puff.append(c)
+
+
+## is there snow underfoot at p: under the open sky, and grass (Light) or anything but the beach (Full)
+func snowy(p: Vector3) -> bool:
+	if _state[0] < 1 or _heights == null:
+		return false
+	var x := int(p.x + 520.0)
+	var z := int(p.z + 520.0)
+	if x < 0 or z < 0 or x >= _heights.get_width() or z >= _heights.get_height() or absf(_heights.get_pixel(x, z).r - p.y) > 0.6:
+		return false
+	if Settings.beach_sand and p.x > main.beach.sea_x(p.z) - 38.0:
+		return false
+	return _state[0] == 2 or _hit(p).get("grass", false)
+
+
+func _hit(p: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, 0.7, 0), 1, [player.get_rid()])
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	if h.is_empty():
+		return {}
+	var id: int = h.collider.get_instance_id()
+	if not _white.has(id):
+		var up: Node = h.collider
+		while up != null and not String(up.scene_file_path).contains("world_terrain"):
+			up = up.get_parent()
+		_white[id] = up != null
+	return {"at": h.position, "n": h.normal, "grass": _white[id]}
+
+
+func step(p: Vector3, fwd: Vector3, who: Node) -> bool:
+	if not snowy(p):
+		return false
+	var h := _hit(p)
+	if h.is_empty():
+		return false
+	var f := Vector3(fwd.x, 0, fwd.z)
+	if f.length() < 0.1:
+		f = -player.global_transform.basis.z
+	f = f.normalized()
+	var id := who.get_instance_id() if who else 0
+	_foot[id] = -float(_foot.get(id, 1.0))
+	var side := f.cross(Vector3.UP) * 0.13 * float(_foot[id])
+	var n: Vector3 = h.n
+	var z := (-f).slide(n).normalized()
+	var s := 0.52                                                          # a bit bigger than the foot: snow gives way
+	var bunny := who != null and String(who.get("id") if who.get("id") != null else "").contains("bunny")
+	_pm.set_instance_transform(_pi, Transform3D(Basis(n.cross(z).normalized() * s, n * s, z * s), h.at + side + n * 0.03))
+	_pm.set_instance_custom_data(_pi, Color(_now, 1.0 if bunny else 0.0, float(_foot[id]), 0))
+	_pi = (_pi + 1) % PRINTS
+	prints += 1
+	var c: CPUParticles3D = _puff[prints % _puff.size()]
+	c.global_position = h.at + side
+	c.restart()
+	return true
 
 
 # ------------------------------------------------------------------ Santa hats
@@ -685,6 +870,8 @@ func _process(dt: float) -> void:
 	fall.visible = _state[0] > 0 and a > 0.01 and not under and y > -2.0 and y < 420.0
 	_fmat.set_shader_parameter("amount", a)
 	_fmat.set_shader_parameter("shelter", main.sound.indoor if main.sound else 0.0)
+	_now += dt
+	_pmat.set_shader_parameter("now", _now)
 	var n: float = main.night
 	_bulb.set_shader_parameter("night", n)
 	_light.light_energy = n * 3.2

@@ -54,10 +54,10 @@ var _npc_shots: Array = []   # 3D players for other characters' footsteps
 var _npc_i := 0
 var npc_steps := 0           # tests read it
 const STEP_VOL := {"grass": 0.44, "sand": 0.55, "wetsand": 0.6, "tar": 0.55, "concrete": 0.6, "floor": 0.6, "wood": 0.65,
-		"water": 0.75, "puddle": 0.62, "wet": 0.58}
+		"water": 0.75, "puddle": 0.62, "wet": 0.58, "snow": 0.75}
 ## how many takes of each step (play-test 1: grass, sand, wet sand, puddles and wet pavement are real CC0 recordings,
 ## see REPORT_PLAYTEST1.md; the rest are the G9 generated ones)
-const STEP_N := {"grass": 6, "sand": 6, "wetsand": 5, "puddle": 6, "wet": 6}
+const STEP_N := {"grass": 6, "sand": 6, "wetsand": 5, "puddle": 6, "wet": 6, "snow": 6}
 
 
 func setup(m: Node, p: Node) -> void:
@@ -237,11 +237,15 @@ func _char_step(c: Node, power: float) -> void:
 		return
 	var cp: Vector3 = (c as Node3D).global_position
 	var cam := get_viewport().get_camera_3d()
+	if main.xmas and cam and cam.global_position.distance_to(cp) < 45.0 and (c as Node3D).is_visible_in_tree():
+		main.xmas.step(cp, -(c as Node3D).global_transform.basis.z, c)        # everybody leaves footprints in the snow
 	if cam == null or cam.global_position.distance_to(cp) > 20.0 or not (c as Node3D).is_visible_in_tree():
 		return
 	var surf := _surface_at(cp, null)
 	if main.water and not is_nan(main.water.surface_at(cp + Vector3.UP * 0.1, 1.5)):
 		surf = "water"
+	elif main.xmas and main.xmas.snowy(cp):
+		surf = "snow"
 	var a: AudioStreamPlayer3D = _npc_shots[_npc_i]
 	_npc_i = (_npc_i + 1) % _npc_shots.size()
 	a.stream = _stream("step_%s_%d" % [surf, randi() % int(STEP_N.get(surf, 3)) + 1])
@@ -410,6 +414,8 @@ func _player_step(power: float) -> void:
 
 func _play_step(power: float) -> void:
 	var surf := "water" if player.wading else _surface()
+	if main.xmas and not player.wading and main.xmas.step(player.global_position, Vector3(player.velocity.x, 0, player.velocity.z), player.get("character")):
+		surf = "snow"
 	last_surface = surf
 	var vol: float = STEP_VOL[surf] * power
 	shot("step_%s_%d" % [surf, randi() % int(STEP_N.get(surf, 3)) + 1], vol, randf_range(0.9, 1.1))

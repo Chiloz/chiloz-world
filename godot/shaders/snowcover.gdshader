@@ -28,6 +28,9 @@ void fragment() {
 	vec2 u = (wp.xz + (vec2(n2(wp.xz * 3.1), n2(wp.zx * 3.1 + 9.0)) - 0.5) * 0.9 - map_origin) / map_size;
 	if (any(lessThan(u, vec2(0.0))) || any(greaterThan(u, vec2(1.0)))) discard;
 	a *= step(texture(snow_map, u).r - 0.45, wp.y);
+	vec2 e = vec2(1.1 / map_size, 0.0);                      // a roof within a metre: a gap in the map, not open sky (no patches on floors)
+	float roof = max(max(texture(snow_map, u + e.xy).r, texture(snow_map, u - e.xy).r), max(texture(snow_map, u + e.yx).r, texture(snow_map, u - e.yx).r));
+	a *= 1.0 - step(wp.y + 1.9, roof);
 	ALBEDO = vec3(0.86, 0.90, 0.98) * (0.93 + 0.07 * n);
 	ROUGHNESS = 0.95;
 	ALPHA = a * clamp(cover * 1.5 - n * (1.6 - cover) * 0.9, 0.0, 0.96);
