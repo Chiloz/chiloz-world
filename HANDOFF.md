@@ -2,9 +2,11 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 
 
 ## 2026-12-25 (11:30): CHRISTMAS IN KOPALA (snow, tree, lights, hats), cloud Claude
-- Everything: `docs/CHRISTMAS.md`. Merged at c237394 (indoors, doors, footprints): xmastest 31, finaletest 57, togethertest 64. Not published: the small update 1.0.1 (3.1 MB, built
-  and checked on GitHub without publishing, run 51775633949, green) waits for Josaphat's word. Then:
-  `gh workflow run app-release.yml --ref main -f version=1.0.1 -f kind=patch -f publish=true -f notes="Snow over Kopala, a Christmas tree with a present for everybody in front of JOKACHI TOWER, lights in the streets and wreaths on the doors, every room decorated, footprints in the snow"`
+- Everything: `docs/CHRISTMAS.md`. Merged at c237394 (indoors, doors, footprints): xmastest 31, finaletest 57, togethertest 64.
+- **Small update 1.0.1: PUBLISHED 2026-12-25 15:05** with Josaphat's OK (run 51789255546, release app-v1.0.1, 3.1 MB, on top of 1.0.0).
+  Checked afterwards: the live feed shows 1.0.1; the three update files match their checksums; the published Linux 1.0.0 (unpacked from the .deb, new data folder,
+  live feed) downloaded it by itself, and after closing and starting again it ran 1.0.1 with snow, footprints and Santa hats, chosen by the date alone, and confirmed the
+  update as good. Not checked: Windows, Mac and Android taking the update, the "Restart now" button, a signed-in account.
 - fps with the snow: table at the end of `docs/CHRISTMAS.md`.
 
 ## WAITING FOR JOSAPHAT (Claude Code cannot do these without his OK; newest list, kept up to date)
@@ -17,7 +19,7 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
    - A switches off Settings > "Friends can join me": B's Join button for A goes away.
    - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
    To go back: `git checkout c656ef4 -- database.rules.json && firebase deploy --only database` (the old rules).
-2. **Chiloz World 1.0.0: PUBLISHED 2026-12-25 10:45** with Josaphat's OK (run 51756961552, release app-v1.0.0, story ending included). Small updates start from it.
+2. **Chiloz World 1.0.0: PUBLISHED 2026-12-25 10:45** with Josaphat's OK (run 51756961552, release app-v1.0.0, story ending included). Small updates start from it; the first is 1.0.1 (Christmas), published the same day.
 3. **Download page with the Mac button: LIVE** (hosting deployed the same morning, only download.html differed). The public Mac file was downloaded and checked:
    checksum as in the feed, both processors, signed, macOS 11 (Intel) / 13 (Apple Silicon) and newer.
 4. **Then install it like a player** and look that it starts, you are signed in and your kwacha are there:
