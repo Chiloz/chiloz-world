@@ -126,6 +126,9 @@ func look(delta: Vector2) -> void:
 	pitch = clampf(pitch - delta.y, -1.45 if first_person else -1.2, 1.2 if first_person else 0.6)
 
 
+var carry := Vector3.ZERO      # 2026-12-25: an escalator lane under your feet (mall.gd): m/s added to your walk
+
+
 func _physics_process(delta: float) -> void:
 	cam_pivot.rotation = Vector3(pitch, yaw, 0.0)
 	if Input.is_action_just_pressed("run_toggle") and not get_viewport().gui_get_focus_owner() is LineEdit:
@@ -162,7 +165,7 @@ func _physics_process(delta: float) -> void:
 	var speed := run_speed if fast else walk_speed
 	if dir.length() > 1.0:
 		dir = dir.normalized()
-	var target := dir * speed
+	var target := dir * speed + carry
 	var grounded := is_on_floor()
 	if not grounded and dir.length() < 0.1:
 		target = Vector3(velocity.x, 0, velocity.z)          # no stick in the air: keep your momentum

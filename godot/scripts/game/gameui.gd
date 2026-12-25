@@ -455,6 +455,8 @@ func _buy(id: String) -> void:
 		hud.toast(r.reason, 2.8)
 		_paint()
 		return
+	if game.main.keepers:
+		game.main.keepers.sold()                              # the one behind the counter says thank you
 	if mode.eat and GameData.item(id).has("use"):
 		close_sheet()
 		game.use_item(id)

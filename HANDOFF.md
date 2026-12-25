@@ -1,6 +1,9 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
 
+## 2026-12-25 · The mall is furnished, keepers behind every counter (branch `mall`, on top of `christmas`)
+See `docs/MALL.md`. For update 1.0.2, after the snow (1.0.1). Not published. Run `--malltest` and the older tests after merging; check fps in the mall on a real GPU.
+
 ## 2026-12-25 (11:30): CHRISTMAS IN KOPALA (snow, tree, lights, hats), cloud Claude
 - Everything: `docs/CHRISTMAS.md`. Not published. Meant as the small update 1.0.1.
 

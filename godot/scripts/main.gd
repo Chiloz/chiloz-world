@@ -58,6 +58,8 @@ var fin: Node3D          # 2026-12-22: FIN TOWER inside (scripts/world/fin_tower
 var shelter: Node        # 2026-12-22: people run for cover when it pours (scripts/life/shelter.gd)
 var traffic: Node3D      # N6 2026-12-20: moving cars (scripts/life/traffic.gd)
 var xmas: Node3D         # 2026-12-25: Christmas in Kopala: snow, tree, lights (scripts/world/xmas.gd)
+var keepers: Node3D      # 2026-12-25: the people behind the counters (scripts/life/keepers.gd)
+var mall: Node3D         # 2026-12-25: Riverdale Mall, furnished (scripts/world/mall.gd)
 var story: Node3D        # N7 2026-12-20: The Broken Crown, chapter 1 (scripts/game/story.gd)
 var challenges: Node3D   # N7 2026-12-20: daily races and tasks (scripts/game/challenges.gd)
 var stadium: Node3D      # Kopala Stadium (scripts/world/stadium.gd), Sonnet + Claude 2026-12-22
@@ -170,7 +172,7 @@ func _exit_tree() -> void:
 
 ## a normal start signs back in; the tests that must not touch an account do not
 func _plays_online() -> bool:
-	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("xmastest") and not _args.has("xmasdemo") and not _args.has("xmasbake") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
+	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("xmastest") and not _args.has("mallscan") and not _args.has("malltest") and not _args.has("malldemo") and not _args.has("xmasdemo") and not _args.has("xmasbake") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
 
 
 func go(spot: String) -> void:
@@ -301,6 +303,12 @@ func _physics_process(_delta: float) -> void:
 			story = preload("res://scripts/game/story.gd").new()
 			add_child(story)
 			story.setup(self, player)
+			keepers = preload("res://scripts/life/keepers.gd").new()
+			add_child(keepers)
+			keepers.setup(self, player)
+			mall = preload("res://scripts/world/mall.gd").new()
+			add_child(mall)
+			mall.setup(self, player)
 			if preload("res://scripts/world/xmas.gd").season(self):
 				xmas = preload("res://scripts/world/xmas.gd").new()
 				add_child(xmas)
@@ -459,6 +467,10 @@ func _physics_process(_delta: float) -> void:
 				var tn7: Node = preload("res://tools/n7_test.gd").new()
 				add_child(tn7)
 				tn7.run(self)
+			if _args.has("mallscan") or _args.has("malltest") or _args.has("malldemo"):      # tools/mall_test.gd
+				var tm: Node = preload("res://tools/mall_test.gd").new()
+				add_child(tm)
+				tm.run(self)
 			if _args.has("xmasbake") or _args.has("xmastest") or _args.has("xmasdemo"):      # tools/xmas_test.gd
 				var tx: Node = preload("res://tools/xmas_test.gd").new()
 				add_child(tx)

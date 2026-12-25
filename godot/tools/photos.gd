@@ -63,7 +63,7 @@ func run(m: Node) -> void:
 		m.hour = float(s.get("hour", 11.0))
 		cam.fov = float(s.get("fov", 70))
 		cam.look_at_from_position(e, t, Vector3.UP)
-		m.player.global_position = e + Vector3(0, 0.0 if s.has("level") else 3.0, 0)   # things stream in round the player
+		m.player.global_position = e + Vector3(0, 0.0 if s.has("level") else float(s.get("lift", 3.0)), 0)   # things stream in round the player
 		m.player.velocity = Vector3.ZERO
 		m.player.set_physics_process(false)
 		if s.has("me"):                                         # "me": [x, z]: the player really stands there
