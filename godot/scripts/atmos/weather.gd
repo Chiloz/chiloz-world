@@ -35,6 +35,8 @@ var storm := 0.0
 var wind_dir := Vector2(1, 0)
 var gust := 0.0
 var wet := 0.0
+var snowing := false             # Christmas (scripts/world/xmas.gd): what would be rain falls as snow, nothing gets wet, no thunder
+var flakes := 0.0                # how much snow falls, 0..1
 var strength := 0.0              # the wind as the shaders get it (0 when Settings wind is off)
 var flash := 0.0
 var forced := ""                 # tests and screenshots: hold one weather
@@ -195,6 +197,12 @@ func _process(delta: float) -> void:
 	var i := floori(gh / SPELL)
 	state = forced if forced != "" else (spell_state(i) if Settings.weather else "clear")
 	var p: Array = _params_at(gh)
+	flakes = move_toward(flakes, maxf(0.4, p[1]) if snowing else 0.0, delta * 0.4)
+	if snowing:
+		p = [clampf(float(p[0]), 0.25, 0.8), 0.0, float(p[2]) * 0.6, 0.0]
+		wet = 0.0
+		if state in ["rain", "storm"]:
+			state = "cloudy"
 	var k := 1.0 - exp(-delta * 0.8)
 	cloud = lerpf(cloud, p[0], k)
 	rain = lerpf(rain, p[1], k)

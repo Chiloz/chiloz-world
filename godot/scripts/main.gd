@@ -57,6 +57,7 @@ var oceanarium: Node3D   # 2026-12-24: the museum in the sea (scripts/world/ocea
 var fin: Node3D          # 2026-12-22: FIN TOWER inside (scripts/world/fin_tower.gd)
 var shelter: Node        # 2026-12-22: people run for cover when it pours (scripts/life/shelter.gd)
 var traffic: Node3D      # N6 2026-12-20: moving cars (scripts/life/traffic.gd)
+var xmas: Node3D         # 2026-12-25: Christmas in Kopala: snow, tree, lights (scripts/world/xmas.gd)
 var story: Node3D        # N7 2026-12-20: The Broken Crown, chapter 1 (scripts/game/story.gd)
 var challenges: Node3D   # N7 2026-12-20: daily races and tasks (scripts/game/challenges.gd)
 var stadium: Node3D      # Kopala Stadium (scripts/world/stadium.gd), Sonnet + Claude 2026-12-22
@@ -169,7 +170,7 @@ func _exit_tree() -> void:
 
 ## a normal start signs back in; the tests that must not touch an account do not
 func _plays_online() -> bool:
-	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
+	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("xmastest") and not _args.has("xmasdemo") and not _args.has("xmasbake") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
 
 
 func go(spot: String) -> void:
@@ -300,6 +301,10 @@ func _physics_process(_delta: float) -> void:
 			story = preload("res://scripts/game/story.gd").new()
 			add_child(story)
 			story.setup(self, player)
+			if preload("res://scripts/world/xmas.gd").season(self):
+				xmas = preload("res://scripts/world/xmas.gd").new()
+				add_child(xmas)
+				xmas.setup(self, player)
 			sunken = preload("res://scripts/sea/sunken.gd").new()
 			add_child(sunken)
 			sunken.setup(self)
@@ -454,6 +459,10 @@ func _physics_process(_delta: float) -> void:
 				var tn7: Node = preload("res://tools/n7_test.gd").new()
 				add_child(tn7)
 				tn7.run(self)
+			if _args.has("xmasbake") or _args.has("xmastest") or _args.has("xmasdemo"):      # tools/xmas_test.gd
+				var tx: Node = preload("res://tools/xmas_test.gd").new()
+				add_child(tx)
+				tx.run(self)
 			if _args.has("finaletest") or _args.has("finaledemo"):        # 2026-12-24 story chapter 5 + the finale (tools/finale_test.gd)
 				var tff: Node = preload("res://tools/finale_test.gd").new()
 				add_child(tff)
@@ -557,7 +566,9 @@ func _physics_process(_delta: float) -> void:
 func _interactions() -> void:
 	var best := {}
 	if not hud.panel_open() and not typing():
-		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin, oceanarium, fleet]:
+		for prov in [tower, lifts, residents, game, life, sea, homes, story, stadium, fin, oceanarium, fleet, xmas]:
+			if prov == null:
+				continue
 			var o: Dictionary = prov.best(player.global_position)
 			if not o.is_empty() and (best.is_empty() or o.d < best.d):
 				best = o

@@ -16,6 +16,8 @@ uniform float top = 10.0;          // the model's height in its own units
 uniform vec2 uv_scale = vec2(1.0);
 uniform vec2 uv_offset = vec2(0.0);
 uniform float roughness_v = 0.85;
+uniform float snow = 0.0;                                     // Christmas (scripts/world/xmas.gd)
+varying float v_up;
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
@@ -35,6 +37,7 @@ void vertex() {
 		off += vec3(sin(TIME * 6.0 + wp.x * 1.7 + wp.y), sin(TIME * 7.3 + wp.z * 1.9) * 0.6, cos(TIME * 5.1 + wp.z * 1.3)) * 0.05 * (0.25 + s) * h;
 	}
 	off.y -= length(off.xz) * 0.25 * h;                           // bending also lowers the top a little
+	v_up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
 }
 
@@ -42,6 +45,7 @@ void fragment() {
 	vec4 c = albedo;
 	if (has_tex) c *= texture(albedo_tex, UV * uv_scale + uv_offset);
 	if (use_vcol) c *= COLOR;
+	c.rgb = mix(c.rgb, vec3(0.90, 0.93, 1.0), snow * (leaf ? 0.35 + 0.5 * smoothstep(-0.1, 0.7, v_up) : 0.9 * smoothstep(0.25, 0.7, v_up)));
 	ALBEDO = c.rgb * (1.0 - atm_wet * 0.15);
 	ROUGHNESS = mix(roughness_v, 0.45, atm_wet);
 	if (leaf) {

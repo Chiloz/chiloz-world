@@ -1,5 +1,9 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
+
+## 2026-12-25 (11:30): CHRISTMAS IN KOPALA (snow, tree, lights, hats), cloud Claude
+- Everything: `docs/CHRISTMAS.md`. Not published. Meant as the small update 1.0.1.
+
 ## WAITING FOR JOSAPHAT (Claude Code cannot do these without his OK; newest list, kept up to date)
 1. **The new database rules: LIVE since 2026-12-25 with Josaphat's OK** (from 375b0cd: together anywhere + the story's `private/finale`; read back, same as the repo).
    Before that the rules of c656ef4 (30 November) were live, nothing newer had ever been deployed. Still to do by hand once 1.0.0 is installed:
