@@ -2,7 +2,10 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 
 
 ## 2026-12-25 (11:30): CHRISTMAS IN KOPALA (snow, tree, lights, hats), cloud Claude
-- Everything: `docs/CHRISTMAS.md`. Merged at c237394 (indoors, doors, footprints): xmastest 31, finaletest 57, togethertest 64. Not published: the small update 1.0.1 waits for Josaphat's word.
+- Everything: `docs/CHRISTMAS.md`. Merged at c237394 (indoors, doors, footprints): xmastest 31, finaletest 57, togethertest 64. Not published: the small update 1.0.1 (3.1 MB, built
+  and checked on GitHub without publishing, run 51775633949, green) waits for Josaphat's word. Then:
+  `gh workflow run app-release.yml --ref main -f version=1.0.1 -f kind=patch -f publish=true -f notes="Snow over Kopala, a Christmas tree with a present for everybody in front of JOKACHI TOWER, lights in the streets and wreaths on the doors, every room decorated, footprints in the snow"`
+- fps with the snow: table at the end of `docs/CHRISTMAS.md`.
 
 ## WAITING FOR JOSAPHAT (Claude Code cannot do these without his OK; newest list, kept up to date)
 1. **The new database rules: LIVE since 2026-12-25 with Josaphat's OK** (from 375b0cd: together anywhere + the story's `private/finale`; read back, same as the repo).
