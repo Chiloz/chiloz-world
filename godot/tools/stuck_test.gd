@@ -92,6 +92,23 @@ func run(m: Node) -> void:
 	await frames(30)
 	var F: Node = main.fin
 	var part := String(main._args.get("part", ""))
+	if main._args.has("spot3"):                       # --floor=1 --spot3=x,y,z [--jump=26]: how far do you get from here, each way?
+		F.go(int(main._args.get("floor", 1)))
+		await frames(30)
+		var v := String(main._args.spot3).split(",")
+		var at := Vector3(float(v[0]), float(v[1]), float(v[2]))
+		for k in 12:
+			P.global_position = at
+			P.velocity = Vector3.ZERO
+			await frames(10)
+			var s0 := P.global_position
+			await push(Vector2(sin(k * PI / 6), cos(k * PI / 6)), 90, int(main._args.get("jump", 0)))
+			var by := []
+			for c in P.get_slide_collision_count():
+				by.append(String(P.get_slide_collision(c).get_collider().get_path()).get_file() + " " + str((P.get_slide_collision(c).get_position() - P.global_position).snappedf(0.01)))
+			print("[stucktest]    %3d deg: %.2f m, from %s, against %s" % [k * 30, Vector2(P.global_position.x - s0.x, P.global_position.z - s0.z).length(), s0.snappedf(0.01), by])
+		get_tree().quit()
+		return
 	for i in ([] if part == "2" else [1, 2]):
 		F.go(i)
 		await frames(20)
