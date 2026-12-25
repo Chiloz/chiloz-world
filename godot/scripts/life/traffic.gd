@@ -177,7 +177,7 @@ func _place_at(nm: String, say: String, door: Vector2, kind: String) -> void:
 	q.shape = box
 	q.collision_mask = 1
 	for dir in [1, -1]:
-		for k in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7]:
+		for k in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8, 9, -9, 10, -10, 11, -11, 12, -12]:
 			var i: int = int(best[1]) + k
 			if i < 3 or i > r.P.size() - 4 or _busy_corner(r, i):
 				continue
@@ -208,7 +208,7 @@ func _place_at(nm: String, say: String, door: Vector2, kind: String) -> void:
 func _before_a_gate(p: Vector2, t: Vector2) -> bool:
 	for y in main.yards.yards if main.yards else []:
 		var d := Vector2(y.gate.x, y.gate.z) - p
-		if absf(d.dot(t)) < 3.6 and absf(d.cross(t)) < 5.0:
+		if absf(d.dot(t)) < 3.2 and absf(d.cross(t)) < 5.0:
 			return true
 	return false
 
