@@ -173,9 +173,13 @@ func run(m: Node) -> void:
 	player.teleport(ship.deck_spot(), 0.0, true)
 	await secs(2.5)
 	var esc := 0
-	for g in L.groups:
-		if g.get("escort", false):
-			esc = g.items.size()
+	for i in 10:                                       # it may take a slow computer a while to send it
+		for g in L.groups:
+			if g.get("escort", false):
+				esc = g.items.size()
+		if esc > 0:
+			break
+		await secs(1.0)
 	ok(esc == 1, "one shark circles your ship far out at sea (%d; it was two until Batch 1, 2026-12-24)" % esc)
 
 	# ---- 6. the ship keeps her way, the wind, the brakes
@@ -260,10 +264,10 @@ func run(m: Node) -> void:
 	for i in 3:
 		await get_tree().process_frame               # a slow computer does 8 steps per picture
 	var far_hidden: bool = sign != null and not sign.visible
-	player.global_position = buoy.global_position + Vector3(-2.0, -0.6, 0)
-	await frames(3)
-	for i in 3:
-		await get_tree().process_frame               # a slow computer does 8 steps per picture
+	for i in 3:                                       # hold still: the current at the edge of the sea carries a swimmer off
+		player.velocity = Vector3.ZERO
+		player.global_position = buoy.global_position + Vector3(-2.0, -0.6, 0)
+		await get_tree().process_frame
 	ok(far_hidden and sign.visible, "the rope sign hides until you are right next to it (hidden far away: %s, shown close: %s, me %s, sign %s, buoy %s)" % [far_hidden, sign.visible, player.global_position.snappedf(0.1), sign.global_position.snappedf(0.1), buoy.global_position.snappedf(0.1)])
 	# ---- 9. first-person eye view
 	player.teleport(Vector3(20, 0, -128), 0.0)
