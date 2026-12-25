@@ -112,6 +112,8 @@ func run(m: Node) -> void:
 	ok(M.shop_at(P.global_position) == s, "I am in " + s.name)
 	var o := offer()
 	ok(String(o.actions[0].label).begins_with("Take"), "the shelf offers: " + str(o.actions[0].label))
+	print("[malltest]    wallet K", inv.k, " (K5000 at the start; a new player is paid for discovering the mall)")
+	inv.k = 5000
 	press("Take")
 	press("Take")
 	ok(M.basket_count() == 2 and inv.k == 5000, "two things in the basket, nothing paid yet")
