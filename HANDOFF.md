@@ -10,8 +10,8 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
    - A switches off Settings > "Friends can join me": B's Join button for A goes away.
    - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
    To go back: `git checkout c656ef4 -- database.rules.json && firebase deploy --only database` (the old rules).
-2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51713740162, all green). Everybody downloads this one once; the
-   small updates start again from it. Sizes: Windows 235 MB, Linux .deb 227 MB, Linux zip 227 MB, Mac 257 MB, Android 288 MB. In the project folder:
+2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51755144841 of 93a4d58, story ending included, all green). Everybody downloads this one once; the
+   small updates start again from it. Sizes: Windows 236 MB, Linux .deb 229 MB, Linux zip 229 MB, Mac 259 MB, Android 290 MB. In the project folder:
    ```
    gh workflow run app-release.yml --ref main -f version=1.0.0 -f kind=full -f publish=true -f notes="Together anywhere: join anybody who is online, on land, at sea or up in a tower, and sail one ship together;The Broken Crown: the last chapter and the ending;Now for Mac too, Apple Silicon and Intel;Faster and lighter: a third less graphics memory;Your story, health and challenges stay with your account, also without internet;Footpaths carry you and street lamps stand by day;Travel works from every floor of JOKACHI TOWER;Fixed: the app closes cleanly, Esc closes every window, no more cars parked in front of garden gates"
    ```
