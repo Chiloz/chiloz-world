@@ -130,6 +130,8 @@ func _path(name: String) -> String:
 
 func load_save(name: String):
 	var f := FileAccess.open(_path(name), FileAccess.READ)
+	if f == null and name == "story" and slot != "guest":        # until 2026-12-25 an account's story was read from the guest: go on from there
+		f = FileAccess.open("user://chiloz/guest/story.json", FileAccess.READ)
 	if f == null:
 		return null
 	return JSON.parse_string(f.get_as_text())

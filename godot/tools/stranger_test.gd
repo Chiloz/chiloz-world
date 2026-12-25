@@ -64,7 +64,7 @@ func click(text: String) -> bool:
 		var t := String(b.text)
 		for l in b.find_children("*", "Label", true, false):
 			t += " " + String(l.text)
-		if not t.to_lower().contains(text.to_lower()):
+		if (t.strip_edges() != text) if text.length() < 3 and not text.begins_with("K") else not t.to_lower().contains(text.to_lower()):
 			continue
 		var at: Vector2 = b.get_global_rect().get_center()
 		var sc: Node = b.get_parent()
@@ -299,9 +299,12 @@ func _end() -> void:
 ## --part=inside: a new guest account, a shop and something to eat, the tower on foot and its lift, a house
 func _inside() -> void:
 	await secs(2.0)
-	await click("Sign in")
-	await secs(0.6)
-	await click("Play as guest")
+	for i in 12:                                             # the loading picture is still up at first
+		await click("Sign in")
+		await secs(1.0)
+		if await click("Play as guest"):
+			break
+		await secs(1.0)
 	for i in 20:
 		if get_node("/root/Net").signed_in():
 			break

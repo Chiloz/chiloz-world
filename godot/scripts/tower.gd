@@ -369,5 +369,9 @@ func _physics_process(dt: float) -> void:
 		return
 	# walked out of the floor somehow (fell down a stair well, glitch): put them back on this floor
 	var fy := player.global_position.y - base.y
+	if Vector2(player.global_position.x - base.x, player.global_position.z - base.z).length() > 36.0:
+		level = -1                      # 2026-12-25: far outside = Travel, a friend, the clinic. It used to pull you back up into the tower
+		_release()
+		return
 	if fy < elev_of(level) - 3.0:
 		player.teleport(at(level, meta.elevator.exit_spawn_local), PI, true)

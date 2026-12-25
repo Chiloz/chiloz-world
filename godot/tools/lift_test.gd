@@ -113,6 +113,13 @@ func run(m: Node) -> void:
 	await T.lift.board(-999)
 	await frames(10)
 	ok(T.level == 6 and not T.lift.busy, "step out again without riding")
+	main.go("mall")
+	await frames(30)
+	ok(T.level == -1 and P.global_position.distance_to(b) > 100.0, "Travel from floor 6 really takes you away (level %d)" % T.level)
+	T.level = 6
+	T._want(6)
+	P.teleport(T.at(6, T.meta.elevator.exit_spawn_local), PI, true)
+	await frames(20)
 	await T.lift.board(25)
 	await frames(20)
 	ok(T.level == 25 and absf(P.global_position.y - T.elev_of(25) - b.y) < 0.6, "the rooftop (%.1f)" % (P.global_position.y - b.y))

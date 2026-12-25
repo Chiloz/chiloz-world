@@ -159,6 +159,19 @@ func _bind(action: String, keys: Array) -> void:
 		InputMap.action_add_event(action, ev)
 
 
+## Closing the game. The story's fourth crystal waits outside the world until its cave is built; what is outside is nobody's to free, and the
+## installed app then crashed at every close (since chapter 4, 2026-12-20; seen in 0.16.0).
+func _exit_tree() -> void:
+	var c = story.get("_shard4") if story and is_instance_valid(story) else null
+	if c != null and is_instance_valid(c) and not (c as Node).is_inside_tree() and (c as Node).get_parent() == null:
+		(c as Node).free()
+
+
+## a normal start signs back in; the tests that must not touch an account do not
+func _plays_online() -> bool:
+	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
+
+
 func go(spot: String) -> void:
 	if not spots.has(spot):
 		return
@@ -175,6 +188,10 @@ func _physics_process(_delta: float) -> void:
 		_frames += 1
 		if _frames >= 3:            # physics bodies from the imported world are in the space now
 			_spawned = true
+			if _plays_online():                 # 2026-12-25: whose game this is, known before anything is loaded, also without a connection
+				var who = Net._load_account()
+				if who is Dictionary and String(who.get("uid", "")) != "":
+					GameData.slot = String(who.uid)
 			water = preload("res://scripts/life/water.gd").new()
 			water.name = "Water"
 			add_child(water)
@@ -307,7 +324,7 @@ func _physics_process(_delta: float) -> void:
 			netui.setup(self, hud)
 			Net.user_changed.connect(_on_user)
 			Net.profiles_changed.connect(_on_profile)
-			if not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest"):
+			if _plays_online():
 				Net.init_session()
 			if _args.has("g5demo"):          # screenshot: signed in against the mock, a second account next to you, chatting
 				var d5: Node = preload("res://tools/net_test.gd").new()
@@ -560,8 +577,9 @@ func typing() -> bool:
 ## signed in, signed out or switched account: saves follow the account, owners get their floor and the Villa
 func _on_user() -> void:
 	var uid: String = Net.user.get("uid", "")
-	GameData.slot = uid if uid != "" else "guest"
-	game.switch_slot()
+	var slot := uid if uid != "" else "guest"
+	if slot != GameData.slot:
+		_swap_saves(slot)
 	tower.owner_access = Net.user.get("owner", "") != ""
 	if _villa_lock:
 		_villa_lock.visible = uid != "" and Net.user.get("owner", "") == ""
@@ -569,6 +587,49 @@ func _on_user() -> void:
 	_pub.a = -1
 	if uid == "":
 		hud.toast("Signed out. Playing on your own.", 3.0)
+
+
+## Another player sits down in the middle of a game. Everything saved per player is put away and taken out, not only wallet, friends, quests
+## and coins: until 2026-12-25 story, health, challenges and social life were loaded from the guest and written into the account, so a
+## signed-in player began the story again at every start.
+func _swap_saves(slot: String) -> void:
+	for n in [vitals, challenges, story]:
+		if n:
+			n._save()
+	if social:
+		GameData.write_save("social", {"rel": social.rel})
+	GameData.slot = slot
+	game.switch_slot()
+	var d := func(nm: String) -> Dictionary:
+		var s = GameData.load_save(nm)
+		return s if s is Dictionary else {}
+	if vitals:
+		var v: Dictionary = d.call("vitals")
+		vitals.health = clampf(float(v.get("health", 100.0)), 1.0, 100.0)
+		vitals.hunger = clampf(float(v.get("hunger", 100.0)), 0.0, 100.0)
+		vitals.changed.emit(vitals.health, vitals.hunger)
+	if challenges:
+		var c: Dictionary = d.call("challenges")
+		challenges.prog = c.get("prog", {})
+		challenges.paid = c.get("paid", {})
+		challenges.best = c.get("best", {})
+		challenges.tried = c.get("tried", {})
+		challenges.day = String(c.get("day", ""))
+		challenges._roll()
+	if social:
+		social.rel = d.call("social").get("rel", {})
+	if story:
+		var t: Dictionary = d.call("story")
+		story.chapter = int(t.get("chapter", 1))
+		story.step = int(t.get("step", 0))
+		story.shards = int(t.get("shards", 0))
+		story._refresh()
+	if oceanarium:
+		oceanarium.found = d.call("oceanarium").get("found", false) == true
+	if sunken:
+		sunken.found = d.call("sunken").get("found", false) == true
+	if tower.fit and is_instance_valid(tower.fit) and tower.fit.staff:
+		tower.fit.staff._mem = d.call(tower.fit.staff.SAVE)
 
 
 ## the first time this account's profile is there: wear its character, start where you left off
