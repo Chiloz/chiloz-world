@@ -264,7 +264,7 @@ func run(m: Node) -> void:
 	await frames(3)
 	for i in 3:
 		await get_tree().process_frame               # a slow computer does 8 steps per picture
-	ok(far_hidden and sign.visible, "the rope sign hides until you are right next to it")
+	ok(far_hidden and sign.visible, "the rope sign hides until you are right next to it (hidden far away: %s, shown close: %s, me %s, sign %s, buoy %s)" % [far_hidden, sign.visible, player.global_position.snappedf(0.1), sign.global_position.snappedf(0.1), buoy.global_position.snappedf(0.1)])
 	# ---- 9. first-person eye view
 	player.teleport(Vector3(20, 0, -128), 0.0)
 	await frames(5)
