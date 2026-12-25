@@ -53,6 +53,10 @@ or changed, the old patch switched off. The two old patch files (273 MB) stay on
 **Also good to know:** my first speed measurements used the guest save on this laptop and cost it K100 and some hearts; the account's save was not touched. Tests now
 use their own empty folder.
 
+**Tests on the final code (all green):** g4 36, g5 45, g6 33, g7 86, sea 44, isle 42, sky 58, fleet 84, ocean 43, tower 31, lift 19, fin 16, villa 52, stadium 17, yards 5,
+roads 5 (`--part=1` and `--part=2`, 20 minutes), n1 17, n3 15, n5 20, n6 15, n7 36, n8 15, together 64, lifetest2 10 (24 minutes), stucktest JOKACHI TOWER half 315 tries, 0 stuck
+(the other half: 1 stuck, see above). Not repeated tonight: stafftest (119 of 121 yesterday). Stranger round: every step passed.
+
 **New tools:** `--stranger --to=/folder` (also `--part=inside`, `--part=again`), `--photos` with `"me"`, `"probe"`, `"ask"`, `"lamps"`, `--roadstest --part=1|2`, `--yardstest --only=home-20`.
 
 ## 2026-12-24 (night): JOB 2, TOGETHER ANYWHERE (built and tested against the stand-in; rules NOT deployed, app NOT published)
