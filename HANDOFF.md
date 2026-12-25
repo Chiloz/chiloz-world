@@ -1,23 +1,22 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
 ## WAITING FOR JOSAPHAT (Claude Code cannot do these without his OK; newest list, kept up to date)
-1. **The new database rules** (job 2, together anywhere). They must be live BEFORE the app update: until then nobody can be seen beyond the old limits and
-   nobody can share a ship. Older versions of the app and the web game keep working with them (tested). In the project folder:
-   `firebase deploy --only database`
+1. **The new database rules: LIVE since 2026-12-25 with Josaphat's OK** (from 375b0cd: together anywhere + the story's `private/finale`; read back, same as the repo).
+   Before that the rules of c656ef4 (30 November) were live, nothing newer had ever been deployed. Still to do by hand once 1.0.0 is installed:
    Then the two minute check with two real accounts (two computers, or one computer with `--account=2`), both with the new app:
    - A stands on the Beach, B presses Travel: A is in "Online now" with "Samfya Beach". B presses Join and stands beside A.
    - A walks onto The Penguin and takes the wheel (E), sails out. B presses Join: B stands on deck, sees A at the wheel and is carried along.
    - B tries the wheel: "A is at the wheel". A lets go (E), B takes it (E), A is carried now.
    - A switches off Settings > "Friends can join me": B's Join button for A goes away.
    - A closes the app: A is gone from B's list within a minute, the ship stays where she was.
-   To go back: `git checkout d414d18 -- database.rules.json && firebase deploy --only database` (the old rules).
+   To go back: `git checkout c656ef4 -- database.rules.json && firebase deploy --only database` (the old rules).
 2. **Publish Chiloz World 1.0.0** (after 1). Built and checked on GitHub without publishing (run 51713740162, all green). Everybody downloads this one once; the
    small updates start again from it. Sizes: Windows 235 MB, Linux .deb 227 MB, Linux zip 227 MB, Mac 257 MB, Android 288 MB. In the project folder:
    ```
-   gh workflow run app-release.yml --ref main -f version=1.0.0 -f kind=full -f publish=true -f notes="Together anywhere: join anybody who is online, on land, at sea or up in a tower, and sail one ship together;Now for Mac too, Apple Silicon and Intel;Faster and lighter: a third less graphics memory;Your story, health and challenges stay with your account, also without internet;Footpaths carry you and street lamps stand by day;Travel works from every floor of JOKACHI TOWER;Fixed: the app closes cleanly, Esc closes every window, no more cars parked in front of garden gates"
+   gh workflow run app-release.yml --ref main -f version=1.0.0 -f kind=full -f publish=true -f notes="Together anywhere: join anybody who is online, on land, at sea or up in a tower, and sail one ship together;The Broken Crown: the last chapter and the ending;Now for Mac too, Apple Silicon and Intel;Faster and lighter: a third less graphics memory;Your story, health and challenges stay with your account, also without internet;Footpaths carry you and street lamps stand by day;Travel works from every floor of JOKACHI TOWER;Fixed: the app closes cleanly, Esc closes every window, no more cars parked in front of garden gates"
    ```
    About 5 minutes. It also writes version 1.0.0 into the repo (then `git pull`). It cannot be taken back quietly: players see it at the next start.
-   If cloud Claude's story ending (job 3) should be in 1.0.0, merge and test it BEFORE this; it is not in there now.
+   The story ending (job 3) is in since 375b0cd: finaletest 57, n7test 36, togethertest 64, rules 154 on the merged code. Wait for his word: he looks at the ending first.
 3. **The download page with the Mac button** (after 2, or the button leads nowhere): `firebase deploy --only hosting`
 4. **Then install it like a player** and look that it starts, you are signed in and your kwacha are there:
    `cd ~/Downloads && gh release download app-v1.0.0 --repo Chiloz/chiloz-world-releases -p ChilozWorld-Linux.deb && sudo apt install ./ChilozWorld-Linux.deb`
