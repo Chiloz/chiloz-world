@@ -159,6 +159,14 @@ func _bind(action: String, keys: Array) -> void:
 		InputMap.action_add_event(action, ev)
 
 
+## Closing the game. The story's fourth crystal waits outside the world until its cave is built; what is outside is nobody's to free, and the
+## installed app then crashed at every close (since chapter 4, 2026-12-20; seen in 0.16.0).
+func _exit_tree() -> void:
+	var c = story.get("_shard4") if story and is_instance_valid(story) else null
+	if c != null and is_instance_valid(c) and not (c as Node).is_inside_tree() and (c as Node).get_parent() == null:
+		(c as Node).free()
+
+
 ## a normal start signs back in; the tests that must not touch an account do not
 func _plays_online() -> bool:
 	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
