@@ -5,6 +5,8 @@
 #
 #   tools/godot/release.sh 0.9.0 --notes "Swimming, sound, street lights"            full build -> build/app/0.9.0/
 #   tools/godot/release.sh 0.9.1 --patch --notes "Fixed the dog on the roof"         small patch on top of the last full build
+#   ... add --linux-only to a patch: only Linux apps get it (Josaphat tests on his laptop first). Windows, Mac and Android keep what they have;
+#       until the next patch for everybody a NEW install there has no patch. That next patch needs a higher number.
 #   ... add --publish to upload it (needs `gh` signed in to the Chiloz account)
 #   tools/godot/release.sh --setup-android                                           one-time: Android signing tools
 #
@@ -27,14 +29,15 @@ FEED="https://raw.githubusercontent.com/$REPO/main/version.json"
 PAGE="https://chiloz-world.web.app/download"
 GODOT="${GODOT:-godot}"
 
-VERSION=""; PATCH=0; PUBLISH=0; NOTES=""; SETUP=0
+VERSION=""; PATCH=0; PUBLISH=0; LINUX=0; NOTES=""; SETUP=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --patch) PATCH=1 ;;
     --publish) PUBLISH=1 ;;
+    --linux-only) LINUX=1 ;;
     --notes) NOTES="$2"; shift ;;
     --setup-android) SETUP=1 ;;
-    -h|--help) sed -n 2,22p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,24p "$0"; exit 0 ;;
     *) VERSION="$1" ;;
   esac
   shift
@@ -62,6 +65,7 @@ fi
 
 [ -n "$VERSION" ] || { echo "usage: $0 <version> [--patch] [--notes \"...\"] [--publish]"; exit 1; }
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must look like 0.9.0"; exit 1; }
+[ "$LINUX" = 0 ] || [ "$PATCH" = 1 ] || { echo "--linux-only is for patches"; exit 1; }
 [ -f "$HOME/.chiloz/android.env" ] && . "$HOME/.chiloz/android.env"
 SDK="${CHILOZ_ANDROID_SDK:-$HOME/.chiloz/android-sdk}"   # the small signing-only kit from --setup-android
 
@@ -203,13 +207,13 @@ else
   echo "== desktop patch ($BASE_VERSION -> $VERSION)"
   "$GODOT" --headless --path . --export-patch "Linux" "$DEST/patch-desktop.pck" --patches "$BASED/base-desktop.pck" 2>&1 | grep -E "ERROR" | tail -2 || true
   ASSETS=("$DEST/patch-desktop.pck")
-  if [ -f "$BASED/base-android.pck" ]; then
+  if [ "$LINUX" = 0 ] && [ -f "$BASED/base-android.pck" ]; then
     echo "== android patch"
     "$GODOT" --headless --path . --export-patch "Android" "$DEST/patch-android.pck" --patches "$BASED/base-android.pck" 2>&1 | grep -E "ERROR" | tail -2 || true
     ASSETS+=("$DEST/patch-android.pck")
   fi
   [ -f "$BASED/base-macos.pck" ] || curl -fsSL -o "$BASED/base-macos.pck" "$DL/app-v$BASE_VERSION/base-macos.pck" 2>/dev/null || rm -f "$BASED/base-macos.pck"
-  if [ -f "$BASED/base-macos.pck" ]; then
+  if [ "$LINUX" = 0 ] && [ -f "$BASED/base-macos.pck" ]; then
     echo "== macOS patch"
     "$GODOT" --headless --path . --export-patch "macOS" "$DEST/patch-macos.pck" --patches "$BASED/base-macos.pck" 2>&1 | grep -E "ERROR" | tail -2 || true
     ASSETS+=("$DEST/patch-macos.pck")
@@ -219,9 +223,9 @@ fi
 # ---------------------------------------------------------------- version.json (the feed)
 PREV="$OUT/version.json"
 curl -fsSL -o "$PREV.remote" "$FEED" 2>/dev/null && mv "$PREV.remote" "$PREV" || rm -f "$PREV.remote"
-python3 - "$PREV" "$DEST" "$VERSION" "$PATCH" "$BASE_VERSION" "$NOTES" "$DL" "$PAGE" <<'PY'
+python3 - "$PREV" "$DEST" "$VERSION" "$PATCH" "$BASE_VERSION" "$NOTES" "$DL" "$PAGE" "$LINUX" <<'PY'
 import json, os, sys, hashlib, datetime
-prev, dest, ver, patch, base, notes, dl, page = sys.argv[1:]
+prev, dest, ver, patch, base, notes, dl, page, linux = sys.argv[1:]
 j = json.load(open(prev)) if os.path.exists(prev) else {}
 def info(name):
     p = os.path.join(dest, name)
@@ -237,10 +241,12 @@ if patch == '0':
 else:
     if j.get("version") != base:
         sys.exit(f"the feed's full build is {j.get('version')}, but this project is {base}: release a full build first")
-    files = {"linux": info("patch-desktop.pck"), "windows": info("patch-desktop.pck")}
-    if "android" in j.get("builds", {}):
+    files = {"linux": info("patch-desktop.pck")}
+    if linux == "0":
+        files["windows"] = info("patch-desktop.pck")
+    if linux == "0" and "android" in j.get("builds", {}):
         files["android"] = info("patch-android.pck" if os.path.exists(os.path.join(dest, "patch-android.pck")) else "patch-desktop.pck")
-    if "macos" in j.get("builds", {}):
+    if linux == "0" and "macos" in j.get("builds", {}):
         files["macos"] = info("patch-macos.pck")
     j["patch"] = {"version": ver, "base": base, "date": today, "notes": lines, "files": files}
 json.dump(j, open(os.path.join(dest, "version.json"), "w"), indent=1)

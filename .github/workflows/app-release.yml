@@ -26,6 +26,10 @@ on:
         description: "What's new (separate lines with ;)"
         required: false
         default: ""
+      linux_only:
+        description: "Patch for Linux apps only (Josaphat tests it first)"
+        type: boolean
+        default: false
       publish:
         description: "Put it online for everybody (off = only build and check, nothing is published; a patch is kept 3 days for a private test)"
         type: boolean
@@ -120,6 +124,7 @@ jobs:
           [ -n "$GH_TOKEN" ] || { echo "::error::Add the RELEASES_TOKEN secret first"; exit 1; }
           if [ "${{ inputs.kind }}" = "patch" ]; then P="--patch"; else P=""; fi
           if [ "${{ inputs.publish }}" = "true" ]; then PUB="--publish"; else PUB=""; fi
+          if [ "${{ inputs.linux_only }}" = "true" ]; then PUB="$PUB --linux-only"; fi
           df -h . | tail -1
           bash tools/godot/release.sh "${{ inputs.version }}" $P --notes "$NOTES" $PUB
 
