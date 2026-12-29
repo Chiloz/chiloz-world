@@ -12,8 +12,23 @@ const KRAKEN_SIZE := 82.0
 const GUARDS := [Vector3(-10, 8, 414), Vector3(10, 8, 414), Vector3(-9, 7, 112), Vector3(9, 7, 112), Vector3(-6, 15, 101), Vector3(6, 15, 101)]
 const PATROLS := [[Vector3(0, 0, 300), 24.0, 9.0, 4, 1.0], [Vector3(30, 0, 190), 46.0, 24.0, 3, -1.0], [Vector3(0, 0, 0), 118.0, 14.0, 8, 1.0], [Vector3(0, 0, 0), 250.0, 11.0, 9, -1.0]]
 const SOLID := ["palace", "gate", "tower", "house", "ruin", "rock"]
+## the real cast (tools/godot/lostcity/cast): each one appears as soon as its kit/<name>.glb is there. Until then the stand-ins
+## mermaid_warrior and kraken fill in for fighter and mfinshi.
+## name: size in metres, shader kind (2 = standing, breathes), [x, z, metres off the ground or NAN = palace terrace, look x, look z]
+const TERRACE := 24.4
+const CAST := {
+	"king": [5.6, 2.0, [[-2.2, 45.0, NAN, 0.08, 1.0]]],
+	"queen": [5.3, 2.0, [[2.2, 45.0, NAN, -0.08, 1.0]]],
+	"fins": [4.2, 2.0, [[-15.5, 372.0, 0.0, 0.5, 1.0], [15.5, 372.0, 0.0, -0.5, 1.0], [-15.5, 322.0, 0.0, 1.0, 0.3], [15.5, 288.0, 0.0, -1.0, 0.3],
+		[-15.5, 236.0, 0.0, 1.0, 0.4], [15.5, 204.0, 0.0, -1.0, 0.4], [-15.5, 138.0, 0.0, 0.6, 1.0], [15.5, 138.0, 0.0, -0.6, 1.0]]],
+	# Ask and Answer: their own door (to the island in the sky) is not built yet, so they wait beside the palace stair
+	"guard": [17.0, 2.0, [[-30.0, 100.0, 0.0, 0.35, 1.0]]],
+}
 const LIFE_SCHOOLS := [Vector3(30, 44, 268), Vector3(-34, 66, 150), Vector3(60, 46, 120), Vector3(-20, 28, 372), Vector3(120, 40, -90), Vector3(-140, 52, -60)]
 const SHOTS := {
+	"terrace": [Vector3(0, 27, 70), Vector3(0, 28, 46), 50.0],
+	"stair": [Vector3(-14, 9, 146), Vector3(-26, 9, 100), 60.0],
+	"police": [Vector3(-8, 5, 385), Vector3(-15.5, 3, 372), 60.0],
 	"avenue": [Vector3(5, 22, 366), Vector3(-5, 60, 120), 66.0],
 	"arrival": [Vector3(-46, 88, 500), Vector3(8, 40, 170), 60.0],
 	"kraken": [Vector3(-8, 24, 236), Vector3(-60, 50, 194), 78.0],
@@ -301,7 +316,7 @@ func _face(mi: Node3D, size: float, at: Vector3, look: Vector3, lean: float, rol
 func _people() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 24
-	var mm := _creature("mermaid_warrior", 0.0)
+	var mm := _creature("fighter" if _has("fighter") else "mermaid_warrior", 0.0)
 	for g in GUARDS:
 		_body(mm, rng.randf_range(3.0, 3.4), Vector3(g.x, g.y if g.z < 105.0 else height(g.x, g.z) + g.y - 5.0, g.z), Vector3(-signf(g.x) * 0.25, 0, 1), rng.randf() * 9.0, 0.55)
 	for p in PATROLS:
@@ -309,7 +324,22 @@ func _people() -> void:
 			var size := rng.randf_range(2.8, 3.5)
 			patrol.append({"n": _body(mm, size, Vector3.ZERO, Vector3.RIGHT, rng.randf() * 9.0, 1.25), "size": size, "p": p, "a": TAU * (i + rng.randf_range(-0.3, 0.3)) / p[3], "r": rng.randf_range(-2.5, 2.5), "y": rng.randf_range(-2.0, 3.0), "v": rng.randf_range(3.0, 4.2)})
 	_swim_patrols(0.0)
-	_body(_creature("kraken", 1.0), KRAKEN_SIZE, KRAKEN, Vector3(0.62, 0, 0.78), 0.0, 1.0)
+	_body(_creature("mfinshi" if _has("mfinshi") else "kraken", 1.0), KRAKEN_SIZE, KRAKEN, Vector3(0.62, 0, 0.78), 0.0, 1.0)
+	for who in CAST:
+		if not _has(who):
+			continue
+		var m := _creature(who, CAST[who][1])
+		for q in CAST[who][2]:
+			var foot: float = TERRACE if is_nan(q[2]) else height(q[0], q[1]) + q[2]
+			var size: float = CAST[who][0]
+			# stood on its feet: the lowest point of the model goes on the ground, wherever its middle is
+			var b := _body(m, size, Vector3(q[0], foot - m.get_aabb().position.y * size, q[1]), Vector3(q[3], 0, q[4]), rng.randf() * 9.0, 1.0)
+			b.name = who
+			b.set_meta("foot", foot)
+
+
+func _has(model: String) -> bool:
+	return ResourceLoader.exists(D + "kit/" + model + ".glb")
 
 
 func _swim_patrols(t: float) -> void:

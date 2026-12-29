@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://lostcity/shaders/sea.gdshaderinc"
-// Tripo models: 1 unit tall, looking along +X. The body is moved here, no skeleton needed. kind 0 = mermaid, 1 = kraken
+// Tripo models: 1 unit tall, looking along +X. The body is moved here, no skeleton needed. kind 0 = mermaid, 1 = kraken, 2 = on its feet (breathes, no more until it has a skeleton)
 uniform sampler2D albedo_t : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D normal_t : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D orm_t : filter_linear_mipmap_anisotropic;
@@ -19,6 +19,8 @@ vec3 move(vec3 p, float t) {
 		p.z += sin(t * 1.5 + p.y * 9.0) * 0.022 * hair; p.x += sin(t * 1.1 + p.y * 7.0) * 0.018 * hair;
 		float arm = smoothstep(0.10, 0.20, abs(p.z)) * smoothstep(-0.05, 0.02, p.y) * smoothstep(-0.10, 0.0, p.x);
 		p.x += sin(t * 1.5 + sign(p.z)) * 0.030 * arm; p.y += cos(t * 1.5 + sign(p.z)) * 0.012 * arm;
+	} else if (kind > 1.5) {
+		float up = smoothstep(-0.35, 0.35, p.y); p.xz *= 1.0 + 0.010 * sin(t * 1.3) * up; p.x += sin(t * 0.65) * 0.006 * up;
 	} else {
 		float r = length(p.xz + vec2(0.05, 0.0)), k = smoothstep(0.16, 0.50, r) * smoothstep(0.42, 0.10, p.y), a = atan(p.z, p.x);
 		p.y += sin(t * 0.9 - r * 9.0 + a * 2.0) * 0.050 * k; p.xz += vec2(-sin(a), cos(a)) * sin(t * 0.7 - r * 7.0 + a * 3.0) * 0.040 * k;
@@ -35,7 +37,7 @@ void vertex() {
 void fragment() {
 	vec3 c = texture(albedo_t, UV).rgb, o = texture(orm_t, UV).rgb; float rim = pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 3.0);
 	ALBEDO = c * light_up; ROUGHNESS = clamp(o.g, 0.25, 1.0); METALLIC = o.b * 0.7; NORMAL_MAP = texture(normal_t, UV).rgb;
-	float eye = kind > 0.5 ? smoothstep(0.30, 0.55, c.r - c.b) * smoothstep(0.18, 0.38, c.g) : 0.0;
+	float eye = kind > 0.5 && kind < 1.5 ? smoothstep(0.30, 0.55, c.r - c.b) * smoothstep(0.18, 0.38, c.g) : 0.0;
 	EMISSION = vec3(0.10, 0.45, 0.55) * rim * 0.22 + (kind < 0.5 ? c * 0.22 : vec3(0.0)) + c * vec3(1.0, 0.75, 0.35) * eye * 3.2;
 }
 void light() {
