@@ -28,9 +28,9 @@ const LIFE_SCHOOLS := [Vector3(30, 44, 268), Vector3(-34, 66, 150), Vector3(60, 
 const SHOTS := {
 	"mfinshi": [Vector3(20, 14, 352), Vector3(-70, 44, 266), 58.0],
 	"mfinshi_face": [Vector3(-26, 62, 318), Vector3(-73, 72, 266), 46.0],
-	"terrace": [Vector3(0, 27, 70), Vector3(0, 28, 46), 50.0],
+	"terrace": [Vector3(0.6, 27.4, 54.5), Vector3(0, 27.3, 45), 52.0],
 	"stair": [Vector3(-14, 9, 146), Vector3(-26, 9, 100), 60.0],
-	"police": [Vector3(-8, 5, 385), Vector3(-15.5, 3, 372), 60.0],
+	"police": [Vector3(-11.8, 3.2, 378.6), Vector3(-15.5, 2.4, 372), 50.0],
 	"avenue": [Vector3(5, 22, 366), Vector3(-5, 60, 120), 66.0],
 	"arrival": [Vector3(-46, 88, 500), Vector3(8, 40, 170), 60.0],
 	"kraken": [Vector3(-8, 24, 236), Vector3(-60, 50, 194), 78.0],
@@ -609,6 +609,7 @@ func _lights(plan: Dictionary) -> void:
 		if i % 2 == 0:
 			_omni(Vector3(cos(a) * 40.0, 70.0, sin(a) * 40.0), Color(0.3, 0.88, 1.0), 12.0, 46.0)
 	_omni(Vector3(0, 32, 92), Color(1.0, 0.6, 0.25), 6.0, 46.0)
+	_omni(Vector3(1.6, 29.5, 50.5), Color(0.85, 0.95, 1.0), 5.0, 11.0)          # the King and Queen, out of the pillars' shadow
 	_omni(Vector3(0, 122, 14), Color(0.3, 0.9, 1.0), 7.0, 40.0)
 	for s in [-1.0, 1.0]:
 		_omni(Vector3(s * 21.0, 16, 408), Color(0.25, 0.85, 1.0), 6.0, 30.0)
