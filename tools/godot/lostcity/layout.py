@@ -29,6 +29,7 @@ def free(x,z,r):
 put('palace',0,0); used.append((0,0,92)); put('gate',0,398); used+=[(-21,398,13),(21,398,13)]
 KX,KZ=-62.,196.                                                      # the tower the kraken holds, left of the main avenue
 put('tower_2',KX,KZ,.4); put('tentacle_0',KX,KZ,2.3,1.08); used.append((KX,KZ,20))
+used+=[(-78,268,42),(-46,300,17)]                       # the kraken's own nest, beside the tower it holds (lostcity.gd KRAKEN)
 put('tentacle_1',74,262,3.6,.95); used.append((74,262,16)); put('tentacle_2',-118,330,.5,.9); used.append((-118,330,22))
 def ring(r,n,kinds,rad,jit,sc=(.9,1.1),face=0):
     for i in range(n):

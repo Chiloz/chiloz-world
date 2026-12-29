@@ -5,12 +5,22 @@ extends Node3D
 ## Shots:  godot --path . res://lostcity/lostcity.tscn -- --lcshot=OUTDIR [--only=name]
 
 const D := "res://lostcity/"
+## the kraken sits in its nest beside the tower it holds, watching the avenue. x, height of its middle, z
+const KRAKEN := Vector3(-74, 46, 266)
+const KRAKEN_SIZE := 82.0
+## guards hold their place and look down the road; patrols swim rings: centre, radius, height over ground, how many, way round
+const GUARDS := [Vector3(-10, 8, 414), Vector3(10, 8, 414), Vector3(-9, 7, 112), Vector3(9, 7, 112), Vector3(-6, 15, 101), Vector3(6, 15, 101)]
+const PATROLS := [[Vector3(0, 0, 300), 24.0, 9.0, 4, 1.0], [Vector3(30, 0, 190), 46.0, 24.0, 3, -1.0], [Vector3(0, 0, 0), 118.0, 14.0, 8, 1.0], [Vector3(0, 0, 0), 250.0, 11.0, 9, -1.0]]
+const SOLID := ["palace", "gate", "tower", "house", "ruin", "rock"]
 const LIFE_SCHOOLS := [Vector3(30, 44, 268), Vector3(-34, 66, 150), Vector3(60, 46, 120), Vector3(-20, 28, 372), Vector3(120, 40, -90), Vector3(-140, 52, -60)]
 const SHOTS := {
 	"avenue": [Vector3(5, 22, 366), Vector3(-5, 60, 120), 66.0],
 	"arrival": [Vector3(-46, 88, 500), Vector3(8, 40, 170), 60.0],
 	"kraken": [Vector3(-8, 24, 236), Vector3(-60, 50, 194), 78.0],
 	"palace": [Vector3(-7, 13, 172), Vector3(2, 66, 0), 72.0],
+	"mermaids": [Vector3(-6.6, 3.4, 420.5), Vector3(-7.4, 4.6, 414), 58.0],
+	"patrol": [Vector3.ZERO, Vector3.ZERO, 46.0],
+	"nest": [Vector3(4, 15, 338), Vector3(-62, 45, 266), 70.0],
 	"street": [Vector3(3, 5.5, 330), Vector3(-9, 13, 262), 70.0],
 }
 
@@ -19,11 +29,15 @@ var step := 1.0
 var hs := PackedFloat32Array()
 var mats := {}
 var cam: Camera3D
-var vel := Vector3.ZERO
+var body: CharacterBody3D
+var patrol: Array = []
 var yaw := 0.0
 var pitch := 0.05
 var whales: Array[Node3D] = []
 var shot_dir := ""
+var walltest := false
+var plan_items := {}
+var vel := Vector3.ZERO
 var env: Environment
 
 
@@ -34,19 +48,31 @@ func _ready() -> void:
 	_materials()
 	_water()
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "plan.json"))
+	plan_items = plan.items
 	_ground(plan)
 	for k in plan.items:
 		_place(k, plan.items[k])
 	_life()
+	_people()
 	_lights(plan)
 	cam = Camera3D.new()
 	cam.far = 1500.0
 	cam.near = 0.1
 	cam.fov = 70.0
 	add_child(cam)
-	cam.position = Vector3(0, 16, 470)
+	body = CharacterBody3D.new()               # the diver: a ball that slides along walls
+	body.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	var cs := CollisionShape3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.8
+	cs.shape = ball
+	body.add_child(cs)
+	add_child(body)
+	body.position = Vector3(0, 16, 470)
 	cam.make_current()
-	if shot_dir != "":
+	if "--walltest" in OS.get_cmdline_user_args():
+		_walltest()
+	elif shot_dir != "":
 		if "--lite" in OS.get_cmdline_user_args():      # software rendering: cheap settings, same scene
 			RenderingServer.directional_shadow_atlas_set_size(2048, true)
 			get_viewport().msaa_3d = Viewport.MSAA_DISABLED
@@ -203,6 +229,9 @@ func _mesh(model: String) -> Mesh:
 func _place(model: String, list: Array) -> void:
 	var m := _mesh(model)
 	var small := model.begins_with("coral") or model.begins_with("kelp") or model.begins_with("lamp")
+	for pre in SOLID:
+		if model.begins_with(pre):
+			_solid(model, m, list)
 	var cells := {}
 	for p in list:
 		var key := Vector2i(floori(p[0] / 150.0), floori(p[2] / 150.0))
@@ -225,6 +254,104 @@ func _place(model: String, list: Array) -> void:
 		if small:
 			mi.visibility_range_end = 420.0
 		add_child(mi)
+
+
+## real walls: the building's own shape, shared by every copy of it
+func _solid(model: String, m: Mesh, list: Array) -> void:
+	var shape := m.create_trimesh_shape()
+	shape.backface_collision = true
+	for p in list:
+		var b := StaticBody3D.new()
+		var c := CollisionShape3D.new()
+		c.shape = shape
+		b.add_child(c)
+		b.name = "Solid_" + model
+		b.set_meta("at", Vector3(p[0], p[1], p[2]))
+		b.transform = Transform3D(Basis(Vector3.UP, p[3]).scaled(Vector3.ONE * p[4]), Vector3(p[0], p[1], p[2]))
+		add_child(b)
+
+
+func _creature(model: String, kind: float) -> Mesh:
+	var s: Node = load(D + "kit/" + model + ".glb").instantiate()
+	var m: Mesh = (s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	var o: BaseMaterial3D = m.surface_get_material(0)
+	m.surface_set_material(0, _shader("creature", {"albedo_t": o.albedo_texture, "normal_t": o.normal_texture, "orm_t": o.roughness_texture, "kind": kind, "light_up": 2.3 if kind < 0.5 else 1.5}))
+	s.free()
+	return m
+
+
+func _body(m: Mesh, size: float, at: Vector3, look: Vector3, phase: float, speed: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.scale = Vector3.ONE * size
+	add_child(mi)
+	mi.set_instance_shader_parameter("phase", phase)
+	mi.set_instance_shader_parameter("speed", speed)
+	mi.extra_cull_margin = size * 0.3
+	_face(mi, size, at, look, 0.0, 0.0)
+	return mi
+
+
+## the models look along +X. lean = how far she tips forward into the swim, roll = banking in the turn
+func _face(mi: Node3D, size: float, at: Vector3, look: Vector3, lean: float, roll: float) -> void:
+	var yaw_b := Basis(Vector3.UP, atan2(-look.z, look.x))
+	mi.transform = Transform3D((yaw_b * Basis(Vector3.RIGHT, roll) * Basis(Vector3.BACK, -lean)).scaled(Vector3.ONE * size), at)
+
+
+func _people() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 24
+	var mm := _creature("mermaid_warrior", 0.0)
+	for g in GUARDS:
+		_body(mm, rng.randf_range(3.0, 3.4), Vector3(g.x, g.y if g.z < 105.0 else height(g.x, g.z) + g.y - 5.0, g.z), Vector3(-signf(g.x) * 0.25, 0, 1), rng.randf() * 9.0, 0.55)
+	for p in PATROLS:
+		for i in p[3]:
+			var size := rng.randf_range(2.8, 3.5)
+			patrol.append({"n": _body(mm, size, Vector3.ZERO, Vector3.RIGHT, rng.randf() * 9.0, 1.25), "size": size, "p": p, "a": TAU * (i + rng.randf_range(-0.3, 0.3)) / p[3], "r": rng.randf_range(-2.5, 2.5), "y": rng.randf_range(-2.0, 3.0), "v": rng.randf_range(3.0, 4.2)})
+	_swim_patrols(0.0)
+	_body(_creature("kraken", 1.0), KRAKEN_SIZE, KRAKEN, Vector3(0.62, 0, 0.78), 0.0, 1.0)
+
+
+func _swim_patrols(t: float) -> void:
+	for q in patrol:
+		var p: Array = q.p
+		var r: float = p[1] + q.r
+		var a: float = q.a + p[4] * t * q.v / r
+		var at := Vector3(p[0].x + cos(a) * r, 0, p[0].z + sin(a) * r)
+		at.y = height(at.x, at.z) + p[2] + q.y + sin(t * 0.5 + q.a * 5.0) * 0.6
+		_face(q.n, q.size, at, Vector3(-sin(a), 0, cos(a)) * p[4], 0.8, 0.22 * p[4])
+
+
+## --walltest: swims straight at a tower, a house and the palace and checks the diver is stopped, then through the gate and checks it is open
+func _walltest() -> void:
+	walltest = true
+	for i in 3:
+		await get_tree().physics_frame
+	var ok := 0
+	var tw: Array = plan_items["tower_0"][0]
+	var ho: Array = plan_items["house_0"][0]
+	var all := [["tower", Vector3(tw[0], tw[1] + 12.0, tw[2]), 5.0, 22.0], ["house", Vector3(ho[0], ho[1] + 5.0, ho[2]), 3.0, 17.0], ["palace", Vector3(0, 34, 0), 30.0, 80.0]]
+	for c in all:
+		body.position = c[1] + Vector3(0, 0, c[3])
+		var hit: Object = null
+		for i in 400:
+			body.velocity = Vector3(0, 0, -20)
+			body.move_and_slide()
+			if body.get_slide_collision_count() > 0:
+				hit = body.get_slide_collision(0).get_collider()
+				break
+		var d := Vector2(body.position.x - c[1].x, body.position.z - c[1].z).length()
+		var good: bool = d > c[2] and hit != null and hit.has_meta("at") and Vector2(hit.get_meta("at").x - c[1].x, hit.get_meta("at").z - c[1].z).length() < 0.1
+		ok += int(good)
+		print("walltest ", c[0], " stopped ", snappedf(d, 0.1), " m from the middle: ", "ok" if good else "FAIL")
+	body.position = Vector3(0, 12, 440)
+	for i in 200:
+		body.velocity = Vector3(0, 0, -20)
+		body.move_and_slide()
+	ok += int(body.position.z < 385.0)
+	print("walltest gate is open: ", "ok" if body.position.z < 385.0 else "FAIL", " z ", body.position.z)
+	print("walltest ", ok, "/4")
+	get_tree().quit(0 if ok == 4 else 1)
 
 
 func _custom(mesh: Mesh, count: int, fill: Callable, at := Vector3.ZERO, r := 400.0) -> MultiMeshInstance3D:
@@ -332,18 +459,22 @@ func _unhandled_input(ev: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _process(dt: float) -> void:
-	_swim_whales(Time.get_ticks_msec() / 1000.0 if shot_dir == "" else 0.0)
-	if shot_dir != "" or cam == null:
+func _physics_process(dt: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0 if shot_dir == "" else 0.0
+	_swim_whales(now)
+	_swim_patrols(now)
+	if shot_dir != "" or cam == null or walltest:
 		return
 	var k := func(a: Key, b: Key) -> float: return float(Input.is_physical_key_pressed(a)) - float(Input.is_physical_key_pressed(b))
 	cam.basis = Basis.from_euler(Vector3(pitch, yaw, sin(Time.get_ticks_msec() * 0.0009) * 0.012))
 	var want: Vector3 = cam.basis * Vector3(k.call(KEY_D, KEY_A), 0, k.call(KEY_S, KEY_W)) + Vector3.UP * k.call(KEY_SPACE, KEY_C)
 	vel = vel.lerp(want.limit_length() * (34.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 11.0), 1.0 - exp(-dt * 2.2))
-	cam.position += vel * dt
-	cam.position.y = clampf(cam.position.y, height(cam.position.x, cam.position.z) + 1.7, 230.0)
-	cam.position.x = clampf(cam.position.x, -640, 640)
-	cam.position.z = clampf(cam.position.z, -640, 660)
+	body.velocity = vel
+	body.move_and_slide()
+	vel = body.velocity
+	var q := body.position
+	body.position = Vector3(clampf(q.x, -640, 640), clampf(q.y, height(q.x, q.z) + 1.7, 230.0), clampf(q.z, -640, 660))
+	cam.position = body.position
 
 
 func _shots() -> void:
@@ -356,6 +487,10 @@ func _shots() -> void:
 			continue
 		cam.fov = SHOTS[k][2]
 		cam.look_at_from_position(SHOTS[k][0], SHOTS[k][1])
+		if k == "patrol":
+			var g: Node3D = patrol[2].n
+			var fw := g.basis.x.normalized()
+			cam.look_at_from_position(g.position + Vector3(fw.x, 0, fw.z).normalized() * 2.6 + Vector3(0, 0.3, 0) + Vector3(-fw.z, 0, fw.x) * 4.6, g.position + Vector3(0, 0.1, 0))
 		for i in (5 if "--lite" in OS.get_cmdline_user_args() else 12):                        # fog, glow and SSIL need a few frames to settle
 			await RenderingServer.frame_post_draw
 			print("frame ", i, " ", Time.get_ticks_msec())
