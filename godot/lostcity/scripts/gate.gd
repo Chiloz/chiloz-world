@@ -92,6 +92,7 @@ func _go_down() -> void:
 	_let_go(tree)
 	for i in 3:
 		await tree.process_frame
+	_collect("res://")
 	var held: Array = []
 	var all := files()
 	var head := DisplayServer.get_name() == "headless"
@@ -106,7 +107,7 @@ func _go_down() -> void:
 		_progress(float(i + 1) / all.size() * 0.7)
 	var city: Node3D = (load(D + "lostcity.tscn") as PackedScene).instantiate()
 	city.played = true
-	city.step_done.connect(func(k: float): _progress(0.7 + 0.3 * k))
+	city.step_done.connect(_on_step)
 	tree.root.add_child(city)
 	tree.current_scene = city
 	if not city.built:
@@ -118,6 +119,10 @@ func _go_down() -> void:
 	tw.tween_property(line, "modulate:a", 0.0, 1.6)
 	await _fade(0.0, 2.2)
 	queue_free()
+
+
+func _on_step(k: float) -> void:
+	_progress(0.7 + 0.3 * k)
 
 
 func _progress(k: float) -> void:
@@ -139,6 +144,7 @@ func _go_up() -> void:
 	_let_go(tree)
 	for i in 3:
 		await tree.process_frame
+	_collect("res://")
 	var l: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	tree.root.add_child(l)
 	tree.current_scene = l
@@ -146,6 +152,19 @@ func _go_up() -> void:
 	line.modulate.a = 0.0
 	await _fade(0.0, 0.6)
 	queue_free()
+
+
+## models the old world had asked for in the background (sky isle, ships, reef) and never picked up: take and drop them. Left alone they
+## stay in memory and the released app crashes when it closes (found 2026-12-29 on the real Linux app, never in the editor)
+func _collect(dir: String) -> void:
+	for f in ResourceLoader.list_directory(dir):
+		if f.ends_with("/"):
+			if not f in ["lostcity/", "addons/", "tools/", ".godot/"]:
+				_collect(dir + f)
+		elif f.get_extension() in ["glb", "gltf", "tscn", "scn"]:
+			if ResourceLoader.load_threaded_get_status(dir + f) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				print("gate: picked up ", dir + f)
+				ResourceLoader.load_threaded_get(dir + f)
 
 
 func _let_go(tree: SceneTree) -> void:

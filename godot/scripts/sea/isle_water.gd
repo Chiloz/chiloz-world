@@ -171,10 +171,13 @@ static func _fall(mi: MeshInstance3D, top: Vector3, centre: Vector3, scale: floa
 	return mist
 
 
-static var _puff_mesh: QuadMesh
+## shared by the falls that use it, but only as long as one of them exists: kept in a plain static it outlived the graphics engine
+## and the released app crashed when it closed (2026-12-29)
+static var _puff_ref: WeakRef
 static func _puff() -> QuadMesh:
-	if _puff_mesh:
-		return _puff_mesh
+	var old: QuadMesh = _puff_ref.get_ref() if _puff_ref else null
+	if old:
+		return old
 	var q := QuadMesh.new()
 	q.size = Vector2(1.0, 1.0)
 	var m := StandardMaterial3D.new()
@@ -197,5 +200,5 @@ static func _puff() -> QuadMesh:
 	m.disable_receive_shadows = true
 	m.render_priority = 11
 	q.material = m
-	_puff_mesh = q
+	_puff_ref = weakref(q)
 	return q

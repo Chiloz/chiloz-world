@@ -11,7 +11,11 @@ READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 
 - Full-quality models and textures: branch `lost-city-full`. Here the models have 70,000 to 200,000 triangles and the textures are compressed. The city adds about 100 MB to the update.
 - Tests: eyetest 19, walltest 4 (on the scene), g4 36, g5 45, g6 33, seatest 44, finaletest 57. **Never run on a real graphics card.**
 - Not there yet: the kraken fight, pirates and storms on the way, fights, the door to the island in the sky, other players down there (you are alone, friends see you leave).
-- **NOT PUBLISHED: waits for Josaphat's OK** (patch 1.0.3).
+- **Patch 1.0.3 goes to Linux apps ONLY** (`release.sh --linux-only`, workflow tick `linux_only`), so Josaphat tests it on his laptop first. Windows, Mac and Android
+  keep what they have, but a NEW install there gets 1.0.0 without the mall patch until the next patch for everybody. **That one must be 1.0.4 or higher**, and only on his OK.
+- **Open bug, already in the published 1.0.2:** the released app (not the editor) crashes while CLOSING if you were out at sea (`--isletest` on it: exit 139). Nothing is lost,
+  saving is done before. Ruled out: the city, the gate, sky isle model / water / residents, ships, unfinished background loads. Try `ChilozWorld.x86_64 --headless -- --eyetest --noupdate`
+  with the patch in `user://patches`. Fixed on the way: mist and smoke textures kept in statics, two tower floors left in memory.
 
 ## 2026-12-26 (night): RIVERDALE MALL IS A REAL MALL, merged, PUBLISHED as 1.0.2
 - Everything: `docs/MALL.md`. 41 places to buy, basket + tills + alarm, moving escalators, food court, cinema with three films, arcade, restrooms, staff and shoppers.

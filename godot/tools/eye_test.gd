@@ -26,6 +26,15 @@ func wait(s: float) -> void:
 
 func run(main: Node) -> void:
 	await wait(3.0)
+	if "--eyequit=reload" in OS.get_cmdline_user_args():       # Kopala twice, without the city between
+		main.queue_free()
+		get_tree().current_scene = null
+		await wait(0.3)
+		var l: Node = load("res://scenes/main.tscn").instantiate()
+		get_tree().root.add_child(l)
+		get_tree().current_scene = l
+		await wait(25.0)
+		return finish()
 	var eye: Node3D = main.blue_eye
 	check("the eye is at sea", eye != null and main.sea.sea_x(eye.position.z) + 1000.0 < eye.position.x)
 	var pl: CharacterBody3D = main.player
@@ -45,6 +54,8 @@ func run(main: Node) -> void:
 			break
 	check("the sea city stands", city != null and city.get("built") == true, "%d ms" % (Time.get_ticks_msec() - t0))
 	if city == null or not city.get("built"):
+		return finish()
+	if "--eyequit=city" in OS.get_cmdline_user_args():
 		return finish()
 	check("Kopala is gone from memory", not is_instance_valid(main))
 	await wait(4.0)

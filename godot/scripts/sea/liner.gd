@@ -451,10 +451,12 @@ func _name_her() -> void:
 			add_child(mi)
 
 
-static var _puff: StandardMaterial3D
+static var _puff_ref: WeakRef          # not the material itself: a static outlives the graphics engine, and the app crashed on closing
 func _build_smoke(at: Vector3) -> CPUParticles3D:
+	var _puff: StandardMaterial3D = _puff_ref.get_ref() if _puff_ref else null
 	if _puff == null:
 		_puff = StandardMaterial3D.new()
+		_puff_ref = weakref(_puff)
 		_puff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_puff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_puff.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
