@@ -27,7 +27,7 @@ on:
         required: false
         default: ""
       publish:
-        description: "Put it online for everybody (off = only build and check, nothing is published or kept)"
+        description: "Put it online for everybody (off = only build and check, nothing is published; a patch is kept 3 days for a private test)"
         type: boolean
         default: false
 
@@ -122,6 +122,21 @@ jobs:
           if [ "${{ inputs.publish }}" = "true" ]; then PUB="--publish"; else PUB=""; fi
           df -h . | tail -1
           bash tools/godot/release.sh "${{ inputs.version }}" $P --notes "$NOTES" $PUB
+
+      # 2026-12-29: not published -> the update file is kept 3 days inside this private repo, for Josaphat to test first
+      # (tools/godot/testupdate/). Players never see it.
+      - name: Keep the update file for a private test
+        if: inputs.kind == 'patch' && !inputs.publish
+        run: mkdir -p /tmp/keep && find / -name patch-desktop.pck -size +1M -not -path "/proc/*" 2>/dev/null | head -1 | xargs -I{} cp {} /tmp/keep/
+
+      - name: Upload it
+        if: inputs.kind == 'patch' && !inputs.publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-update
+          path: /tmp/keep/patch-desktop.pck
+          retention-days: 3
+          if-no-files-found: error
 
       - name: Keep the new version number (full releases)
         if: inputs.kind == 'full' && inputs.publish
