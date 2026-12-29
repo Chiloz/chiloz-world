@@ -64,6 +64,7 @@ var challenges: Node3D   # N7 2026-12-20: daily races and tasks (scripts/game/ch
 var stadium: Node3D      # Kopala Stadium (scripts/world/stadium.gd), Sonnet + Claude 2026-12-22
 var villas: Node3D       # N8 2026-12-20: Kopala Heights, six modern villas (scripts/world/villas.gd)
 var sunken: Node3D       # 2026-12-20: Old Kopala, the city under the sea (scripts/sea/sunken.gd)
+var blue_eye: Node3D      # 2026-12-29: something far out at sea (scripts/sea/blue_eye.gd)
 var minimap: Control     # 2026-12-20: minimap + big map, N (scripts/ui/minimap.gd)
 var crowd: Crowd          # N1 2026-12-20: nobody walks through anybody (scripts/life/crowd.gd)
 var game: Node3D          # G4 gameplay: dialogue, kwacha, shops, quests, coins, fishing (scripts/game/)
@@ -171,7 +172,7 @@ func _exit_tree() -> void:
 
 ## a normal start signs back in; the tests that must not touch an account do not
 func _plays_online() -> bool:
-	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("xmastest") and not _args.has("xmasdemo") and not _args.has("xmasbake") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest")
+	return not _args.has("g4test") and not _args.has("g4demo") and not _args.has("g6test") and not _args.has("g6demo") and not _args.has("offline") and not _args.has("bench") and not _args.has("tour") and not _args.has("g7atmos") and not _args.has("waterprobe") and not _args.has("oceanprobe") and not _args.has("g8play") and not _args.has("villaprobe") and not _args.has("poolprobe") and not _args.has("seatest") and not _args.has("seademo") and not _args.has("isletest") and not _args.has("isledemo") and not _args.has("skytest") and not _args.has("skydemo") and not _args.has("n1test") and not _args.has("n3test") and not _args.has("n5test") and not _args.has("n6test") and not _args.has("n7test") and not _args.has("finaletest") and not _args.has("xmastest") and not _args.has("xmasdemo") and not _args.has("xmasbake") and not _args.has("finaledemo") and not _args.has("n8test") and not _args.has("audit") and not _args.has("stadiumtest") and not _args.has("villatest") and not _args.has("roadstest") and not _args.has("lifetest2") and not _args.has("fintest") and not _args.has("towertest") and not _args.has("stafftest") and not _args.has("yardstest") and not _args.has("eyetest")
 
 
 func go(spot: String) -> void:
@@ -312,6 +313,9 @@ func _physics_process(_delta: float) -> void:
 			sunken = preload("res://scripts/sea/sunken.gd").new()
 			add_child(sunken)
 			sunken.setup(self)
+			blue_eye = preload("res://scripts/sea/blue_eye.gd").new()
+			add_child(blue_eye)
+			blue_eye.setup(self, player)
 			challenges = preload("res://scripts/game/challenges.gd").new()
 			add_child(challenges)
 			challenges.setup(self, player)
@@ -425,6 +429,8 @@ func _physics_process(_delta: float) -> void:
 				var tst: Node = preload("res://tools/stadium_test.gd").new()
 				add_child(tst)
 				tst.run(self)
+			if _args.has("eyetest"):           # 2026-12-29 the way down and back up (tools/eye_test.gd)
+				load("res://tools/eye_test.gd").start(self)
 			if _args.has("oceantest"):         # 2026-12-24 Kopala Oceanarium (tools/oceanarium_test.gd)
 				var toc: Node = preload("res://tools/oceanarium_test.gd").new()
 				add_child(toc)

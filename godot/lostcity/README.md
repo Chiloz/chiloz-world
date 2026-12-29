@@ -1,10 +1,10 @@
 # The lost city (secret: never name it in update notes)
 
 Full-quality first look, 2026-12-29. Its own scene, `lostcity/lostcity.tscn`: Kopala does not load it and it does not load Kopala.
-**Not linked from the game yet, and left out of every export** (`export_presets.cfg`, `lostcity/*`), so players cannot find it early.
+**Joined to the game 2026-12-29** through the blue eye at sea (see the newest HANDOFF entry); test `--eyetest`. `--play` starts straight in it, `--playshot=DIR` takes pictures.
 
 Josaphat's rule (2026-12-29): make the best version first, back it up, only then make a lighter one for weak laptops.
-This branch (`lost-city-full`) is that backup. Make the light version from it, never over it.
+The branch `lost-city-full` is that backup. The version on main is made from it, never the other way round.
 
 - Look round: `godot --path godot res://lostcity/lostcity.tscn` (WASD + mouse, Space up, C down, Shift fast, Esc frees the mouse).
   Walls are solid (palace, gate, towers, houses, ruins, rocks). Test: `godot --headless --path godot res://lostcity/lostcity.tscn -- --walltest` (4/4).
@@ -15,7 +15,8 @@ This branch (`lost-city-full`) is that backup. Make the light version from it, n
 - Cost: 14 to 25 million triangles and 400 to 1,450 draw calls a frame, shadows included. Never run on a real graphics card yet.
 
 ## Who lives here
-- `mfinshi.glb` (502,242 triangles, 82 m): the real Kraken, from Airie's front picture, 2026-12-29. `kraken.glb` was his stand-in and is no longer shown.
+- `king.glb`, `queen.glb`, `fins.glb` (eight shark police): from Airie's front pictures, 2026-12-29.
+- `mfinshi.glb` (82 m): the real Kraken, from Airie's front picture, 2026-12-29. `kraken.glb` was his stand-in and is no longer shown.
 - `mermaid_warrior.glb` (97,528 triangles) and `kraken.glb` (501,692): made with Tripo H2.5 on Josaphat's FREE plan, so public and
   non-commercial; make them again on a paid plan before the game earns money. Moved by `shaders/creature.gdshader`, no skeleton.
   30 mermaids (6 guards, 24 patrolling), one kraken, 82 m. You can swim through both for now.

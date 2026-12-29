@@ -47,6 +47,18 @@ var hs := PackedFloat32Array()
 var mats := {}
 var cam: Camera3D
 var body: CharacterBody3D
+signal finished                    # everything stands (gate.gd clears the fog)
+signal step_done(k: float)
+var played := false                # entered from the game (gate.gd): your own character, words, the way home
+var built := false
+var light := false                 # weak machine: OpenGL, or Graphics on Low / Medium
+var words: CanvasLayer
+var people: Array = []             # who talks: {who, n, r}
+var _leaving := false
+var _sun: DirectionalLight3D
+var _lod_was := 1.0
+var _slow := 0.0
+var _eased := 0
 var patrol: Array = []
 var yaw := 0.0
 var pitch := 0.05
@@ -59,19 +71,33 @@ var env: Environment
 
 
 func _ready() -> void:
+	played = played or "--play" in OS.get_cmdline_user_args()          # straight in, without Kopala
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--lcshot="):
 			shot_dir = a.trim_prefix("--lcshot=")
+	light = not "--full" in OS.get_cmdline_user_args() and shot_dir == "" and (RenderingServer.get_current_rendering_method() == "gl_compatibility" or Settings.preset != "high")
+	if "--light" in OS.get_cmdline_user_args():
+		light = true
 	_materials()
 	_water()
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "plan.json"))
 	plan_items = plan.items
 	_ground(plan)
+	var done := 0
 	for k in plan.items:
 		_place(k, plan.items[k])
+		done += 1
+		if played:
+			step_done.emit(float(done) / (plan.items.size() + 3))
+			await get_tree().process_frame
 	_life()
+	if played:
+		await get_tree().process_frame
 	_people()
 	_lights(plan)
+	if played:
+		_play()
+		return
 	cam = Camera3D.new()
 	cam.far = 1500.0
 	cam.near = 0.1
@@ -98,6 +124,91 @@ func _ready() -> void:
 		_shots()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## in from the game: your own character in front of the gate
+func _play() -> void:
+	body = preload("res://lostcity/scripts/diver.gd").new()
+	add_child(body)
+	body.setup(self)
+	body.position = Vector3(0, 34, 520)
+	cam = body.cam
+	if light:
+		cam.far = 420.0
+	cam.make_current()
+	_lod_was = get_viewport().mesh_lod_threshold
+	get_viewport().mesh_lod_threshold = maxf(_lod_was, 4.0 if light else 2.0)
+	_sun.directional_shadow_max_distance = 240.0
+	words = preload("res://lostcity/scripts/hud.gd").new()
+	add_child(words)
+	words.setup(self)
+	var a := AudioStreamPlayer.new()
+	a.stream = load(D + "sound/lost_city_underwater.mp3")
+	if a.stream is AudioStreamMP3:
+		a.stream.loop = true
+	a.volume_db = -80.0 if Settings.mute else linear_to_db(maxf(0.0001, Settings.vol_master * Settings.vol_ambience))
+	add_child(a)
+	a.play()
+	built = true
+	step_done.emit(1.0)
+	for x in OS.get_cmdline_user_args():
+		if x.begins_with("--playshot="):               # --playshot=DIR [--at=x,y,z --yaw=r --pitch=r]: what a player sees
+			_play_shots(x.trim_prefix("--playshot="))
+	finished.emit()
+
+
+func _exit_tree() -> void:
+	if played and built:
+		get_viewport().mesh_lod_threshold = _lod_was
+
+
+## too slow for 6 seconds on end: the city gets lighter by itself, in three steps, and says so once
+func _process(dt: float) -> void:
+	if not built or not played or _leaving or _eased >= 3 or DisplayServer.get_name() == "headless":
+		return
+	_slow = _slow + dt if Engine.get_frames_per_second() < 24 else maxf(0.0, _slow - dt * 2.0)
+	if _slow > 6.0:
+		_slow = 0.0
+		ease_off()
+
+
+func ease_off() -> void:
+	_eased += 1
+	match _eased:
+		1:
+			env.volumetric_fog_enabled = false
+			env.ssil_enabled = false
+			env.ssao_enabled = false
+			get_viewport().mesh_lod_threshold = 5.0
+			words.tell("Made the sea lighter for this computer", 4.0)
+		2:
+			_sun.shadow_enabled = false
+			cam.far = 420.0
+			env.fog_density = maxf(env.fog_density, 0.0062)
+		3:
+			get_viewport().mesh_lod_threshold = 10.0
+			cam.far = 260.0
+			env.fog_density = 0.0095
+
+
+func _play_shots(dir: String) -> void:
+	for q in [["start", Vector3(0, 30, 500), 0.0, -0.05], ["road", Vector3(3, 6, 392), 0.25, 0.12], ["throne", Vector3(0, 27.5, 58), 0.0, 0.02], ["stair", Vector3(-22, 14, 122), 0.35, -0.05]]:
+		body.position = q[1]
+		body.yaw = q[2]
+		body.pitch = q[3]
+		for i in 6:
+			await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/play_%s.png" % [dir, q[0]])
+		print("playshot ", q[0], " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()
+
+
+func leave() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	body.frozen = true
+	load(D + "scripts/gate.gd").up(get_tree())
 
 
 func _shader(file: String, params := {}) -> ShaderMaterial:
@@ -165,6 +276,15 @@ func _water() -> void:
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.12
 	e.adjustment_saturation = 1.18
+	if light:                                          # the look stays, the expensive parts go: thicker blue hides what is not drawn
+		e.volumetric_fog_enabled = false
+		e.ssao_enabled = false
+		e.ssil_enabled = false
+		e.fog_density = 0.0062
+		e.glow_enabled = Settings.glow
+	else:
+		e.volumetric_fog_enabled = Settings.volfog
+		e.ssao_enabled = Settings.ssao
 	var we := WorldEnvironment.new()
 	we.environment = e
 	add_child(we)
@@ -173,13 +293,14 @@ func _water() -> void:
 	sun.light_color = Color(0.80, 0.97, 0.94)
 	sun.light_energy = 1.75
 	sun.light_angular_distance = 0.8
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not light and Settings.shadows > 0
 	sun.directional_shadow_max_distance = 420.0
 	sun.directional_shadow_split_1 = 0.07
 	sun.directional_shadow_split_2 = 0.2
 	sun.directional_shadow_split_3 = 0.5
 	sun.light_volumetric_fog_energy = 1.4
 	add_child(sun)
+	_sun = sun
 
 
 func height(x: float, z: float) -> float:
@@ -269,7 +390,9 @@ func _place(model: String, list: Array) -> void:
 		mi.position = org
 		mi.name = "%s_%d_%d" % [model, key.x, key.y]
 		if small:
-			mi.visibility_range_end = 420.0
+			mi.visibility_range_end = 150.0 if light else 420.0
+		elif light and model != "palace":
+			mi.visibility_range_end = 340.0
 		add_child(mi)
 
 
@@ -320,16 +443,20 @@ func _people() -> void:
 	rng.seed = 24
 	var mm := _creature("fighter" if _has("fighter") else "mermaid_warrior", 0.0)
 	for g in GUARDS:
-		_body(mm, rng.randf_range(3.0, 3.4), Vector3(g.x, g.y if g.z < 105.0 else height(g.x, g.z) + g.y - 5.0, g.z), Vector3(-signf(g.x) * 0.25, 0, 1), rng.randf() * 9.0, 0.55)
+		var gn := _body(mm, rng.randf_range(3.0, 3.4), Vector3(g.x, g.y if g.z < 105.0 else height(g.x, g.z) + g.y - 5.0, g.z), Vector3(-signf(g.x) * 0.25, 0, 1), rng.randf() * 9.0, 0.55)
+		people.append({"who": "fighter", "n": gn, "r": 9.0})
 	for p in PATROLS:
-		for i in p[3]:
+		for i in (ceili(p[3] / 2.0) if light else p[3]):
 			var size := rng.randf_range(2.8, 3.5)
 			patrol.append({"n": _body(mm, size, Vector3.ZERO, Vector3.RIGHT, rng.randf() * 9.0, 1.25), "size": size, "p": p, "a": TAU * (i + rng.randf_range(-0.3, 0.3)) / p[3], "r": rng.randf_range(-2.5, 2.5), "y": rng.randf_range(-2.0, 3.0), "v": rng.randf_range(3.0, 4.2)})
 	_swim_patrols(0.0)
 	if _has("mfinshi"):                                # on his own tentacles, sunk a little into the sand
 		var mf := _creature("mfinshi", 3.0)
 		var at := Vector3(KRAKEN.x, height(KRAKEN.x, KRAKEN.z) - mf.get_aabb().position.y * KRAKEN_SIZE - 1.6, KRAKEN.z)
-		_body(mf, KRAKEN_SIZE, at, Vector3(0.70, 0, 0.71), 0.0, 1.0).name = "mfinshi"
+		var big := _body(mf, KRAKEN_SIZE, at, Vector3(0.70, 0, 0.71), 0.0, 1.0)
+		big.name = "mfinshi"
+		people.append({"who": "mfinshi", "n": big, "r": 78.0})
+		_post(Vector3(at.x, at.y, at.z), 15.0, KRAKEN_SIZE)
 	else:
 		_body(_creature("kraken", 1.0), KRAKEN_SIZE, KRAKEN, Vector3(0.62, 0, 0.78), 0.0, 1.0)
 	for who in CAST:
@@ -343,6 +470,21 @@ func _people() -> void:
 			var b := _body(m, size, Vector3(q[0], foot - m.get_aabb().position.y * size, q[1]), Vector3(q[3], 0, q[4]), rng.randf() * 9.0, 1.0)
 			b.name = who
 			b.set_meta("foot", foot)
+			people.append({"who": who, "n": b, "r": 9.0 + size})
+			_post(Vector3(q[0], foot + size * 0.5, q[1]), size * 0.24, size)
+
+
+## you bump into them, you do not swim through them
+func _post(at: Vector3, r: float, h: float) -> void:
+	var b := StaticBody3D.new()
+	var c := CollisionShape3D.new()
+	var k := CylinderShape3D.new()
+	k.radius = r
+	k.height = h
+	c.shape = k
+	b.add_child(c)
+	b.position = at
+	add_child(b)
 
 
 func _has(model: String) -> bool:
@@ -416,10 +558,10 @@ func _life() -> void:
 		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 	var fish := _mesh("fish")
 	for s in LIFE_SCHOOLS:
-		_custom(fish, 340, rnd, s, 45.0)
+		_custom(fish, 90 if light else 340, rnd, s, 45.0)
 	var q := QuadMesh.new()
 	q.material = _shader("snow")
-	_custom(q, 5000, rnd, Vector3.ZERO, 2000.0)
+	_custom(q, 1200 if light else 5000, rnd, Vector3.ZERO, 2000.0)
 	var sh := QuadMesh.new()
 	sh.material = _shader("shaft", {"power": 0.12})
 	_custom(sh, 46, func(mm: MultiMesh, i: int) -> void:
@@ -428,7 +570,7 @@ func _life() -> void:
 		mm.set_instance_transform(i, Transform3D(Basis(), Vector3(cos(a) * r, 150.0, sin(a) * r + 90.0)))
 		mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf_range(16.0, 52.0), 0, 0)), Vector3.ZERO, 900.0)
 	var jm := _mesh("jelly")
-	for i in 60:
+	for i in (24 if light else 60):
 		var mi := MeshInstance3D.new()
 		mi.mesh = jm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -459,7 +601,7 @@ func _swim_whales(t: float) -> void:
 
 func _lights(plan: Dictionary) -> void:
 	for p in plan.items.lamp:
-		if absf(p[0]) < 20.0 and p[2] > 100.0:
+		if absf(p[0]) < 20.0 and p[2] > 100.0 and (not light or int(p[2]) % 3 == 0):
 			_omni(Vector3(p[0], p[1] + 9.2, p[2]), Color(0.25, 0.85, 1.0), 5.0, 20.0)
 	for i in 16:
 		var a := TAU * (i + 0.5) / 16.0
@@ -487,6 +629,8 @@ func _omni(at: Vector3, c: Color, e: float, r: float) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if played:
+		return
 	if ev is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= ev.relative.x * 0.0024
 		pitch = clampf(pitch - ev.relative.y * 0.0024, -1.45, 1.45)
@@ -500,7 +644,7 @@ func _physics_process(dt: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0 if shot_dir == "" else 0.0
 	_swim_whales(now)
 	_swim_patrols(now)
-	if shot_dir != "" or cam == null or walltest:
+	if shot_dir != "" or cam == null or walltest or played:
 		return
 	var k := func(a: Key, b: Key) -> float: return float(Input.is_physical_key_pressed(a)) - float(Input.is_physical_key_pressed(b))
 	cam.basis = Basis.from_euler(Vector3(pitch, yaw, sin(Time.get_ticks_msec() * 0.0009) * 0.012))

@@ -1,6 +1,18 @@
 READ GLB_PLAN.md FIRST (then PHASE6_BRIEF.md) — it supersedes PLAN.md section 7 from Phase 6 onward. Old Phase 6 (code-built wildlife) is cancelled; old Phase 7 (QA) is now Phase 11.
 
 
+## 2026-12-29 (night): THE CITY UNDER THE SEA CAN BE PLAYED (secret: never name or hint at it in update notes)
+- **In:** a blue eye on the open sea at (1650, 150), `scripts/sea/blue_eye.gd`. Dive in the middle: `lostcity/scripts/gate.gd` covers the screen with fog, frees Kopala, loads the
+  city on a thread. **Out:** swim above 222 m or Esc > Go home; you wake up on the pier. Josaphat alone (owner "penguin") has a Travel card "The eye".
+- You are your own character (`diver.gd`), phones have a joystick and buttons (`hud.gd`, not tried on a phone). People speak when you come near. Residents are solid.
+- **Light version** by itself on OpenGL or Graphics Low / Medium; on High it gets lighter in three steps when it stays under 24 fps (`lostcity.gd ease_off`). `--full` / `--light` force it.
+- Cast in: Mfinshi, King, Queen, shark police (front picture only, Tripo free plan: public, non-commercial). **Tripo credits ran out**: mermaid fighter (stand-in swims) and
+  the two-headed serpent (missing) come after Josaphat renews and pays for Tripo; then all again with four views. Steps: `tools/godot/lostcity/cast/README.md`.
+- Full-quality models and textures: branch `lost-city-full`. Here the models have 70,000 to 200,000 triangles and the textures are compressed. The city adds about 100 MB to the update.
+- Tests: eyetest 19, walltest 4 (on the scene), g4 36, g5 45, g6 33, seatest 44, finaletest 57. **Never run on a real graphics card.**
+- Not there yet: the kraken fight, pirates and storms on the way, fights, the door to the island in the sky, other players down there (you are alone, friends see you leave).
+- **NOT PUBLISHED: waits for Josaphat's OK** (patch 1.0.3).
+
 ## 2026-12-26 (night): RIVERDALE MALL IS A REAL MALL, merged, PUBLISHED as 1.0.2
 - Everything: `docs/MALL.md`. 41 places to buy, basket + tills + alarm, moving escalators, food court, cinema with three films, arcade, restrooms, staff and shoppers.
 - **Small update 1.0.2: PUBLISHED 2026-12-26 00:59** with Josaphat's OK (run 51860668238, release app-v1.0.2, 11.5 MB, on top of 1.0.0). Checked afterwards: the published Linux 1.0.0

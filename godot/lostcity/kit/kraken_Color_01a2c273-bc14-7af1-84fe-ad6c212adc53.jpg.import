@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtwta8krm30wm"
-path="res://.godot/imported/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-55a12eba861d826a42ba6d6805d90b9a.ctex"
+path.s3tc="res://.godot/imported/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-55a12eba861d826a42ba6d6805d90b9a.s3tc.ctex"
+path.etc2="res://.godot/imported/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-55a12eba861d826a42ba6d6805d90b9a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f44853ad7c4ddf088e9ea5fd29fbc213"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://lostcity/kit/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg"
-dest_files=["res://.godot/imported/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-55a12eba861d826a42ba6d6805d90b9a.ctex"]
+dest_files=["res://.godot/imported/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-55a12eba861d826a42ba6d6805d90b9a.s3tc.ctex", "res://.godot/imported/kraken_Color_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-55a12eba861d826a42ba6d6805d90b9a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

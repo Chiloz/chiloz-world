@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4sfod4gc32j1"
-path="res://.godot/imported/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-3cf017cae99c0fcef76d543916d745e7.ctex"
+path.s3tc="res://.godot/imported/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-3cf017cae99c0fcef76d543916d745e7.s3tc.ctex"
+path.etc2="res://.godot/imported/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-3cf017cae99c0fcef76d543916d745e7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dca2ee4558161cec0c0908745678d001"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://lostcity/kit/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg"
-dest_files=["res://.godot/imported/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-3cf017cae99c0fcef76d543916d745e7.ctex"]
+dest_files=["res://.godot/imported/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-3cf017cae99c0fcef76d543916d745e7.s3tc.ctex", "res://.godot/imported/kraken_ORM_01a2c273-bc14-7af1-84fe-ad6c212adc53.jpg-3cf017cae99c0fcef76d543916d745e7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +44,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

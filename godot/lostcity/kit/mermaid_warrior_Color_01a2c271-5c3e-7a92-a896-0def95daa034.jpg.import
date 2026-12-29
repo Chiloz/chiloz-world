@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmg3h7iysvs6f"
-path="res://.godot/imported/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg-a48cf999e95a051a2e3f7658ff65889d.ctex"
+path.s3tc="res://.godot/imported/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg-a48cf999e95a051a2e3f7658ff65889d.s3tc.ctex"
+path.etc2="res://.godot/imported/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg-a48cf999e95a051a2e3f7658ff65889d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b5cb4b433c530e5c7bfe09e9f51ac049"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://lostcity/kit/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg"
-dest_files=["res://.godot/imported/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg-a48cf999e95a051a2e3f7658ff65889d.ctex"]
+dest_files=["res://.godot/imported/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg-a48cf999e95a051a2e3f7658ff65889d.s3tc.ctex", "res://.godot/imported/mermaid_warrior_Color_01a2c271-5c3e-7a92-a896-0def95daa034.jpg-a48cf999e95a051a2e3f7658ff65889d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

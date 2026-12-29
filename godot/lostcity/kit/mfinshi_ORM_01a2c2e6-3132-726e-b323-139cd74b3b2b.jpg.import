@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjkx38rtkqo2k"
-path="res://.godot/imported/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg-7f7073f33720de24a8c2d6df17dd01bc.ctex"
+path.s3tc="res://.godot/imported/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg-7f7073f33720de24a8c2d6df17dd01bc.s3tc.ctex"
+path.etc2="res://.godot/imported/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg-7f7073f33720de24a8c2d6df17dd01bc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0412b8d85cf929403a9a9c49e112fdb6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://lostcity/kit/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg"
-dest_files=["res://.godot/imported/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg-7f7073f33720de24a8c2d6df17dd01bc.ctex"]
+dest_files=["res://.godot/imported/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg-7f7073f33720de24a8c2d6df17dd01bc.s3tc.ctex", "res://.godot/imported/mfinshi_ORM_01a2c2e6-3132-726e-b323-139cd74b3b2b.jpg-7f7073f33720de24a8c2d6df17dd01bc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +44,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=1

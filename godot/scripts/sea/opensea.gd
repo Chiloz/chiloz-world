@@ -512,6 +512,8 @@ func ship_far_out() -> bool:
 
 ## no current here: you are near your ship out on the open sea
 func current_free(p: Vector3) -> bool:
+	if preload("res://scripts/sea/blue_eye.gd").near(p):          # 2026-12-29: still water there
+		return true
 	return ship_far_out() and Vector2(p.x - cur.global_position.x, p.z - cur.global_position.z).length() < 220.0
 
 

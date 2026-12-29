@@ -589,6 +589,10 @@ func _fill_found() -> void:
 			_remember_back()
 			_travel.visible = false
 			fade(main.oceanarium.travel_to)))
+	if main and main.get("blue_eye") and String(Net.user.get("owner", "")) == "penguin":      # Josaphat only, no other account ever sees this
+		_found_box.add_child(_place_card("The eye", "Only you can see this card", GROUP_COL.water, "ic_pin", func():
+			_travel.visible = false
+			main.blue_eye.dive()))
 	var isles: Node = main.sea.isles if main and main.get("sea") and main.sea and main.sea.get("isles") else null
 	var found: Array = isles.found_list() if isles and isles.has_method("found_list") else []
 	var head := UIKit.title("SKY ISLES YOU FOUND", 14, GROUP_COL.sky)
