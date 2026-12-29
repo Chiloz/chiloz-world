@@ -609,7 +609,7 @@ func _lights(plan: Dictionary) -> void:
 		if i % 2 == 0:
 			_omni(Vector3(cos(a) * 40.0, 70.0, sin(a) * 40.0), Color(0.3, 0.88, 1.0), 12.0, 46.0)
 	_omni(Vector3(0, 32, 92), Color(1.0, 0.6, 0.25), 6.0, 46.0)
-	_omni(Vector3(1.6, 29.5, 50.5), Color(0.85, 0.95, 1.0), 5.0, 11.0)          # the King and Queen, out of the pillars' shadow
+	_omni(Vector3(2.4, 28.8, 49.2), Color(0.85, 0.95, 1.0), 5.5, 14.0)          # the Queen, out of the pillar's shadow
 	_omni(Vector3(0, 122, 14), Color(0.3, 0.9, 1.0), 7.0, 40.0)
 	for s in [-1.0, 1.0]:
 		_omni(Vector3(s * 21.0, 16, 408), Color(0.25, 0.85, 1.0), 6.0, 30.0)
