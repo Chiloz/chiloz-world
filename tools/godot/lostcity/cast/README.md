@@ -20,9 +20,11 @@ Check the first multi-view job before starting the rest.
 Suggested order: mfinshi (the Kraken), king, queen, fins, fighter, then bwelo, pincho, thug, brute, fista, voltoka.
 Door guards Ask and Answer: Josaphat chose the two-headed serpent (2026-12-29).
 
-**2026-12-29 evening: nothing generated yet, no credits spent.** Both Tripo hosts were still refused by that chat's network ("no rule allows host").
-Before creating a job, try an upload; a refusal costs nothing.
+**The free plan refuses the multi-view tool** (`multiview_modeling`, tried 2026-12-29). Josaphat chose the free way: `tripo_image_to_model` with the front
+picture only (same settings), so steps 1 and 2 above need one upload. The sides and back are Tripo's guess. Both hosts are allowed since that evening.
+Done: mfinshi (task 01a2c2e6-3132-726e-b323-139cd74b3b2b, 3.5 minutes). After step 4 run `../unwhite.py in.glb out.glb`: it paints out the white paper
+Tripo leaves on the edges. He moves with shader kind 3. **Josaphat judges him and reads his credits before the other five are made.**
 `lostcity.gd` is ready: put `king.glb`, `queen.glb`, `fins.glb`, `guard.glb`, `fighter.glb`, `mfinshi.glb` in `godot/lostcity/kit/`, import, and they stand
 in the city by themselves (table `CAST`; fighter and mfinshi take over from the stand-ins). Tried with copies of the stand-in: walls 4/4.
 Pictures: `--only=terrace,stair,police,nest,mermaids`.
-Cost: listed 15 credits for an H2.5 model; whether the texture is extra is not certain, so read the balance on Tripo before and after the first one.
+Cost: listed 15 credits for an H2.5 model; whether the texture is extra is not certain, so ask Josaphat for his balance (2 stand-ins + mfinshi made so far).

@@ -15,6 +15,7 @@ This branch (`lost-city-full`) is that backup. Make the light version from it, n
 - Cost: 14 to 25 million triangles and 400 to 1,450 draw calls a frame, shadows included. Never run on a real graphics card yet.
 
 ## Who lives here
+- `mfinshi.glb` (502,242 triangles, 82 m): the real Kraken, from Airie's front picture, 2026-12-29. `kraken.glb` was his stand-in and is no longer shown.
 - `mermaid_warrior.glb` (97,528 triangles) and `kraken.glb` (501,692): made with Tripo H2.5 on Josaphat's FREE plan, so public and
   non-commercial; make them again on a paid plan before the game earns money. Moved by `shaders/creature.gdshader`, no skeleton.
   30 mermaids (6 guards, 24 patrolling), one kraken, 82 m. You can swim through both for now.

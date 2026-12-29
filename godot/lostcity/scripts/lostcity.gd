@@ -26,6 +26,8 @@ const CAST := {
 }
 const LIFE_SCHOOLS := [Vector3(30, 44, 268), Vector3(-34, 66, 150), Vector3(60, 46, 120), Vector3(-20, 28, 372), Vector3(120, 40, -90), Vector3(-140, 52, -60)]
 const SHOTS := {
+	"mfinshi": [Vector3(20, 14, 352), Vector3(-70, 44, 266), 58.0],
+	"mfinshi_face": [Vector3(-26, 62, 318), Vector3(-73, 72, 266), 46.0],
 	"terrace": [Vector3(0, 27, 70), Vector3(0, 28, 46), 50.0],
 	"stair": [Vector3(-14, 9, 146), Vector3(-26, 9, 100), 60.0],
 	"police": [Vector3(-8, 5, 385), Vector3(-15.5, 3, 372), 60.0],
@@ -324,7 +326,12 @@ func _people() -> void:
 			var size := rng.randf_range(2.8, 3.5)
 			patrol.append({"n": _body(mm, size, Vector3.ZERO, Vector3.RIGHT, rng.randf() * 9.0, 1.25), "size": size, "p": p, "a": TAU * (i + rng.randf_range(-0.3, 0.3)) / p[3], "r": rng.randf_range(-2.5, 2.5), "y": rng.randf_range(-2.0, 3.0), "v": rng.randf_range(3.0, 4.2)})
 	_swim_patrols(0.0)
-	_body(_creature("mfinshi" if _has("mfinshi") else "kraken", 1.0), KRAKEN_SIZE, KRAKEN, Vector3(0.62, 0, 0.78), 0.0, 1.0)
+	if _has("mfinshi"):                                # on his own tentacles, sunk a little into the sand
+		var mf := _creature("mfinshi", 3.0)
+		var at := Vector3(KRAKEN.x, height(KRAKEN.x, KRAKEN.z) - mf.get_aabb().position.y * KRAKEN_SIZE - 1.6, KRAKEN.z)
+		_body(mf, KRAKEN_SIZE, at, Vector3(0.70, 0, 0.71), 0.0, 1.0).name = "mfinshi"
+	else:
+		_body(_creature("kraken", 1.0), KRAKEN_SIZE, KRAKEN, Vector3(0.62, 0, 0.78), 0.0, 1.0)
 	for who in CAST:
 		if not _has(who):
 			continue
